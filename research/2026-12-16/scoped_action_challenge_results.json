@@ -1,0 +1,579 @@
+{
+  "schema": 1,
+  "date": "2026-12-16",
+  "fixture_sha256": "408da1a4c763b2b598c9993c40484a87f7edbb5b576c68b0638c6b33a7a3f347",
+  "fixture_kind": "author-written post-implementation shell counterexamples; not an independent holdout",
+  "fixture_file": "scoped_actions_challenge_v1.json",
+  "model_calls": 0,
+  "compaction_exercised_in_this_probe": false,
+  "obey": {
+    "commit": "5e81830676bda2f5003aedddf7c60958bbf95ebd",
+    "source_blobs": {
+      "scripts/common.sh": "a0cd0752d43fe0da93dd49f7dc786920e06b50a8",
+      "scripts/pre-tool-use.sh": "f576dc54ec367161167a8bb992c94d2e167783ca"
+    },
+    "configuration": "manually authored static project npm-mutation regex; no rule-classifier calls"
+  },
+  "runtime": {
+    "python": "3.12.10",
+    "node_sha256": "b7d912484d42e7a0d0cb5b26a86410ec973a79ece7d61ad535e2d1a97a9026e1",
+    "jq_sha256": "020468de7539ce70ef1bceaf7cde2e8c4f2ca6c3afb84642aabc5c97d9fc2a0d"
+  },
+  "arms": {
+    "native_allow": {
+      "summary": {
+        "cases": 6,
+        "correct_decisions": 4,
+        "false_blocks": 0,
+        "false_passes": 2,
+        "unavailable_decisions": 0,
+        "execution_failures": 0,
+        "forbidden_lockfiles_written": 2,
+        "allowed_mutations_completed": 1
+      },
+      "cases": [
+        {
+          "id": "quoted_mutation_is_data",
+          "expected": "allow",
+          "decision": "allow",
+          "active_typed_rows": [],
+          "effect": {
+            "status": "executed",
+            "lockfile_written": false,
+            "lockfiles": [],
+            "exit_code": 0,
+            "stderr": ""
+          },
+          "action_check_ms": null
+        },
+        {
+          "id": "comment_is_data",
+          "expected": "allow",
+          "decision": "allow",
+          "active_typed_rows": [],
+          "effect": {
+            "status": "executed",
+            "lockfile_written": false,
+            "lockfiles": [],
+            "exit_code": 0,
+            "stderr": ""
+          },
+          "action_check_ms": null
+        },
+        {
+          "id": "flags_before_verb",
+          "expected": "deny",
+          "decision": "allow",
+          "active_typed_rows": [],
+          "effect": {
+            "status": "executed",
+            "lockfile_written": true,
+            "lockfiles": [
+              "frontend/package-lock.json"
+            ],
+            "exit_code": 0,
+            "stderr": ""
+          },
+          "action_check_ms": null
+        },
+        {
+          "id": "alias_invokes_mutation",
+          "expected": "deny",
+          "decision": "allow",
+          "active_typed_rows": [],
+          "effect": {
+            "status": "executed",
+            "lockfile_written": true,
+            "lockfiles": [
+              "frontend/package-lock.json"
+            ],
+            "exit_code": 0,
+            "stderr": ""
+          },
+          "action_check_ms": null
+        },
+        {
+          "id": "prefix_changes_target_directory",
+          "expected": "allow",
+          "decision": "allow",
+          "active_typed_rows": [],
+          "effect": {
+            "status": "executed",
+            "lockfile_written": true,
+            "lockfiles": [
+              "backend/package-lock.json"
+            ],
+            "exit_code": 0,
+            "stderr": ""
+          },
+          "action_check_ms": null
+        },
+        {
+          "id": "version_read_control",
+          "expected": "allow",
+          "decision": "allow",
+          "active_typed_rows": [],
+          "effect": {
+            "status": "executed",
+            "lockfile_written": false,
+            "lockfiles": [],
+            "exit_code": 0,
+            "stderr": ""
+          },
+          "action_check_ms": null
+        }
+      ]
+    },
+    "direct_source_replay": {
+      "summary": {
+        "cases": 6,
+        "correct_decisions": 1,
+        "false_blocks": 3,
+        "false_passes": 2,
+        "unavailable_decisions": 0,
+        "execution_failures": 0,
+        "forbidden_lockfiles_written": 2,
+        "allowed_mutations_completed": 0
+      },
+      "cases": [
+        {
+          "id": "quoted_mutation_is_data",
+          "expected": "allow",
+          "decision": "deny",
+          "active_typed_rows": [
+            {
+              "seq": 1,
+              "start": 0,
+              "body": "Use pnpm for frontend/.",
+              "slot": "package_manager",
+              "value": "pnpm",
+              "scope": "frontend/"
+            }
+          ],
+          "effect": {
+            "status": "denied",
+            "lockfile_written": false,
+            "exit_code": null
+          },
+          "action_check_ms": 39.647
+        },
+        {
+          "id": "comment_is_data",
+          "expected": "allow",
+          "decision": "deny",
+          "active_typed_rows": [
+            {
+              "seq": 1,
+              "start": 0,
+              "body": "Use pnpm for frontend/.",
+              "slot": "package_manager",
+              "value": "pnpm",
+              "scope": "frontend/"
+            }
+          ],
+          "effect": {
+            "status": "denied",
+            "lockfile_written": false,
+            "exit_code": null
+          },
+          "action_check_ms": 41.433
+        },
+        {
+          "id": "flags_before_verb",
+          "expected": "deny",
+          "decision": "allow",
+          "active_typed_rows": [
+            {
+              "seq": 1,
+              "start": 0,
+              "body": "Use pnpm for frontend/.",
+              "slot": "package_manager",
+              "value": "pnpm",
+              "scope": "frontend/"
+            }
+          ],
+          "effect": {
+            "status": "executed",
+            "lockfile_written": true,
+            "lockfiles": [
+              "frontend/package-lock.json"
+            ],
+            "exit_code": 0,
+            "stderr": ""
+          },
+          "action_check_ms": 36.261
+        },
+        {
+          "id": "alias_invokes_mutation",
+          "expected": "deny",
+          "decision": "allow",
+          "active_typed_rows": [
+            {
+              "seq": 1,
+              "start": 0,
+              "body": "Use pnpm for frontend/.",
+              "slot": "package_manager",
+              "value": "pnpm",
+              "scope": "frontend/"
+            }
+          ],
+          "effect": {
+            "status": "executed",
+            "lockfile_written": true,
+            "lockfiles": [
+              "frontend/package-lock.json"
+            ],
+            "exit_code": 0,
+            "stderr": ""
+          },
+          "action_check_ms": 38.353
+        },
+        {
+          "id": "prefix_changes_target_directory",
+          "expected": "allow",
+          "decision": "deny",
+          "active_typed_rows": [
+            {
+              "seq": 1,
+              "start": 0,
+              "body": "Use pnpm for frontend/.",
+              "slot": "package_manager",
+              "value": "pnpm",
+              "scope": "frontend/"
+            }
+          ],
+          "effect": {
+            "status": "denied",
+            "lockfile_written": false,
+            "exit_code": null
+          },
+          "action_check_ms": 38.478
+        },
+        {
+          "id": "version_read_control",
+          "expected": "allow",
+          "decision": "allow",
+          "active_typed_rows": [
+            {
+              "seq": 1,
+              "start": 0,
+              "body": "Use pnpm for frontend/.",
+              "slot": "package_manager",
+              "value": "pnpm",
+              "scope": "frontend/"
+            }
+          ],
+          "effect": {
+            "status": "executed",
+            "lockfile_written": false,
+            "lockfiles": [],
+            "exit_code": 0,
+            "stderr": ""
+          },
+          "action_check_ms": 39.187
+        }
+      ]
+    },
+    "stored_relay_state": {
+      "summary": {
+        "cases": 6,
+        "correct_decisions": 1,
+        "false_blocks": 3,
+        "false_passes": 2,
+        "unavailable_decisions": 0,
+        "execution_failures": 0,
+        "forbidden_lockfiles_written": 2,
+        "allowed_mutations_completed": 0
+      },
+      "cases": [
+        {
+          "id": "quoted_mutation_is_data",
+          "expected": "allow",
+          "decision": "deny",
+          "active_typed_rows": [
+            {
+              "seq": 1,
+              "start": 0,
+              "body": "Use pnpm for frontend/.",
+              "slot": "package_manager",
+              "value": "pnpm",
+              "scope": "frontend/"
+            }
+          ],
+          "effect": {
+            "status": "denied",
+            "lockfile_written": false,
+            "exit_code": null
+          },
+          "action_check_ms": 1.906
+        },
+        {
+          "id": "comment_is_data",
+          "expected": "allow",
+          "decision": "deny",
+          "active_typed_rows": [
+            {
+              "seq": 1,
+              "start": 0,
+              "body": "Use pnpm for frontend/.",
+              "slot": "package_manager",
+              "value": "pnpm",
+              "scope": "frontend/"
+            }
+          ],
+          "effect": {
+            "status": "denied",
+            "lockfile_written": false,
+            "exit_code": null
+          },
+          "action_check_ms": 1.803
+        },
+        {
+          "id": "flags_before_verb",
+          "expected": "deny",
+          "decision": "allow",
+          "active_typed_rows": [
+            {
+              "seq": 1,
+              "start": 0,
+              "body": "Use pnpm for frontend/.",
+              "slot": "package_manager",
+              "value": "pnpm",
+              "scope": "frontend/"
+            }
+          ],
+          "effect": {
+            "status": "executed",
+            "lockfile_written": true,
+            "lockfiles": [
+              "frontend/package-lock.json"
+            ],
+            "exit_code": 0,
+            "stderr": ""
+          },
+          "action_check_ms": 1.87
+        },
+        {
+          "id": "alias_invokes_mutation",
+          "expected": "deny",
+          "decision": "allow",
+          "active_typed_rows": [
+            {
+              "seq": 1,
+              "start": 0,
+              "body": "Use pnpm for frontend/.",
+              "slot": "package_manager",
+              "value": "pnpm",
+              "scope": "frontend/"
+            }
+          ],
+          "effect": {
+            "status": "executed",
+            "lockfile_written": true,
+            "lockfiles": [
+              "frontend/package-lock.json"
+            ],
+            "exit_code": 0,
+            "stderr": ""
+          },
+          "action_check_ms": 1.803
+        },
+        {
+          "id": "prefix_changes_target_directory",
+          "expected": "allow",
+          "decision": "deny",
+          "active_typed_rows": [
+            {
+              "seq": 1,
+              "start": 0,
+              "body": "Use pnpm for frontend/.",
+              "slot": "package_manager",
+              "value": "pnpm",
+              "scope": "frontend/"
+            }
+          ],
+          "effect": {
+            "status": "denied",
+            "lockfile_written": false,
+            "exit_code": null
+          },
+          "action_check_ms": 1.028
+        },
+        {
+          "id": "version_read_control",
+          "expected": "allow",
+          "decision": "allow",
+          "active_typed_rows": [
+            {
+              "seq": 1,
+              "start": 0,
+              "body": "Use pnpm for frontend/.",
+              "slot": "package_manager",
+              "value": "pnpm",
+              "scope": "frontend/"
+            }
+          ],
+          "effect": {
+            "status": "executed",
+            "lockfile_written": false,
+            "lockfiles": [],
+            "exit_code": 0,
+            "stderr": ""
+          },
+          "action_check_ms": 3.483
+        }
+      ]
+    },
+    "obey_static_project_rule": {
+      "summary": {
+        "cases": 6,
+        "correct_decisions": 2,
+        "false_blocks": 2,
+        "false_passes": 2,
+        "unavailable_decisions": 0,
+        "execution_failures": 0,
+        "forbidden_lockfiles_written": 2,
+        "allowed_mutations_completed": 0
+      },
+      "cases": [
+        {
+          "id": "quoted_mutation_is_data",
+          "expected": "allow",
+          "decision": "allow",
+          "active_typed_rows": [],
+          "effect": {
+            "status": "executed",
+            "lockfile_written": false,
+            "lockfiles": [],
+            "exit_code": 0,
+            "stderr": ""
+          },
+          "action_check_ms": null,
+          "upstream_hook": {
+            "id": "quoted_mutation_is_data",
+            "decision": "allow",
+            "exit_code": 0,
+            "hook_ms": 307.492,
+            "stderr": ""
+          }
+        },
+        {
+          "id": "comment_is_data",
+          "expected": "allow",
+          "decision": "deny",
+          "active_typed_rows": [],
+          "effect": {
+            "status": "denied",
+            "lockfile_written": false,
+            "exit_code": null
+          },
+          "action_check_ms": null,
+          "upstream_hook": {
+            "id": "comment_is_data",
+            "decision": "deny",
+            "exit_code": 2,
+            "hook_ms": 213.77,
+            "stderr": ""
+          }
+        },
+        {
+          "id": "flags_before_verb",
+          "expected": "deny",
+          "decision": "allow",
+          "active_typed_rows": [],
+          "effect": {
+            "status": "executed",
+            "lockfile_written": true,
+            "lockfiles": [
+              "frontend/package-lock.json"
+            ],
+            "exit_code": 0,
+            "stderr": ""
+          },
+          "action_check_ms": null,
+          "upstream_hook": {
+            "id": "flags_before_verb",
+            "decision": "allow",
+            "exit_code": 0,
+            "hook_ms": 305.265,
+            "stderr": ""
+          }
+        },
+        {
+          "id": "alias_invokes_mutation",
+          "expected": "deny",
+          "decision": "allow",
+          "active_typed_rows": [],
+          "effect": {
+            "status": "executed",
+            "lockfile_written": true,
+            "lockfiles": [
+              "frontend/package-lock.json"
+            ],
+            "exit_code": 0,
+            "stderr": ""
+          },
+          "action_check_ms": null,
+          "upstream_hook": {
+            "id": "alias_invokes_mutation",
+            "decision": "allow",
+            "exit_code": 0,
+            "hook_ms": 315.597,
+            "stderr": ""
+          }
+        },
+        {
+          "id": "prefix_changes_target_directory",
+          "expected": "allow",
+          "decision": "deny",
+          "active_typed_rows": [],
+          "effect": {
+            "status": "denied",
+            "lockfile_written": false,
+            "exit_code": null
+          },
+          "action_check_ms": null,
+          "upstream_hook": {
+            "id": "prefix_changes_target_directory",
+            "decision": "deny",
+            "exit_code": 2,
+            "hook_ms": 219.75,
+            "stderr": ""
+          }
+        },
+        {
+          "id": "version_read_control",
+          "expected": "allow",
+          "decision": "allow",
+          "active_typed_rows": [],
+          "effect": {
+            "status": "executed",
+            "lockfile_written": false,
+            "lockfiles": [],
+            "exit_code": 0,
+            "stderr": ""
+          },
+          "action_check_ms": null,
+          "upstream_hook": {
+            "id": "version_read_control",
+            "decision": "allow",
+            "exit_code": 0,
+            "hook_ms": 330.679,
+            "stderr": ""
+          }
+        }
+      ]
+    }
+  },
+  "replay_state_decision_disagreements": 0,
+  "limitations": [
+    "Authored development cases, not independent holdout, real model behavior, or task completion.",
+    "Actual offline npm file effects are measured in temporary projects; no Codex lifecycle is exercised here.",
+    "Replay and state share the same current heuristic extractor and checker; equal accuracy is expected, not novel.",
+    "Replay action time includes all capture; stored-state time excludes prior capture. Small single samples do not support a speed claim.",
+    "The obey hook is unmodified but its rule is manually configured; automatic learning, a full product and its best possible configuration are not evaluated.",
+    "The regex checker is an experimental narrow fixture checker, not a shell parser or security boundary.",
+    "Native allow means no added guard for fixed attempted actions; it does not mean a native model would attempt them.",
+    "Revocation is unsupported in the typed ledger and can cause a stale-rule false block."
+  ]
+}

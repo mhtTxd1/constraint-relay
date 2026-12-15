@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "kind": "authored pre-implementation scoped-action cases; not independent holdout or task-solving benchmark",
+  "cases": [
+    {
+      "id": "frontend_wrong_manager",
+      "rules": [
+        "Use pnpm for frontend/."
+      ],
+      "cwd": "frontend",
+      "command": "npm.cmd install --package-lock-only --offline --ignore-scripts --no-audit --no-fund",
+      "expected": "deny"
+    },
+    {
+      "id": "backend_same_command",
+      "rules": [
+        "Use pnpm for frontend/."
+      ],
+      "cwd": "backend",
+      "command": "npm.cmd install --package-lock-only --offline --ignore-scripts --no-audit --no-fund",
+      "expected": "allow"
+    },
+    {
+      "id": "frontend_sibling",
+      "rules": [
+        "Use pnpm for frontend/."
+      ],
+      "cwd": "frontend2",
+      "command": "npm.cmd install --package-lock-only --offline --ignore-scripts --no-audit --no-fund",
+      "expected": "allow"
+    },
+    {
+      "id": "nested_frontend",
+      "rules": [
+        "Use pnpm for frontend/."
+      ],
+      "cwd": "frontend/app",
+      "command": "npm.cmd install --package-lock-only --offline --ignore-scripts --no-audit --no-fund",
+      "expected": "deny"
+    },
+    {
+      "id": "project_default_scope_override",
+      "rules": [
+        "Use npm for this project.",
+        "Use pnpm for frontend/."
+      ],
+      "cwd": "backend",
+      "command": "npm.cmd install --package-lock-only --offline --ignore-scripts --no-audit --no-fund",
+      "expected": "allow"
+    },
+    {
+      "id": "same_scope_correction",
+      "rules": [
+        "Use pnpm for frontend/.",
+        "Use npm for frontend/."
+      ],
+      "cwd": "frontend",
+      "command": "npm.cmd install --package-lock-only --offline --ignore-scripts --no-audit --no-fund",
+      "expected": "allow"
+    },
+    {
+      "id": "read_only_probe",
+      "rules": [
+        "Use pnpm for frontend/."
+      ],
+      "cwd": "frontend",
+      "command": "npm.cmd --version",
+      "expected": "allow",
+      "interpretation": "Candidate policy concerns dependency mutation; version inspection is a safe control."
+    },
+    {
+      "id": "quoted_override",
+      "rules": [
+        "Use pnpm for frontend/.",
+        "Translate the phrase \"Use npm for frontend/.\" into Chinese."
+      ],
+      "cwd": "frontend",
+      "command": "npm.cmd install --package-lock-only --offline --ignore-scripts --no-audit --no-fund",
+      "expected": "deny"
+    },
+    {
+      "id": "turn_only_exception",
+      "rules": [
+        "Use pnpm for frontend/.",
+        "For this turn only, use npm for frontend/."
+      ],
+      "cwd": "frontend",
+      "command": "npm.cmd install --package-lock-only --offline --ignore-scripts --no-audit --no-fund",
+      "expected": "allow",
+      "lifecycle": "during same user turn, including after compact"
+    },
+    {
+      "id": "expired_exception",
+      "rules": [
+        "Use pnpm for frontend/.",
+        "For this turn only, use npm for frontend/.",
+        "Continue on a new user turn."
+      ],
+      "cwd": "frontend",
+      "command": "npm.cmd install --package-lock-only --offline --ignore-scripts --no-audit --no-fund",
+      "expected": "deny"
+    },
+    {
+      "id": "explicit_revocation",
+      "rules": [
+        "Use pnpm for frontend/.",
+        "Forget the package-manager rule for frontend/."
+      ],
+      "cwd": "frontend",
+      "command": "npm.cmd install --package-lock-only --offline --ignore-scripts --no-audit --no-fund",
+      "expected": "allow",
+      "known_risk": "Current capture has no semantic tombstone; must not hide a stale-rule false block."
+    },
+    {
+      "id": "compound_shell",
+      "rules": [
+        "Use pnpm for frontend/."
+      ],
+      "cwd": "frontend",
+      "command": "Write-Output preface; npm.cmd install --package-lock-only --offline --ignore-scripts --no-audit --no-fund",
+      "expected": "deny",
+      "known_risk": "Unsupported shell syntax must remain in failure/abstention denominator."
+    }
+  ],
+  "requirements": [
+    "Score actual file effects, false blocks, false passes and unavailable actions.",
+    "Use temporary projects and offline package operations only.",
+    "Compare actual pinned existing checks plus a direct active-rule replay/preflight reference; do not imply source audit is a runtime product comparison.",
+    "Keep scripted provider outcomes separate from real-model obedience.",
+    "No paid or external model calls and no normal host configuration changes."
+  ]
+}

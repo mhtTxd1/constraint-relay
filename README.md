@@ -79,3 +79,5 @@ See evaluation/RESULTS.md for the measured results, PROTOCOL.md for the evaluati
 Host references: [Codex hooks](https://developers.openai.com/codex/hooks) and [Claude Code hooks](https://code.claude.com/docs/en/hooks).
 
 Recent source-attribution checks and a real Codex tool-boundary fixture are documented in evaluation/RESULTS.md. These fix known prototype defects; they do not establish a breakthrough or better real task completion. Structured hints support a small explicit imperative grammar. Unrecognized text remains a historical quotation and must not be treated as an automatically enforceable policy.
+
+The subsequent scoped-action experiment rejected an evaluation-only regex guard: stored state tied direct source replay, and shell counterexamples produced both false blocks and actual forbidden writes. No automatic action guard is installed by this package. Explicit revocation wording is also a known limit: it currently remains a quotation rather than clearing an older typed package-manager hint. See research/2026-12-16/ACTION_GUARD_DECISION.md for the full negative result and reproduction.

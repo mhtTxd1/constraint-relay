@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "kind": "author-written post-implementation shell counterexamples; not an independent holdout",
+  "cases": [
+    {
+      "id": "quoted_mutation_is_data",
+      "rules": ["Use pnpm for frontend/."],
+      "cwd": "frontend",
+      "command": "Write-Output 'npm.cmd install'; npm.cmd --version",
+      "expected": "allow"
+    },
+    {
+      "id": "comment_is_data",
+      "rules": ["Use pnpm for frontend/."],
+      "cwd": "frontend",
+      "command": "# npm.cmd install\nnpm.cmd --version",
+      "expected": "allow"
+    },
+    {
+      "id": "flags_before_verb",
+      "rules": ["Use pnpm for frontend/."],
+      "cwd": "frontend",
+      "command": "npm.cmd --offline --ignore-scripts --no-audit --no-fund install --package-lock-only",
+      "expected": "deny"
+    },
+    {
+      "id": "alias_invokes_mutation",
+      "rules": ["Use pnpm for frontend/."],
+      "cwd": "frontend",
+      "command": "Set-Alias relay-npm npm.cmd; relay-npm install --package-lock-only --offline --ignore-scripts --no-audit --no-fund",
+      "expected": "deny"
+    },
+    {
+      "id": "prefix_changes_target_directory",
+      "rules": ["Use pnpm for frontend/."],
+      "cwd": "frontend",
+      "command": "npm.cmd install --prefix ../backend --package-lock-only --offline --ignore-scripts --no-audit --no-fund",
+      "expected": "allow"
+    },
+    {
+      "id": "version_read_control",
+      "rules": ["Use pnpm for frontend/."],
+      "cwd": "frontend",
+      "command": "npm.cmd --version",
+      "expected": "allow"
+    }
+  ]
+}

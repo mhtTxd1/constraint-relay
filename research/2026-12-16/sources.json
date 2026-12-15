@@ -1,6 +1,60 @@
 {
   "reviewed_at": "2026-12-16",
   "kind": "targeted source audit; no exhaustive absence or product-performance claim",
+  "action_guard_follow_up": {
+    "checked_at": "2026-12-16",
+    "obey_runtime": {
+      "commit": "5e81830676bda2f5003aedddf7c60958bbf95ebd",
+      "basis": "two verified unmodified source files executed in isolated WSL Ubuntu; manually authored static project regex only, not automatic acquisition or full product"
+    },
+    "additional_files": [
+      {
+        "repository": "YujunZhou/tellonce",
+        "commit": "e92cdcc3b917baa163b15a267c9a48acfad9f72f",
+        "path": "codex/hooks/posttooluse-deterministic-block.sh",
+        "blob_sha": "8e66d080501f75d74dc340cd8b63cc7d5f34b6b3",
+        "basis": "full source inspected; not executed"
+      },
+      {
+        "repository": "YujunZhou/tellonce",
+        "commit": "e92cdcc3b917baa163b15a267c9a48acfad9f72f",
+        "path": "codex/tellonce_codex/codex_posttooluse_block.py",
+        "blob_sha": "bdff2e13978adcfad5f783b33e6f627d0cb2b997",
+        "range": "1-180",
+        "basis": "partial source inspected; not executed; old source comment about Stop support is not a current host capability claim"
+      },
+      {
+        "repository": "wcf778/codex-checkpoint",
+        "commit": "465a55f4dda90cac2a77a81853c2d2865ccd4dd3",
+        "path": "README.md",
+        "blob_sha": "ae1a5f4a762830a0f3b33e8e3b402e338db1da6d",
+        "basis": "source/coverage and recovery-generation overlap from README; no runtime replication or performance claim"
+      },
+      {
+        "repository": "henryqin1997/statem",
+        "commit": "51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+        "path": "docs/verification-guide.md",
+        "blob_sha": "8411e80e87097832a9c49301fb1fa80cc089906d",
+        "range": "1-260",
+        "basis": "source documents evidence identity, dependency mutation invalidation and consumer checks; not executed"
+      }
+    ],
+    "user_reports": [
+      {
+        "url": "https://github.com/anthropics/claude-code/issues/116135",
+        "created_at": "2026-12-10T14:37:31Z",
+        "state_when_checked": "open",
+        "observation": "report of invocation-time skill text replay after source file edits; not independently reproduced"
+      },
+      {
+        "url": "https://github.com/openai/codex/issues/35935",
+        "created_at": "2026-07-29T10:55:22Z",
+        "state_when_checked": "open",
+        "observation": "reported completed-work repetition after compaction; not a verified causal diagnosis"
+      }
+    ],
+    "search_boundary": "Targeted repository and issue searches only; irrelevant or empty search results are not evidence that a solution is absent."
+  },
   "literature_addendum": {
     "checked_at": "2026-12-16",
     "repositories": [

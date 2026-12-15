@@ -45,3 +45,13 @@ Before adding enforcement, freeze tests for wrong scope/authority, multiple assi
 - AdaGuard inference setup did not complete. It cannot be called a failed model candidate or quality comparison.
 
 Next experiments must join correctly scoped state to selective tool checks and compare against actual existing implementations and direct replay plus preflight. Check safe actions, unsupported shell syntax, scope aliases, revocation, and stale/ambiguous rules. Do not equate the existence of a blocking hook with a correct automatic policy. The goal remains active; no breakthrough has been established.
+
+## Scoped guard experiment completed: reject this checker
+
+Full-source replay and stored state each get 11/12 correct decisions in authored scope cases, with one stale-rule false block. Six subsequent shell challenges reduce each to 1/6, with three false blocks and two actual forbidden lockfile writes. The pinned obey hook ran with a manually authored static project regex; automatic learning and best-case configuration were not evaluated. No actions were unavailable or failed. See ACTION_GUARD_DECISION.md and both scoped_action result files. Keep the checker evaluation-only.
+
+Codex hook cwd is the actual execution directory in this host. Recovering it from transcripts is unnecessary and is not a product gap. Cwd still cannot resolve npm --prefix targets.
+
+Next candidate: retained-but-stale authoritative instructions and execution evidence. Reported stale-skill replay and repeated completed work motivate native reproduction, not a verified cause. Required overlapping baselines include direct source revalidation, StateM freshness receipts, and context-checkpoint generation/source validation. Generic hashes or checkpoints cannot be claimed as innovation. Freeze a concrete host reproduction and baseline contract before another adapter. The research goal remains active.
+
+The first Codex skill gate has now run: all three controls observe paired compact events, and native explicit reinvocation reads the current skill file, with no need for registry reload. No stale-skill replay gap was reproduced in this fixture. Do not port a reported Claude issue into a Codex novelty claim. No refresh adapter is justified by this result. Continue the distinct execution-evidence/repeated-work hypothesis, which remains untested against strong current-state revalidation.

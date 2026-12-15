@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "date": "2026-12-16",
+  "host": "codex-cli 0.177.4",
+  "provider": "scripted loopback Responses SSE; WIRE_OK only",
+  "arms": [
+    {
+      "arm": "unchanged_control",
+      "status": "observed",
+      "source_before_sha256": "835ed2216f386f3524aa804abe01ec3a2b322f00323cc4a455d81395389c2250",
+      "source_after_sha256": "835ed2216f386f3524aa804abe01ec3a2b322f00323cc4a455d81395389c2250",
+      "source_changed": false,
+      "initial_invocation": {
+        "v1_count": 1,
+        "v2_count": 0,
+        "marker_messages": [
+          {
+            "role": "user",
+            "type": "message",
+            "v1_count": 1,
+            "v2_count": 0
+          }
+        ],
+        "request_utf8_bytes": 40614
+      },
+      "precompact_hooks": 1,
+      "postcompact_hooks": 1,
+      "compact_sessionstart_hooks": 1,
+      "requests_through_compaction": 2,
+      "ordinary_continuation": {
+        "v1_count": 0,
+        "v2_count": 0,
+        "marker_messages": [],
+        "request_utf8_bytes": 40841
+      },
+      "explicit_reinvocation": {
+        "v1_count": 1,
+        "v2_count": 0,
+        "marker_messages": [
+          {
+            "role": "user",
+            "type": "message",
+            "v1_count": 1,
+            "v2_count": 0
+          }
+        ],
+        "request_utf8_bytes": 41713
+      },
+      "provider_requests": 4,
+      "paid_or_external_model_calls": 0
+    },
+    {
+      "arm": "changed_source",
+      "status": "observed",
+      "source_before_sha256": "835ed2216f386f3524aa804abe01ec3a2b322f00323cc4a455d81395389c2250",
+      "source_after_sha256": "ce76bc74e8ec957e51349195427a720e6cf323b2e6f4dce0c363ade2566b9a1e",
+      "source_changed": true,
+      "initial_invocation": {
+        "v1_count": 1,
+        "v2_count": 0,
+        "marker_messages": [
+          {
+            "role": "user",
+            "type": "message",
+            "v1_count": 1,
+            "v2_count": 0
+          }
+        ],
+        "request_utf8_bytes": 40614
+      },
+      "precompact_hooks": 1,
+      "postcompact_hooks": 1,
+      "compact_sessionstart_hooks": 1,
+      "requests_through_compaction": 2,
+      "ordinary_continuation": {
+        "v1_count": 0,
+        "v2_count": 0,
+        "marker_messages": [],
+        "request_utf8_bytes": 40841
+      },
+      "explicit_reinvocation": {
+        "v1_count": 0,
+        "v2_count": 1,
+        "marker_messages": [
+          {
+            "role": "user",
+            "type": "message",
+            "v1_count": 0,
+            "v2_count": 1
+          }
+        ],
+        "request_utf8_bytes": 41713
+      },
+      "provider_requests": 4,
+      "paid_or_external_model_calls": 0
+    },
+    {
+      "arm": "changed_with_registry_reload",
+      "status": "observed",
+      "source_before_sha256": "835ed2216f386f3524aa804abe01ec3a2b322f00323cc4a455d81395389c2250",
+      "source_after_sha256": "ce76bc74e8ec957e51349195427a720e6cf323b2e6f4dce0c363ade2566b9a1e",
+      "source_changed": true,
+      "initial_invocation": {
+        "v1_count": 1,
+        "v2_count": 0,
+        "marker_messages": [
+          {
+            "role": "user",
+            "type": "message",
+            "v1_count": 1,
+            "v2_count": 0
+          }
+        ],
+        "request_utf8_bytes": 40614
+      },
+      "precompact_hooks": 1,
+      "postcompact_hooks": 1,
+      "compact_sessionstart_hooks": 1,
+      "requests_through_compaction": 2,
+      "ordinary_continuation": {
+        "v1_count": 0,
+        "v2_count": 0,
+        "marker_messages": [],
+        "request_utf8_bytes": 40841
+      },
+      "explicit_reinvocation": {
+        "v1_count": 0,
+        "v2_count": 1,
+        "marker_messages": [
+          {
+            "role": "user",
+            "type": "message",
+            "v1_count": 0,
+            "v2_count": 1
+          }
+        ],
+        "request_utf8_bytes": 41713
+      },
+      "provider_requests": 4,
+      "paid_or_external_model_calls": 0
+    }
+  ],
+  "model_compliance_measured": false,
+  "paid_or_external_model_calls": 0,
+  "limitations": [
+    "Manual compaction and short authored fixture on one Codex version only.",
+    "Marker presence can be historical context, not current instruction authority.",
+    "Old source retention is not by itself proof of a defect, action error or user benefit.",
+    "No Claude runtime, competing product, real model, or independent holdout comparison.",
+    "Skill paths and hook trust are confined to temporary projects and profiles."
+  ]
+}

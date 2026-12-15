@@ -32,3 +32,20 @@ python evaluation/codex_tool_effect_probe.py --codex-bin $env:CODEX_BIN
 ```
 
 The attribution probes use pinned revisions 4c52982 and dec501e; shallow clones must fetch those ancestors. The tool-effect probe uses an isolated danger-full-access thread solely for a fixed temporary-file writer. It requires both an actual successful allow control and a denied write, paired compact hooks, and denial delivery before reporting success. Its deny policy is constant: this is an integration test, not a product defense or a model-compliance result.
+
+## Scoped action negative result
+
+The additional action probe is Windows-specific: Python, PowerShell, a local Node/npm installation with npm.cmd, and an existing WSL Ubuntu distribution with Bash/Python are required. Supply a Linux jq executable readable/executable in WSL. Supply the obey checkout at 5e81830676bda2f5003aedddf7c60958bbf95ebd; the probe verifies its two source files against pinned Git blobs before execution. No packages or hooks are installed into ordinary profiles.
+
+    python evaluation/scoped_action_probe.py --npm C:/path/to/node/npm.cmd --obey-source C:/path/to/obey --jq C:/path/to/linux-jq
+    python evaluation/scoped_action_probe.py --npm C:/path/to/node/npm.cmd --obey-source C:/path/to/obey --jq C:/path/to/linux-jq --cases evaluation/fixtures/scoped_actions_challenge_v1.json --output research/2026-12-16/scoped_action_challenge_results.json
+
+Rule files, HOME for the child Bash process, npm settings/cache and projects are isolated in temporary directories. Dependency-free mutations use --offline and --ignore-scripts. Node and jq executable hashes identify the recorded runtime. Setup is separate from the action run, which makes zero model calls.
+
+Both source replay and stored state share a parser/checker to avoid weakening the replay baseline. The upstream arm executes a manually configured static rule, not automatic acquisition or the full product. Later challenges are authored counterexamples, not an independent holdout. No compaction or real-model behavior is measured here. Read research/2026-12-16/ACTION_GUARD_DECISION.md before interpreting outputs.
+
+## Native skill freshness gate
+
+    python evaluation/codex_skill_freshness_probe.py --codex-bin C:/path/to/codex.exe
+
+This uses the same isolated Codex profile, temporary Git project and loopback provider as the lifecycle probe. It creates one fixture skill before host startup, invokes it, optionally changes its file, manually compacts, continues normally, and explicitly reinvokes it. Three controls include forced registry reload. It reports hashes and marker presence without publishing local paths or full model requests. The recorded Codex run did not reproduce stale replay: explicit reinvocation already read the current source. This is host behavior on a scripted summary, not model compliance or a Claude test.

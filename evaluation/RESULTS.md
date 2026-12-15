@@ -57,3 +57,19 @@ The first setup saw no tool hooks; a second setup saw hooks but native policy bl
 ## Local guard-model exploration did not reach inference
 
 AdaGuard is additional prior art for user-supplied policy checks. Source modules and the public model manifest were inspected. The isolated runtime setup hit a download timeout and a second setup was cancelled before inference; no weights were downloaded. No model-quality, latency or comparative result is available. See local_guard_setup_results.json.
+
+## Scoped action checks: candidate rejected
+
+The offline file-effect probe uses four arms: fixed attempted actions with no added guard, full-source replay, stored Relay state, and the pinned unmodified obey hook with a static manually configured project regex. The 12 authored development cases give 7, 11, 11 and 6 correct decisions. Replay and state both falsely block explicit revocation. The no-guard arm writes all five forbidden lockfiles. There are no failed or unavailable executions.
+
+Six later authored shell challenges reverse that apparent promise. Replay and state each get one correct decision, three false blocks and two false passes; both forbidden mutations actually create lockfiles. Quotes, comments and --prefix target changes cause false blocks; flags before the verb and aliases bypass the checker. The no-guard and static obey configurations get four and two correct decisions. These are authored counterexamples, not an independent holdout or everyday accuracy estimates.
+
+Replay and stored state never disagree in either suite. There is no demonstrated decision-quality gain from the state layer. The checker stays evaluation-only. Full failures, comparison boundaries and reproduction are in research/2026-12-16/ACTION_GUARD_DECISION.md and both scoped_action result JSON files. This is not a compaction/model-outcome experiment or a ranking of complete products.
+
+The separate Codex boundary rerun confirms hook cwd is the actual requested frontend/backend directory before/after manual compaction; extra transcript recovery is unnecessary. This disproves a possible integration gap. The --prefix challenge also shows that execution cwd alone cannot determine the actual mutation target.
+
+## Native skill freshness: proposed Codex gap not reproduced
+
+Three isolated native Codex 0.177.4 arms exercise an unchanged skill, a changed skill, and a changed skill with forced registry reload. Each observes one paired manual compact and its compact SessionStart. The initial explicit invocation delivers V1 exactly once. After compaction, the ordinary continuation contains neither exact skill-body marker. Explicit reinvocation delivers V1 for the unchanged control and V2 for both changed arms; registry reload is unnecessary in this fixture.
+
+This does not reproduce the reported Claude stale-skill replay in Codex and does not show a benefit for another refresh adapter. The provider returns a fixed WIRE_OK summary, so these are host-request observations, not model behavior, general skill guarantees, or proof that skill meaning was lost. Claude is untested. See codex_skill_freshness_results.json and research/2026-12-16/NEXT_NATIVE_REPRODUCTION.md. Execution-evidence freshness remains a separate untested hypothesis.
