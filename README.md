@@ -63,7 +63,7 @@ The recall, status, pack, and forget commands require an explicit project, agent
 - The six-case evidence check measures literal text presence, not answer quality.
 - The one-run real-model smoke test is exploratory and not a benchmark.
 - Codex CLI 0.177.4 resume delivery was live-tested; actual compact delivery and Claude Code still need host-level verification.
-- Similar products already exist. See RESEARCH.md; no unique market gap or advantage has been established.
+- Directly overlapping tools and benchmarks already exist, including local Codex memory, constraint-aware Claude hooks, and multi-cycle compaction evaluations. See RESEARCH.md; no unique market gap or advantage has been established.
 
 ## Verify
 

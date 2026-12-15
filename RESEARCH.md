@@ -9,9 +9,10 @@ This is a targeted scan of public project descriptions and papers, not a complet
 | [claude-mem](https://github.com/thedotmack/claude-mem) | Claude Code plugin that captures tool activity, summarizes observations, and injects relevant context in later sessions. | Broader model-assisted persistent memory, rather than user-prompt-only session recovery. |
 | [memor-ai](https://github.com/bnimit/memor-ai) | Local shared memory across coding agents, prompt-time retrieval, optional proxy/compression, and indexing. | Direct overlap in automatic local context delivery, with broader cross-session memory. |
 | [claude-jev](https://github.com/0x7067/claude-jev) | Claude Code hooks replace the built-in compact summary with selected original rows, restore intent, and check edits/tool actions against explicit rules. Its README reports 100% planted-constraint survival across 56 recorded conversations on its own evaluation. | Very close conceptual overlap and a broader enforcement approach. The figure is project-reported, not an independent head-to-head result. |
+| [lossless-compaction](https://github.com/ucalyptus/lossless-compaction) | Stores the complete conversation in a queryable archive and seeds compacted state with extracted goals, constraints, and decisions. It explicitly warns that archive retrieval is not automatic when an agent does not know what to query. | Directly overlaps with source retention plus automatic activation; the project's stated distinction between storage and activation is relevant to our design. Its reported metrics are repository-reported, not independently verified here. |
 | [CompactBench](https://github.com/compactbench/compactbench) | Multi-cycle benchmark repeatedly compacts adversarial conversations and scores the compaction artifact for buried constraints, decision overrides, scope, and provenance. | Direct benchmark overlap; our six short cases do not test multi-cycle drift. |
 | [CompAct-Bench](https://github.com/compaction-eval/CompAct-Bench) | ICLR 2026 benchmark for working-context compaction in long-horizon agent tasks, with downstream task completion and analysis of constraint/goal distortion. | Direct research overlap; our literal-evidence check is much narrower. |
-| [Lost in Compaction / COMPINT](https://github.com/ZhiqiEliWang/compaction-integrity) | Study and benchmark of side-constraint loss under context compaction; its repository points to the conpact package for evaluating arbitrary compactors. | Direct overlap with both the integrity question and reusable evaluation infrastructure. |
+| [Lost in Compaction / COMPINT](https://github.com/ZhiqiEliWang/compaction-integrity) | Study and benchmark of side-constraint loss under compaction, with 15 hand-written constraint probes, real GitHub issue constraints, an SC-aware extractor, and a live tool-using-agent inbox. | Direct overlap with both the integrity question and a constraint-preservation intervention. |
 | [jev-compact](https://github.com/HAR5HA-7663/jev-compact) | Compact-specific Claude Code hooks that retain selected context rows and remove less useful history. | Another existing compaction-specific implementation. |
 
 ## Root cause and possible product gap
@@ -33,6 +34,7 @@ Do not invest in a standalone memory product merely because a local hook can res
 - https://github.com/thedotmack/claude-mem
 - https://github.com/bnimit/memor-ai
 - https://github.com/0x7067/claude-jev
+- https://github.com/ucalyptus/lossless-compaction
 - https://github.com/compactbench/compactbench
 - https://github.com/compaction-eval/CompAct-Bench
 - https://github.com/ZhiqiEliWang/compaction-integrity
