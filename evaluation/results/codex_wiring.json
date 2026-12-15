@@ -1,0 +1,41 @@
+{
+  "requests": 2,
+  "saw_historical_source": true,
+  "saw_constraint_relay_context": true,
+  "constraint_relay_marker_count": 1,
+  "sentinel_occurrences": 3,
+  "context_utf8_bytes": 200,
+  "hook_latency": {
+    "samples": 20,
+    "median_ms": 80.6,
+    "p95_ms": 88.0
+  },
+  "request_keys": [
+    [
+      "client_metadata",
+      "include",
+      "input",
+      "model",
+      "parallel_tool_calls",
+      "prompt_cache_key",
+      "reasoning",
+      "store",
+      "stream",
+      "tool_choice",
+      "tools"
+    ],
+    [
+      "client_metadata",
+      "include",
+      "input",
+      "model",
+      "parallel_tool_calls",
+      "prompt_cache_key",
+      "reasoning",
+      "store",
+      "stream",
+      "tool_choice",
+      "tools"
+    ]
+  ]
+}

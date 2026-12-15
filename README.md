@@ -1,0 +1,78 @@
+# Constraint Relay
+
+**A local prototype for restoring user constraints after a coding-agent session resumes or compacts.** It captures submitted prompts, keeps source-linked excerpts in SQLite, and returns them to the host when a session resumes.
+
+This is an early alpha, not a proven user-facing fix. Codex CLI 0.177.4 resume delivery has been tested with a local scripted model. No live compact event or Claude Code executable has been tested. Six synthetic tasks and one small model run are not enough to establish that the approach improves real work.
+
+## Why try this
+
+Conversation summaries are lossy. A summary may retain the general task while dropping a protected file, a correction, an exact command, or a limit on what the agent may do. Constraint Relay stores the sanitized user source as it arrives and rebuilds excerpts from that source instead of repeatedly summarizing summaries.
+
+It uses two host events:
+
+1. UserPromptSubmit stores a new user prompt without adding memory to the ordinary turn.
+2. SessionStart restores a bounded pack only for resume or compact.
+
+The Codex probe showed that injecting on both events duplicates the same history in the resumed model request. The single restore point avoids that extra copy.
+
+## What the prototype handles
+
+- Local storage scoped to the exact project path, agent, and session.
+- Chronological excerpts that preserve the original wording and source turn.
+- Explicit corrections for package manager (npm, pnpm, yarn, bun) and reply language (Chinese or English).
+- Reply-language overrides marked “this turn only”, which expire at the next user prompt.
+- A fenced test command when nearby user prose clearly asks to run that command.
+- Quoted text, code, and labeled pasted output excluded from ordinary extraction.
+- A bounded UTF-8 context pack with an explicit partial-coverage notice.
+
+All other extraction is heuristic. Current user messages and the host instruction hierarchy take precedence over historical excerpts. The prototype does not enforce that the model obeys a restored constraint.
+
+## Install
+
+Python 3.10 or newer is required. Runtime dependencies are from the standard library.
+
+    python -m pip install .
+    constraint-relay install --agent codex --project /path/to/your/project
+
+For Claude Code, pass --agent claude. The installer edits only the project-local hook configuration, preserves unrelated hooks, and writes a one-time backup before modifying an existing file. --dry-run prints the proposed config without applying it.
+
+Codex may require you to review and trust command hooks in its native hook UI. Constraint Relay does not bypass that review. Run install again after moving or reinstalling the package so the hook command points to the current Python package.
+
+Remove project hooks with:
+
+    constraint-relay uninstall --agent codex --project /path/to/your/project
+
+Uninstalling leaves the ledger in place. The forget command logically removes one project/agent/session record; it does not claim secure erasure from SQLite files, backups, or filesystem snapshots.
+
+Set a custom storage location with constraint-relay --home PATH install ... .
+
+## Data and privacy
+
+Prompts are stored in a local SQLite database. Known token and key patterns are redacted before storage, but detection is incomplete. Review your prompts for sensitive data before enabling capture. Constraint Relay itself makes no model calls and sends no data to a Constraint Relay service.
+
+Windows uses %LOCALAPPDATA%/ConstraintRelay by default. macOS and Linux use XDG_STATE_HOME or ~/.local/state/constraint-relay. Worktrees at different resolved paths are isolated. Existing conversation history is never imported automatically.
+
+The recall, status, pack, and forget commands require an explicit project, agent, and session. Hook errors fail open so the agent can continue without restored context.
+
+## Limits
+
+- This is a source-recovery prototype, not general semantic memory.
+- It captures user prompts only. It does not read tool output or project files and cannot verify task progress.
+- Secret redaction is a limited pattern list, not a complete secret scanner.
+- Restored context consumes tokens. In six short synthetic cases the pack averaged 326 UTF-8 bytes and the complete histories averaged 214 bytes, so framing cost more than raw history for these short examples.
+- The six-case evidence check measures literal text presence, not answer quality.
+- The one-run real-model smoke test is exploratory and not a benchmark.
+- Codex CLI 0.177.4 resume delivery was live-tested; actual compact delivery and Claude Code still need host-level verification.
+- Similar products already exist. See RESEARCH.md; no unique market gap or advantage has been established.
+
+## Verify
+
+Run the standard-library test suite:
+
+    python -m unittest discover -s tests -v
+
+The optional Codex wiring probe starts a scripted Responses API server on loopback, then creates a temporary Git project and isolated CODEX_HOME. It checks that a synthetic saved marker reaches the resumed model request once. It uses Codex's hook-trust bypass only for that throwaway project. Set CODEX_BIN to the Codex CLI executable path before running it. This probe verifies delivery, not model compliance.
+
+See evaluation/RESULTS.md for the measured results, PROTOCOL.md for the evaluation plan, and RESEARCH.md for related projects.
+
+Host references: [Codex hooks](https://developers.openai.com/codex/hooks) and [Claude Code hooks](https://code.claude.com/docs/en/hooks).

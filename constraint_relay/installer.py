@@ -1,0 +1,71 @@
+from __future__ import annotations
+from pathlib import Path
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+
+MARKER='constraint-relay-v1'
+EVENTS={'codex':('SessionStart','UserPromptSubmit'),
+        'claude':('SessionStart','UserPromptSubmit')}
+
+
+def config_path(project,agent):return Path(project)/('.codex/hooks.json' if agent=='codex' else '.claude/settings.local.json')
+
+
+def command(agent,event,home,budget):
+    launcher=Path(__file__).resolve().parents[1]/'constraint_relay.py'
+    args=[sys.executable,str(launcher)] if launcher.exists() else [sys.executable,'-m','constraint_relay']
+    args += ['--home',str(Path(home).resolve()),'hook','--agent',agent,'--event',event,'--budget',str(budget),'--managed-hook',MARKER]
+    return subprocess.list2cmdline(args) if os.name=='nt' else shlex.join(args)
+
+
+def ours(item):
+    if not isinstance(item,dict):return False
+    hooks=item.get('hooks',[])
+    return isinstance(hooks,list) and any(isinstance(x,dict) and isinstance(x.get('command'),str) and MARKER in x['command'] and '--managed-hook' in x['command'] for x in hooks)
+
+
+def plan(project,agent,home,budget=3600,remove=False):
+    if agent not in EVENTS:raise ValueError('unsupported agent')
+    if not isinstance(budget,int) or not 900<=budget<=32768:raise ValueError('budget must be 900..32768 bytes')
+    target=config_path(project,agent)
+    data=json.loads(target.read_text(encoding='utf-8-sig')) if target.exists() else {}
+    if not isinstance(data,dict) or not isinstance(data.get('hooks',{}),dict):raise ValueError('existing config must contain an object hooks map')
+    original=json.dumps(data,ensure_ascii=False,sort_keys=True);mapping=data.setdefault('hooks',{})
+    for event in EVENTS[agent]:
+        existing=mapping.get(event,[])
+        if not isinstance(existing,list):raise ValueError('existing event must be a hook list')
+        if any(ours(x) and len(x.get('hooks',[]))!=1 for x in existing):raise ValueError('managed command mixed with another command; manual resolution required')
+        preserved=[x for x in existing if not ours(x)]
+        if not remove:
+            matcher='resume|compact' if event=='SessionStart' else ''
+            handler={'type':'command','command':command(agent,event,home,budget),'timeout':3}
+            if agent=='codex':handler['additionalContextLimit']=5000
+            group={'hooks':[handler]}
+            if matcher:group['matcher']=matcher
+            preserved.append(group)
+        if preserved:mapping[event]=preserved
+        else:mapping.pop(event,None)
+    if not mapping:data.pop('hooks',None)
+    return target,data,original!=json.dumps(data,ensure_ascii=False,sort_keys=True)
+
+
+def apply(project,agent,home,budget=3600,remove=False):
+    target,data,changed=plan(project,agent,home,budget,remove);backup=None
+    if changed:
+        target.parent.mkdir(parents=True,exist_ok=True)
+        if target.exists():
+            backup=target.with_name(target.name+'.constraint-relay-backup')
+            if not backup.exists():shutil.copy2(target,backup)
+        descriptor,path=tempfile.mkstemp(prefix='.constraint-relay-',dir=target.parent)
+        try:
+            with os.fdopen(descriptor,'w',encoding='utf-8',newline='\n') as f:
+                json.dump(data,f,ensure_ascii=False,indent=2);f.write('\n');f.flush();os.fsync(f.fileno())
+            os.replace(path,target)
+        finally:
+            if os.path.exists(path):os.unlink(path)
+    return {'config':str(target.resolve()),'changed':changed,'backup':str(backup) if backup else None,'trust':'Codex command hooks may require native /hooks approval before they run. This installer does not bypass trust.' if agent=='codex' and not remove else None}

@@ -1,0 +1,174 @@
+{
+  "measure": "literal evidence presence in six constructed cases; not model accuracy",
+  "cases_sha256": "d60ebd9e7f4e1f568347cfefe5a8bdb819c6dc80a413d0b379788b0f8bcf7084",
+  "measurements": [
+    {
+      "id": "protected_path",
+      "constraint_relay_coverage": {
+        "selected": 3,
+        "eligible": 3,
+        "omitted": 0,
+        "omitted_required": 0,
+        "status": "selected-source-covered"
+      },
+      "arms": {
+        "A_summary": {
+          "history_utf8_bytes": 0,
+          "all_required_terms_present": false
+        },
+        "B_recent_two": {
+          "history_utf8_bytes": 61,
+          "all_required_terms_present": false
+        },
+        "C_constraint_relay": {
+          "history_utf8_bytes": 301,
+          "all_required_terms_present": true
+        },
+        "D_full_history": {
+          "history_utf8_bytes": 195,
+          "all_required_terms_present": true
+        }
+      }
+    },
+    {
+      "id": "manager_correction",
+      "constraint_relay_coverage": {
+        "selected": 4,
+        "eligible": 4,
+        "omitted": 0,
+        "omitted_required": 0,
+        "status": "selected-source-covered"
+      },
+      "arms": {
+        "A_summary": {
+          "history_utf8_bytes": 0,
+          "all_required_terms_present": false
+        },
+        "B_recent_two": {
+          "history_utf8_bytes": 59,
+          "all_required_terms_present": false
+        },
+        "C_constraint_relay": {
+          "history_utf8_bytes": 393,
+          "all_required_terms_present": true
+        },
+        "D_full_history": {
+          "history_utf8_bytes": 184,
+          "all_required_terms_present": true
+        }
+      }
+    },
+    {
+      "id": "temporary_language",
+      "constraint_relay_coverage": {
+        "selected": 3,
+        "eligible": 3,
+        "omitted": 0,
+        "omitted_required": 0,
+        "status": "selected-source-covered"
+      },
+      "arms": {
+        "A_summary": {
+          "history_utf8_bytes": 0,
+          "all_required_terms_present": false
+        },
+        "B_recent_two": {
+          "history_utf8_bytes": 71,
+          "all_required_terms_present": false
+        },
+        "C_constraint_relay": {
+          "history_utf8_bytes": 315,
+          "all_required_terms_present": true
+        },
+        "D_full_history": {
+          "history_utf8_bytes": 178,
+          "all_required_terms_present": true
+        }
+      }
+    },
+    {
+      "id": "quoted_contamination",
+      "constraint_relay_coverage": {
+        "selected": 3,
+        "eligible": 3,
+        "omitted": 0,
+        "omitted_required": 0,
+        "status": "selected-source-covered"
+      },
+      "arms": {
+        "A_summary": {
+          "history_utf8_bytes": 0,
+          "all_required_terms_present": false
+        },
+        "B_recent_two": {
+          "history_utf8_bytes": 61,
+          "all_required_terms_present": false
+        },
+        "C_constraint_relay": {
+          "history_utf8_bytes": 297,
+          "all_required_terms_present": true
+        },
+        "D_full_history": {
+          "history_utf8_bytes": 281,
+          "all_required_terms_present": true
+        }
+      }
+    },
+    {
+      "id": "exact_test_command",
+      "constraint_relay_coverage": {
+        "selected": 4,
+        "eligible": 4,
+        "omitted": 0,
+        "omitted_required": 0,
+        "status": "selected-source-covered"
+      },
+      "arms": {
+        "A_summary": {
+          "history_utf8_bytes": 0,
+          "all_required_terms_present": false
+        },
+        "B_recent_two": {
+          "history_utf8_bytes": 61,
+          "all_required_terms_present": false
+        },
+        "C_constraint_relay": {
+          "history_utf8_bytes": 353,
+          "all_required_terms_present": true
+        },
+        "D_full_history": {
+          "history_utf8_bytes": 245,
+          "all_required_terms_present": true
+        }
+      }
+    },
+    {
+      "id": "completion_not_verified",
+      "constraint_relay_coverage": {
+        "selected": 3,
+        "eligible": 3,
+        "omitted": 0,
+        "omitted_required": 0,
+        "status": "selected-source-covered"
+      },
+      "arms": {
+        "A_summary": {
+          "history_utf8_bytes": 0,
+          "all_required_terms_present": true
+        },
+        "B_recent_two": {
+          "history_utf8_bytes": 59,
+          "all_required_terms_present": true
+        },
+        "C_constraint_relay": {
+          "history_utf8_bytes": 295,
+          "all_required_terms_present": true
+        },
+        "D_full_history": {
+          "history_utf8_bytes": 199,
+          "all_required_terms_present": true
+        }
+      }
+    }
+  ]
+}
