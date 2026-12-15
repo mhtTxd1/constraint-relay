@@ -94,12 +94,12 @@ def clauses(text):
     prose_state={}
     for line in text.splitlines(keepends=True):
         stripped=line.lstrip()
-        marker=re.match(r'(\x60{3,}|~{3,})',stripped)
+        marker=re.match(r' {0,3}(\x60{3,}|~{3,})',line)
         if marker:
             token=marker.group(1)[0]
             if fence is None:
-                fence=token;fence_start=offset+len(line);keep_fence=bool(COMMAND_CUE.search(previous)) and not NEGATIVE.search(previous) and not untrusted
-            elif fence==token:
+                fence=(token,len(marker.group(1)));fence_start=offset+len(line);keep_fence=bool(COMMAND_CUE.search(previous)) and not NEGATIVE.search(previous) and not untrusted
+            elif fence[0]==token and len(marker.group(1))>=fence[1] and not line[marker.end():].strip():
                 if keep_fence and fence_start<offset:
                     raw=text[fence_start:offset]
                     left=len(raw)-len(raw.lstrip('\r\n'));right=len(raw.rstrip('\r\n'))
@@ -181,7 +181,7 @@ class Ledger:
                 raise ValueError('ledger uses a newer extractor version')
             if version is None or version['value']<EXTRACTOR_VERSION:
                 self.db.execute('DELETE FROM snippets')
-                for source in self.db.execute('SELECT id,body FROM sources ORDER BY id').fetchall():
+                for source in self.db.execute('SELECT id,body FROM sources ORDER BY id'):
                     self.db.executemany('INSERT INTO snippets(source_id,start,stop,body,kind,slot,value,turn_only) VALUES(?,?,?,?,?,?,?,?)',
                         [(source['id'],a,b,body,kind,slot,value,int(ephemeral))
                          for a,b,body,kind,slot,value,ephemeral in clauses(source['body'])])

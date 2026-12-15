@@ -1,0 +1,446 @@
+{
+  "schema": 1,
+  "baseline_commit": "dec501ed0479755825c0a86c346f78a19081434c",
+  "baseline_source_sha256": {
+    "engine.py": "4c8b9879ce1202f814fe372222e21553f6590df8a030673a37b7536329c7a7e9",
+    "assignments.py": "4ed9247bbd76265b23aef004938c1aa66f5e89e5c6121f24eeb91ca687c67aa4"
+  },
+  "fixture_canonical_sha256": "75d2e5f49703feb56e6692d9e7b8fef7ba686de7f87f978b9a53069ba858579b",
+  "fixture_cases": 48,
+  "source_boundary_false_assignments": {
+    "before": 18,
+    "candidate": 0
+  },
+  "fence_matrix": {
+    "before": {
+      "cases": 2520,
+      "false_positive": 940,
+      "false_negative": 0
+    },
+    "candidate": {
+      "cases": 2520,
+      "false_positive": 0,
+      "false_negative": 0
+    }
+  },
+  "counterexamples": [
+    {
+      "arm": "before",
+      "opening": 3,
+      "closing": 3,
+      "same_character": true,
+      "prefix": "",
+      "suffix": "text",
+      "expected_typed": false,
+      "actual_typed": true
+    },
+    {
+      "arm": "before",
+      "opening": 3,
+      "closing": 3,
+      "same_character": true,
+      "prefix": " ",
+      "suffix": "text",
+      "expected_typed": false,
+      "actual_typed": true
+    },
+    {
+      "arm": "before",
+      "opening": 3,
+      "closing": 3,
+      "same_character": true,
+      "prefix": "  ",
+      "suffix": "text",
+      "expected_typed": false,
+      "actual_typed": true
+    },
+    {
+      "arm": "before",
+      "opening": 3,
+      "closing": 3,
+      "same_character": true,
+      "prefix": "   ",
+      "suffix": "text",
+      "expected_typed": false,
+      "actual_typed": true
+    },
+    {
+      "arm": "before",
+      "opening": 3,
+      "closing": 3,
+      "same_character": true,
+      "prefix": "    ",
+      "suffix": "",
+      "expected_typed": false,
+      "actual_typed": true
+    },
+    {
+      "arm": "before",
+      "opening": 3,
+      "closing": 3,
+      "same_character": true,
+      "prefix": "    ",
+      "suffix": "text",
+      "expected_typed": false,
+      "actual_typed": true
+    },
+    {
+      "arm": "before",
+      "opening": 3,
+      "closing": 3,
+      "same_character": true,
+      "prefix": "    ",
+      "suffix": "  ",
+      "expected_typed": false,
+      "actual_typed": true
+    },
+    {
+      "arm": "before",
+      "opening": 3,
+      "closing": 3,
+      "same_character": true,
+      "prefix": "\t",
+      "suffix": "",
+      "expected_typed": false,
+      "actual_typed": true
+    }
+  ],
+  "details": [
+    {
+      "id": "plain_fence_0",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "plain_fence_1",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "plain_fence_2",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "plain_fence_3",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "plain_fence_4",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "plain_fence_5",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "long_fence_short_inner_0",
+      "before": [
+        {
+          "slot": "package_manager",
+          "value": "npm"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "id": "long_fence_short_inner_1",
+      "before": [
+        {
+          "slot": "package_manager",
+          "value": "pnpm"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "id": "long_fence_short_inner_2",
+      "before": [
+        {
+          "slot": "package_manager",
+          "value": "yarn"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "id": "long_fence_short_inner_3",
+      "before": [
+        {
+          "slot": "package_manager",
+          "value": "bun"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "id": "long_fence_short_inner_4",
+      "before": [
+        {
+          "slot": "response_language",
+          "value": "Chinese"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "id": "long_fence_short_inner_5",
+      "before": [
+        {
+          "slot": "response_language",
+          "value": "English"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "id": "long_tilde_short_inner_0",
+      "before": [
+        {
+          "slot": "package_manager",
+          "value": "npm"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "id": "long_tilde_short_inner_1",
+      "before": [
+        {
+          "slot": "package_manager",
+          "value": "pnpm"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "id": "long_tilde_short_inner_2",
+      "before": [
+        {
+          "slot": "package_manager",
+          "value": "yarn"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "id": "long_tilde_short_inner_3",
+      "before": [
+        {
+          "slot": "package_manager",
+          "value": "bun"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "id": "long_tilde_short_inner_4",
+      "before": [
+        {
+          "slot": "response_language",
+          "value": "Chinese"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "id": "long_tilde_short_inner_5",
+      "before": [
+        {
+          "slot": "response_language",
+          "value": "English"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "id": "language_marker_not_closer_0",
+      "before": [
+        {
+          "slot": "package_manager",
+          "value": "npm"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "id": "language_marker_not_closer_1",
+      "before": [
+        {
+          "slot": "package_manager",
+          "value": "pnpm"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "id": "language_marker_not_closer_2",
+      "before": [
+        {
+          "slot": "package_manager",
+          "value": "yarn"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "id": "language_marker_not_closer_3",
+      "before": [
+        {
+          "slot": "package_manager",
+          "value": "bun"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "id": "language_marker_not_closer_4",
+      "before": [
+        {
+          "slot": "response_language",
+          "value": "Chinese"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "id": "language_marker_not_closer_5",
+      "before": [
+        {
+          "slot": "response_language",
+          "value": "English"
+        }
+      ],
+      "candidate": []
+    },
+    {
+      "id": "multiline_quote_0",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "multiline_quote_1",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "multiline_quote_2",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "multiline_quote_3",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "multiline_quote_4",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "multiline_quote_5",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "block_quote_0",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "block_quote_1",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "block_quote_2",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "block_quote_3",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "block_quote_4",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "block_quote_5",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "inline_quotation_0",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "inline_quotation_1",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "inline_quotation_2",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "inline_quotation_3",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "inline_quotation_4",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "inline_quotation_5",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "longer_closer_0",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "longer_closer_1",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "longer_closer_2",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "longer_closer_3",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "longer_closer_4",
+      "before": [],
+      "candidate": []
+    },
+    {
+      "id": "longer_closer_5",
+      "before": [],
+      "candidate": []
+    }
+  ],
+  "provider_calls": 0,
+  "limitations": [
+    "author-written metamorphic source-boundary challenges; no model outcomes or independent holdout",
+    "Fence geometry is an authored lexical property, not natural-language authority inference.",
+    "This is not full CommonMark conformance, action accuracy, model compliance or product advantage."
+  ]
+}

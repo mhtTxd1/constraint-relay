@@ -95,6 +95,7 @@ def main() -> None:
         "fixture_sha256": fixture_hash,
         "baseline_commit": BASE_COMMIT,
         "candidate": "working tree",
+        "candidate_source_sha256": {name: hashlib.sha256((ROOT / "constraint_relay" / name).read_bytes()).hexdigest() for name in ("engine.py", "assignments.py")},
         "cases": len(cases),
         "provider_calls": 0,
         "limitations": [

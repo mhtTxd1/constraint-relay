@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from constraint_relay.engine import Ledger, clauses
+from constraint_relay.assignments import VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
 PRE_CHANGE = '4c5298209c17b45abe38dbdf66cfed9e70f3743e'
@@ -30,6 +31,14 @@ class AssignmentMigrationTests(unittest.TestCase):
         rows = clauses('For this reply only, use pnpm and reply in English.')
         self.assertTrue(rows)
         self.assertTrue(all(not row[4] and row[6] for row in rows))
+
+    def test_shorter_nested_fence_does_not_promote_code_to_a_user_rule(self):
+        for marker in (chr(96), '~'):
+            text = 'Example:\n'+marker*4+'text\n'+marker*3+'\nUse yarn.\n'+marker*3+'\n'+marker*4+'\nUse pnpm.'
+            rows = clauses(text)
+            self.assertEqual([(r[4],r[5]) for r in rows if r[4]], [('package_manager','pnpm')])
+            for a,b,body,*_ in rows:
+                self.assertEqual(text[a:b],body)
 
     def test_migration_rebuilds_hints_without_changing_sources_and_rolls_back_on_error(self):
         source = subprocess.run(['git','show',PRE_CHANGE+':constraint_relay/engine.py'],cwd=ROOT,check=True,capture_output=True).stdout
@@ -60,7 +69,7 @@ class AssignmentMigrationTests(unittest.TestCase):
                 rows = [json.loads(line) for line in new.pack(project,'codex','s1').text.splitlines() if line.startswith('{')]
                 self.assertEqual([r['assignment'] for r in rows if 'assignment' in r], [{'package_manager':'pnpm'},{'response_language':'Chinese'}])
                 self.assertIn('Translate "Always reply in English" into Chinese.',[r['quote'] for r in rows])
-                self.assertEqual(new.db.execute("SELECT value FROM extractor_meta WHERE key='version'").fetchone()[0],2)
+                self.assertEqual(new.db.execute("SELECT value FROM extractor_meta WHERE key='version'").fetchone()[0],VERSION)
             finally:
                 new.close()
 

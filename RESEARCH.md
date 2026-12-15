@@ -24,7 +24,7 @@ The root problem has at least two separate failure points: a compactor can omit 
 
 Our isolated Codex 0.177.4 probes observed manual and automatic compaction hooks. In a short scripted automatic-compaction fixture, the new expiry handling differs from the old baseline in the intended direction, but costs 332 additional UTF-8 bytes at the measured next-turn checkpoints. Native Codex still had the original prompts in that fixture. There is no real-model compliance or task-success evidence, so no user benefit over native behavior is established.
 
-The scoped package-manager change improves three of four hand-written development cases over the prior revision; the fourth is a control where both succeed. The dependency guard repairs a narrow explicit dependency invariant against one pinned upstream selector. Neither result is a breakthrough: the cases are small, and the underlying concepts overlap existing systems. The native Goals probe did not observe a compact lifecycle and is inconclusive.
+The scoped package-manager change improves three of four hand-written development cases over the prior revision; one is a control where both succeed. The dependency guard repairs a narrow explicit dependency invariant against one pinned upstream selector. Neither result is a breakthrough: the cases are small, and the underlying concepts overlap existing systems. The native Goals probe did not observe a compact lifecycle and is inconclusive.
 
 ## Remaining product hypothesis
 
@@ -37,3 +37,9 @@ This hypothesis is not unique or validated. Memory projects cover capture and re
 Do not call this repo a solution or claim a gap based on hook delivery, keyword matches, or generated fixtures. The next candidate must compare: (1) native host behavior, (2) direct replay of the active user rule, and (3) scoped/versioned capture plus an action-time check. Freeze cases before implementation; include user corrections, exceptions, revocation, ambiguous scope, quoted hostile text, false blocks, false passes, and safe actions. Score actual downstream edits/tool calls, context cost, latency, and user interruptions. Any model calls must be explicitly authorized and must not repeat automatically.
 
 If automatic rule extraction cannot beat direct replay without costly false blocks or added interaction, stop treating it as a standalone memory product and publish the negative result. No breakthrough has been found.
+
+## Source and action-boundary follow-up
+
+Conservative typed attribution improves the 36 frozen author-written cases from 19 to 36 exact matches. A later 48-case review still found 18 source-boundary errors, which were then fixed and reproduced against a pinned pre-fix commit. A 2,520-case fence matrix checks both false attribution and missed direct prose. These are development invariants and do not establish user benefit or novelty. Actual Codex writes can be blocked before and after manual compaction in a constant-deny fixture; selective rule accuracy remains untested. See evaluation/RESULTS.md.
+
+AdaGuard is further prior art for user-defined policy checking. Its inference code was inspected, but the local runtime setup did not complete, so no model accuracy or latency comparison is available. The next candidate still needs comparison with actual existing implementations and direct active-rule replay plus preflight.

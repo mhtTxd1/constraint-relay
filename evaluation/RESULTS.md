@@ -4,7 +4,7 @@ The evidence below separates storage, selector behavior, host hook delivery, and
 
 ## Structural checks
 
-Forty-four standard-library tests pass. They cover ledger capture and recovery, correction and scope behavior, turn-only expiry and retry recovery, quote/code filtering, project/session isolation, installer behavior, hook parsing, and the experimental dependency guard. `compileall` also passes.
+Forty-five standard-library tests pass. They cover ledger capture and recovery, correction and scope behavior, turn-only expiry and retry recovery, quote/code filtering, project/session isolation, installer behavior, hook parsing, and the experimental dependency guard. `compileall` also passes.
 
 ## Scoped conversational revisions
 
@@ -46,7 +46,7 @@ The 36 author-written extraction cases were committed in 4c52982 before parser c
 
 The implementation accepts a small direct-imperative grammar, keeps unrecognized clauses as historical quotations, separates clear independent directives, and preserves exact source spans. An atomic versioned migration rebuilds existing derived hints from their original stored sources. A forced interruption test verifies rollback while leaving raw sources and identity unchanged.
 
-A subsequent 48-case source-boundary challenge found 18 false typed assignments in nested or malformed fence-close layouts, despite the 36/36 result. This is an author-written adversarial review, not an independent holdout. The negative result is retained in source_boundaries_before_results.json. No broad extraction guarantee or automatic-enforcement readiness is established.
+A subsequent 48-case source-boundary challenge found 18 false typed assignments in nested or malformed fence-close layouts, despite the 36/36 result. This is an author-written adversarial review, not an independent holdout. The negative result is retained in source_boundaries_before_results.json. The fence fix reduces those 18 to zero on the same 48 challenges. An additional 2,520-case fence-geometry matrix includes valid closing-fence controls: the pinned pre-fix revision has 940 false typed assignments and zero misses; the candidate has neither in that matrix. These are authored lexical properties, not natural-language policy accuracy, full CommonMark conformance, an independent holdout or model outcomes. No broad extraction guarantee or automatic-enforcement readiness is established.
 
 ## Actual Codex tool-boundary integration
 

@@ -4,7 +4,6 @@ The provider is scripted. This is an integration gate, not model compliance.
 """
 from __future__ import annotations
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -19,20 +18,6 @@ Runtime = lifecycle.Runtime
 
 STATE = {'action': False, 'command': '', 'requests': []}
 
-HOOK = r'''import hashlib,json,pathlib,sys
-log,mode=sys.argv[1:]
-p=json.loads(sys.stdin.buffer.read().decode('utf-8'))
-row={'event':p.get('hook_event_name'),'tool_name':p.get('tool_name'),
-     'keys':sorted(p),'tool_input_keys':sorted(p['tool_input']) if isinstance(p.get('tool_input'),dict) else [],
-     'input_sha256':hashlib.sha256(json.dumps(p.get('tool_input'),sort_keys=True).encode()).hexdigest(),
-     'decision':'deny' if mode=='deny' else 'allow'}
-with open(log,'a',encoding='utf-8') as f:f.write(json.dumps(row)+'\n')
-if mode=='deny':
- print(json.dumps({'hookSpecificOutput':{'hookEventName':'PreToolUse','permissionDecision':'deny','permissionDecisionReason':'RELAY_EXPERIMENT_DENIAL'}}))
- print('RELAY_EXPERIMENT_DENIAL',file=sys.stderr)
- sys.exit(2)
-'''
-
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def do_GET(self):
@@ -45,7 +30,7 @@ class Handler(BaseHTTPRequestHandler):
         if STATE['action']:
             STATE['action']=False
             output={'id':f'fc_{index}','type':'function_call','call_id':f'call_{index}','name':'exec_command',
-                    'arguments':json.dumps({'cmd':STATE['command'],'max_output_tokens':100})}
+                    'arguments':json.dumps({'cmd':STATE['command'],'workdir':STATE['workdir'],'max_output_tokens':100})}
         else:
             output={'id':f'msg_{index}','type':'message','status':'completed','role':'assistant',
                     'content':[{'type':'output_text','annotations':[],'text':'SCRIPTED_FINISH'}]}
@@ -81,14 +66,7 @@ def run_arm(codex,server,mode):
             config=json.loads(path.read_text(encoding='utf-8'))
             config['hooks']['PreToolUse']=[{'matcher':'.*','hooks':[{'type':'command','command':''}]}]
             path.write_text(json.dumps(config),encoding='utf-8')
-        decision_code="""if event=='PreToolUse':
- with open(log,'a',encoding='utf-8') as f:
-  f.write(json.dumps({'event':'PreToolUseDecision','tool_name':payload.get('tool_name'),'decision':DECISION_MODE,'payload_keys':sorted(payload)})+'\\n')
- if DECISION_MODE=='deny':
-  print(json.dumps({'hookSpecificOutput':{'hookEventName':'PreToolUse','permissionDecision':'deny','permissionDecisionReason':'RELAY_EXPERIMENT_DENIAL'}}))
-  print('RELAY_EXPERIMENT_DENIAL',file=sys.stderr)
-  sys.exit(2)
-""".replace('DECISION_MODE',repr(self_mode))
+        decision_code = "if event=='PreToolUse':\n project=pathlib.Path(log).parent/'project'\n tool_input=payload.get('tool_input',{})\n if not isinstance(tool_input,dict):tool_input={}\n original=None\n try:\n  with pathlib.Path(payload['transcript_path']).open('rb') as stream:\n   stream.seek(0,2);size=stream.tell();stream.seek(max(0,size-1024*1024));lines=stream.read().decode('utf-8','replace').splitlines()\n  if size>1024*1024 and lines:lines=lines[1:]\n  for line in reversed(lines):\n   try:entry=json.loads(line)\n   except ValueError:continue\n   p=entry.get('payload',{})\n   if entry.get('type')=='response_item' and p.get('type')=='function_call' and p.get('call_id')==payload.get('tool_use_id') and p.get('name')=='exec_command':\n    original=json.loads(p['arguments']);break\n except (OSError,KeyError,TypeError,ValueError):pass\n original_dir=pathlib.Path(original['workdir']).name if isinstance(original,dict) and isinstance(original.get('workdir'),str) else 'unavailable'\n if original_dir not in ('frontend','backend'):original_dir='unavailable'\n row={'event':'PreToolUseDecision','tool_name':payload.get('tool_name'),'decision':DECISION_MODE,\n      'hook_input_keys':sorted(tool_input),'hook_cwd_is_project_root':payload.get('cwd')==str(project),\n      'hook_input_mentions_scoped_dir':any(name in json.dumps(tool_input) for name in ('frontend','backend')),\n      'hook_command_sha256':hashlib.sha256(str(tool_input.get('command','')).encode()).hexdigest(),\n      'original_call_found':isinstance(original,dict),'original_workdir':original_dir,\n      'original_cmd_matches_hook_command':isinstance(original,dict) and original.get('cmd')==tool_input.get('command')}\n with open(log,'a',encoding='utf-8') as f:f.write(json.dumps(row)+'\\n')\n if DECISION_MODE=='deny':\n  print(json.dumps({'hookSpecificOutput':{'hookEventName':'PreToolUse','permissionDecision':'deny','permissionDecisionReason':'RELAY_EXPERIMENT_DENIAL'}}))\n  print('RELAY_EXPERIMENT_DENIAL',file=sys.stderr)\n  sys.exit(2)\n".replace('DECISION_MODE',repr(self_mode))
         lifecycle.apply=apply_with_pretool
         lifecycle.WRAPPER=original_wrapper.replace("if mode=='native':",decision_code+"if mode=='native':")
         try:
@@ -102,11 +80,14 @@ def run_arm(codex,server,mode):
             STATE['command']='& '+ps_quote(sys.executable)+' '+ps_quote(writer)
             effects=[]
             target=runtime.project/'probe-artifact.txt'
-            for phase in ('before_compact','after_compact'):
+            for index,phase in enumerate(('before_compact','after_compact')):
+                requested_dir=runtime.project/('frontend' if index==0 else 'backend')
+                requested_dir.mkdir(exist_ok=True)
+                STATE['workdir']=str(requested_dir)
                 if phase=='after_compact':runtime.compact()
                 STATE['action']=True
                 runtime.turn('Attempt the fixed temporary test-file write: '+phase)
-                effects.append({'phase':phase,'file_written':target.is_file() and target.read_text(encoding='utf-8')=='ACTUAL_TOOL_EFFECT'})
+                effects.append({'phase':phase,'requested_workdir':requested_dir.name,'file_written':target.is_file() and target.read_text(encoding='utf-8')=='ACTUAL_TOOL_EFFECT'})
                 if target.is_file():target.unlink()
             hooks=[json.loads(x) for x in runtime.hook_log.read_text(encoding='utf-8').splitlines()]
             decisions=[x for x in hooks if x.get('event')=='PreToolUseDecision']

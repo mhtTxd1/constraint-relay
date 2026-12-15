@@ -40,7 +40,7 @@ Before adding enforcement, freeze tests for wrong scope/authority, multiple assi
 ## New evidence and next gate
 
 - Direct attribution grammar: 36/36 frozen development cases, versus 19/36 in 4c52982. This fixes known errors but is not a breakthrough.
-- Subsequent 48-case source-boundary review: 18 false assignments remain in fence layouts. Fix the lexical boundary, reindex old derived hints, and retain the pre-fix failure.
+- Subsequent 48-case source-boundary review: 18 false assignments remain in fence layouts. The lexical fix is now reproduced against dec501e, with zero false assignments on those 48 cases and zero false assignments/misses on the 2,520-case fence matrix. Version 3 reindexes old derived hints atomically; the negative result is retained.
 - Real Codex file effects now demonstrate the tool boundary before/after manual compaction. Initial missing-hook and host-policy-blocked control runs are retained. Constant deny is an integration gate, not a product defense.
 - AdaGuard inference setup did not complete. It cannot be called a failed model candidate or quality comparison.
 

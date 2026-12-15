@@ -77,3 +77,8 @@ recall、status、pack 和 forget 都要求指定项目、智能体和会话。�
 结果见 evaluation/RESULTS.md，评测方案见 PROTOCOL.md，相关项目见 RESEARCH.md。
 
 宿主文档：[Codex hooks](https://developers.openai.com/codex/hooks) 与 [Claude Code hooks](https://code.claude.com/docs/en/hooks)。
+# 最新验证边界
+
+结构化提示只识别少量明确的直接指令，未识别文本仍以历史引文保留。翻译、局部语言要求、多指令和嵌套代码围栏的已知误提取已修正；旧账本会从原始来源事务性重建派生提示。相关固定样例、反例和复现方法见 evaluation/RESULTS.md 与 evaluation/README.md。
+
+隔离 Codex 实验也观察到压缩前后真实文件写入与拒绝效果，但使用的是固定拒绝策略，只验证工具入口有效。当前没有相对现有工具的真实任务优势证据，不能称为突破，也尚未实现可直接启用的自动规则拦截产品。

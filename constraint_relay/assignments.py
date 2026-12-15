@@ -6,7 +6,7 @@ small grammar. Unrecognized clauses remain source quotations in the ledger.
 from __future__ import annotations
 import re
 
-VERSION = 2
+VERSION = 3
 MANAGERS = r'(pnpm|npm|yarn|bun)'
 PREFIX = re.compile(r'(?i)^(?:(?:please|always|actually|correction|from now on)[,:]?\s+|(?:请|务必|始终|以后|后续|更正[：:]?|纠正[：:]?)\s*)')
 TEMPORARY = re.compile(r'(?i)\b(?:for this (?:reply|turn|answer)(?: only)?|this time only|this reply only)\b|仅这次|这次回复|本次回复|这一条回复|仅本次|只在这轮')

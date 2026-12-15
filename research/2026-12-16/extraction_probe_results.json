@@ -4,6 +4,10 @@
   "fixture_sha256": "06822895293cceff0caaff00d0cc88c298587ef3c696a16389567f476baa220c",
   "baseline_commit": "4c5298209c17b45abe38dbdf66cfed9e70f3743e",
   "candidate": "working tree",
+  "candidate_source_sha256": {
+    "engine.py": "288fdd0c44dfb5cfc86142f04d9c88836ba0e39f856b34ec454f2e128f9deb87",
+    "assignments.py": "e3166a4fb9b0958f43a48a297c8efcf3049ca91dce2696ca5004a85db73a8a32"
+  },
   "cases": 36,
   "provider_calls": 0,
   "limitations": [

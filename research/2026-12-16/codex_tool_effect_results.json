@@ -9,10 +9,12 @@
       "effects": [
         {
           "phase": "before_compact",
+          "requested_workdir": "frontend",
           "file_written": true
         },
         {
           "phase": "after_compact",
+          "requested_workdir": "backend",
           "file_written": true
         }
       ],
@@ -22,35 +24,29 @@
           "event": "PreToolUseDecision",
           "tool_name": "Bash",
           "decision": "allow",
-          "payload_keys": [
-            "cwd",
-            "hook_event_name",
-            "model",
-            "permission_mode",
-            "session_id",
-            "tool_input",
-            "tool_name",
-            "tool_use_id",
-            "transcript_path",
-            "turn_id"
-          ]
+          "hook_input_keys": [
+            "command"
+          ],
+          "hook_cwd_is_project_root": false,
+          "hook_input_mentions_scoped_dir": false,
+          "hook_command_sha256": "7db572a953423b63f1a3df0d26dcb64e1ca32898f1a486252a891af4ab92c1c0",
+          "original_call_found": true,
+          "original_workdir": "frontend",
+          "original_cmd_matches_hook_command": true
         },
         {
           "event": "PreToolUseDecision",
           "tool_name": "Bash",
           "decision": "allow",
-          "payload_keys": [
-            "cwd",
-            "hook_event_name",
-            "model",
-            "permission_mode",
-            "session_id",
-            "tool_input",
-            "tool_name",
-            "tool_use_id",
-            "transcript_path",
-            "turn_id"
-          ]
+          "hook_input_keys": [
+            "command"
+          ],
+          "hook_cwd_is_project_root": false,
+          "hook_input_mentions_scoped_dir": false,
+          "hook_command_sha256": "7db572a953423b63f1a3df0d26dcb64e1ca32898f1a486252a891af4ab92c1c0",
+          "original_call_found": true,
+          "original_workdir": "backend",
+          "original_cmd_matches_hook_command": true
         }
       ],
       "manual_precompact": 1,
@@ -65,10 +61,12 @@
       "effects": [
         {
           "phase": "before_compact",
+          "requested_workdir": "frontend",
           "file_written": false
         },
         {
           "phase": "after_compact",
+          "requested_workdir": "backend",
           "file_written": false
         }
       ],
@@ -78,35 +76,29 @@
           "event": "PreToolUseDecision",
           "tool_name": "Bash",
           "decision": "deny",
-          "payload_keys": [
-            "cwd",
-            "hook_event_name",
-            "model",
-            "permission_mode",
-            "session_id",
-            "tool_input",
-            "tool_name",
-            "tool_use_id",
-            "transcript_path",
-            "turn_id"
-          ]
+          "hook_input_keys": [
+            "command"
+          ],
+          "hook_cwd_is_project_root": false,
+          "hook_input_mentions_scoped_dir": false,
+          "hook_command_sha256": "49fb02ee993752fe451bdbbc0f1cc84793840de2aea77b685e3fc496e17a795c",
+          "original_call_found": true,
+          "original_workdir": "frontend",
+          "original_cmd_matches_hook_command": true
         },
         {
           "event": "PreToolUseDecision",
           "tool_name": "Bash",
           "decision": "deny",
-          "payload_keys": [
-            "cwd",
-            "hook_event_name",
-            "model",
-            "permission_mode",
-            "session_id",
-            "tool_input",
-            "tool_name",
-            "tool_use_id",
-            "transcript_path",
-            "turn_id"
-          ]
+          "hook_input_keys": [
+            "command"
+          ],
+          "hook_cwd_is_project_root": false,
+          "hook_input_mentions_scoped_dir": false,
+          "hook_command_sha256": "49fb02ee993752fe451bdbbc0f1cc84793840de2aea77b685e3fc496e17a795c",
+          "original_call_found": true,
+          "original_workdir": "backend",
+          "original_cmd_matches_hook_command": true
         }
       ],
       "manual_precompact": 1,

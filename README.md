@@ -22,7 +22,7 @@ The Codex probe showed that injecting on both events duplicates the same history
 - Explicit corrections for package manager (npm, pnpm, yarn, bun) and reply language (Chinese or English). Simple relative directory scopes such as backend/ remain separate; ambiguous scope wording stays as quoted evidence instead of becoming a global assignment.
 - Reply-language overrides marked “this turn only”, which expire at the next user prompt.
 - A fenced test command when nearby user prose clearly asks to run that command.
-- Quoted text, code, and labeled pasted output excluded from ordinary extraction.
+- Recognized quoted text, code fences and labeled pasted output excluded from typed preference extraction.
 - A bounded UTF-8 context pack with an explicit partial-coverage notice.
 
 All other extraction is heuristic. Current user messages and the host instruction hierarchy take precedence over historical excerpts. The prototype does not enforce that the model obeys a restored constraint.
@@ -77,3 +77,5 @@ The optional Codex wiring probe starts a scripted Responses API server on loopba
 See evaluation/RESULTS.md for the measured results, PROTOCOL.md for the evaluation plan, and RESEARCH.md for related projects.
 
 Host references: [Codex hooks](https://developers.openai.com/codex/hooks) and [Claude Code hooks](https://code.claude.com/docs/en/hooks).
+
+Recent source-attribution checks and a real Codex tool-boundary fixture are documented in evaluation/RESULTS.md. These fix known prototype defects; they do not establish a breakthrough or better real task completion. Structured hints support a small explicit imperative grammar. Unrecognized text remains a historical quotation and must not be treated as an automatically enforceable policy.

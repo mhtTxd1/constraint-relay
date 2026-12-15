@@ -22,3 +22,13 @@ python evaluation/codex_native_goal_probe.py --codex-bin $env:CODEX_BIN
 ```
 
 The Goals probe is inconclusive unless paired compact hooks and a following model request are observed. The scripted provider does not measure model compliance. Read RESULTS.md and each result file's limitations before interpreting numbers. The hand-written scope cases and dependency fixtures are development cases, not independent holdouts. Results may be rewritten by a run; review the diff before publishing.
+
+Additional source-attribution and actual-tool probes:
+
+```powershell
+python evaluation/extraction_probe.py
+python evaluation/source_boundary_probe.py
+python evaluation/codex_tool_effect_probe.py --codex-bin $env:CODEX_BIN
+```
+
+The attribution probes use pinned revisions 4c52982 and dec501e; shallow clones must fetch those ancestors. The tool-effect probe uses an isolated danger-full-access thread solely for a fixed temporary-file writer. It requires both an actual successful allow control and a denied write, paired compact hooks, and denial delivery before reporting success. Its deny policy is constant: this is an integration test, not a product defense or a model-compliance result.
