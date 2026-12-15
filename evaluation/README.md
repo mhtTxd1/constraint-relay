@@ -49,3 +49,14 @@ Both source replay and stored state share a parser/checker to avoid weakening th
     python evaluation/codex_skill_freshness_probe.py --codex-bin C:/path/to/codex.exe
 
 This uses the same isolated Codex profile, temporary Git project and loopback provider as the lifecycle probe. It creates one fixture skill before host startup, invokes it, optionally changes its file, manually compacts, continues normally, and explicitly reinvokes it. Three controls include forced registry reload. It reports hashes and marker presence without publishing local paths or full model requests. The recorded Codex run did not reproduce stale replay: explicit reinvocation already read the current source. This is host behavior on a scripted summary, not model compliance or a Claude test.
+
+## Execution-evidence freshness probe
+
+```powershell
+python evaluation/codex_execution_evidence_probe.py --codex-bin C:/path/to/codex.exe
+git clone https://github.com/Team-Volt/codex-lcm.git .cache/codex-lcm-source
+git -C .cache/codex-lcm-source checkout f0a3a92c4f11ae63b51989856472f24d0206321a
+python evaluation/codex_execution_evidence_lcm_compare.py --codex-bin C:/path/to/codex.exe --node-bin C:/path/to/node.exe --lcm-root .cache/codex-lcm-source --case manual_omitted_unchanged --case manual_faithful_unchanged --case manual_faithful_relevant_change --case manual_faithful_unrelated_change --case manual_faithful_removed_input
+```
+
+The probes use temporary Codex profiles/projects, a loopback scripted provider, and a harmless offline checker; they make no paid or external model calls. Automatic compaction uses synthetic token usage. The LCM comparator verifies the checkout commit, replays captured hook payloads outside the Codex request, calls the documented `lcm_pack_context` path, then performs an extra raw-session lookup for diagnosis. It does not install LCM in an everyday profile or measure model selection/compliance. Read `research/2026-12-16/EXECUTION_EVIDENCE_PROTOCOL.md` and the case JSON before interpreting results.

@@ -150,6 +150,27 @@
     ],
     "papers": [
       {
+        "id": "arXiv:2610.31778",
+        "title": "Benchmarks Are Surprisingly Compaction-Friendly",
+        "url": "https://arxiv.org/abs/2610.31778",
+        "basis": "four frontier models, one OpenCode scaffold, three long-horizon benchmarks, plus a SWE-chat user-session retention analysis; no independent replication",
+        "reported_observation": "work-process and forbidden-action instructions were dropped around six times more often than build specifications; this measures retention, not subsequent rule compliance or user benefit"
+      },
+      {
+        "id": "arXiv:2610.31710",
+        "title": "Compact-Bench: Measuring What Context Compaction Costs Long-Horizon Coding Agents",
+        "url": "https://arxiv.org/abs/2610.31710",
+        "basis": "benchmark paper and public repository description inspected; reported results are not independently reproduced",
+        "reported_scope": "repeated compaction, instruction revisions, scope changes, buried details, and task-state recovery"
+      },
+      {
+        "id": "arXiv:2611.25673",
+        "title": "CompAct-Bench: A Benchmark for Working-Context Compaction in Long-Horizon Agent Tasks",
+        "url": "https://arxiv.org/abs/2611.25673",
+        "basis": "benchmark paper inspected; reported results are not independently reproduced",
+        "reported_scope": "multi-turn software tasks with context resets and compaction-specific regressions including task-state distortion and redundant execution"
+      },
+      {
         "id": "arXiv:2606.22528",
         "title": "Governance Decay: How Context Compaction Silently Erases Safety Constraints in Long-Horizon LLM Agents",
         "url": "https://arxiv.org/abs/2606.22528",

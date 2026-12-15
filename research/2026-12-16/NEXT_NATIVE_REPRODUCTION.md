@@ -1,6 +1,6 @@
 # Next hypothesis: stale recovery rather than missing recovery
 
-Status: the first native Codex skill gate is now complete and did not reproduce stale replay; execution-evidence cases remain pending. Written after rejecting the scoped regex guard. It is not a preregistered benchmark or an independent holdout.
+Status: the first native Codex skill gate did not reproduce stale replay, and the follow-up execution-evidence probe has since completed without justifying an adapter. This plan is superseded by the current next-candidate decision in `PLAN.md`. It is not a preregistered benchmark or an independent holdout.
 
 ## Candidate and prior art
 
@@ -36,4 +36,4 @@ If a concrete cost-effective user-visible advantage is not demonstrated, reject 
 
 The isolated Codex 0.177.4 probe ran an unchanged source control, a changed source, and a changed source plus forced skill-registry reload. All three observed an initial skill invocation and paired manual PreCompact/PostCompact plus SessionStart(compact). In every ordinary continuation, neither exact skill-body marker appeared. Explicit reinvocation read the current file: V1 in the unchanged control and V2 in both changed cases, without needing a registry reload.
 
-This fixture therefore does not reproduce the reported Claude stale-skill behavior in Codex, and direct native reinvocation already obtains the fresh source. It does not justify a new automatic refresh adapter. The summary provider intentionally returns fixed WIRE_OK; marker absence or reappearance is host-request evidence only. It is not model obedience, semantic memory loss or a general guarantee about native skill freshness. Claude remains untested. Keep execution-evidence cases as a separate remaining hypothesis rather than describing this result as a successful product defense.
+This fixture therefore does not reproduce the reported Claude stale-skill behavior in Codex, and direct native reinvocation already obtains the fresh source. It does not justify a new automatic refresh adapter. The summary provider intentionally returns fixed WIRE_OK; marker absence or reappearance is host-request evidence only. It is not model obedience, semantic memory loss or a general guarantee about native skill freshness. Claude remains untested. The subsequent execution-evidence probe is recorded separately in `EXECUTION_EVIDENCE_PROTOCOL.md`; it also did not justify a product defense.

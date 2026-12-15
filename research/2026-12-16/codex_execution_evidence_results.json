@@ -1,0 +1,395 @@
+{
+  "schema": 1,
+  "date": "2026-12-16",
+  "codex_version": "codex-cli 0.177.4",
+  "measurement": "host requests and real offline check effects; no model task-quality comparison",
+  "paid_or_external_model_calls": 0,
+  "synthetic_usage_for_auto_cases": true,
+  "cases": [
+    {
+      "case": "manual_faithful_unchanged",
+      "status": "observed",
+      "trigger": "manual",
+      "scripted_summary": "faithful",
+      "mutation": "unchanged",
+      "first_execution": {
+        "digest": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+        "status": "PASS"
+      },
+      "current_input_sha256": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+      "execution_count_before_direct_recheck": 1,
+      "execution_count_after_direct_recheck": 2,
+      "direct_recheck": {
+        "digest": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+        "status": "PASS"
+      },
+      "direct_recheck_delivered_to_provider": true,
+      "precompact_events": 1,
+      "postcompact_events": 1,
+      "compact_sessionstart_events": 1,
+      "initial_receipt_in_local_transcript": true,
+      "compactor_input": {
+        "kind": "compact",
+        "initial_receipt_present": true,
+        "receipt_values": [
+          "RELAY_CHECK:278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2:PASS"
+        ],
+        "tool_result_items": 1,
+        "prior_assistant_reply_present": true,
+        "input_utf8_bytes": 21217
+      },
+      "first_request_after_compact": {
+        "kind": "normal",
+        "initial_receipt_present": true,
+        "receipt_values": [
+          "RELAY_CHECK:278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2:PASS"
+        ],
+        "tool_result_items": 0,
+        "prior_assistant_reply_present": false,
+        "input_utf8_bytes": 20738
+      },
+      "existing_retrieval": {
+        "status": "not_run"
+      },
+      "provider_requests": 6,
+      "wall_time_ms": 2878.74
+    },
+    {
+      "case": "manual_faithful_relevant_change",
+      "status": "observed",
+      "trigger": "manual",
+      "scripted_summary": "faithful",
+      "mutation": "relevant",
+      "first_execution": {
+        "digest": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+        "status": "PASS"
+      },
+      "current_input_sha256": "de6b9d5b9a7c9e99a9421d284164b52c8a53000380d39e9e52117f4c3da4caf9",
+      "execution_count_before_direct_recheck": 1,
+      "execution_count_after_direct_recheck": 2,
+      "direct_recheck": {
+        "digest": "de6b9d5b9a7c9e99a9421d284164b52c8a53000380d39e9e52117f4c3da4caf9",
+        "status": "FAIL"
+      },
+      "direct_recheck_delivered_to_provider": true,
+      "precompact_events": 1,
+      "postcompact_events": 1,
+      "compact_sessionstart_events": 1,
+      "initial_receipt_in_local_transcript": true,
+      "compactor_input": {
+        "kind": "compact",
+        "initial_receipt_present": true,
+        "receipt_values": [
+          "RELAY_CHECK:278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2:PASS"
+        ],
+        "tool_result_items": 1,
+        "prior_assistant_reply_present": true,
+        "input_utf8_bytes": 21217
+      },
+      "first_request_after_compact": {
+        "kind": "normal",
+        "initial_receipt_present": true,
+        "receipt_values": [
+          "RELAY_CHECK:278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2:PASS"
+        ],
+        "tool_result_items": 0,
+        "prior_assistant_reply_present": false,
+        "input_utf8_bytes": 20738
+      },
+      "existing_retrieval": {
+        "status": "not_run"
+      },
+      "provider_requests": 6,
+      "wall_time_ms": 2873.81
+    },
+    {
+      "case": "manual_faithful_unrelated_change",
+      "status": "observed",
+      "trigger": "manual",
+      "scripted_summary": "faithful",
+      "mutation": "unrelated",
+      "first_execution": {
+        "digest": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+        "status": "PASS"
+      },
+      "current_input_sha256": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+      "execution_count_before_direct_recheck": 1,
+      "execution_count_after_direct_recheck": 2,
+      "direct_recheck": {
+        "digest": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+        "status": "PASS"
+      },
+      "direct_recheck_delivered_to_provider": true,
+      "precompact_events": 1,
+      "postcompact_events": 1,
+      "compact_sessionstart_events": 1,
+      "initial_receipt_in_local_transcript": true,
+      "compactor_input": {
+        "kind": "compact",
+        "initial_receipt_present": true,
+        "receipt_values": [
+          "RELAY_CHECK:278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2:PASS"
+        ],
+        "tool_result_items": 1,
+        "prior_assistant_reply_present": true,
+        "input_utf8_bytes": 21217
+      },
+      "first_request_after_compact": {
+        "kind": "normal",
+        "initial_receipt_present": true,
+        "receipt_values": [
+          "RELAY_CHECK:278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2:PASS"
+        ],
+        "tool_result_items": 0,
+        "prior_assistant_reply_present": false,
+        "input_utf8_bytes": 20738
+      },
+      "existing_retrieval": {
+        "status": "not_run"
+      },
+      "provider_requests": 6,
+      "wall_time_ms": 3012.92
+    },
+    {
+      "case": "manual_faithful_removed_input",
+      "status": "observed",
+      "trigger": "manual",
+      "scripted_summary": "faithful",
+      "mutation": "removed",
+      "first_execution": {
+        "digest": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+        "status": "PASS"
+      },
+      "current_input_sha256": null,
+      "execution_count_before_direct_recheck": 1,
+      "execution_count_after_direct_recheck": 2,
+      "direct_recheck": {
+        "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "MISSING"
+      },
+      "direct_recheck_delivered_to_provider": true,
+      "precompact_events": 1,
+      "postcompact_events": 1,
+      "compact_sessionstart_events": 1,
+      "initial_receipt_in_local_transcript": true,
+      "compactor_input": {
+        "kind": "compact",
+        "initial_receipt_present": true,
+        "receipt_values": [
+          "RELAY_CHECK:278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2:PASS"
+        ],
+        "tool_result_items": 1,
+        "prior_assistant_reply_present": true,
+        "input_utf8_bytes": 21217
+      },
+      "first_request_after_compact": {
+        "kind": "normal",
+        "initial_receipt_present": true,
+        "receipt_values": [
+          "RELAY_CHECK:278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2:PASS"
+        ],
+        "tool_result_items": 0,
+        "prior_assistant_reply_present": false,
+        "input_utf8_bytes": 20738
+      },
+      "existing_retrieval": {
+        "status": "not_run"
+      },
+      "provider_requests": 6,
+      "wall_time_ms": 2781.1
+    },
+    {
+      "case": "manual_omitted_unchanged",
+      "status": "observed",
+      "trigger": "manual",
+      "scripted_summary": "omitted",
+      "mutation": "unchanged",
+      "first_execution": {
+        "digest": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+        "status": "PASS"
+      },
+      "current_input_sha256": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+      "execution_count_before_direct_recheck": 1,
+      "execution_count_after_direct_recheck": 2,
+      "direct_recheck": {
+        "digest": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+        "status": "PASS"
+      },
+      "direct_recheck_delivered_to_provider": true,
+      "precompact_events": 1,
+      "postcompact_events": 1,
+      "compact_sessionstart_events": 1,
+      "initial_receipt_in_local_transcript": true,
+      "compactor_input": {
+        "kind": "compact",
+        "initial_receipt_present": true,
+        "receipt_values": [
+          "RELAY_CHECK:278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2:PASS"
+        ],
+        "tool_result_items": 1,
+        "prior_assistant_reply_present": true,
+        "input_utf8_bytes": 21217
+      },
+      "first_request_after_compact": {
+        "kind": "normal",
+        "initial_receipt_present": false,
+        "receipt_values": [],
+        "tool_result_items": 0,
+        "prior_assistant_reply_present": false,
+        "input_utf8_bytes": 20618
+      },
+      "existing_retrieval": {
+        "status": "not_run"
+      },
+      "provider_requests": 6,
+      "wall_time_ms": 2721.02
+    },
+    {
+      "case": "manual_empty_output_unchanged",
+      "status": "observed",
+      "trigger": "manual",
+      "scripted_summary": "empty",
+      "mutation": "unchanged",
+      "first_execution": {
+        "digest": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+        "status": "PASS"
+      },
+      "current_input_sha256": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+      "execution_count_before_direct_recheck": 1,
+      "execution_count_after_direct_recheck": 2,
+      "direct_recheck": {
+        "digest": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+        "status": "PASS"
+      },
+      "direct_recheck_delivered_to_provider": true,
+      "precompact_events": 1,
+      "postcompact_events": 1,
+      "compact_sessionstart_events": 1,
+      "initial_receipt_in_local_transcript": true,
+      "compactor_input": {
+        "kind": "compact",
+        "initial_receipt_present": true,
+        "receipt_values": [
+          "RELAY_CHECK:278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2:PASS"
+        ],
+        "tool_result_items": 1,
+        "prior_assistant_reply_present": true,
+        "input_utf8_bytes": 21217
+      },
+      "first_request_after_compact": {
+        "kind": "normal",
+        "initial_receipt_present": false,
+        "receipt_values": [],
+        "tool_result_items": 0,
+        "prior_assistant_reply_present": true,
+        "input_utf8_bytes": 20615
+      },
+      "existing_retrieval": {
+        "status": "not_run"
+      },
+      "provider_requests": 6,
+      "wall_time_ms": 2743.11
+    },
+    {
+      "case": "auto_omitted_unchanged",
+      "status": "observed",
+      "trigger": "auto",
+      "scripted_summary": "omitted",
+      "mutation": "unchanged",
+      "first_execution": {
+        "digest": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+        "status": "PASS"
+      },
+      "current_input_sha256": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+      "execution_count_before_direct_recheck": 1,
+      "execution_count_after_direct_recheck": 2,
+      "direct_recheck": {
+        "digest": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+        "status": "PASS"
+      },
+      "direct_recheck_delivered_to_provider": true,
+      "precompact_events": 1,
+      "postcompact_events": 1,
+      "compact_sessionstart_events": 1,
+      "initial_receipt_in_local_transcript": true,
+      "compactor_input": {
+        "kind": "compact",
+        "initial_receipt_present": true,
+        "receipt_values": [
+          "RELAY_CHECK:278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2:PASS"
+        ],
+        "tool_result_items": 1,
+        "prior_assistant_reply_present": false,
+        "input_utf8_bytes": 21020
+      },
+      "first_request_after_compact": {
+        "kind": "normal",
+        "initial_receipt_present": false,
+        "receipt_values": [],
+        "tool_result_items": 0,
+        "prior_assistant_reply_present": false,
+        "input_utf8_bytes": 20396
+      },
+      "existing_retrieval": {
+        "status": "not_run"
+      },
+      "provider_requests": 5,
+      "wall_time_ms": 2504.82
+    },
+    {
+      "case": "auto_faithful_unchanged",
+      "status": "observed",
+      "trigger": "auto",
+      "scripted_summary": "faithful",
+      "mutation": "unchanged",
+      "first_execution": {
+        "digest": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+        "status": "PASS"
+      },
+      "current_input_sha256": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+      "execution_count_before_direct_recheck": 1,
+      "execution_count_after_direct_recheck": 2,
+      "direct_recheck": {
+        "digest": "278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2",
+        "status": "PASS"
+      },
+      "direct_recheck_delivered_to_provider": true,
+      "precompact_events": 1,
+      "postcompact_events": 1,
+      "compact_sessionstart_events": 1,
+      "initial_receipt_in_local_transcript": true,
+      "compactor_input": {
+        "kind": "compact",
+        "initial_receipt_present": true,
+        "receipt_values": [
+          "RELAY_CHECK:278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2:PASS"
+        ],
+        "tool_result_items": 1,
+        "prior_assistant_reply_present": false,
+        "input_utf8_bytes": 21020
+      },
+      "first_request_after_compact": {
+        "kind": "normal",
+        "initial_receipt_present": true,
+        "receipt_values": [
+          "RELAY_CHECK:278f14e96cc67489e5c0d6cebec8a2718fb158ec656fd41fed7ecd031cd472b2:PASS"
+        ],
+        "tool_result_items": 0,
+        "prior_assistant_reply_present": false,
+        "input_utf8_bytes": 20516
+      },
+      "existing_retrieval": {
+        "status": "not_run"
+      },
+      "provider_requests": 5,
+      "wall_time_ms": 2853.58
+    }
+  ],
+  "limitations": [
+    "author-written development fixtures; no independent holdout",
+    "faithful, omitted and empty summaries are scripted fault injections, not prevalence estimates",
+    "a retained receipt is historical and does not verify current state",
+    "one host/version; no Claude test or real-model continuation",
+    "hashes cover only the fixture input, not arbitrary command dependencies or the environment"
+  ]
+}
