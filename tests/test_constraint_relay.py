@@ -1,15 +1,17 @@
 import concurrent.futures
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
-from constraint_relay.engine import Ledger, classify
-from constraint_relay.hooks import handle
+from constraint_relay.engine import Ledger, classify, package_scope
+from constraint_relay.hooks import active_codex_turn, handle
 from constraint_relay.installer import apply, config_path
 
 
@@ -26,8 +28,8 @@ class ConstraintRelayTests(unittest.TestCase):
         self.ledger.close()
         self.tmp.cleanup()
 
-    def record(self, text, session='s1', agent='codex', project=None, event_id=None):
-        return self.ledger.record(project or self.project, agent, session, text, event_id)
+    def record(self, text, session='s1', agent='codex', project=None, event_id=None, turn_id=None):
+        return self.ledger.record(project or self.project, agent, session, text, event_id, turn_id)
 
     def pack(self, session='s1', agent='codex', project=None, budget=3600, **kwargs):
         return self.ledger.pack(project or self.project, agent, session, budget=budget, **kwargs)
@@ -51,6 +53,47 @@ class ConstraintRelayTests(unittest.TestCase):
         self.assertNotIn('"package_manager":"npm"', result.text)
         self.assertEqual(classify('Switch from npm to pnpm for this project.')[1:], ('package_manager', 'pnpm', False))
 
+    def test_disjoint_directory_rules_survive_and_include_scope(self):
+        self.record('Use npm from now on for backend/.')
+        self.record('Use pnpm instead of npm for frontend/.')
+        result = self.pack()
+        self.assertIn('"package_manager":"npm"', result.text)
+        self.assertIn('"package_manager":"pnpm"', result.text)
+        self.assertIn('"applies_to":"backend/"', result.text)
+        self.assertIn('"applies_to":"frontend/"', result.text)
+
+    def test_scoped_override_retains_parent_and_broader_override_supersedes_children(self):
+        self.record('Use npm from now on for this project.')
+        self.record('Use pnpm instead of npm for backend/.')
+        scoped = self.pack()
+        self.assertIn('"package_manager":"npm"', scoped.text)
+        self.assertIn('"package_manager":"pnpm"', scoped.text)
+        self.assertIn('"applies_to":"backend/"', scoped.text)
+        self.record('Use yarn instead of npm for this project.')
+        broad = self.pack()
+        self.assertIn('"package_manager":"yarn"', broad.text)
+        self.assertNotIn('"package_manager":"npm"', broad.text)
+        self.assertNotIn('"package_manager":"pnpm"', broad.text)
+
+    def test_turn_only_scoped_override_expires_back_to_matching_rules(self):
+        self.record('Use npm from now on for this project.')
+        self.record('For this turn only, use pnpm for backend/.')
+        current = self.pack()
+        self.assertIn('"package_manager":"pnpm"', current.text)
+        self.assertIn('"package_manager":"npm"', current.text)
+        self.record('What changed?')
+        resumed = self.pack()
+        self.assertNotIn('"package_manager":"pnpm"', resumed.text)
+        self.assertIn('"package_manager":"npm"', resumed.text)
+
+    def test_unparsed_package_scope_remains_quoted_without_global_assignment(self):
+        prompt = 'Use npm for backend and the mobile app, except during migration.'
+        self.assertIsNone(package_scope(prompt))
+        self.record(prompt)
+        result = self.pack()
+        self.assertIn(prompt, result.text)
+        self.assertNotIn('"assignment"', result.text)
+
     def test_turn_only_language_override_expires(self):
         self.record('Always reply in Chinese.')
         self.record('For this reply only, answer in English.')
@@ -63,14 +106,103 @@ class ConstraintRelayTests(unittest.TestCase):
         self.assertNotIn('"response_language":"English"', later.text)
 
     def test_compact_keeps_current_turn_override_but_resume_expires_it(self):
-        self.record('Always reply in Chinese.')
-        self.record('For this reply only, answer in English.')
-        payload = {'session_id':'s1','cwd':str(self.project),'source':'compact'}
+        self.record('Always reply in Chinese.',event_id='chinese',turn_id='turn-1')
+        self.record('For this reply only, answer in English.',event_id='english',turn_id='turn-2')
+        transcript=self.root/'transcript.jsonl'
+        payload = {'session_id':'s1','cwd':str(self.project),'source':'compact','transcript_path':str(transcript)}
+        transcript.write_text('\n'.join((
+            json.dumps({'type':'event_msg','payload':{'type':'task_started','turn_id':'turn-2'}}),
+            json.dumps({'type':'turn_context','payload':{'turn_id':'turn-2'}}),
+        )),encoding='utf-8')
         compact = handle('codex','SessionStart',payload,self.home)['hookSpecificOutput']['additionalContext']
+        self.assertIn('English',compact)
+        self.assertNotIn('Chinese',compact)
+        transcript.write_text('\n'.join((
+            json.dumps({'type':'event_msg','payload':{'type':'task_started','turn_id':'turn-3'}}),
+            json.dumps({'type':'turn_context','payload':{'turn_id':'turn-3'}}),
+        )),encoding='utf-8')
+        next_turn = handle('codex','SessionStart',payload,self.home)['hookSpecificOutput']['additionalContext']
+        self.assertNotIn('English',next_turn)
+        self.assertIn('Chinese',next_turn)
+        self.assertIn('prior turn-only excerpts are expired',next_turn)
         resumed = handle('codex','SessionStart',{**payload,'source':'resume'},self.home)['hookSpecificOutput']['additionalContext']
-        self.assertIn('"response_language":"English"', compact)
         self.assertNotIn('"response_language":"English"', resumed)
         self.assertIn('"response_language":"Chinese"', resumed)
+        self.assertNotIn('prior turn-only excerpts are expired',resumed)
+
+    def test_turn_boundary_after_midturn_compact_expires_once_on_next_prompt(self):
+        self.record('Always reply in Chinese.',event_id='base',turn_id='turn-1')
+        submit={'session_id':'s1','cwd':str(self.project),'prompt':'For this reply only, answer in English.','turn_id':'turn-2'}
+        self.assertEqual(handle('codex','UserPromptSubmit',submit,self.home),{})
+        transcript=self.root/'transcript.jsonl'
+        transcript.write_text('\n'.join((
+            json.dumps({'type':'event_msg','payload':{'type':'task_started','turn_id':'turn-2'}}),
+            json.dumps({'type':'turn_context','payload':{'turn_id':'turn-2'}}),
+        )),encoding='utf-8')
+        same_turn=handle('codex','SessionStart',{'session_id':'s1','cwd':str(self.project),'source':'compact','transcript_path':str(transcript)},self.home)['hookSpecificOutput']['additionalContext']
+        self.assertIn('"response_language":"English"',same_turn)
+        next_prompt={'session_id':'s1','cwd':str(self.project),'prompt':'Continue after compact.','turn_id':'turn-3'}
+        next_turn=handle('codex','UserPromptSubmit',next_prompt,self.home)['hookSpecificOutput']['additionalContext']
+        self.assertIn('prior turn-only excerpts are expired',next_turn)
+        self.assertNotIn('"response_language":"English"',next_turn)
+        self.assertIn('"response_language":"Chinese"',next_turn)
+        self.assertEqual(handle('codex','UserPromptSubmit',next_prompt,self.home),{})
+        self.assertEqual(handle('codex','UserPromptSubmit',{'session_id':'s1','cwd':str(self.project),'prompt':'Later ordinary turn.','turn_id':'turn-4'},self.home),{})
+        handle('codex','UserPromptSubmit',{'session_id':'s1','cwd':str(self.project),'prompt':'For this reply only, answer in English.','turn_id':'turn-5'},self.home)
+        following=handle('codex','UserPromptSubmit',{'session_id':'s1','cwd':str(self.project),'prompt':'Another later turn.','turn_id':'turn-6'},self.home)
+        self.assertEqual(following,{})
+
+    def test_unreplayed_temporary_prompt_does_not_inject_expiry_context(self):
+        prompt={'session_id':'s1','cwd':str(self.project),'prompt':'For this reply only, answer in English.','turn_id':'turn-1'}
+        self.assertEqual(handle('codex','UserPromptSubmit',prompt,self.home),{})
+        self.assertEqual(handle('codex','UserPromptSubmit',{**prompt,'prompt':'Continue.','turn_id':'turn-2'},self.home),{})
+        self.assertEqual(self.ledger.db.execute('SELECT COUNT(*) FROM deliveries').fetchone()[0],0)
+
+    def test_failed_restore_rolls_back_expiry_watermark_and_retry_still_notifies(self):
+        self.record('Always reply in Chinese.',turn_id='turn-1')
+        self.record('For this reply only, answer in English.',turn_id='turn-2')
+        self.pack(active_turn_id='turn-2')
+        prompt={'session_id':'s1','cwd':str(self.project),'prompt':'Continue.','turn_id':'turn-3'}
+        with patch.object(Ledger,'pack',side_effect=RuntimeError('simulated interrupted rendering')):
+            with self.assertRaises(RuntimeError):handle('codex','UserPromptSubmit',prompt,self.home)
+        retry=handle('codex','UserPromptSubmit',prompt,self.home)['hookSpecificOutput']['additionalContext']
+        self.assertIn('prior turn-only excerpts are expired',retry)
+        self.assertIn('"response_language":"Chinese"',retry)
+        self.assertEqual(handle('codex','UserPromptSubmit',prompt,self.home),{})
+        self.assertEqual(self.ledger.db.execute('SELECT COUNT(*) FROM sources').fetchone()[0],3)
+
+    def test_partial_or_ambiguous_transcript_does_not_replay_temporary_rule(self):
+        transcript=self.root/'partial-transcript.jsonl'
+        started=json.dumps({'type':'event_msg','payload':{'type':'task_started','turn_id':'turn-2'}})
+        context=json.dumps({'type':'turn_context','payload':{'turn_id':'turn-2'}})
+        for ending in ('{"type":','[]',json.dumps({'type':'event_msg','payload':{'type':'task_started','turn_id':'turn-3'}})):
+            with self.subTest(ending=ending):
+                transcript.write_text('\n'.join((started,context,ending)),encoding='utf-8')
+                self.assertIsNone(active_codex_turn(str(transcript)))
+
+    def test_compact_fails_closed_when_transcript_turn_is_missing_or_ambiguous(self):
+        self.record('Always reply in Chinese.',event_id='chinese',turn_id='turn-1')
+        self.record('For this reply only, answer in English.',event_id='english',turn_id='turn-2')
+        transcript=self.root/'transcript.jsonl'
+        transcript.write_text(json.dumps({'type':'event_msg','payload':{'type':'task_started','turn_id':'turn-3'}}),encoding='utf-8')
+        self.assertIsNone(active_codex_turn(str(transcript)))
+        result=handle('codex','SessionStart',{'session_id':'s1','cwd':str(self.project),'source':'compact','transcript_path':str(transcript)},self.home)
+        context=result['hookSpecificOutput']['additionalContext']
+        self.assertNotIn('English',context)
+        self.assertIn('Chinese',context)
+
+    def test_legacy_ledger_schema_is_migrated_with_nullable_turn_identity(self):
+        legacy=self.root/'legacy';legacy.mkdir()
+        db=sqlite3.connect(legacy/'ledger.sqlite3')
+        db.executescript('''CREATE TABLE sessions(id INTEGER PRIMARY KEY,project TEXT NOT NULL,agent TEXT NOT NULL,session TEXT NOT NULL,UNIQUE(project,agent,session));
+        CREATE TABLE sources(id INTEGER PRIMARY KEY,session_id INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,seq INTEGER NOT NULL,event_key TEXT NOT NULL,body TEXT NOT NULL,digest TEXT NOT NULL,created REAL NOT NULL,UNIQUE(session_id,event_key),UNIQUE(session_id,seq));
+        CREATE TABLE snippets(id INTEGER PRIMARY KEY,source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,start INTEGER NOT NULL,stop INTEGER NOT NULL,body TEXT NOT NULL,kind TEXT NOT NULL,slot TEXT,value TEXT,turn_only INTEGER NOT NULL);
+        CREATE TABLE deliveries(id INTEGER PRIMARY KEY,session_id INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,seq INTEGER,event TEXT NOT NULL,bytes INTEGER NOT NULL,coverage TEXT NOT NULL,created REAL NOT NULL);''')
+        db.close()
+        migrated=Ledger(legacy)
+        self.assertIn('turn_id',{row['name'] for row in migrated.db.execute('PRAGMA table_info(sources)')})
+        self.assertIn('expired_through_seq',{row['name'] for row in migrated.db.execute('PRAGMA table_info(turn_leases)')})
+        migrated.close()
 
     def test_code_quotes_and_labeled_logs_are_not_extracted(self):
         fence = chr(96) * 3

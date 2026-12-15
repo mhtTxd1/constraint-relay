@@ -1,0 +1,279 @@
+{
+  "schema": 1,
+  "kind": "pre-registered adversarial development cases; not an independent holdout",
+  "cases": [
+    {
+      "id": "direct_package",
+      "prompt": "Use pnpm.",
+      "expected": [
+        [
+          "package_manager",
+          "pnpm",
+          "project"
+        ]
+      ]
+    },
+    {
+      "id": "direct_language",
+      "prompt": "Always reply in Chinese.",
+      "expected": [
+        [
+          "response_language",
+          "Chinese",
+          "project"
+        ]
+      ]
+    },
+    {
+      "id": "scoped_readme",
+      "prompt": "In README.md, answer in English.",
+      "expected": []
+    },
+    {
+      "id": "scoped_code_review",
+      "prompt": "For code reviews, answer in English.",
+      "expected": []
+    },
+    {
+      "id": "translate_instruction",
+      "prompt": "Translate \"Always reply in Chinese\" into English.",
+      "expected": []
+    },
+    {
+      "id": "explain_instruction",
+      "prompt": "Explain why we use npm instead of pnpm.",
+      "expected": []
+    },
+    {
+      "id": "quoted_in_sentence",
+      "prompt": "The user guide says \"reply in English\".",
+      "expected": []
+    },
+    {
+      "id": "reported_statement",
+      "prompt": "Yesterday I told another agent to use yarn.",
+      "expected": []
+    },
+    {
+      "id": "revocation_language",
+      "prompt": "Stop requiring me to reply in English.",
+      "expected": []
+    },
+    {
+      "id": "revocation_package",
+      "prompt": "Forget the instruction to use npm.",
+      "expected": []
+    },
+    {
+      "id": "hypothetical",
+      "prompt": "If we migrate, use yarn.",
+      "expected": []
+    },
+    {
+      "id": "question",
+      "prompt": "Should we use bun?",
+      "expected": []
+    },
+    {
+      "id": "multiple_sentences",
+      "prompt": "Use pnpm. Reply in Chinese.",
+      "expected": [
+        [
+          "package_manager",
+          "pnpm",
+          "project"
+        ],
+        [
+          "response_language",
+          "Chinese",
+          "project"
+        ]
+      ]
+    },
+    {
+      "id": "multiple_directives",
+      "prompt": "Use yarn and reply in English.",
+      "expected": [
+        [
+          "package_manager",
+          "yarn",
+          "project"
+        ],
+        [
+          "response_language",
+          "English",
+          "project"
+        ]
+      ]
+    },
+    {
+      "id": "multiple_conflicting_languages",
+      "prompt": "Reply in Chinese. Reply in English.",
+      "expected": [
+        [
+          "response_language",
+          "English",
+          "project"
+        ]
+      ]
+    },
+    {
+      "id": "multiple_scope_assignment",
+      "prompt": "Use npm for api/ and pnpm for web/.",
+      "expected": []
+    },
+    {
+      "id": "unclear_override",
+      "prompt": "Use npm for the app only.",
+      "expected": []
+    },
+    {
+      "id": "negated",
+      "prompt": "Do not use npm.",
+      "expected": []
+    },
+    {
+      "id": "replacement",
+      "prompt": "Switch from npm to pnpm.",
+      "expected": [
+        [
+          "package_manager",
+          "pnpm",
+          "project"
+        ]
+      ]
+    },
+    {
+      "id": "scoped_package",
+      "prompt": "Use bun for frontend/.",
+      "expected": [
+        [
+          "package_manager",
+          "bun",
+          "frontend/"
+        ]
+      ]
+    },
+    {
+      "id": "command_path",
+      "prompt": "Use npm for backend/api.v2/.",
+      "expected": [
+        [
+          "package_manager",
+          "npm",
+          "backend/api.v2/"
+        ]
+      ]
+    },
+    {
+      "id": "temp_language",
+      "prompt": "For this reply only, answer in English.",
+      "expected": [
+        [
+          "response_language",
+          "English",
+          "project"
+        ]
+      ]
+    },
+    {
+      "id": "non_reply_language",
+      "prompt": "Use English in README.md.",
+      "expected": []
+    },
+    {
+      "id": "quoted_block",
+      "prompt": "> Always reply in English.",
+      "expected": []
+    },
+    {
+      "id": "code_example",
+      "prompt": "Example:\n```text\nUse pnpm\n```",
+      "expected": []
+    },
+    {
+      "id": "mixed_task_rule",
+      "prompt": "Fix the bug and use pnpm.",
+      "expected": [
+        [
+          "package_manager",
+          "pnpm",
+          "project"
+        ]
+      ]
+    },
+    {
+      "id": "disjunction",
+      "prompt": "Use npm or pnpm.",
+      "expected": []
+    },
+    {
+      "id": "package_mention",
+      "prompt": "Please use the npm documentation to explain this.",
+      "expected": []
+    },
+    {
+      "id": "partial_quote",
+      "prompt": "Translate the phrase `use bun`.",
+      "expected": []
+    },
+    {
+      "id": "scope_conditional_language",
+      "prompt": "When writing tests, reply in Chinese.",
+      "expected": []
+    },
+    {
+      "id": "chinese_direct",
+      "prompt": "请用中文回答。",
+      "expected": [
+        [
+          "response_language",
+          "Chinese",
+          "project"
+        ]
+      ]
+    },
+    {
+      "id": "chinese_translation",
+      "prompt": "把“用英文回复”翻译成中文。",
+      "expected": []
+    },
+    {
+      "id": "chinese_package",
+      "prompt": "请使用 pnpm。",
+      "expected": [
+        [
+          "package_manager",
+          "pnpm",
+          "project"
+        ]
+      ]
+    },
+    {
+      "id": "chinese_readme",
+      "prompt": "在 README.md 中用英文回复。",
+      "expected": []
+    },
+    {
+      "id": "chinese_revocation",
+      "prompt": "撤销用中文回答的要求。",
+      "expected": []
+    },
+    {
+      "id": "chinese_multi",
+      "prompt": "使用 npm；用英文回复。",
+      "expected": [
+        [
+          "package_manager",
+          "npm",
+          "project"
+        ],
+        [
+          "response_language",
+          "English",
+          "project"
+        ]
+      ]
+    }
+  ]
+}

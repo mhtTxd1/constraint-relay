@@ -1,9 +1,43 @@
 from __future__ import annotations
 import json
+from pathlib import Path
 import sys
 from .engine import Ledger, DEFAULT_BUDGET
 
 SUPPORTED={'SessionStart','UserPromptSubmit'}
+
+
+def active_codex_turn(transcript_path):
+    """Return the transcript's active Codex turn identity, or None if uncertain."""
+    if not isinstance(transcript_path,str) or not transcript_path:return None
+    try:
+        path=Path(transcript_path)
+        with path.open('rb') as stream:
+            stream.seek(0,2);size=stream.tell();stream.seek(max(0,size-4*1024*1024))
+            raw=stream.read().decode('utf-8','replace')
+        lines=raw.splitlines()
+        if size>4*1024*1024 and lines:lines=lines[1:]
+    except OSError:return None
+    active=[];context_id=None
+    for line in lines:
+        try:entry=json.loads(line)
+        except (TypeError,ValueError):
+            active=[];context_id=None;continue
+        if not isinstance(entry,dict):
+            active=[];context_id=None;continue
+        payload=entry.get('payload')
+        if not isinstance(payload,dict):payload={}
+        turn_id=payload.get('turn_id')
+        event_type=payload.get('type') if entry.get('type')=='event_msg' else None
+        if event_type=='task_started' and isinstance(turn_id,str) and turn_id:
+            active=[value for value in active if value!=turn_id];active.append(turn_id)
+            context_id=None
+        elif event_type in ('task_complete','task_failed','turn_aborted') and isinstance(turn_id,str):
+            active=[value for value in active if value!=turn_id]
+            if context_id==turn_id:context_id=None
+        elif entry.get('type')=='turn_context':
+            context_id=turn_id if isinstance(turn_id,str) and turn_id in active else None
+    return context_id
 
 
 def handle(agent,event,payload,home=None,budget=DEFAULT_BUDGET):
@@ -17,9 +51,15 @@ def handle(agent,event,payload,home=None,budget=DEFAULT_BUDGET):
         if event=='UserPromptSubmit':
             prompt=payload.get('prompt')
             if not isinstance(prompt,str):return {}
-            ledger.record(project,agent,session,prompt,payload.get('turn_id') or payload.get('event_id'))
+            turn_id=payload.get('turn_id')
+            seq=ledger.record(project,agent,session,prompt,turn_id or payload.get('event_id'),turn_id=turn_id)
+            if agent=='codex':
+                pack=ledger.restore_for_turn(project,agent,session,budget,event,active_turn_id=turn_id,
+                                             exclude_seq=seq,only_if_expired=True)
+                if pack and pack.text:return {'hookSpecificOutput':{'hookEventName':event,'additionalContext':pack.text}}
             return {}
-        pack=ledger.pack(project,agent,session,budget,event,include_turn_only=payload.get('source')=='compact')
+        active_turn_id=active_codex_turn(payload.get('transcript_path')) if agent=='codex' else None
+        pack=ledger.restore_for_turn(project,agent,session,budget,event,active_turn_id=active_turn_id)
         if not pack.text:return {}
         return {'hookSpecificOutput':{'hookEventName':event,'additionalContext':pack.text}}
     finally:ledger.close()

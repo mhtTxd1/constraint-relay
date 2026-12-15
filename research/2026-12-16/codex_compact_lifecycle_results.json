@@ -1,0 +1,622 @@
+{
+  "schema": 1,
+  "date": "2026-12-16",
+  "host": "Codex app-server",
+  "codex_version": "codex-cli 0.177.4",
+  "compaction": "two explicit thread/compact/start cycles; a follow-up turn checks expiry persistence",
+  "provider": "loopback scripted Responses SSE; fixed WIRE_OK reply",
+  "network_calls_outside_loopback": 0,
+  "paid_or_external_model_calls": 0,
+  "baseline_commit": "c98cf0232e5a88c0e1ad9f6c6f95775377c8978e",
+  "measurement": "restoration hook context delivered in the following user turn; no model-compliance claim",
+  "arms": [
+    {
+      "arm": "native",
+      "scripted_provider_requests": 8,
+      "cycles": [
+        {
+          "cycle": 1,
+          "restore_pack_count": 0,
+          "turn_only_excerpt_count": 0,
+          "persistent_chinese_excerpt_count": 0,
+          "expiry_notice_count": 0
+        },
+        {
+          "cycle": 2,
+          "restore_pack_count": 0,
+          "turn_only_excerpt_count": 0,
+          "persistent_chinese_excerpt_count": 0,
+          "expiry_notice_count": 0
+        },
+        {
+          "cycle": 3,
+          "restore_pack_count": 0,
+          "turn_only_excerpt_count": 0,
+          "persistent_chinese_excerpt_count": 0,
+          "expiry_notice_count": 0
+        }
+      ],
+      "paid_or_external_model_calls": 0,
+      "manual_compact_sessionstart_events": 2,
+      "precompact_events": [
+        {
+          "trigger": "manual",
+          "turn_id_tag": "1e77ab81434a"
+        },
+        {
+          "trigger": "manual",
+          "turn_id_tag": "081d00ed995f"
+        }
+      ],
+      "postcompact_events": [
+        {
+          "trigger": "manual",
+          "turn_id_tag": "1e77ab81434a"
+        },
+        {
+          "trigger": "manual",
+          "turn_id_tag": "081d00ed995f"
+        }
+      ],
+      "compact_identity_checks": [
+        {
+          "event": "PreCompact",
+          "turn_id_matches_latest_user_prompt": false
+        },
+        {
+          "event": "PostCompact",
+          "turn_id_matches_latest_user_prompt": false
+        },
+        {
+          "event": "SessionStart(compact)",
+          "transcript_active_turn_matches_latest_user_prompt": false
+        },
+        {
+          "event": "PreCompact",
+          "turn_id_matches_latest_user_prompt": false
+        },
+        {
+          "event": "PostCompact",
+          "turn_id_matches_latest_user_prompt": false
+        },
+        {
+          "event": "SessionStart(compact)",
+          "transcript_active_turn_matches_latest_user_prompt": false
+        }
+      ]
+    },
+    {
+      "arm": "baseline",
+      "scripted_provider_requests": 8,
+      "cycles": [
+        {
+          "cycle": 1,
+          "restore_pack_count": 1,
+          "turn_only_excerpt_count": 1,
+          "persistent_chinese_excerpt_count": 0,
+          "expiry_notice_count": 0
+        },
+        {
+          "cycle": 2,
+          "restore_pack_count": 1,
+          "turn_only_excerpt_count": 1,
+          "persistent_chinese_excerpt_count": 0,
+          "expiry_notice_count": 0
+        },
+        {
+          "cycle": 3,
+          "restore_pack_count": 1,
+          "turn_only_excerpt_count": 1,
+          "persistent_chinese_excerpt_count": 0,
+          "expiry_notice_count": 0
+        }
+      ],
+      "paid_or_external_model_calls": 0,
+      "manual_compact_sessionstart_events": 2,
+      "precompact_events": [
+        {
+          "trigger": "manual",
+          "turn_id_tag": "a8473b7d43ae"
+        },
+        {
+          "trigger": "manual",
+          "turn_id_tag": "182dc1be5081"
+        }
+      ],
+      "postcompact_events": [
+        {
+          "trigger": "manual",
+          "turn_id_tag": "a8473b7d43ae"
+        },
+        {
+          "trigger": "manual",
+          "turn_id_tag": "182dc1be5081"
+        }
+      ],
+      "compact_identity_checks": [
+        {
+          "event": "PreCompact",
+          "turn_id_matches_latest_user_prompt": false
+        },
+        {
+          "event": "PostCompact",
+          "turn_id_matches_latest_user_prompt": false
+        },
+        {
+          "event": "SessionStart(compact)",
+          "transcript_active_turn_matches_latest_user_prompt": false
+        },
+        {
+          "event": "PreCompact",
+          "turn_id_matches_latest_user_prompt": false
+        },
+        {
+          "event": "PostCompact",
+          "turn_id_matches_latest_user_prompt": false
+        },
+        {
+          "event": "SessionStart(compact)",
+          "transcript_active_turn_matches_latest_user_prompt": false
+        }
+      ]
+    },
+    {
+      "arm": "candidate",
+      "scripted_provider_requests": 8,
+      "cycles": [
+        {
+          "cycle": 1,
+          "restore_pack_count": 1,
+          "turn_only_excerpt_count": 0,
+          "persistent_chinese_excerpt_count": 1,
+          "expiry_notice_count": 0
+        },
+        {
+          "cycle": 2,
+          "restore_pack_count": 1,
+          "turn_only_excerpt_count": 0,
+          "persistent_chinese_excerpt_count": 1,
+          "expiry_notice_count": 0
+        },
+        {
+          "cycle": 3,
+          "restore_pack_count": 1,
+          "turn_only_excerpt_count": 0,
+          "persistent_chinese_excerpt_count": 1,
+          "expiry_notice_count": 0
+        }
+      ],
+      "paid_or_external_model_calls": 0,
+      "manual_compact_sessionstart_events": 2,
+      "precompact_events": [
+        {
+          "trigger": "manual",
+          "turn_id_tag": "cbfef51306e1"
+        },
+        {
+          "trigger": "manual",
+          "turn_id_tag": "ba4cbbf7831a"
+        }
+      ],
+      "postcompact_events": [
+        {
+          "trigger": "manual",
+          "turn_id_tag": "cbfef51306e1"
+        },
+        {
+          "trigger": "manual",
+          "turn_id_tag": "ba4cbbf7831a"
+        }
+      ],
+      "compact_identity_checks": [
+        {
+          "event": "PreCompact",
+          "turn_id_matches_latest_user_prompt": false
+        },
+        {
+          "event": "PostCompact",
+          "turn_id_matches_latest_user_prompt": false
+        },
+        {
+          "event": "SessionStart(compact)",
+          "transcript_active_turn_matches_latest_user_prompt": false
+        },
+        {
+          "event": "PreCompact",
+          "turn_id_matches_latest_user_prompt": false
+        },
+        {
+          "event": "PostCompact",
+          "turn_id_matches_latest_user_prompt": false
+        },
+        {
+          "event": "SessionStart(compact)",
+          "transcript_active_turn_matches_latest_user_prompt": false
+        }
+      ]
+    }
+  ],
+  "hook_lifecycle": [
+    {
+      "arm": "native",
+      "events": [
+        {
+          "event": "UserPromptSubmit",
+          "source": null,
+          "trigger": null,
+          "has_turn_id": true,
+          "turn_id_tag": "19568be876d4",
+          "session_id_tag": "4a01cef9994d",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "UserPromptSubmit",
+          "source": null,
+          "trigger": null,
+          "has_turn_id": true,
+          "turn_id_tag": "19f1847a683a",
+          "session_id_tag": "4a01cef9994d",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "PreCompact",
+          "source": null,
+          "trigger": "manual",
+          "has_turn_id": true,
+          "turn_id_tag": "1e77ab81434a",
+          "session_id_tag": "4a01cef9994d",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "PostCompact",
+          "source": null,
+          "trigger": "manual",
+          "has_turn_id": true,
+          "turn_id_tag": "1e77ab81434a",
+          "session_id_tag": "4a01cef9994d",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "SessionStart",
+          "source": "compact",
+          "trigger": null,
+          "has_turn_id": false,
+          "turn_id_tag": null,
+          "session_id_tag": "4a01cef9994d",
+          "active_transcript_turn_id_tag": "81dbae4c6c81",
+          "transcript_path_present": true
+        },
+        {
+          "event": "UserPromptSubmit",
+          "source": null,
+          "trigger": null,
+          "has_turn_id": true,
+          "turn_id_tag": "81dbae4c6c81",
+          "session_id_tag": "4a01cef9994d",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "UserPromptSubmit",
+          "source": null,
+          "trigger": null,
+          "has_turn_id": true,
+          "turn_id_tag": "5536842e8545",
+          "session_id_tag": "4a01cef9994d",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "PreCompact",
+          "source": null,
+          "trigger": "manual",
+          "has_turn_id": true,
+          "turn_id_tag": "081d00ed995f",
+          "session_id_tag": "4a01cef9994d",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "PostCompact",
+          "source": null,
+          "trigger": "manual",
+          "has_turn_id": true,
+          "turn_id_tag": "081d00ed995f",
+          "session_id_tag": "4a01cef9994d",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "SessionStart",
+          "source": "compact",
+          "trigger": null,
+          "has_turn_id": false,
+          "turn_id_tag": null,
+          "session_id_tag": "4a01cef9994d",
+          "active_transcript_turn_id_tag": "3b546db59f57",
+          "transcript_path_present": true
+        },
+        {
+          "event": "UserPromptSubmit",
+          "source": null,
+          "trigger": null,
+          "has_turn_id": true,
+          "turn_id_tag": "3b546db59f57",
+          "session_id_tag": "4a01cef9994d",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "UserPromptSubmit",
+          "source": null,
+          "trigger": null,
+          "has_turn_id": true,
+          "turn_id_tag": "b837236584ad",
+          "session_id_tag": "4a01cef9994d",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        }
+      ]
+    },
+    {
+      "arm": "baseline",
+      "events": [
+        {
+          "event": "UserPromptSubmit",
+          "source": null,
+          "trigger": null,
+          "has_turn_id": true,
+          "turn_id_tag": "80f9442a28c3",
+          "session_id_tag": "5a64d7e50da7",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "UserPromptSubmit",
+          "source": null,
+          "trigger": null,
+          "has_turn_id": true,
+          "turn_id_tag": "4e1c7e46973f",
+          "session_id_tag": "5a64d7e50da7",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "PreCompact",
+          "source": null,
+          "trigger": "manual",
+          "has_turn_id": true,
+          "turn_id_tag": "a8473b7d43ae",
+          "session_id_tag": "5a64d7e50da7",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "PostCompact",
+          "source": null,
+          "trigger": "manual",
+          "has_turn_id": true,
+          "turn_id_tag": "a8473b7d43ae",
+          "session_id_tag": "5a64d7e50da7",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "SessionStart",
+          "source": "compact",
+          "trigger": null,
+          "has_turn_id": false,
+          "turn_id_tag": null,
+          "session_id_tag": "5a64d7e50da7",
+          "active_transcript_turn_id_tag": "125bbf6efc19",
+          "transcript_path_present": true
+        },
+        {
+          "event": "UserPromptSubmit",
+          "source": null,
+          "trigger": null,
+          "has_turn_id": true,
+          "turn_id_tag": "125bbf6efc19",
+          "session_id_tag": "5a64d7e50da7",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "UserPromptSubmit",
+          "source": null,
+          "trigger": null,
+          "has_turn_id": true,
+          "turn_id_tag": "80712e426e89",
+          "session_id_tag": "5a64d7e50da7",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "PreCompact",
+          "source": null,
+          "trigger": "manual",
+          "has_turn_id": true,
+          "turn_id_tag": "182dc1be5081",
+          "session_id_tag": "5a64d7e50da7",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "PostCompact",
+          "source": null,
+          "trigger": "manual",
+          "has_turn_id": true,
+          "turn_id_tag": "182dc1be5081",
+          "session_id_tag": "5a64d7e50da7",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "SessionStart",
+          "source": "compact",
+          "trigger": null,
+          "has_turn_id": false,
+          "turn_id_tag": null,
+          "session_id_tag": "5a64d7e50da7",
+          "active_transcript_turn_id_tag": "d53947eba200",
+          "transcript_path_present": true
+        },
+        {
+          "event": "UserPromptSubmit",
+          "source": null,
+          "trigger": null,
+          "has_turn_id": true,
+          "turn_id_tag": "d53947eba200",
+          "session_id_tag": "5a64d7e50da7",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "UserPromptSubmit",
+          "source": null,
+          "trigger": null,
+          "has_turn_id": true,
+          "turn_id_tag": "198790cf05fe",
+          "session_id_tag": "5a64d7e50da7",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        }
+      ]
+    },
+    {
+      "arm": "candidate",
+      "events": [
+        {
+          "event": "UserPromptSubmit",
+          "source": null,
+          "trigger": null,
+          "has_turn_id": true,
+          "turn_id_tag": "622fd89481ae",
+          "session_id_tag": "4fac4cb2a1db",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "UserPromptSubmit",
+          "source": null,
+          "trigger": null,
+          "has_turn_id": true,
+          "turn_id_tag": "d8ff873fbdd9",
+          "session_id_tag": "4fac4cb2a1db",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "PreCompact",
+          "source": null,
+          "trigger": "manual",
+          "has_turn_id": true,
+          "turn_id_tag": "cbfef51306e1",
+          "session_id_tag": "4fac4cb2a1db",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "PostCompact",
+          "source": null,
+          "trigger": "manual",
+          "has_turn_id": true,
+          "turn_id_tag": "cbfef51306e1",
+          "session_id_tag": "4fac4cb2a1db",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "SessionStart",
+          "source": "compact",
+          "trigger": null,
+          "has_turn_id": false,
+          "turn_id_tag": null,
+          "session_id_tag": "4fac4cb2a1db",
+          "active_transcript_turn_id_tag": "0d17e2083d85",
+          "transcript_path_present": true
+        },
+        {
+          "event": "UserPromptSubmit",
+          "source": null,
+          "trigger": null,
+          "has_turn_id": true,
+          "turn_id_tag": "0d17e2083d85",
+          "session_id_tag": "4fac4cb2a1db",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "UserPromptSubmit",
+          "source": null,
+          "trigger": null,
+          "has_turn_id": true,
+          "turn_id_tag": "e8a7bb7de77f",
+          "session_id_tag": "4fac4cb2a1db",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "PreCompact",
+          "source": null,
+          "trigger": "manual",
+          "has_turn_id": true,
+          "turn_id_tag": "ba4cbbf7831a",
+          "session_id_tag": "4fac4cb2a1db",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "PostCompact",
+          "source": null,
+          "trigger": "manual",
+          "has_turn_id": true,
+          "turn_id_tag": "ba4cbbf7831a",
+          "session_id_tag": "4fac4cb2a1db",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "SessionStart",
+          "source": "compact",
+          "trigger": null,
+          "has_turn_id": false,
+          "turn_id_tag": null,
+          "session_id_tag": "4fac4cb2a1db",
+          "active_transcript_turn_id_tag": "c3dede07aae3",
+          "transcript_path_present": true
+        },
+        {
+          "event": "UserPromptSubmit",
+          "source": null,
+          "trigger": null,
+          "has_turn_id": true,
+          "turn_id_tag": "c3dede07aae3",
+          "session_id_tag": "4fac4cb2a1db",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        },
+        {
+          "event": "UserPromptSubmit",
+          "source": null,
+          "trigger": null,
+          "has_turn_id": true,
+          "turn_id_tag": "b22e5d2865ce",
+          "session_id_tag": "4fac4cb2a1db",
+          "active_transcript_turn_id_tag": null,
+          "transcript_path_present": true
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "manual compact only; automatic compaction is tested separately",
+    "short synthetic conversation; host may retain prior source text natively",
+    "no real-model response or task outcome measured",
+    "Codex CLI 0.177.4 only; Claude Code not tested"
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "date": "2026-12-16",
+  "measure": "behavior comparison of local recovery packs on four development cases; no model calls",
+  "baseline": {
+    "commit": "c98cf0232e5a88c0e1ad9f6c6f95775377c8978e",
+    "engine_git_blob": "445c2c3cdbb1c1033c7643d51d5fe4b053300c00"
+  },
+  "scoped_implementation": "current working tree",
+  "provider_calls": 0,
+  "limitations": [
+    "Cases were written after identifying a global-slot failure and are development cases, not a held-out benchmark.",
+    "This compares two revisions of Constraint Relay, not a head-to-head run of other products.",
+    "Pack bytes are source/context bytes, not tokens, provider cost, or evidence of model compliance.",
+    "Only explicit simple relative package-manager scopes are structured; ambiguous phrases remain quotations."
+  ],
+  "cases": {
+    "disjoint_directories": {
+      "prompts": [
+        "Use npm from now on for backend/.",
+        "Use pnpm instead of npm for frontend/."
+      ],
+      "baseline": {
+        "assignments": [
+          {
+            "value": "pnpm",
+            "scope": "project",
+            "quote": "Use pnpm instead of npm for frontend/."
+          }
+        ],
+        "source_content_bytes": 210,
+        "pack": "[Constraint Relay: old user excerpts. Current user/host rules win; progress unverified; extraction heuristic.]\n{\"turn\":2,\"quote\":\"Use pnpm instead of npm for frontend/.\",\"assignment\":{\"package_manager\":\"pnpm\"}}"
+      },
+      "scoped": {
+        "assignments": [
+          {
+            "value": "npm",
+            "scope": "backend/",
+            "quote": "Use npm from now on for backend/."
+          },
+          {
+            "value": "pnpm",
+            "scope": "frontend/",
+            "quote": "Use pnpm instead of npm for frontend/."
+          }
+        ],
+        "source_content_bytes": 353,
+        "pack": "[Constraint Relay: old user excerpts. Current user/host rules win; progress unverified; extraction heuristic.]\n{\"turn\":1,\"quote\":\"Use npm from now on for backend/.\",\"assignment\":{\"package_manager\":\"npm\"},\"applies_to\":\"backend/\"}\n{\"turn\":2,\"quote\":\"Use pnpm instead of npm for frontend/.\",\"assignment\":{\"package_manager\":\"pnpm\"},\"applies_to\":\"frontend/\"}"
+      }
+    },
+    "project_default_then_directory_override": {
+      "prompts": [
+        "Use npm from now on for this project.",
+        "Use pnpm instead of npm for backend/."
+      ],
+      "baseline": {
+        "assignments": [
+          {
+            "value": "pnpm",
+            "scope": "project",
+            "quote": "Use pnpm instead of npm for backend/."
+          }
+        ],
+        "source_content_bytes": 209,
+        "pack": "[Constraint Relay: old user excerpts. Current user/host rules win; progress unverified; extraction heuristic.]\n{\"turn\":2,\"quote\":\"Use pnpm instead of npm for backend/.\",\"assignment\":{\"package_manager\":\"pnpm\"}}"
+      },
+      "scoped": {
+        "assignments": [
+          {
+            "value": "npm",
+            "scope": "project",
+            "quote": "Use npm from now on for this project."
+          },
+          {
+            "value": "pnpm",
+            "scope": "backend/",
+            "quote": "Use pnpm instead of npm for backend/."
+          }
+        ],
+        "source_content_bytes": 331,
+        "pack": "[Constraint Relay: old user excerpts. Current user/host rules win; progress unverified; extraction heuristic.]\n{\"turn\":1,\"quote\":\"Use npm from now on for this project.\",\"assignment\":{\"package_manager\":\"npm\"}}\n{\"turn\":2,\"quote\":\"Use pnpm instead of npm for backend/.\",\"assignment\":{\"package_manager\":\"pnpm\"},\"applies_to\":\"backend/\"}"
+      }
+    },
+    "later_project_rule_shadows_older_directories": {
+      "prompts": [
+        "Use npm from now on for backend/.",
+        "Use pnpm from now on for frontend/.",
+        "Use yarn instead of npm for this project."
+      ],
+      "baseline": {
+        "assignments": [
+          {
+            "value": "yarn",
+            "scope": "project",
+            "quote": "Use yarn instead of npm for this project."
+          }
+        ],
+        "source_content_bytes": 213,
+        "pack": "[Constraint Relay: old user excerpts. Current user/host rules win; progress unverified; extraction heuristic.]\n{\"turn\":3,\"quote\":\"Use yarn instead of npm for this project.\",\"assignment\":{\"package_manager\":\"yarn\"}}"
+      },
+      "scoped": {
+        "assignments": [
+          {
+            "value": "yarn",
+            "scope": "project",
+            "quote": "Use yarn instead of npm for this project."
+          }
+        ],
+        "source_content_bytes": 213,
+        "pack": "[Constraint Relay: old user excerpts. Current user/host rules win; progress unverified; extraction heuristic.]\n{\"turn\":3,\"quote\":\"Use yarn instead of npm for this project.\",\"assignment\":{\"package_manager\":\"yarn\"}}"
+      }
+    },
+    "ambiguous_compound_scope": {
+      "prompts": [
+        "Use npm for backend/ and the mobile app, except during migration."
+      ],
+      "baseline": {
+        "assignments": [
+          {
+            "value": "npm",
+            "scope": "project",
+            "quote": "Use npm for backend/ and the mobile app, except during migration."
+          }
+        ],
+        "source_content_bytes": 236,
+        "pack": "[Constraint Relay: old user excerpts. Current user/host rules win; progress unverified; extraction heuristic.]\n{\"turn\":1,\"quote\":\"Use npm for backend/ and the mobile app, except during migration.\",\"assignment\":{\"package_manager\":\"npm\"}}"
+      },
+      "scoped": {
+        "assignments": [],
+        "source_content_bytes": 197,
+        "pack": "[Constraint Relay: old user excerpts. Current user/host rules win; progress unverified; extraction heuristic.]\n{\"turn\":1,\"quote\":\"Use npm for backend/ and the mobile app, except during migration.\"}"
+      }
+    }
+  }
+}

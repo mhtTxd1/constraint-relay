@@ -2,7 +2,7 @@
 
 **A local prototype for restoring user constraints after a coding-agent session resumes or compacts.** It captures submitted prompts, keeps source-linked excerpts in SQLite, and returns them to the host when a session resumes.
 
-This is an early alpha, not a proven user-facing fix. Codex CLI 0.177.4 resume delivery has been tested with a local scripted model. No live compact event or Claude Code executable has been tested. Six synthetic tasks and one small model run are not enough to establish that the approach improves real work.
+This is an early alpha, not a proven user-facing fix. Isolated Codex CLI 0.177.4 probes now exercise both manual and automatic compaction using a loopback scripted provider. They verify hook delivery only; they do not show that a model follows restored instructions or completes work better. Claude Code has not been run live.
 
 ## Why try this
 
@@ -19,7 +19,7 @@ The Codex probe showed that injecting on both events duplicates the same history
 
 - Local storage scoped to the exact project path, agent, and session.
 - Chronological excerpts that preserve the original wording and source turn.
-- Explicit corrections for package manager (npm, pnpm, yarn, bun) and reply language (Chinese or English).
+- Explicit corrections for package manager (npm, pnpm, yarn, bun) and reply language (Chinese or English). Simple relative directory scopes such as backend/ remain separate; ambiguous scope wording stays as quoted evidence instead of becoming a global assignment.
 - Reply-language overrides marked “this turn only”, which expire at the next user prompt.
 - A fenced test command when nearby user prose clearly asks to run that command.
 - Quoted text, code, and labeled pasted output excluded from ordinary extraction.
@@ -62,8 +62,9 @@ The recall, status, pack, and forget commands require an explicit project, agent
 - Restored context consumes tokens. In six short synthetic cases the pack averaged 326 UTF-8 bytes and the complete histories averaged 214 bytes, so framing cost more than raw history for these short examples.
 - The six-case evidence check measures literal text presence, not answer quality.
 - The one-run real-model smoke test is exploratory and not a benchmark.
-- Codex CLI 0.177.4 resume delivery was live-tested; actual compact delivery and Claude Code still need host-level verification.
-- Directly overlapping tools and benchmarks already exist, including local Codex memory, constraint-aware Claude hooks, and multi-cycle compaction evaluations. See RESEARCH.md; no unique market gap or advantage has been established.
+- Codex CLI 0.177.4 manual and automatic compact hooks were exercised with a local scripted provider. In a short synthetic conversation, the candidate expired a turn-only instruction on the next user turn while the old baseline kept replaying it; the candidate added 332 more UTF-8 context bytes at that point. Native Codex still had the original user prompts in these requests, so this does not establish an advantage over native behavior or improved model actions. See evaluation/RESULTS.md.
+- A separate native Goals probe did not observe paired PreCompact/PostCompact events. Its goal-state read is not evidence of goal survival through compaction or delivery to a model.
+- Directly overlapping tools and benchmarks already exist, including local Codex memory, constraint-aware Claude hooks, and multi-cycle compaction evaluations. See RESEARCH.md; no unique market gap or advantage has been established. The scoped assignment behavior added in the 2026-12-16 research is a correctness improvement to this prototype, not a breakthrough claim.
 
 ## Verify
 

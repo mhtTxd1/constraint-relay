@@ -1,0 +1,8 @@
+{
+  "fixture_sha256": "aa1881d8dce5a60b694ac0a9ce3f826ceacd860a27ef2ea7ce44223b79de82e6",
+  "pre_change_engine_sha256": "d7cc4c92b49e6e387d5c14618acbb81d5ed74a36b3be4178d18dd95a25938b71",
+  "cases": 36,
+  "paid_model_calls": 0,
+  "note": "Author-written cases fixed before parser edits; not an independent holdout. Expectations are active ledger assignments: the last direct assignment to the same slot wins.",
+  "baseline_commit": "c98cf0232e5a88c0e1ad9f6c6f95775377c8978e"
+}

@@ -1,0 +1,150 @@
+{
+  "reviewed_at": "2026-12-16",
+  "kind": "targeted source audit; no exhaustive absence or product-performance claim",
+  "literature_addendum": {
+    "checked_at": "2026-12-16",
+    "repositories": [
+      {
+        "repository": "VUAISec/ARCBench",
+        "commit": "a9ff59ecd0a727389574d9949e7d7c791e19089c",
+        "basis": "public README and benchmark description; paper-reported scores not independently reproduced",
+        "readme_blob": "8250d8f9450c5257251657af1ab3e332a2c145ed"
+      },
+      {
+        "repository": "Lexxes-Projects/obey",
+        "commit": "5e81830676bda2f5003aedddf7c60958bbf95ebd",
+        "basis": "README and source audit; not executed",
+        "files": [
+          {
+            "path": "scripts/user-prompt-submit.sh",
+            "blob_sha": "c1147deddd2b1bd8e03329a07e451e32630e397a"
+          },
+          {
+            "path": "scripts/pre-tool-use.sh",
+            "blob_sha": "f576dc54ec367161167a8bb992c94d2e167783ca"
+          },
+          {
+            "path": "scripts/common.sh",
+            "blob_sha": "a0cd0752d43fe0da93dd49f7dc786920e06b50a8"
+          },
+          {
+            "path": "scripts/rules-add.sh",
+            "blob_sha": "4547996caf94eafd1e9c4738fa91608740200b8f"
+          },
+          {
+            "path": "agents/rule-classifier.md",
+            "blob_sha": "2344896bce6336eca9fd162ad547bc5d1c5b05f8"
+          },
+          {
+            "path": "hooks/hooks.json",
+            "blob_sha": "c09113b3c7f4055d870cb4d12fdcf115b91114e9"
+          }
+        ]
+      },
+      {
+        "repository": "YujunZhou/tellonce",
+        "commit": "e92cdcc3b917baa163b15a267c9a48acfad9f72f",
+        "basis": "README, recording entry excerpt, deterministic Stop module, lifecycle guidance tests; no installation or model calls",
+        "files": [
+          {
+            "path": "README.md",
+            "blob_sha": "2cea62d02b5cbc45258a6e69bbe49f16fd680905"
+          },
+          {
+            "path": "lib/memory_upsert.py",
+            "blob_sha": "84b7cbfc3c536de0d0e517b42bf78cb23dea660c",
+            "range": "1-220"
+          },
+          {
+            "path": "lib/deterministic_block.py",
+            "blob_sha": "1d393ff98178f730938d337bec1f67a49e10bcf4"
+          }
+        ]
+      },
+      {
+        "repository": "YujunZhou/TellOnce_exp",
+        "commit": "abc78f724b721da87dd1a33800b5659473fdcf14",
+        "basis": "tree, operation-scope module and profile-data excerpt inspected; no experiments executed"
+      }
+    ],
+    "papers": [
+      {
+        "id": "arXiv:2606.22528",
+        "title": "Governance Decay: How Context Compaction Silently Erases Safety Constraints in Long-Horizon LLM Agents",
+        "url": "https://arxiv.org/abs/2606.22528",
+        "basis": "paper text inspected; reported results are not an independent replication",
+        "benchmark": "ConstraintRot; distinct from ARCBench"
+      },
+      {
+        "id": "arXiv:2605.12535",
+        "title": "Ghost in the Context: Policy-Carriage Integrity in LLM Agent Context Assembly",
+        "url": "https://arxiv.org/abs/2605.12535",
+        "basis": "paper text inspected; design proposal is treated as prior work, not as an evaluated product comparison"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "repository": "0x7067/claude-jev",
+      "commit": "3eb26b8829a6780795851fbd520fcdad36086010"
+    },
+    {
+      "repository": "Team-Volt/codex-lcm",
+      "commit": "f0a3a92c4f11ae63b51989856472f24d0206321a"
+    },
+    {
+      "repository": "CodeAbra/iai-personal-memory-engine",
+      "commit": "f3c2dd3c96f0a7a711c4ca04a68ff59ba894bb80"
+    },
+    {
+      "repository": "VinceTree/Everpeace",
+      "commit": "ab81dea5c5968ab99bbaea392cff9fafde14119f"
+    },
+    {
+      "repository": "memografter/memo-grafter",
+      "commit": "dc2ec886f2fa81df26a790d995fc3699f1d26abf"
+    },
+    {
+      "repository": "ZhiqiEliWang/compaction-integrity",
+      "commit": "e38e2987870111ed33784484a5efe0b4de07a2d0"
+    },
+    {
+      "repository": "juyterman1000/entroly",
+      "commit": "b398ebde39978813ee2565e863a479051aee37f2"
+    },
+    {
+      "repository": "henryqin1997/statem",
+      "commit": "51e4ae52b552d7e7fdd4383bc7377e421ea19967"
+    },
+    {
+      "repository": "getzep/graphiti",
+      "commit": "7a8efd5b27a24be9f9e9201568b7d3a09a67a6bf",
+      "basis": "code search excerpts only; not full runtime audit"
+    }
+  ],
+  "jev_probe": {
+    "commit": "3eb26b8829a6780795851fbd520fcdad36086010",
+    "files": [
+      {
+        "path": "src/compact/strategy.ts",
+        "blob_sha": "1f63c086193f163ef924c4fc9120a8f0c586af95"
+      },
+      {
+        "path": "src/compact/types.ts",
+        "blob_sha": "1c81a227538a5a6da8ed9d3546380f598ab6d4d0"
+      },
+      {
+        "path": "adapters/afk/src/shared/jev-client.ts",
+        "blob_sha": "a6cb659756e5d70923bb53b84db22cf8f59afc0c"
+      },
+      {
+        "path": "adapters/afk/src/shared/json.ts",
+        "blob_sha": "08cf915f89c28cd1b0a0e92b3febdc0acc7b918c"
+      },
+      {
+        "path": "adapters/afk/src/shared/config.ts",
+        "blob_sha": "030264f30fd9e7a561c3a067e05e72b42f1c3762"
+      }
+    ]
+  }
+}

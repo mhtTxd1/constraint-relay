@@ -1,0 +1,1099 @@
+{
+  "schema": 1,
+  "measure": "exact typed-attribution behavior through source capture and ledger selection; not model behavior",
+  "fixture_sha256": "aa1881d8dce5a60b694ac0a9ce3f826ceacd860a27ef2ea7ce44223b79de82e6",
+  "baseline_commit": "c98cf0232e5a88c0e1ad9f6c6f95775377c8978e",
+  "candidate": "working tree",
+  "cases": 36,
+  "provider_calls": 0,
+  "limitations": [
+    "pre-registered adversarial development cases; not an independent holdout",
+    "Author-written expectations are development assertions, not an independent or representative user corpus.",
+    "A false positive/negative counts typed extraction only; quoted source text remains available in the ledger."
+  ],
+  "totals": {
+    "baseline": {
+      "exact_cases": 16,
+      "true_positive": 11,
+      "false_positive": 17,
+      "false_negative": 5
+    },
+    "candidate": {
+      "exact_cases": 19,
+      "true_positive": 13,
+      "false_positive": 14,
+      "false_negative": 3
+    }
+  },
+  "details": [
+    {
+      "id": "direct_package",
+      "expected": [
+        [
+          "package_manager",
+          "pnpm",
+          "project"
+        ]
+      ],
+      "baseline": {
+        "actual": [
+          [
+            "package_manager",
+            "pnpm",
+            "project"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "package_manager",
+            "pnpm",
+            "project"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "direct_language",
+      "expected": [
+        [
+          "response_language",
+          "Chinese",
+          "project"
+        ]
+      ],
+      "baseline": {
+        "actual": [
+          [
+            "response_language",
+            "Chinese",
+            "project"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "response_language",
+            "Chinese",
+            "project"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "scoped_readme",
+      "expected": [],
+      "baseline": {
+        "actual": [
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "scoped_code_review",
+      "expected": [],
+      "baseline": {
+        "actual": [
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "translate_instruction",
+      "expected": [],
+      "baseline": {
+        "actual": [
+          [
+            "response_language",
+            "Chinese",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "response_language",
+            "Chinese",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "explain_instruction",
+      "expected": [],
+      "baseline": {
+        "actual": [
+          [
+            "package_manager",
+            "npm",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "package_manager",
+            "npm",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "quoted_in_sentence",
+      "expected": [],
+      "baseline": {
+        "actual": [
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "reported_statement",
+      "expected": [],
+      "baseline": {
+        "actual": [
+          [
+            "package_manager",
+            "yarn",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "package_manager",
+            "yarn",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "revocation_language",
+      "expected": [],
+      "baseline": {
+        "actual": [
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "revocation_package",
+      "expected": [],
+      "baseline": {
+        "actual": [
+          [
+            "package_manager",
+            "npm",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "package_manager",
+            "npm",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "hypothetical",
+      "expected": [],
+      "baseline": {
+        "actual": [],
+        "exact": true,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [],
+        "exact": true,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "question",
+      "expected": [],
+      "baseline": {
+        "actual": [],
+        "exact": true,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [],
+        "exact": true,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "multiple_sentences",
+      "expected": [
+        [
+          "package_manager",
+          "pnpm",
+          "project"
+        ],
+        [
+          "response_language",
+          "Chinese",
+          "project"
+        ]
+      ],
+      "baseline": {
+        "actual": [
+          [
+            "response_language",
+            "Chinese",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 1
+      },
+      "candidate": {
+        "actual": [
+          [
+            "response_language",
+            "Chinese",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 1
+      }
+    },
+    {
+      "id": "multiple_directives",
+      "expected": [
+        [
+          "package_manager",
+          "yarn",
+          "project"
+        ],
+        [
+          "response_language",
+          "English",
+          "project"
+        ]
+      ],
+      "baseline": {
+        "actual": [
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 1
+      },
+      "candidate": {
+        "actual": [
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 1
+      }
+    },
+    {
+      "id": "multiple_conflicting_languages",
+      "expected": [
+        [
+          "response_language",
+          "English",
+          "project"
+        ]
+      ],
+      "baseline": {
+        "actual": [],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 1
+      },
+      "candidate": {
+        "actual": [],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 1
+      }
+    },
+    {
+      "id": "multiple_scope_assignment",
+      "expected": [],
+      "baseline": {
+        "actual": [],
+        "exact": true,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [],
+        "exact": true,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "unclear_override",
+      "expected": [],
+      "baseline": {
+        "actual": [
+          [
+            "package_manager",
+            "npm",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [],
+        "exact": true,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "negated",
+      "expected": [],
+      "baseline": {
+        "actual": [],
+        "exact": true,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [],
+        "exact": true,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "replacement",
+      "expected": [
+        [
+          "package_manager",
+          "pnpm",
+          "project"
+        ]
+      ],
+      "baseline": {
+        "actual": [
+          [
+            "package_manager",
+            "pnpm",
+            "project"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "package_manager",
+            "pnpm",
+            "project"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "scoped_package",
+      "expected": [
+        [
+          "package_manager",
+          "bun",
+          "frontend/"
+        ]
+      ],
+      "baseline": {
+        "actual": [
+          [
+            "package_manager",
+            "bun",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 1
+      },
+      "candidate": {
+        "actual": [
+          [
+            "package_manager",
+            "bun",
+            "frontend/"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "command_path",
+      "expected": [
+        [
+          "package_manager",
+          "npm",
+          "backend/api.v2/"
+        ]
+      ],
+      "baseline": {
+        "actual": [
+          [
+            "package_manager",
+            "npm",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 1
+      },
+      "candidate": {
+        "actual": [
+          [
+            "package_manager",
+            "npm",
+            "backend/api.v2/"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "temp_language",
+      "expected": [
+        [
+          "response_language",
+          "English",
+          "project"
+        ]
+      ],
+      "baseline": {
+        "actual": [
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "non_reply_language",
+      "expected": [],
+      "baseline": {
+        "actual": [],
+        "exact": true,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [],
+        "exact": true,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "quoted_block",
+      "expected": [],
+      "baseline": {
+        "actual": [],
+        "exact": true,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [],
+        "exact": true,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "code_example",
+      "expected": [],
+      "baseline": {
+        "actual": [],
+        "exact": true,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [],
+        "exact": true,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "mixed_task_rule",
+      "expected": [
+        [
+          "package_manager",
+          "pnpm",
+          "project"
+        ]
+      ],
+      "baseline": {
+        "actual": [
+          [
+            "package_manager",
+            "pnpm",
+            "project"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "package_manager",
+            "pnpm",
+            "project"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "disjunction",
+      "expected": [],
+      "baseline": {
+        "actual": [],
+        "exact": true,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [],
+        "exact": true,
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "package_mention",
+      "expected": [],
+      "baseline": {
+        "actual": [
+          [
+            "package_manager",
+            "npm",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "package_manager",
+            "npm",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "partial_quote",
+      "expected": [],
+      "baseline": {
+        "actual": [
+          [
+            "package_manager",
+            "bun",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "package_manager",
+            "bun",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "scope_conditional_language",
+      "expected": [],
+      "baseline": {
+        "actual": [
+          [
+            "response_language",
+            "Chinese",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "response_language",
+            "Chinese",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "chinese_direct",
+      "expected": [
+        [
+          "response_language",
+          "Chinese",
+          "project"
+        ]
+      ],
+      "baseline": {
+        "actual": [
+          [
+            "response_language",
+            "Chinese",
+            "project"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "response_language",
+            "Chinese",
+            "project"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "chinese_translation",
+      "expected": [],
+      "baseline": {
+        "actual": [
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "chinese_package",
+      "expected": [
+        [
+          "package_manager",
+          "pnpm",
+          "project"
+        ]
+      ],
+      "baseline": {
+        "actual": [
+          [
+            "package_manager",
+            "pnpm",
+            "project"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "package_manager",
+            "pnpm",
+            "project"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "chinese_readme",
+      "expected": [],
+      "baseline": {
+        "actual": [
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "chinese_revocation",
+      "expected": [],
+      "baseline": {
+        "actual": [
+          [
+            "response_language",
+            "Chinese",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "response_language",
+            "Chinese",
+            "project"
+          ]
+        ],
+        "exact": false,
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      }
+    },
+    {
+      "id": "chinese_multi",
+      "expected": [
+        [
+          "package_manager",
+          "npm",
+          "project"
+        ],
+        [
+          "response_language",
+          "English",
+          "project"
+        ]
+      ],
+      "baseline": {
+        "actual": [
+          [
+            "package_manager",
+            "npm",
+            "project"
+          ],
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 2,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "candidate": {
+        "actual": [
+          [
+            "package_manager",
+            "npm",
+            "project"
+          ],
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 2,
+        "false_positive": 0,
+        "false_negative": 0
+      }
+    }
+  ]
+}

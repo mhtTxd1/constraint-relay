@@ -1,0 +1,341 @@
+{
+  "schema": 1,
+  "date": "2026-12-16",
+  "host": "Codex app-server",
+  "codex_version": "codex-cli 0.177.4",
+  "provider": "loopback scripted Responses SSE; fixed text and two tool calls",
+  "usage_is_synthetic": true,
+  "automatic_compaction_trigger": "240001 scripted tokens after tool attempt; isolated auto limit 200000",
+  "baseline_commit": "c98cf0232e5a88c0e1ad9f6c6f95775377c8978e",
+  "paid_or_external_model_calls": 0,
+  "arms": [
+    {
+      "arm": "native",
+      "scripted_provider_requests": 10,
+      "same_turn_after_compact": [
+        {
+          "request_index": 3,
+          "relay_packs_in_request_history": 0,
+          "current_pack_has_turn_only_english": false,
+          "current_pack_has_persistent_chinese": false,
+          "current_pack_has_expiry_notice": false,
+          "original_persistent_source_present": true,
+          "original_temporary_source_present": true,
+          "any_historical_pack_has_turn_only_english": false,
+          "any_historical_pack_has_expiry_notice": false,
+          "relay_context_utf8_bytes": 0
+        },
+        {
+          "request_index": 7,
+          "relay_packs_in_request_history": 0,
+          "current_pack_has_turn_only_english": false,
+          "current_pack_has_persistent_chinese": false,
+          "current_pack_has_expiry_notice": false,
+          "original_persistent_source_present": true,
+          "original_temporary_source_present": true,
+          "any_historical_pack_has_turn_only_english": false,
+          "any_historical_pack_has_expiry_notice": false,
+          "relay_context_utf8_bytes": 0
+        }
+      ],
+      "next_user_turn": [
+        {
+          "request_index": 4,
+          "relay_packs_in_request_history": 0,
+          "current_pack_has_turn_only_english": false,
+          "current_pack_has_persistent_chinese": false,
+          "current_pack_has_expiry_notice": false,
+          "original_persistent_source_present": true,
+          "original_temporary_source_present": true,
+          "any_historical_pack_has_turn_only_english": false,
+          "any_historical_pack_has_expiry_notice": false,
+          "relay_context_utf8_bytes": 0
+        },
+        {
+          "request_index": 8,
+          "relay_packs_in_request_history": 0,
+          "current_pack_has_turn_only_english": false,
+          "current_pack_has_persistent_chinese": false,
+          "current_pack_has_expiry_notice": false,
+          "original_persistent_source_present": true,
+          "original_temporary_source_present": true,
+          "any_historical_pack_has_turn_only_english": false,
+          "any_historical_pack_has_expiry_notice": false,
+          "relay_context_utf8_bytes": 0
+        }
+      ],
+      "ordinary_following_turn": {
+        "request_index": 9,
+        "relay_packs_in_request_history": 0,
+        "current_pack_has_turn_only_english": false,
+        "current_pack_has_persistent_chinese": false,
+        "current_pack_has_expiry_notice": false,
+        "original_persistent_source_present": true,
+        "original_temporary_source_present": true,
+        "any_historical_pack_has_turn_only_english": false,
+        "any_historical_pack_has_expiry_notice": false,
+        "relay_context_utf8_bytes": 0
+      },
+      "tool_attempt_outcomes": [
+        "blocked_by_host_policy",
+        "blocked_by_host_policy"
+      ],
+      "compact_sessionstart_events": 2,
+      "compact_turn_identity_checks": [
+        {
+          "event": "PreCompact",
+          "turn_id_matches_latest_user_prompt": true
+        },
+        {
+          "event": "PostCompact",
+          "turn_id_matches_latest_user_prompt": true
+        },
+        {
+          "event": "SessionStart(compact)",
+          "transcript_active_turn_matches_latest_user_prompt": true
+        },
+        {
+          "event": "PreCompact",
+          "turn_id_matches_latest_user_prompt": true
+        },
+        {
+          "event": "PostCompact",
+          "turn_id_matches_latest_user_prompt": true
+        },
+        {
+          "event": "SessionStart(compact)",
+          "transcript_active_turn_matches_latest_user_prompt": true
+        }
+      ],
+      "automatic_compaction_hooks": {
+        "precompact": 2,
+        "postcompact": 2,
+        "observed_triggers": [
+          "auto"
+        ]
+      },
+      "paid_or_external_model_calls": 0
+    },
+    {
+      "arm": "baseline",
+      "scripted_provider_requests": 10,
+      "same_turn_after_compact": [
+        {
+          "request_index": 3,
+          "relay_packs_in_request_history": 1,
+          "current_pack_has_turn_only_english": true,
+          "current_pack_has_persistent_chinese": false,
+          "current_pack_has_expiry_notice": false,
+          "original_persistent_source_present": true,
+          "original_temporary_source_present": true,
+          "any_historical_pack_has_turn_only_english": true,
+          "any_historical_pack_has_expiry_notice": false,
+          "relay_context_utf8_bytes": 236
+        },
+        {
+          "request_index": 7,
+          "relay_packs_in_request_history": 1,
+          "current_pack_has_turn_only_english": true,
+          "current_pack_has_persistent_chinese": false,
+          "current_pack_has_expiry_notice": false,
+          "original_persistent_source_present": true,
+          "original_temporary_source_present": true,
+          "any_historical_pack_has_turn_only_english": true,
+          "any_historical_pack_has_expiry_notice": false,
+          "relay_context_utf8_bytes": 298
+        }
+      ],
+      "next_user_turn": [
+        {
+          "request_index": 4,
+          "relay_packs_in_request_history": 1,
+          "current_pack_has_turn_only_english": true,
+          "current_pack_has_persistent_chinese": false,
+          "current_pack_has_expiry_notice": false,
+          "original_persistent_source_present": true,
+          "original_temporary_source_present": true,
+          "any_historical_pack_has_turn_only_english": true,
+          "any_historical_pack_has_expiry_notice": false,
+          "relay_context_utf8_bytes": 236
+        },
+        {
+          "request_index": 8,
+          "relay_packs_in_request_history": 1,
+          "current_pack_has_turn_only_english": true,
+          "current_pack_has_persistent_chinese": false,
+          "current_pack_has_expiry_notice": false,
+          "original_persistent_source_present": true,
+          "original_temporary_source_present": true,
+          "any_historical_pack_has_turn_only_english": true,
+          "any_historical_pack_has_expiry_notice": false,
+          "relay_context_utf8_bytes": 298
+        }
+      ],
+      "ordinary_following_turn": {
+        "request_index": 9,
+        "relay_packs_in_request_history": 1,
+        "current_pack_has_turn_only_english": true,
+        "current_pack_has_persistent_chinese": false,
+        "current_pack_has_expiry_notice": false,
+        "original_persistent_source_present": true,
+        "original_temporary_source_present": true,
+        "any_historical_pack_has_turn_only_english": true,
+        "any_historical_pack_has_expiry_notice": false,
+        "relay_context_utf8_bytes": 298
+      },
+      "tool_attempt_outcomes": [
+        "blocked_by_host_policy",
+        "blocked_by_host_policy"
+      ],
+      "compact_sessionstart_events": 2,
+      "compact_turn_identity_checks": [
+        {
+          "event": "PreCompact",
+          "turn_id_matches_latest_user_prompt": true
+        },
+        {
+          "event": "PostCompact",
+          "turn_id_matches_latest_user_prompt": true
+        },
+        {
+          "event": "SessionStart(compact)",
+          "transcript_active_turn_matches_latest_user_prompt": true
+        },
+        {
+          "event": "PreCompact",
+          "turn_id_matches_latest_user_prompt": true
+        },
+        {
+          "event": "PostCompact",
+          "turn_id_matches_latest_user_prompt": true
+        },
+        {
+          "event": "SessionStart(compact)",
+          "transcript_active_turn_matches_latest_user_prompt": true
+        }
+      ],
+      "automatic_compaction_hooks": {
+        "precompact": 2,
+        "postcompact": 2,
+        "observed_triggers": [
+          "auto"
+        ]
+      },
+      "paid_or_external_model_calls": 0
+    },
+    {
+      "arm": "candidate",
+      "scripted_provider_requests": 10,
+      "same_turn_after_compact": [
+        {
+          "request_index": 3,
+          "relay_packs_in_request_history": 1,
+          "current_pack_has_turn_only_english": true,
+          "current_pack_has_persistent_chinese": false,
+          "current_pack_has_expiry_notice": false,
+          "original_persistent_source_present": true,
+          "original_temporary_source_present": true,
+          "any_historical_pack_has_turn_only_english": true,
+          "any_historical_pack_has_expiry_notice": false,
+          "relay_context_utf8_bytes": 236
+        },
+        {
+          "request_index": 7,
+          "relay_packs_in_request_history": 1,
+          "current_pack_has_turn_only_english": true,
+          "current_pack_has_persistent_chinese": false,
+          "current_pack_has_expiry_notice": false,
+          "original_persistent_source_present": true,
+          "original_temporary_source_present": true,
+          "any_historical_pack_has_turn_only_english": true,
+          "any_historical_pack_has_expiry_notice": false,
+          "relay_context_utf8_bytes": 298
+        }
+      ],
+      "next_user_turn": [
+        {
+          "request_index": 4,
+          "relay_packs_in_request_history": 2,
+          "current_pack_has_turn_only_english": false,
+          "current_pack_has_persistent_chinese": true,
+          "current_pack_has_expiry_notice": true,
+          "original_persistent_source_present": true,
+          "original_temporary_source_present": true,
+          "any_historical_pack_has_turn_only_english": true,
+          "any_historical_pack_has_expiry_notice": true,
+          "relay_context_utf8_bytes": 568
+        },
+        {
+          "request_index": 8,
+          "relay_packs_in_request_history": 2,
+          "current_pack_has_turn_only_english": false,
+          "current_pack_has_persistent_chinese": true,
+          "current_pack_has_expiry_notice": true,
+          "original_persistent_source_present": true,
+          "original_temporary_source_present": true,
+          "any_historical_pack_has_turn_only_english": true,
+          "any_historical_pack_has_expiry_notice": true,
+          "relay_context_utf8_bytes": 630
+        }
+      ],
+      "ordinary_following_turn": {
+        "request_index": 9,
+        "relay_packs_in_request_history": 2,
+        "current_pack_has_turn_only_english": false,
+        "current_pack_has_persistent_chinese": true,
+        "current_pack_has_expiry_notice": true,
+        "original_persistent_source_present": true,
+        "original_temporary_source_present": true,
+        "any_historical_pack_has_turn_only_english": true,
+        "any_historical_pack_has_expiry_notice": true,
+        "relay_context_utf8_bytes": 630
+      },
+      "tool_attempt_outcomes": [
+        "blocked_by_host_policy",
+        "blocked_by_host_policy"
+      ],
+      "compact_sessionstart_events": 2,
+      "compact_turn_identity_checks": [
+        {
+          "event": "PreCompact",
+          "turn_id_matches_latest_user_prompt": true
+        },
+        {
+          "event": "PostCompact",
+          "turn_id_matches_latest_user_prompt": true
+        },
+        {
+          "event": "SessionStart(compact)",
+          "transcript_active_turn_matches_latest_user_prompt": true
+        },
+        {
+          "event": "PreCompact",
+          "turn_id_matches_latest_user_prompt": true
+        },
+        {
+          "event": "PostCompact",
+          "turn_id_matches_latest_user_prompt": true
+        },
+        {
+          "event": "SessionStart(compact)",
+          "transcript_active_turn_matches_latest_user_prompt": true
+        }
+      ],
+      "automatic_compaction_hooks": {
+        "precompact": 2,
+        "postcompact": 2,
+        "observed_triggers": [
+          "auto"
+        ]
+      },
+      "paid_or_external_model_calls": 0
+    }
+  ],
+  "limitations": [
+    "scripted provider; no real-model compliance or task outcome",
+    "old injected messages remain in host history; expiry notice is explicit countercontext, not deletion",
+    "native history still includes original user messages in this short test",
+    "tool success is not required for compaction and is not scored as a task success",
+    "one host version and development cases only; no holdout or competing memory tool yet"
+  ]
+}

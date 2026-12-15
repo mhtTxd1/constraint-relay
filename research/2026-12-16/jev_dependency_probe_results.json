@@ -1,0 +1,4764 @@
+{
+  "schema": 1,
+  "date": "2026-12-16",
+  "upstream_repository": "0x7067/claude-jev",
+  "upstream_commit": "3eb26b8829a6780795851fbd520fcdad36086010",
+  "source_hashes": [
+    {
+      "path": "src/compact/strategy.ts",
+      "blob_sha": "1f63c086193f163ef924c4fc9120a8f0c586af95",
+      "sha256": "df00d0730dfd2f211a0978da4241334404250f5f1b6ffa5cd2ea160ea63aba4a"
+    },
+    {
+      "path": "src/compact/types.ts",
+      "blob_sha": "1c81a227538a5a6da8ed9d3546380f598ab6d4d0",
+      "sha256": "4d22fa69b59c84c97f58b089e0f2b71dec9b06eea41a6d51bc488e7efa57700e"
+    },
+    {
+      "path": "adapters/afk/src/shared/jev-client.ts",
+      "blob_sha": "a6cb659756e5d70923bb53b84db22cf8f59afc0c",
+      "sha256": "2dccf8f97a8de72f38c244258486c67ce0b046aacd86dff639e0d8a1ee0240e5"
+    },
+    {
+      "path": "adapters/afk/src/shared/json.ts",
+      "blob_sha": "08cf915f89c28cd1b0a0e92b3febdc0acc7b918c",
+      "sha256": "91e15cd78d995021703241645ffb53c8d40315e159b65e312ef9b297c5b764fd"
+    },
+    {
+      "path": "adapters/afk/src/shared/config.ts",
+      "blob_sha": "030264f30fd9e7a561c3a067e05e72b42f1c3762",
+      "sha256": "d983ecfc715b7198250e4ce282c8ce0a87f3d3d846450d28572c8915b0cf5eba"
+    }
+  ],
+  "provider_calls": 0,
+  "measure": "controlled selector mechanism; development cases, not agent/model task accuracy",
+  "budget_unit": "sum of source-content UTF-8 bytes; excludes host/JSON framing; ASCII fixtures equal upstream character cost",
+  "summary": {
+    "cases": 45,
+    "feasible_pair_cases": 27,
+    "baseline": {
+      "orphan_results": 36,
+      "complete_pairs_on_feasible_cases": 9,
+      "budget_violations": 0,
+      "unavailable": 0
+    },
+    "guarded": {
+      "orphan_results": 0,
+      "complete_pairs_on_feasible_cases": 27,
+      "budget_violations": 0,
+      "unavailable": 6
+    }
+  },
+  "cases": [
+    {
+      "id": "p0-r1-b84",
+      "result_index": 1,
+      "budget": 84,
+      "minimum_complete_pair_bytes": 130,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "1",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "1",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 84,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 24,
+        "status": "partial",
+        "omitted_roots": [
+          "1"
+        ],
+        "orphan_result": false,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": false
+    },
+    {
+      "id": "p0-r1-b129",
+      "result_index": 1,
+      "budget": 129,
+      "minimum_complete_pair_bytes": 130,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "1",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "1",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 84,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 24,
+        "status": "partial",
+        "omitted_roots": [
+          "1"
+        ],
+        "orphan_result": false,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": false
+    },
+    {
+      "id": "p0-r1-b130",
+      "result_index": 1,
+      "budget": 130,
+      "minimum_complete_pair_bytes": 130,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "1",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "1",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 84,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "1",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 130,
+        "status": "complete",
+        "omitted_roots": [],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p0-r1-b171",
+      "result_index": 1,
+      "budget": 171,
+      "minimum_complete_pair_bytes": 130,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "1",
+        "2",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "1",
+          "2",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 167,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "1",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 130,
+        "status": "partial",
+        "omitted_roots": [
+          "2"
+        ],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p0-r1-b213",
+      "result_index": 1,
+      "budget": 213,
+      "minimum_complete_pair_bytes": 130,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "0",
+        "1",
+        "2",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "0",
+          "1",
+          "2",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 213,
+        "status": "upstream_returned",
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "1",
+          "2",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 213,
+        "status": "complete",
+        "omitted_roots": [],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p0-r3-b84",
+      "result_index": 3,
+      "budget": 84,
+      "minimum_complete_pair_bytes": 130,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 84,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 24,
+        "status": "partial",
+        "omitted_roots": [
+          "3"
+        ],
+        "orphan_result": false,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": false
+    },
+    {
+      "id": "p0-r3-b129",
+      "result_index": 3,
+      "budget": 129,
+      "minimum_complete_pair_bytes": 130,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 84,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 24,
+        "status": "partial",
+        "omitted_roots": [
+          "3"
+        ],
+        "orphan_result": false,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": false
+    },
+    {
+      "id": "p0-r3-b130",
+      "result_index": 3,
+      "budget": 130,
+      "minimum_complete_pair_bytes": 130,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 84,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 130,
+        "status": "complete",
+        "omitted_roots": [],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p0-r3-b171",
+      "result_index": 3,
+      "budget": 171,
+      "minimum_complete_pair_bytes": 130,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 167,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 130,
+        "status": "partial",
+        "omitted_roots": [
+          "2"
+        ],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p0-r3-b213",
+      "result_index": 3,
+      "budget": 213,
+      "minimum_complete_pair_bytes": 130,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "0",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "0",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 213,
+        "status": "upstream_returned",
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 213,
+        "status": "complete",
+        "omitted_roots": [],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p0-r7-b78",
+      "result_index": 7,
+      "budget": 78,
+      "minimum_complete_pair_bytes": 124,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 1,
+          "requires": [
+            "0"
+          ],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 78,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [],
+        "content_bytes": 0,
+        "status": "unavailable_pin_budget",
+        "omitted_roots": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "orphan_result": false,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": false
+    },
+    {
+      "id": "p0-r7-b123",
+      "result_index": 7,
+      "budget": 123,
+      "minimum_complete_pair_bytes": 124,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 1,
+          "requires": [
+            "0"
+          ],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 78,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [],
+        "content_bytes": 0,
+        "status": "unavailable_pin_budget",
+        "omitted_roots": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "orphan_result": false,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": false
+    },
+    {
+      "id": "p0-r7-b124",
+      "result_index": 7,
+      "budget": 124,
+      "minimum_complete_pair_bytes": 124,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 1,
+          "requires": [
+            "0"
+          ],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 78,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 124,
+        "status": "complete",
+        "omitted_roots": [],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p0-r7-b165",
+      "result_index": 7,
+      "budget": 165,
+      "minimum_complete_pair_bytes": 124,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 1,
+          "requires": [
+            "0"
+          ],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "2",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "2",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 161,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 124,
+        "status": "partial",
+        "omitted_roots": [
+          "2"
+        ],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p0-r7-b207",
+      "result_index": 7,
+      "budget": 207,
+      "minimum_complete_pair_bytes": 124,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 1,
+          "requires": [
+            "0"
+          ],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "0",
+        "2",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "0",
+          "2",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 207,
+        "status": "upstream_returned",
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "2",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 207,
+        "status": "complete",
+        "omitted_roots": [],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p40-r1-b84",
+      "result_index": 1,
+      "budget": 84,
+      "minimum_complete_pair_bytes": 170,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "1",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "1",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 84,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 24,
+        "status": "partial",
+        "omitted_roots": [
+          "1"
+        ],
+        "orphan_result": false,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": false
+    },
+    {
+      "id": "p40-r1-b169",
+      "result_index": 1,
+      "budget": 169,
+      "minimum_complete_pair_bytes": 170,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "1",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "1",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 84,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 24,
+        "status": "partial",
+        "omitted_roots": [
+          "1"
+        ],
+        "orphan_result": false,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": false
+    },
+    {
+      "id": "p40-r1-b170",
+      "result_index": 1,
+      "budget": 170,
+      "minimum_complete_pair_bytes": 170,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "1",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "1",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 84,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "1",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 170,
+        "status": "complete",
+        "omitted_roots": [],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p40-r1-b231",
+      "result_index": 1,
+      "budget": 231,
+      "minimum_complete_pair_bytes": 170,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "1",
+        "2",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "1",
+          "2",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 207,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "1",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 170,
+        "status": "partial",
+        "omitted_roots": [
+          "2"
+        ],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p40-r1-b293",
+      "result_index": 1,
+      "budget": 293,
+      "minimum_complete_pair_bytes": 170,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "0",
+        "1",
+        "2",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "0",
+          "1",
+          "2",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 293,
+        "status": "upstream_returned",
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "1",
+          "2",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 293,
+        "status": "complete",
+        "omitted_roots": [],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p40-r3-b84",
+      "result_index": 3,
+      "budget": 84,
+      "minimum_complete_pair_bytes": 170,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 84,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 24,
+        "status": "partial",
+        "omitted_roots": [
+          "3"
+        ],
+        "orphan_result": false,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": false
+    },
+    {
+      "id": "p40-r3-b169",
+      "result_index": 3,
+      "budget": 169,
+      "minimum_complete_pair_bytes": 170,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 84,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 24,
+        "status": "partial",
+        "omitted_roots": [
+          "3"
+        ],
+        "orphan_result": false,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": false
+    },
+    {
+      "id": "p40-r3-b170",
+      "result_index": 3,
+      "budget": 170,
+      "minimum_complete_pair_bytes": 170,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 84,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 170,
+        "status": "complete",
+        "omitted_roots": [],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p40-r3-b231",
+      "result_index": 3,
+      "budget": 231,
+      "minimum_complete_pair_bytes": 170,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 207,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 170,
+        "status": "partial",
+        "omitted_roots": [
+          "2"
+        ],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p40-r3-b293",
+      "result_index": 3,
+      "budget": 293,
+      "minimum_complete_pair_bytes": 170,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "0",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "0",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 293,
+        "status": "upstream_returned",
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 293,
+        "status": "complete",
+        "omitted_roots": [],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p40-r7-b78",
+      "result_index": 7,
+      "budget": 78,
+      "minimum_complete_pair_bytes": 164,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 1,
+          "requires": [
+            "0"
+          ],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 78,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [],
+        "content_bytes": 0,
+        "status": "unavailable_pin_budget",
+        "omitted_roots": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "orphan_result": false,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": false
+    },
+    {
+      "id": "p40-r7-b163",
+      "result_index": 7,
+      "budget": 163,
+      "minimum_complete_pair_bytes": 164,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 1,
+          "requires": [
+            "0"
+          ],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 78,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [],
+        "content_bytes": 0,
+        "status": "unavailable_pin_budget",
+        "omitted_roots": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "orphan_result": false,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": false
+    },
+    {
+      "id": "p40-r7-b164",
+      "result_index": 7,
+      "budget": 164,
+      "minimum_complete_pair_bytes": 164,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 1,
+          "requires": [
+            "0"
+          ],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 78,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 164,
+        "status": "complete",
+        "omitted_roots": [],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p40-r7-b225",
+      "result_index": 7,
+      "budget": 225,
+      "minimum_complete_pair_bytes": 164,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 1,
+          "requires": [
+            "0"
+          ],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "2",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "2",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 201,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 164,
+        "status": "partial",
+        "omitted_roots": [
+          "2"
+        ],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p40-r7-b287",
+      "result_index": 7,
+      "budget": 287,
+      "minimum_complete_pair_bytes": 164,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 1,
+          "requires": [
+            "0"
+          ],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "0",
+        "2",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "0",
+          "2",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 287,
+        "status": "upstream_returned",
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "2",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 287,
+        "status": "complete",
+        "omitted_roots": [],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p120-r1-b84",
+      "result_index": 1,
+      "budget": 84,
+      "minimum_complete_pair_bytes": 250,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                                                                                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "1",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "1",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 84,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 24,
+        "status": "partial",
+        "omitted_roots": [
+          "1"
+        ],
+        "orphan_result": false,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": false
+    },
+    {
+      "id": "p120-r1-b249",
+      "result_index": 1,
+      "budget": 249,
+      "minimum_complete_pair_bytes": 250,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                                                                                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "1",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "1",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 84,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 24,
+        "status": "partial",
+        "omitted_roots": [
+          "1"
+        ],
+        "orphan_result": false,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": false
+    },
+    {
+      "id": "p120-r1-b250",
+      "result_index": 1,
+      "budget": 250,
+      "minimum_complete_pair_bytes": 250,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                                                                                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "1",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "1",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 84,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "1",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 250,
+        "status": "complete",
+        "omitted_roots": [],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p120-r1-b351",
+      "result_index": 1,
+      "budget": 351,
+      "minimum_complete_pair_bytes": 250,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                                                                                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "1",
+        "2",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "1",
+          "2",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 287,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "1",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 250,
+        "status": "partial",
+        "omitted_roots": [
+          "2"
+        ],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p120-r1-b453",
+      "result_index": 1,
+      "budget": 453,
+      "minimum_complete_pair_bytes": 250,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                                                                                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "0",
+        "1",
+        "2",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "0",
+          "1",
+          "2",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 453,
+        "status": "upstream_returned",
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "1",
+          "2",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 453,
+        "status": "complete",
+        "omitted_roots": [],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p120-r3-b84",
+      "result_index": 3,
+      "budget": 84,
+      "minimum_complete_pair_bytes": 250,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                                                                                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 84,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 24,
+        "status": "partial",
+        "omitted_roots": [
+          "3"
+        ],
+        "orphan_result": false,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": false
+    },
+    {
+      "id": "p120-r3-b249",
+      "result_index": 3,
+      "budget": 249,
+      "minimum_complete_pair_bytes": 250,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                                                                                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 84,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 24,
+        "status": "partial",
+        "omitted_roots": [
+          "3"
+        ],
+        "orphan_result": false,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": false
+    },
+    {
+      "id": "p120-r3-b250",
+      "result_index": 3,
+      "budget": 250,
+      "minimum_complete_pair_bytes": 250,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                                                                                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 84,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 250,
+        "status": "complete",
+        "omitted_roots": [],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p120-r3-b351",
+      "result_index": 3,
+      "budget": 351,
+      "minimum_complete_pair_bytes": 250,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                                                                                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 287,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 250,
+        "status": "partial",
+        "omitted_roots": [
+          "2"
+        ],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p120-r3-b453",
+      "result_index": 3,
+      "budget": 453,
+      "minimum_complete_pair_bytes": 250,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                                                                                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 0.99,
+          "requires": [
+            "0"
+          ],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "tail-7",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "0",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "0",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 453,
+        "status": "upstream_returned",
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 453,
+        "status": "complete",
+        "omitted_roots": [],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p120-r7-b78",
+      "result_index": 7,
+      "budget": 78,
+      "minimum_complete_pair_bytes": 244,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                                                                                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 1,
+          "requires": [
+            "0"
+          ],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 78,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [],
+        "content_bytes": 0,
+        "status": "unavailable_pin_budget",
+        "omitted_roots": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "orphan_result": false,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": false
+    },
+    {
+      "id": "p120-r7-b243",
+      "result_index": 7,
+      "budget": 243,
+      "minimum_complete_pair_bytes": 244,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                                                                                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 1,
+          "requires": [
+            "0"
+          ],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 78,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [],
+        "content_bytes": 0,
+        "status": "unavailable_pin_budget",
+        "omitted_roots": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "orphan_result": false,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": false
+    },
+    {
+      "id": "p120-r7-b244",
+      "result_index": 7,
+      "budget": 244,
+      "minimum_complete_pair_bytes": 244,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                                                                                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 1,
+          "requires": [
+            "0"
+          ],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 78,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 244,
+        "status": "complete",
+        "omitted_roots": [],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p120-r7-b345",
+      "result_index": 7,
+      "budget": 345,
+      "minimum_complete_pair_bytes": 244,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                                                                                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 1,
+          "requires": [
+            "0"
+          ],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "2",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "2",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 281,
+        "status": "upstream_returned",
+        "orphan_result": true,
+        "complete_pair": false,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 244,
+        "status": "partial",
+        "omitted_roots": [
+          "2"
+        ],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    },
+    {
+      "id": "p120-r7-b447",
+      "result_index": 7,
+      "budget": 447,
+      "minimum_complete_pair_bytes": 244,
+      "catalog": [
+        {
+          "id": "0",
+          "text": "[tool_use create_thread] {name: ExampleThread}                                                                                                                        ",
+          "score": 0.6,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "1",
+          "text": "tail-1",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "2",
+          "text": "Unrelated finding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "score": 0.8,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "3",
+          "text": "tail-3",
+          "score": 0.01,
+          "requires": [],
+          "pinned": false
+        },
+        {
+          "id": "4",
+          "text": "tail-4",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "5",
+          "text": "tail-5",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "6",
+          "text": "tail-6",
+          "score": 1,
+          "requires": [],
+          "pinned": true
+        },
+        {
+          "id": "7",
+          "text": "[tool_result create_thread] {id: thread-42, status: success}",
+          "score": 1,
+          "requires": [
+            "0"
+          ],
+          "pinned": true
+        }
+      ],
+      "requested": [
+        "0",
+        "2",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "baseline": {
+        "selected_ids": [
+          "0",
+          "2",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 447,
+        "status": "upstream_returned",
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "guarded": {
+        "selected_ids": [
+          "0",
+          "2",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "content_bytes": 447,
+        "status": "complete",
+        "omitted_roots": [],
+        "orphan_result": false,
+        "complete_pair": true,
+        "within_content_budget": true
+      },
+      "pair_feasible_with_all_pins": true
+    }
+  ]
+}
