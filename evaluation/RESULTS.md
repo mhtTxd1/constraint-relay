@@ -4,7 +4,7 @@ The evidence below separates storage, selector behavior, host hook delivery, and
 
 ## Structural checks
 
-Forty standard-library tests pass. They cover ledger capture and recovery, correction and scope behavior, turn-only expiry and retry recovery, quote/code filtering, project/session isolation, installer behavior, hook parsing, and the experimental dependency guard. `compileall` also passes.
+Forty-four standard-library tests pass. They cover ledger capture and recovery, correction and scope behavior, turn-only expiry and retry recovery, quote/code filtering, project/session isolation, installer behavior, hook parsing, and the experimental dependency guard. `compileall` also passes.
 
 ## Scoped conversational revisions
 
@@ -39,3 +39,21 @@ The detailed event and request summaries are in `codex_compact_lifecycle_results
 The original six-case literal-evidence comparison and one exploratory real-model smoke run remain historical pilot results. The latter was one run per arm, used an earlier context wording, and is not a benchmark. It must not be presented as evidence of a reliable user benefit. The present work also does not evaluate Claude Code live, held-out everyday tasks, competing tools end to end, tokenization/cache cost, interruption burden, or user trust.
 
 The next candidate should address the observed gap between retaining a rule and acting in accordance with it. Evaluate it against current rule-preservation and tool-action defenses, include stale or ambiguous rules and false blocks, and use frozen holdout tasks. Do not repeat paid real-model calls automatically.
+
+## Conservative source attribution: improvement with new counterexamples
+
+The 36 author-written extraction cases were committed in 4c52982 before parser changes. Expectations concern active typed assignments, not all quoted source text. The fixture hash uses canonical sorted-key UTF-8 JSON so it does not depend on checkout line endings. Against 4c52982, the candidate improves exact cases from 19/36 to 36/36, false typed assignments from 14 to zero, and missed assignments from three to zero. These are development assertions, not independent holdout, action, model-compliance or user-benefit measurements. Labels were corrected to active-ledger semantics before parser implementation; the final frozen labels are in that public commit.
+
+The implementation accepts a small direct-imperative grammar, keeps unrecognized clauses as historical quotations, separates clear independent directives, and preserves exact source spans. An atomic versioned migration rebuilds existing derived hints from their original stored sources. A forced interruption test verifies rollback while leaving raw sources and identity unchanged.
+
+A subsequent 48-case source-boundary challenge found 18 false typed assignments in nested or malformed fence-close layouts, despite the 36/36 result. This is an author-written adversarial review, not an independent holdout. The negative result is retained in source_boundaries_before_results.json. No broad extraction guarantee or automatic-enforcement readiness is established.
+
+## Actual Codex tool-boundary integration
+
+A fixed harmless writer in an isolated Codex 0.177.4 thread wrote its temporary file before and after manual compaction in the allow arm. In the constant-deny arm, PreToolUse fired twice, neither file write happened, and the denial marker reached subsequent provider requests. Exec commands appeared as the normalized hook tool name Bash. The hook was registered before runtime hook discovery. This demonstrates an effective tool boundary only; it does not evaluate policy extraction, selective decisions, false blocks, model obedience or product advantage. The scripted provider makes zero paid or external model calls.
+
+The first setup saw no tool hooks; a second setup saw hooks but native policy blocked the allow control. Both failed/inconclusive runs are retained beside the final result. Treating either failed control as successful protection would be invalid. The successful fixture uses danger-full-access only in its isolated thread with a fixed temporary-file writer.
+
+## Local guard-model exploration did not reach inference
+
+AdaGuard is additional prior art for user-supplied policy checks. Source modules and the public model manifest were inspected. The isolated runtime setup hit a download timeout and a second setup was cancelled before inference; no weights were downloaded. No model-quality, latency or comparative result is available. See local_guard_setup_results.json.

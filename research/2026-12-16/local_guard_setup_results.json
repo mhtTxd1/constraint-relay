@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "candidate": "local small-model preflight; not evaluated",
+  "repository": "Yunhao-Feng/AdaGuard",
+  "source_commit": "7440816f9c65f6ee35f138526704ff035dd9d27a",
+  "model": "Yunhao-Feng/AdaGuard-0.6B",
+  "model_revision": "ab89897e74c7608704c363ede316da9175294a4b",
+  "published_weight_file_bytes": 3006565056,
+  "published_weight_sha256": "68c3b029c1bc90592e7b1d150284ab33ea974e5bc403fbc6db7a20835d76a48f",
+  "runtime": "isolated project .cache virtualenv; no normal Python packages changed",
+  "first_setup": "CPU torch 2.8.0 download failed with a read timeout after partial transfer",
+  "second_setup": "cancelled before inference; no model weights downloaded",
+  "inference_calls": 0,
+  "paid_or_external_model_calls": 0,
+  "quality_result": null,
+  "latency_result": null,
+  "interpretation": "Infrastructure did not complete. This says nothing about model accuracy, inference latency, or comparative product quality."
+}

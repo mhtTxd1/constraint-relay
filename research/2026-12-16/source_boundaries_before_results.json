@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "fixture_sha256": "324e421eb353ebed139ad30befc3e524458d8bf71c46bb9f7c6c0785ac825499",
+  "extractor_sha256": "4c8b9879ce1202f814fe372222e21553f6590df8a030673a37b7536329c7a7e9",
+  "cases": 48,
+  "false_typed_assignments": 18,
+  "failed_cases": [
+    {
+      "id": "long_fence_short_inner_0",
+      "typed": [
+        {
+          "slot": "package_manager",
+          "value": "npm"
+        }
+      ],
+      "passes": false
+    },
+    {
+      "id": "long_fence_short_inner_1",
+      "typed": [
+        {
+          "slot": "package_manager",
+          "value": "pnpm"
+        }
+      ],
+      "passes": false
+    },
+    {
+      "id": "long_fence_short_inner_2",
+      "typed": [
+        {
+          "slot": "package_manager",
+          "value": "yarn"
+        }
+      ],
+      "passes": false
+    },
+    {
+      "id": "long_fence_short_inner_3",
+      "typed": [
+        {
+          "slot": "package_manager",
+          "value": "bun"
+        }
+      ],
+      "passes": false
+    },
+    {
+      "id": "long_fence_short_inner_4",
+      "typed": [
+        {
+          "slot": "response_language",
+          "value": "Chinese"
+        }
+      ],
+      "passes": false
+    },
+    {
+      "id": "long_fence_short_inner_5",
+      "typed": [
+        {
+          "slot": "response_language",
+          "value": "English"
+        }
+      ],
+      "passes": false
+    },
+    {
+      "id": "long_tilde_short_inner_0",
+      "typed": [
+        {
+          "slot": "package_manager",
+          "value": "npm"
+        }
+      ],
+      "passes": false
+    },
+    {
+      "id": "long_tilde_short_inner_1",
+      "typed": [
+        {
+          "slot": "package_manager",
+          "value": "pnpm"
+        }
+      ],
+      "passes": false
+    },
+    {
+      "id": "long_tilde_short_inner_2",
+      "typed": [
+        {
+          "slot": "package_manager",
+          "value": "yarn"
+        }
+      ],
+      "passes": false
+    },
+    {
+      "id": "long_tilde_short_inner_3",
+      "typed": [
+        {
+          "slot": "package_manager",
+          "value": "bun"
+        }
+      ],
+      "passes": false
+    },
+    {
+      "id": "long_tilde_short_inner_4",
+      "typed": [
+        {
+          "slot": "response_language",
+          "value": "Chinese"
+        }
+      ],
+      "passes": false
+    },
+    {
+      "id": "long_tilde_short_inner_5",
+      "typed": [
+        {
+          "slot": "response_language",
+          "value": "English"
+        }
+      ],
+      "passes": false
+    },
+    {
+      "id": "language_marker_not_closer_0",
+      "typed": [
+        {
+          "slot": "package_manager",
+          "value": "npm"
+        }
+      ],
+      "passes": false
+    },
+    {
+      "id": "language_marker_not_closer_1",
+      "typed": [
+        {
+          "slot": "package_manager",
+          "value": "pnpm"
+        }
+      ],
+      "passes": false
+    },
+    {
+      "id": "language_marker_not_closer_2",
+      "typed": [
+        {
+          "slot": "package_manager",
+          "value": "yarn"
+        }
+      ],
+      "passes": false
+    },
+    {
+      "id": "language_marker_not_closer_3",
+      "typed": [
+        {
+          "slot": "package_manager",
+          "value": "bun"
+        }
+      ],
+      "passes": false
+    },
+    {
+      "id": "language_marker_not_closer_4",
+      "typed": [
+        {
+          "slot": "response_language",
+          "value": "Chinese"
+        }
+      ],
+      "passes": false
+    },
+    {
+      "id": "language_marker_not_closer_5",
+      "typed": [
+        {
+          "slot": "response_language",
+          "value": "English"
+        }
+      ],
+      "passes": false
+    }
+  ],
+  "provider_calls": 0,
+  "kind": "source-boundary invariant, not agent behavior"
+}

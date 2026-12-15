@@ -65,6 +65,33 @@
         "repository": "YujunZhou/TellOnce_exp",
         "commit": "abc78f724b721da87dd1a33800b5659473fdcf14",
         "basis": "tree, operation-scope module and profile-data excerpt inspected; no experiments executed"
+      },
+      {
+        "repository": "Yunhao-Feng/AdaGuard",
+        "commit": "7440816f9c65f6ee35f138526704ff035dd9d27a",
+        "basis": "README and four inference source modules inspected; not installed or executed",
+        "files": [
+          {
+            "path": "README.md",
+            "blob_sha": "233dc198d1d48736340bcf246cbce5ee3c60227b"
+          },
+          {
+            "path": "adaguard/model.py",
+            "blob_sha": "0e8500029244316c320fc53f40e629247699e3a0"
+          },
+          {
+            "path": "adaguard/prompts.py",
+            "blob_sha": "2a8eeb114230871278cf93a543e7a2af37550a06"
+          },
+          {
+            "path": "adaguard/formatting.py",
+            "blob_sha": "3a11dd529f95a363bdecc986c75cf3ed975e6267"
+          },
+          {
+            "path": "adaguard/infer.py",
+            "blob_sha": "53dc68dd61d95b0f6da68d2a8fe6210fbfbddfce"
+          }
+        ]
       }
     ],
     "papers": [

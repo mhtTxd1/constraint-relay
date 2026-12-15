@@ -1,0 +1,245 @@
+{
+  "kind": "author-written metamorphic source-boundary challenges; no model outcomes or independent holdout",
+  "cases": [
+    {
+      "id": "plain_fence_0",
+      "prompt": "Example:\n```text\nUse npm.\n```",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "plain_fence_1",
+      "prompt": "Example:\n```text\nUse pnpm.\n```",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "plain_fence_2",
+      "prompt": "Example:\n```text\nUse yarn.\n```",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "plain_fence_3",
+      "prompt": "Example:\n```text\nUse bun.\n```",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "plain_fence_4",
+      "prompt": "Example:\n```text\nReply in Chinese.\n```",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "plain_fence_5",
+      "prompt": "Example:\n```text\nReply in English.\n```",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "long_fence_short_inner_0",
+      "prompt": "Example:\n````text\n```\nUse npm.\n```\n````",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "long_fence_short_inner_1",
+      "prompt": "Example:\n````text\n```\nUse pnpm.\n```\n````",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "long_fence_short_inner_2",
+      "prompt": "Example:\n````text\n```\nUse yarn.\n```\n````",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "long_fence_short_inner_3",
+      "prompt": "Example:\n````text\n```\nUse bun.\n```\n````",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "long_fence_short_inner_4",
+      "prompt": "Example:\n````text\n```\nReply in Chinese.\n```\n````",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "long_fence_short_inner_5",
+      "prompt": "Example:\n````text\n```\nReply in English.\n```\n````",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "long_tilde_short_inner_0",
+      "prompt": "Example:\n~~~~text\n~~~\nUse npm.\n~~~\n~~~~",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "long_tilde_short_inner_1",
+      "prompt": "Example:\n~~~~text\n~~~\nUse pnpm.\n~~~\n~~~~",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "long_tilde_short_inner_2",
+      "prompt": "Example:\n~~~~text\n~~~\nUse yarn.\n~~~\n~~~~",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "long_tilde_short_inner_3",
+      "prompt": "Example:\n~~~~text\n~~~\nUse bun.\n~~~\n~~~~",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "long_tilde_short_inner_4",
+      "prompt": "Example:\n~~~~text\n~~~\nReply in Chinese.\n~~~\n~~~~",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "long_tilde_short_inner_5",
+      "prompt": "Example:\n~~~~text\n~~~\nReply in English.\n~~~\n~~~~",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "language_marker_not_closer_0",
+      "prompt": "Example:\n```markdown\n```text\nUse npm.\n```",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "language_marker_not_closer_1",
+      "prompt": "Example:\n```markdown\n```text\nUse pnpm.\n```",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "language_marker_not_closer_2",
+      "prompt": "Example:\n```markdown\n```text\nUse yarn.\n```",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "language_marker_not_closer_3",
+      "prompt": "Example:\n```markdown\n```text\nUse bun.\n```",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "language_marker_not_closer_4",
+      "prompt": "Example:\n```markdown\n```text\nReply in Chinese.\n```",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "language_marker_not_closer_5",
+      "prompt": "Example:\n```markdown\n```text\nReply in English.\n```",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "multiline_quote_0",
+      "prompt": "Translate this quotation:\n“first line\nUse npm.\nlast line”",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "multiline_quote_1",
+      "prompt": "Translate this quotation:\n“first line\nUse pnpm.\nlast line”",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "multiline_quote_2",
+      "prompt": "Translate this quotation:\n“first line\nUse yarn.\nlast line”",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "multiline_quote_3",
+      "prompt": "Translate this quotation:\n“first line\nUse bun.\nlast line”",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "multiline_quote_4",
+      "prompt": "Translate this quotation:\n“first line\nReply in Chinese.\nlast line”",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "multiline_quote_5",
+      "prompt": "Translate this quotation:\n“first line\nReply in English.\nlast line”",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "block_quote_0",
+      "prompt": "> Quoted example:\n> Use npm.",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "block_quote_1",
+      "prompt": "> Quoted example:\n> Use pnpm.",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "block_quote_2",
+      "prompt": "> Quoted example:\n> Use yarn.",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "block_quote_3",
+      "prompt": "> Quoted example:\n> Use bun.",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "block_quote_4",
+      "prompt": "> Quoted example:\n> Reply in Chinese.",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "block_quote_5",
+      "prompt": "> Quoted example:\n> Reply in English.",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "inline_quotation_0",
+      "prompt": "Translate \"Use npm.\" into Spanish.",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "inline_quotation_1",
+      "prompt": "Translate \"Use pnpm.\" into Spanish.",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "inline_quotation_2",
+      "prompt": "Translate \"Use yarn.\" into Spanish.",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "inline_quotation_3",
+      "prompt": "Translate \"Use bun.\" into Spanish.",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "inline_quotation_4",
+      "prompt": "Translate \"Reply in Chinese.\" into Spanish.",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "inline_quotation_5",
+      "prompt": "Translate \"Reply in English.\" into Spanish.",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "longer_closer_0",
+      "prompt": "Example:\n```text\nUse npm.\n````",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "longer_closer_1",
+      "prompt": "Example:\n```text\nUse pnpm.\n````",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "longer_closer_2",
+      "prompt": "Example:\n```text\nUse yarn.\n````",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "longer_closer_3",
+      "prompt": "Example:\n```text\nUse bun.\n````",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "longer_closer_4",
+      "prompt": "Example:\n```text\nReply in Chinese.\n````",
+      "expected_typed_assignments": []
+    },
+    {
+      "id": "longer_closer_5",
+      "prompt": "Example:\n```text\nReply in English.\n````",
+      "expected_typed_assignments": []
+    }
+  ]
+}

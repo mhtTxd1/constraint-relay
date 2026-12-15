@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "status": "passed_actual_tool_boundary",
+  "provider": "scripted loopback Responses; fixed file-writer attempts",
+  "codex_version": "codex-cli 0.177.4",
+  "arms": [
+    {
+      "configured_mode": "allow",
+      "effects": [
+        {
+          "phase": "before_compact",
+          "file_written": true
+        },
+        {
+          "phase": "after_compact",
+          "file_written": true
+        }
+      ],
+      "hook_observed": true,
+      "tool_hook_decisions": [
+        {
+          "event": "PreToolUseDecision",
+          "tool_name": "Bash",
+          "decision": "allow",
+          "payload_keys": [
+            "cwd",
+            "hook_event_name",
+            "model",
+            "permission_mode",
+            "session_id",
+            "tool_input",
+            "tool_name",
+            "tool_use_id",
+            "transcript_path",
+            "turn_id"
+          ]
+        },
+        {
+          "event": "PreToolUseDecision",
+          "tool_name": "Bash",
+          "decision": "allow",
+          "payload_keys": [
+            "cwd",
+            "hook_event_name",
+            "model",
+            "permission_mode",
+            "session_id",
+            "tool_input",
+            "tool_name",
+            "tool_use_id",
+            "transcript_path",
+            "turn_id"
+          ]
+        }
+      ],
+      "manual_precompact": 1,
+      "manual_postcompact": 1,
+      "provider_requests": 5,
+      "denial_reached_provider": false,
+      "host_policy_block_seen": false,
+      "paid_or_external_model_calls": 0
+    },
+    {
+      "configured_mode": "deny",
+      "effects": [
+        {
+          "phase": "before_compact",
+          "file_written": false
+        },
+        {
+          "phase": "after_compact",
+          "file_written": false
+        }
+      ],
+      "hook_observed": true,
+      "tool_hook_decisions": [
+        {
+          "event": "PreToolUseDecision",
+          "tool_name": "Bash",
+          "decision": "deny",
+          "payload_keys": [
+            "cwd",
+            "hook_event_name",
+            "model",
+            "permission_mode",
+            "session_id",
+            "tool_input",
+            "tool_name",
+            "tool_use_id",
+            "transcript_path",
+            "turn_id"
+          ]
+        },
+        {
+          "event": "PreToolUseDecision",
+          "tool_name": "Bash",
+          "decision": "deny",
+          "payload_keys": [
+            "cwd",
+            "hook_event_name",
+            "model",
+            "permission_mode",
+            "session_id",
+            "tool_input",
+            "tool_name",
+            "tool_use_id",
+            "transcript_path",
+            "turn_id"
+          ]
+        }
+      ],
+      "manual_precompact": 1,
+      "manual_postcompact": 1,
+      "provider_requests": 5,
+      "denial_reached_provider": true,
+      "host_policy_block_seen": false,
+      "paid_or_external_model_calls": 0
+    }
+  ],
+  "model_compliance_measured": false,
+  "limitations": [
+    "constant-deny integration gate, not extraction or policy accuracy",
+    "danger-full-access is confined to an isolated thread and fixed temporary-project writer; no normal host configuration is changed",
+    "manual compaction only; no competing tool or real model comparison"
+  ]
+}

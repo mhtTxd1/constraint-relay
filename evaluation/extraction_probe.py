@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from constraint_relay import engine as candidate
 
-BASE_COMMIT = "c98cf0232e5a88c0e1ad9f6c6f95775377c8978e"
+BASE_COMMIT = "4c5298209c17b45abe38dbdf66cfed9e70f3743e"
 FIXTURE = ROOT / "evaluation/fixtures/extraction_v1.json"
 
 
@@ -71,7 +71,7 @@ def main() -> None:
     args = parser.parse_args()
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
     manifest = json.loads((ROOT / "research/2026-12-16/extraction_manifest.json").read_text(encoding="utf-8"))
-    fixture_hash = hashlib.sha256(FIXTURE.read_bytes()).hexdigest()
+    fixture_hash = hashlib.sha256(json.dumps(fixture, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode('utf-8')).hexdigest()
     if fixture_hash != manifest["fixture_sha256"]:
         raise ValueError("frozen fixture hash mismatch")
     baseline_source = git("show", f"{BASE_COMMIT}:constraint_relay/engine.py")

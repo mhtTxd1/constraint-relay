@@ -36,3 +36,12 @@ No paid model call is repeated automatically. Do not install a candidate into ev
 Obey prompt capture skips many task prefixes, asks a model to save the rule and requests confirmation. Its action script matches configured regexes over selected fields. Tellonce already covers versioned correction acquisition and optional enforcement. Its deterministic Stop extension ships without built-in content rules; its model-backed learning and judging are separate costs. Neither source inspection nor renaming these approaches establishes a product gap.
 
 Before adding enforcement, freeze tests for wrong scope/authority, multiple assignments, questions and revocation. Typed extraction errors must not become automatic blocks.
+
+## New evidence and next gate
+
+- Direct attribution grammar: 36/36 frozen development cases, versus 19/36 in 4c52982. This fixes known errors but is not a breakthrough.
+- Subsequent 48-case source-boundary review: 18 false assignments remain in fence layouts. Fix the lexical boundary, reindex old derived hints, and retain the pre-fix failure.
+- Real Codex file effects now demonstrate the tool boundary before/after manual compaction. Initial missing-hook and host-policy-blocked control runs are retained. Constant deny is an integration gate, not a product defense.
+- AdaGuard inference setup did not complete. It cannot be called a failed model candidate or quality comparison.
+
+Next experiments must join correctly scoped state to selective tool checks and compare against actual existing implementations and direct replay plus preflight. Check safe actions, unsupported shell syntax, scope aliases, revocation, and stale/ambiguous rules. Do not equate the existence of a blocking hook with a correct automatic policy. The goal remains active; no breakthrough has been established.

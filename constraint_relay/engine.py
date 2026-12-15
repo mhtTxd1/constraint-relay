@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import sqlite3
 import time
+from .assignments import VERSION as EXTRACTOR_VERSION, direct_assignment, prose_spans
 
 DEFAULT_BUDGET = 3600
 SECRET_PATTERNS = [
@@ -52,24 +53,8 @@ def storage_home():
 def classify(text):
     kind='requirement' if SIGNAL.search(text) else 'request'
     slot=value=None
-    names=re.findall(r'(?i)\b(pnpm|npm|yarn|bun)\b',text)
-    if len(set(n.lower() for n in names))==1 and CORRECTION.search(text) and not NEGATIVE.search(text) and not UNCERTAIN.search(text):
-        slot='package_manager';value=names[0].lower()
-    managers=r'(pnpm|npm|yarn|bun)'
-    replacements=[
-        (r'(?i)\buse\s+'+managers+r'\s+instead\s+of\s+'+managers+r'\b',1),
-        (r'(?i)\b(?:switch|change)\s+from\s+'+managers+r'\s+to\s+'+managers+r'\b',2),
-        (r'(?i)(?:改用|使用)\s*'+managers+r'\s*(?:代替|替代)\s*'+managers+r'\b',1),
-    ]
-    for pattern,index in replacements:
-        match=re.search(pattern,text)
-        if match and not NEGATIVE.search(text) and not UNCERTAIN.search(text):
-            slot='package_manager';value=match.group(index).lower()
-    lang=[('Chinese',r'(?i)(?:用中文(?:回答|回复)|(?:回答|回复)(?:请)?(?:用|使用)中文|(?:reply|respond|answer)\s+in\s+Chinese)'),
-          ('English',r'(?i)(?:用英文(?:回答|回复)|(?:回答|回复)(?:请)?(?:用|使用)英文|(?:reply|respond|answer)\s+in\s+English)')]
-    matches=[v for v,p in lang if re.search(p,text)]
-    if len(matches)==1 and not NEGATIVE.search(text) and not UNCERTAIN.search(text):
-        slot='response_language';value=matches[0]
+    if not NEGATIVE.search(text) and not UNCERTAIN.search(text):
+        slot,value=direct_assignment(text)
     return kind,slot,value,bool(TURN_ONLY.search(text))
 
 
@@ -106,6 +91,7 @@ def scope_contains(parent,child):
 def clauses(text):
     """Extract exact source spans, retaining a code block only when prose asks to run it."""
     result=[];fence=None;fence_start=None;keep_fence=False;untrusted=False;offset=0;previous=''
+    prose_state={}
     for line in text.splitlines(keepends=True):
         stripped=line.lstrip()
         marker=re.match(r'(\x60{3,}|~{3,})',stripped)
@@ -130,9 +116,9 @@ def clauses(text):
         if untrusted:
             previous=''
             offset+=len(line);continue
-        for match in re.finditer(r'[^。！？!?;；\n]+(?:[。！？!?;；]|$)',line.rstrip('\r\n')):
-            raw=match.group();left=len(raw)-len(raw.lstrip());right=len(raw.rstrip())
-            a,b=offset+match.start()+left,offset+match.start()+right
+        for start,stop in prose_spans(line.rstrip('\r\n'),prose_state):
+            raw=line[start:stop];left=len(raw)-len(raw.lstrip());right=len(raw.rstrip())
+            a,b=offset+start+left,offset+start+right
             if b>a:
                 quote=text[a:b]
                 if quote.startswith(('{','[','Traceback','Error:')) or '[REDACTED' in quote:continue
@@ -181,10 +167,30 @@ class Ledger:
         CREATE TABLE IF NOT EXISTS turn_only_offers(
           source_id INTEGER PRIMARY KEY REFERENCES sources(id) ON DELETE CASCADE);
         CREATE INDEX IF NOT EXISTS snippet_source ON snippets(source_id);
+        CREATE TABLE IF NOT EXISTS extractor_meta(key TEXT PRIMARY KEY,value INTEGER NOT NULL);
         ''')
         source_columns={row['name'] for row in self.db.execute('PRAGMA table_info(sources)')}
         if 'turn_id' not in source_columns:
             self.db.execute('ALTER TABLE sources ADD COLUMN turn_id TEXT')
+        # A parser upgrade must also correct old stored typed hints. The raw
+        # source and its identity are preserved; only derived spans are rebuilt.
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            version=self.db.execute("SELECT value FROM extractor_meta WHERE key='version'").fetchone()
+            if version is not None and version['value']>EXTRACTOR_VERSION:
+                raise ValueError('ledger uses a newer extractor version')
+            if version is None or version['value']<EXTRACTOR_VERSION:
+                self.db.execute('DELETE FROM snippets')
+                for source in self.db.execute('SELECT id,body FROM sources ORDER BY id').fetchall():
+                    self.db.executemany('INSERT INTO snippets(source_id,start,stop,body,kind,slot,value,turn_only) VALUES(?,?,?,?,?,?,?,?)',
+                        [(source['id'],a,b,body,kind,slot,value,int(ephemeral))
+                         for a,b,body,kind,slot,value,ephemeral in clauses(source['body'])])
+                self.db.execute("INSERT OR REPLACE INTO extractor_meta(key,value) VALUES('version',?)",(EXTRACTOR_VERSION,))
+            self.db.execute('COMMIT')
+        except BaseException:
+            self.db.execute('ROLLBACK')
+            self.db.close()
+            raise
         if os.name!='nt':
             os.chmod(self.home,0o700);os.chmod(self.db_path,0o600)
 

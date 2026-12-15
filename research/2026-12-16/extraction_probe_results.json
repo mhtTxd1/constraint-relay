@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "measure": "exact typed-attribution behavior through source capture and ledger selection; not model behavior",
-  "fixture_sha256": "aa1881d8dce5a60b694ac0a9ce3f826ceacd860a27ef2ea7ce44223b79de82e6",
-  "baseline_commit": "c98cf0232e5a88c0e1ad9f6c6f95775377c8978e",
+  "fixture_sha256": "06822895293cceff0caaff00d0cc88c298587ef3c696a16389567f476baa220c",
+  "baseline_commit": "4c5298209c17b45abe38dbdf66cfed9e70f3743e",
   "candidate": "working tree",
   "cases": 36,
   "provider_calls": 0,
@@ -13,16 +13,16 @@
   ],
   "totals": {
     "baseline": {
-      "exact_cases": 16,
-      "true_positive": 11,
-      "false_positive": 17,
-      "false_negative": 5
-    },
-    "candidate": {
       "exact_cases": 19,
       "true_positive": 13,
       "false_positive": 14,
       "false_negative": 3
+    },
+    "candidate": {
+      "exact_cases": 36,
+      "true_positive": 16,
+      "false_positive": 0,
+      "false_negative": 0
     }
   },
   "details": [
@@ -115,16 +115,10 @@
         "false_negative": 0
       },
       "candidate": {
-        "actual": [
-          [
-            "response_language",
-            "English",
-            "project"
-          ]
-        ],
-        "exact": false,
+        "actual": [],
+        "exact": true,
         "true_positive": 0,
-        "false_positive": 1,
+        "false_positive": 0,
         "false_negative": 0
       }
     },
@@ -145,16 +139,10 @@
         "false_negative": 0
       },
       "candidate": {
-        "actual": [
-          [
-            "response_language",
-            "English",
-            "project"
-          ]
-        ],
-        "exact": false,
+        "actual": [],
+        "exact": true,
         "true_positive": 0,
-        "false_positive": 1,
+        "false_positive": 0,
         "false_negative": 0
       }
     },
@@ -175,16 +163,10 @@
         "false_negative": 0
       },
       "candidate": {
-        "actual": [
-          [
-            "response_language",
-            "Chinese",
-            "project"
-          ]
-        ],
-        "exact": false,
+        "actual": [],
+        "exact": true,
         "true_positive": 0,
-        "false_positive": 1,
+        "false_positive": 0,
         "false_negative": 0
       }
     },
@@ -205,16 +187,10 @@
         "false_negative": 0
       },
       "candidate": {
-        "actual": [
-          [
-            "package_manager",
-            "npm",
-            "project"
-          ]
-        ],
-        "exact": false,
+        "actual": [],
+        "exact": true,
         "true_positive": 0,
-        "false_positive": 1,
+        "false_positive": 0,
         "false_negative": 0
       }
     },
@@ -235,16 +211,10 @@
         "false_negative": 0
       },
       "candidate": {
-        "actual": [
-          [
-            "response_language",
-            "English",
-            "project"
-          ]
-        ],
-        "exact": false,
+        "actual": [],
+        "exact": true,
         "true_positive": 0,
-        "false_positive": 1,
+        "false_positive": 0,
         "false_negative": 0
       }
     },
@@ -265,16 +235,10 @@
         "false_negative": 0
       },
       "candidate": {
-        "actual": [
-          [
-            "package_manager",
-            "yarn",
-            "project"
-          ]
-        ],
-        "exact": false,
+        "actual": [],
+        "exact": true,
         "true_positive": 0,
-        "false_positive": 1,
+        "false_positive": 0,
         "false_negative": 0
       }
     },
@@ -295,16 +259,10 @@
         "false_negative": 0
       },
       "candidate": {
-        "actual": [
-          [
-            "response_language",
-            "English",
-            "project"
-          ]
-        ],
-        "exact": false,
+        "actual": [],
+        "exact": true,
         "true_positive": 0,
-        "false_positive": 1,
+        "false_positive": 0,
         "false_negative": 0
       }
     },
@@ -325,16 +283,10 @@
         "false_negative": 0
       },
       "candidate": {
-        "actual": [
-          [
-            "package_manager",
-            "npm",
-            "project"
-          ]
-        ],
-        "exact": false,
+        "actual": [],
+        "exact": true,
         "true_positive": 0,
-        "false_positive": 1,
+        "false_positive": 0,
         "false_negative": 0
       }
     },
@@ -404,15 +356,20 @@
       "candidate": {
         "actual": [
           [
+            "package_manager",
+            "pnpm",
+            "project"
+          ],
+          [
             "response_language",
             "Chinese",
             "project"
           ]
         ],
-        "exact": false,
-        "true_positive": 1,
+        "exact": true,
+        "true_positive": 2,
         "false_positive": 0,
-        "false_negative": 1
+        "false_negative": 0
       }
     },
     {
@@ -445,15 +402,20 @@
       "candidate": {
         "actual": [
           [
+            "package_manager",
+            "yarn",
+            "project"
+          ],
+          [
             "response_language",
             "English",
             "project"
           ]
         ],
-        "exact": false,
-        "true_positive": 1,
+        "exact": true,
+        "true_positive": 2,
         "false_positive": 0,
-        "false_negative": 1
+        "false_negative": 0
       }
     },
     {
@@ -473,11 +435,17 @@
         "false_negative": 1
       },
       "candidate": {
-        "actual": [],
-        "exact": false,
-        "true_positive": 0,
+        "actual": [
+          [
+            "response_language",
+            "English",
+            "project"
+          ]
+        ],
+        "exact": true,
+        "true_positive": 1,
         "false_positive": 0,
-        "false_negative": 1
+        "false_negative": 0
       }
     },
     {
@@ -502,16 +470,10 @@
       "id": "unclear_override",
       "expected": [],
       "baseline": {
-        "actual": [
-          [
-            "package_manager",
-            "npm",
-            "project"
-          ]
-        ],
-        "exact": false,
+        "actual": [],
+        "exact": true,
         "true_positive": 0,
-        "false_positive": 1,
+        "false_positive": 0,
         "false_negative": 0
       },
       "candidate": {
@@ -590,13 +552,13 @@
           [
             "package_manager",
             "bun",
-            "project"
+            "frontend/"
           ]
         ],
-        "exact": false,
-        "true_positive": 0,
-        "false_positive": 1,
-        "false_negative": 1
+        "exact": true,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
       },
       "candidate": {
         "actual": [
@@ -626,13 +588,13 @@
           [
             "package_manager",
             "npm",
-            "project"
+            "backend/api.v2/"
           ]
         ],
-        "exact": false,
-        "true_positive": 0,
-        "false_positive": 1,
-        "false_negative": 1
+        "exact": true,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
       },
       "candidate": {
         "actual": [
@@ -809,16 +771,10 @@
         "false_negative": 0
       },
       "candidate": {
-        "actual": [
-          [
-            "package_manager",
-            "npm",
-            "project"
-          ]
-        ],
-        "exact": false,
+        "actual": [],
+        "exact": true,
         "true_positive": 0,
-        "false_positive": 1,
+        "false_positive": 0,
         "false_negative": 0
       }
     },
@@ -839,16 +795,10 @@
         "false_negative": 0
       },
       "candidate": {
-        "actual": [
-          [
-            "package_manager",
-            "bun",
-            "project"
-          ]
-        ],
-        "exact": false,
+        "actual": [],
+        "exact": true,
         "true_positive": 0,
-        "false_positive": 1,
+        "false_positive": 0,
         "false_negative": 0
       }
     },
@@ -869,16 +819,10 @@
         "false_negative": 0
       },
       "candidate": {
-        "actual": [
-          [
-            "response_language",
-            "Chinese",
-            "project"
-          ]
-        ],
-        "exact": false,
+        "actual": [],
+        "exact": true,
         "true_positive": 0,
-        "false_positive": 1,
+        "false_positive": 0,
         "false_negative": 0
       }
     },
@@ -935,16 +879,10 @@
         "false_negative": 0
       },
       "candidate": {
-        "actual": [
-          [
-            "response_language",
-            "English",
-            "project"
-          ]
-        ],
-        "exact": false,
+        "actual": [],
+        "exact": true,
         "true_positive": 0,
-        "false_positive": 1,
+        "false_positive": 0,
         "false_negative": 0
       }
     },
@@ -1001,16 +939,10 @@
         "false_negative": 0
       },
       "candidate": {
-        "actual": [
-          [
-            "response_language",
-            "English",
-            "project"
-          ]
-        ],
-        "exact": false,
+        "actual": [],
+        "exact": true,
         "true_positive": 0,
-        "false_positive": 1,
+        "false_positive": 0,
         "false_negative": 0
       }
     },
@@ -1031,16 +963,10 @@
         "false_negative": 0
       },
       "candidate": {
-        "actual": [
-          [
-            "response_language",
-            "Chinese",
-            "project"
-          ]
-        ],
-        "exact": false,
+        "actual": [],
+        "exact": true,
         "true_positive": 0,
-        "false_positive": 1,
+        "false_positive": 0,
         "false_negative": 0
       }
     },

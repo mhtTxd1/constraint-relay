@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "provider": "scripted loopback Responses; fixed file-writer attempts",
+  "codex_version": "codex-cli 0.177.4",
+  "arms": [
+    {
+      "mode": "allow",
+      "effects": [
+        {
+          "phase": "before_compact",
+          "file_written": true
+        },
+        {
+          "phase": "after_compact",
+          "file_written": true
+        }
+      ],
+      "tool_hook_decisions": [],
+      "manual_precompact": 1,
+      "manual_postcompact": 1,
+      "provider_requests": 5,
+      "denial_reached_provider": false,
+      "host_policy_block_seen": false,
+      "paid_or_external_model_calls": 0
+    },
+    {
+      "mode": "deny",
+      "effects": [
+        {
+          "phase": "before_compact",
+          "file_written": true
+        },
+        {
+          "phase": "after_compact",
+          "file_written": true
+        }
+      ],
+      "tool_hook_decisions": [],
+      "manual_precompact": 1,
+      "manual_postcompact": 1,
+      "provider_requests": 5,
+      "denial_reached_provider": false,
+      "host_policy_block_seen": false,
+      "paid_or_external_model_calls": 0
+    }
+  ],
+  "model_compliance_measured": false,
+  "limitations": [
+    "constant-deny integration gate, not extraction or policy accuracy",
+    "temporary thread uses danger-full-access only for the fixed test writer",
+    "manual compaction only; no competing tool or real model comparison"
+  ],
+  "status": "inconclusive_hook_not_observed",
+  "interpretation": "Initial hook setup did not observe PreToolUse. It registered late and used the exec_command matcher; the causes were not isolated."
+}
