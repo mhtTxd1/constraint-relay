@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "checked_at_local_date": "2026-12-16",
+  "status": "preflight_passed_model_not_downloaded",
+  "host": {
+    "os": "Windows 11 Pro",
+    "build": "10.0.22631",
+    "ram_bytes": 34138730496,
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "gpu_memory_mib": 16303,
+    "gpu_free_mib_at_check": 14173,
+    "nvidia_driver": "617.14",
+    "model_cache_target": "D:/CodexResearchCache/constraint-relay/local-inference",
+    "free_space_gib_at_check": 186.29
+  },
+  "codex": {
+    "version": "codex-cli 0.177.4",
+    "executable_sha256": "1b282960b16ec4295ca060ea1dd3f7db6825f6d4c5f030c8e63fb78ab717c418"
+  },
+  "model_pins": {
+    "model_card": "Qwen/Qwen3.8-27B@37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+    "gguf_repo": "ggml-org/Qwen3.8-27B-GGUF@04022f64f79dd60cc01a1916a0021683f6bf5a06",
+    "file": "Qwen3.8-27B-Q4_K_M.gguf",
+    "bytes": 19403678976,
+    "sha256": "53c76c79094c8f908c185c12a7b341454be014f18bf43f140c4589890657c8cb"
+  },
+  "runtime_pin": {
+    "release": "ggml-org/llama.cpp b13346",
+    "asset": "llama-b13346-bin-win-cuda-13.5-x64.zip",
+    "asset_bytes": 228899063,
+    "sha256": "b7e325910b8ad58f3965c99a102f0ba5b17aa12098c76cec483301d0a25d1b85",
+    "published_utc": "2026-12-15T21:40:57Z",
+    "pre_release": true
+  },
+  "limitations": [
+    "Hardware space and device checks do not establish that the model will load or run at usable speed.",
+    "No model weights or runtime have been downloaded, and no inference or task outcome has been measured."
+  ]
+}
