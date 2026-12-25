@@ -214,13 +214,18 @@ class Workspace:
             db = Ledger.reader(conn)
             view = db.preview(self.project, self.agent, session, budget)
             records = []
-            for d in conn.execute("""SELECT seq, event, bytes, coverage, created FROM deliveries
+            questions = db.question_receipts(sid)
+            for d in conn.execute("""SELECT id, seq, event, bytes, coverage, created FROM deliveries
                                     WHERE session_id=? AND event IN ('compact','resume','SessionStart')
                                     ORDER BY id""", (sid,)):
                 c = json.loads(d["coverage"])
                 records.append(dict(turn=d["seq"], event=d["event"], size=d["bytes"],
                                     selected=c["selected"], omitted=c["omitted"], time=d["created"],
                                     spans=c.get("spans"), budget=c.get("budget")))
+                if "assist" in c:
+                    records[-1]["assist"] = c["assist"]
+                if d["id"] in questions:
+                    records[-1]["followup"] = questions[d["id"]]
             keys = ("seq", "body", "category", "state", "included", "paused_by", "replaced_by",
                     "turn_only", "scope", "repeated", "subject", "conflict_with_turn", "hard_stop", "closed_by_user", "reported_done",
                     "review_turns", "restored_by", "prior_cancellation", "cancelled_by", "reversed_by", "restores",

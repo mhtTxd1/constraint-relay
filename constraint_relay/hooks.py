@@ -15,16 +15,30 @@ _PAST = re.compile(
     r"recall|remind me|remember|agreed|settled|decided|mentioned|discussed|talked|turn\s*#?\s*\d+|"
     r"did (?:we|i) (?:say|pick|mention|agree|choose|set|decide|settle))\b", re.I)
 _ASK = re.compile(
-    r"几|多[少大久长宽高]|什么|啥|哪|来着|记得|提醒|回忆|还是|要不要|"
-    r"\b(?:what|which|where|when|how|recall|remind|remember)\b", re.I)
+    r"几|多[少大久长宽高]|什么|啥|哪|谁|来着|记得|提醒|回忆|还是|要不要|"
+    r"\b(?:what|which|where|when|who|how|recall|remind|remember)\b", re.I)
 
 
 def _look_back(ledger, project, agent, session, seq, prompt, budget):
     # Keep normal prompt capture free of history reads and optional imports.
-    if (agent in ("codex", "claude", "gemini") and 0 < len(prompt) <= 240
-            and _PAST.search(prompt) and _ASK.search(prompt) and prompt.isprintable()):
+    if not (agent in ("codex", "claude", "gemini") and 0 < len(prompt) <= 240
+            and _ASK.search(prompt) and prompt.isprintable()):
+        return None
+    past = _PAST.search(prompt)
+    if past:
         from .lookback import recall
-        return recall(ledger, project, agent, session, seq, prompt, budget)
+        quote = recall(ledger, project, agent, session, seq, prompt, budget)
+        if quote:
+            return quote
+    if not (past or prompt.rstrip().endswith(("?", "？"))):
+        return None
+    # Optional fallback for questions about more than one fact. Check the
+    # project switch before loading any search code or reading the history.
+    from .engine import project_key
+    if ledger.db.execute("SELECT 1 FROM memory_assist WHERE project=? AND agent=?",
+                         (project_key(project), agent)).fetchone():
+        from .question import followup
+        return followup(ledger, project, agent, session, seq, prompt, budget, bool(past))
 
 
 def active_codex_turn(transcript_path):
@@ -92,7 +106,18 @@ def handle(agent,event,payload,home=None,budget=DEFAULT_BUDGET):
                 seq = ledger.record(project, agent, session, prompt, payload.get("event_id") or payload.get("timestamp"))
             pack = ledger.gemini_event(project, session, lifecycle, budget, seq)
             if pack and pack.text:
-                return {"hookSpecificOutput": {"additionalContext": pack.text}}
+                # Gemini restores on the next prompt. A compound question
+                # may be that prompt. Do not invoke the default lookup twice.
+                text = pack.text
+                if (seq and pack.coverage.get("assist") and 0 < len(prompt) <= 240
+                        and _ASK.search(prompt) and prompt.isprintable()
+                        and (_PAST.search(prompt) or prompt.rstrip().endswith(("?", "？")))):
+                    from .question import followup
+                    extra = followup(ledger, project, agent, session, seq, prompt, budget,
+                                     bool(_PAST.search(prompt)), inline=True)
+                    if extra:
+                        text += "\n" + extra
+                return {"hookSpecificOutput": {"additionalContext": text}}
             if seq is not None:
                 text = _look_back(ledger, project, agent, session, seq, prompt, budget)
                 if text:
