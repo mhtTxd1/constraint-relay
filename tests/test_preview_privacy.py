@@ -2,6 +2,7 @@
 from contextlib import closing, redirect_stderr, redirect_stdout
 from io import StringIO
 import json
+import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -112,6 +113,124 @@ class PreviewPrivacy(unittest.TestCase):
         self.command("install", agent, error="Choose --home and --budget explicitly")
         self.assertEqual(self.command("uninstall", agent, "--dry-run")["hook_counts"]["removed"], 3)
         self.assertEqual(path.read_bytes(), before)
+
+    def test_preview_uses_one_read_even_if_the_host_changes_settings_after_review(self):
+        review = installer.review
+        old = review(self.project, "codex", self.home, 4096).data["hooks"]["SessionStart"]
+        replacement = b'{"env":{"TOKEN":"PRIVATE_FIXTURE"},"hooks":{}}'
+        open_path = Path.open
+
+        def observe_open(file, mode="r", *args, **kwargs):
+            if file == path and "r" in mode:
+                reads.append(file)
+            return open_path(file, mode, *args, **kwargs)
+
+        def host_edit(*args, **kwargs):
+            result = review(*args, **kwargs)
+            path.write_bytes(replacement)
+            return result
+
+        for action, counts in (
+            ("install", dict(added=1, updated=1, removed=1, unchanged=0)),
+            ("uninstall", dict(added=0, updated=0, removed=2, unchanged=0)),
+        ):
+            with self.subTest(action=action):
+                path = self.write("codex", {"hooks": {"SessionStart": old * 2}})
+                reads = []
+                with patch.object(Path, "open", observe_open), patch.object(installer, "review", host_edit):
+                    view = self.command(action, "codex", "--dry-run")
+                self.assertEqual(reads, [path])
+                self.assertEqual(view["hook_counts"], counts)
+                self.assertEqual(view["previous"], [{"home": str(self.home), "budget": 4096}])
+                self.assertEqual(path.read_bytes(), replacement)
+
+    def assert_staged_conflict(self, path, change, action="install"):
+        sync = os.fsync
+
+        def after_write(fd):
+            sync(fd)
+            change()
+
+        with patch.object(installer.os, "fsync", side_effect=after_write) as staged:
+            self.command(action, "codex", error="retry")
+        staged.assert_called_once()
+        self.assertEqual(list(path.parent.glob(".constraint-relay-*")), [])
+
+    def test_staged_install_rejects_same_size_edits_and_retry_keeps_host_changes(self):
+        path = self.write("codex", {"theme": "light", "secret": "PRIVATE_FIXTURE"})
+        before = path.read_bytes()
+        stamp = path.stat()
+        edited = before.replace(b"light", b"green")
+
+        def host_edit():
+            path.write_bytes(edited)
+            os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+
+        self.assert_staged_conflict(path, host_edit)
+        self.assertEqual(path.read_bytes(), edited)
+        self.assertTrue(self.command("install", "codex")["changed"])
+        self.assertEqual(json.loads(path.read_bytes())["theme"], "green")
+        self.assertEqual(path.with_name(path.name + ".constraint-relay-backup").read_bytes(), before)
+
+    def test_staged_install_rejects_reformatting_of_identical_json(self):
+        path = self.write("codex", {"theme": "light"})
+        reformatted = b'{\r\n  "theme": "light"\r\n}\r\n'
+        self.assertEqual(json.loads(path.read_bytes()), json.loads(reformatted))
+        self.assert_staged_conflict(path, lambda: path.write_bytes(reformatted))
+        self.assertEqual(path.read_bytes(), reformatted)
+
+    def test_host_edit_during_final_read_is_preserved(self):
+        path = self.write("codex", {"theme": "light"})
+        edited = b'{"host":"PRIVATE_FIXTURE"}'
+        read = Path.read_bytes
+
+        def read_then_edit(file):
+            raw = read(file)
+            if file == path:
+                file.write_bytes(edited)
+            return raw
+
+        during_check = patch.object(Path, "read_bytes", read_then_edit)
+        self.addCleanup(during_check.stop)
+        self.assert_staged_conflict(path, during_check.start)
+        self.assertEqual(read(path), edited)
+
+    def test_staged_install_and_uninstall_reject_creation_and_deletion(self):
+        path = installer.config_path(self.project, "codex")
+        created = b'{"host":"PRIVATE_FIXTURE"}'
+        self.assert_staged_conflict(path, lambda: path.write_bytes(created))
+        self.assertEqual(path.read_bytes(), created)
+        self.assertTrue(self.command("install", "codex")["changed"])
+        self.assert_staged_conflict(path, path.unlink, "uninstall")
+        self.assertFalse(path.exists())
+
+    def test_staged_install_rejects_same_content_replacement(self):
+        path = self.write("codex", {"host": "PRIVATE_FIXTURE"})
+        replacement = self.project / "replacement"
+        replacement.write_bytes(path.read_bytes())
+        stamp = replacement.stat()
+        self.assert_staged_conflict(path, lambda: replacement.replace(path))
+        self.assertTrue(os.path.samestat(path.stat(), stamp))
+        self.assertEqual(json.loads(path.read_bytes()), {"host": "PRIVATE_FIXTURE"})
+
+    def test_staged_install_rejects_a_symlink_to_identical_settings(self):
+        path = self.write("codex", {"host": "PRIVATE_FIXTURE"})
+        other = self.project / "other.json"
+        before = path.read_bytes()
+        link = self.project / "link"
+        try:
+            link.symlink_to(other)
+        except (OSError, NotImplementedError):
+            self.skipTest("File symlinks are unavailable")
+
+        def redirect():
+            path.rename(other)
+            link.rename(path)
+
+        self.assert_staged_conflict(path, redirect)
+        self.assertTrue(path.is_symlink())
+        self.assertEqual(path.resolve(), other)
+        self.assertEqual(other.read_bytes(), before)
 
     def test_sensitive_previous_path_and_mixed_group_errors(self):
         previous = self.root / "token=PRIVATE_FIXTURE"

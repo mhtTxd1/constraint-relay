@@ -1,4 +1,5 @@
 from __future__ import annotations
+from hashlib import sha256
 from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 from typing import NamedTuple
 import json
@@ -6,6 +7,7 @@ import os
 import re
 import shlex
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -151,6 +153,42 @@ class Review(NamedTuple):
     data: dict
     changed: bool
     previous: frozenset[Binding]
+    proposed: dict
+    hook_counts: dict[str, int]
+    resolved_target: Path
+    fingerprint: tuple[int, int, bytes] | None
+
+
+_RETRY = "Project settings changed. Review this project again and retry."
+
+
+def _read_config(target):
+    """Bind the review to one regular file and its exact bytes, including any BOM."""
+    try:
+        info = target.lstat()
+    except FileNotFoundError:
+        return None, None
+    if not stat.S_ISREG(info.st_mode):
+        raise ValueError("Refusing a linked or non-file hook configuration.")
+    raw = target.read_bytes()
+    fingerprint = (info.st_dev, info.st_ino, sha256(raw).digest())
+    after = target.lstat()
+    if (not os.path.samestat(info, after) or info.st_size != after.st_size
+            or info.st_mtime_ns != after.st_mtime_ns):
+        raise ValueError(_RETRY)
+    return raw, fingerprint
+
+
+def _verify_target(changes):
+    # Do not follow a replacement link or read a redirected project directory.
+    target = changes.target
+    try:
+        if (not target.is_symlink() and target.resolve() == changes.resolved_target
+                and _read_config(target)[1] == changes.fingerprint):
+            return
+    except (OSError, RuntimeError, ValueError):
+        pass
+    raise ValueError(_RETRY)
 
 
 def review(project,agent,home,budget=3600,remove=False):
@@ -159,14 +197,19 @@ def review(project,agent,home,budget=3600,remove=False):
     target=config_path(project,agent)
     if not remove and not Path(project).is_dir():raise ValueError("Project directory does not exist.")
     backup=target.with_name(target.name+'.constraint-relay-backup')
-    if (not target.resolve().is_relative_to(Path(project).resolve()) or target.is_symlink()
-            or backup.is_symlink()):
+    if target.is_symlink() or backup.is_symlink():
         raise ValueError('Refusing a linked or out-of-project hook configuration.')
-    data=json.loads(target.read_text(encoding='utf-8-sig')) if target.exists() else {}
+    resolved = target.resolve()
+    if not resolved.is_relative_to(Path(project).resolve()):
+        raise ValueError('Refusing a linked or out-of-project hook configuration.')
+    raw, fingerprint = _read_config(target)
+    data = json.loads(raw.decode("utf-8-sig")) if raw is not None else {}
     if not isinstance(data,dict) or not isinstance(data.get('hooks',{}),dict):raise ValueError('existing config must contain an object hooks map')
     original=json.dumps(data,ensure_ascii=False,sort_keys=True);mapping=data.get('hooks',{})
     emptied=[]
     previous_settings=set()
+    proposed = {}
+    counts = dict(added=0, updated=0, removed=0, unchanged=0)
     for event in EVENTS[agent]:
         existing=mapping.get(event,[])
         if not isinstance(existing,list):raise ValueError('existing event must be a hook list')
@@ -176,7 +219,11 @@ def review(project,agent,home,budget=3600,remove=False):
             if not binding:preserved.append(group)
             elif len(group['hooks'])!=1:raise ValueError('managed command mixed with another command; manual resolution required')
             else:previous_settings.add(binding)
-        if not remove:
+        # Count groups here, before replacing them. Several can share a binding.
+        managed = len(existing) - len(preserved)
+        if remove:
+            counts["removed"] += managed
+        else:
             matcher='resume|compact' if event=='SessionStart' else ''
             scope = project if agent == "workbuddy" else None
             handler={'type':'command','command':command(agent,event,home,budget,scope),'timeout':3}
@@ -187,6 +234,12 @@ def review(project,agent,home,budget=3600,remove=False):
                 handler['name'] = 'constraint-relay-' + event
             group={'hooks':[handler]}
             if matcher:group['matcher']=matcher
+            proposed[event] = [group]
+            if managed:
+                counts["unchanged" if existing[-1] == group else "updated"] += 1
+                counts["removed"] += managed - 1
+            else:
+                counts["added"] += 1
             preserved.append(group)
         if preserved:mapping[event]=preserved
         elif existing:
@@ -199,7 +252,8 @@ def review(project,agent,home,budget=3600,remove=False):
         if not mapping and previous!={}:data.pop('hooks',None)
     if mapping:data['hooks']=mapping
     changed = original != json.dumps(data,ensure_ascii=False,sort_keys=True)
-    return Review(target, data, changed, frozenset(previous_settings))
+    return Review(target, data, changed, frozenset(previous_settings),
+                  {"hooks": proposed}, counts, resolved, fingerprint)
 
 
 def plan(project,agent,home,budget=3600,remove=False):
@@ -207,11 +261,12 @@ def plan(project,agent,home,budget=3600,remove=False):
 
 
 def apply(project,agent,home,budget=3600,remove=False,*,expected=None):
-    target,data,changed,previous=review(project,agent,home,budget,remove)
-    if expected is not None and previous != expected:
+    changes = review(project, agent, home, budget, remove)
+    target = changes.target
+    if expected is not None and changes.previous != expected:
         raise ValueError("Project settings changed. Review this project again before installing.")
     backup=None
-    if changed:
+    if changes.changed:
         target.parent.mkdir(exist_ok=True)
         if target.exists():
             backup=target.with_name(target.name+'.constraint-relay-backup')
@@ -219,11 +274,20 @@ def apply(project,agent,home,budget=3600,remove=False,*,expected=None):
         descriptor,path=tempfile.mkstemp(prefix='.constraint-relay-',dir=target.parent)
         try:
             with os.fdopen(descriptor,'w',encoding='utf-8',newline='\n') as f:
-                json.dump(data,f,ensure_ascii=False,indent=2);f.write('\n');f.flush();os.fsync(f.fileno())
-            os.replace(path,target)
+                json.dump(changes.data, f, ensure_ascii=False, indent=2)
+                f.write('\n')
+                f.flush()
+                os.fsync(f.fileno())
+            _verify_target(changes)
+            os.replace(path, target)
         finally:
             if os.path.exists(path):os.unlink(path)
-    return {'config':str(target.resolve()),'changed':changed,'backup':str(backup) if backup else None,'trust':'Codex command hooks may require native /hooks approval before they run. This installer does not bypass trust.' if agent=='codex' and not remove else None}
+    return {
+        'config': str(changes.resolved_target), 'changed': changes.changed,
+        'backup': str(backup) if backup else None,
+        'trust': ('Codex command hooks may require native /hooks approval before they run. '
+                  'This installer does not bypass trust.' if agent == 'codex' and not remove else None),
+    }
 
 
 def bundle(target, project, home, budget):
