@@ -5,6 +5,7 @@ import re
 from collections import Counter
 
 from .progress import completion_target
+from .revisions import format_revision, is_format
 
 CONTINUE = re.compile(r"(?i)(?:继续(?:吧|一下)?|接着来|continue|go on|keep going)[。.!！]*")
 REVOKE = re.compile(
@@ -122,6 +123,10 @@ def _transitions(active, row):
         return _unique(goals, lambda r: action[1].lower() in r["body"].lower())
     replacement = REPLACE.match(text)
     if replacement:
+        # A qualified or unsupported format edit must not fall through to
+        # the looser token-based replacement logic.
+        if is_format(replacement[1]):
+            return []
         return _replace_candidates(previous, replacement)
     cancel = CANCEL_TOPIC.fullmatch(text)
     if cancel:
@@ -226,8 +231,12 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
             old = [v for (slot, scope), v in slots.items()
                    if slot == r["slot"] and scope_contains(r["scope"], scope)]
         else:
-            old = _transitions(active, r) if (r["category"] == "change" or WAIT.search(r["body"])
-                                              or r["body"].startswith("如果") or CANCEL_ACTION.match(r["body"]) or HOLD.search(r["body"])) else []
+            old = format_revision(active, r, by_seq, counts)
+            if old is None:
+                text = r["body"]
+                transition = (r["category"] == "change" or WAIT.search(text) or text.startswith("如果")
+                              or CANCEL_ACTION.match(text) or HOLD.search(text))
+                old = _transitions(active, r) if transition else []
         # Only fold whole, standalone repeated restrictions or status questions.
         # A repeated task may be a request to perform the action a second time.
         if (counts[seq] == 1 and by_seq[seq]["body"].strip() == r["body"]
@@ -237,7 +246,7 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
             if prior and prior["state"] == "active" and prior not in old:
                 old.append(prior)
             duplicates[r["body"]] = r
-        if len(old) == 1 and (edit := REPLACE.match(r["body"])):
+        if len(old) == 1 and "subject" not in r and (edit := REPLACE.match(r["body"])):
             source = old[0]
             subject = SUBJECT.fullmatch(source["body"])
             if subject and subject["value"].casefold() == edit[1].casefold():

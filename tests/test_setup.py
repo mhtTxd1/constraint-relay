@@ -60,7 +60,7 @@ class LauncherTests(unittest.TestCase):
                 self.assertIn("17", message)
                 self.assertIn("29", message)
 
-    def test_withdrawn_scaled_short_screen(self):
+    def withdrawn_launcher(self, project=None, agent="codex", scale=2.0):
         try:
             import tkinter as tk
         except ImportError as exc:
@@ -71,13 +71,19 @@ class LauncherTests(unittest.TestCase):
             self.skipTest(str(exc))
         root.withdraw()
         self.addCleanup(root.destroy)
-        root.tk.call("tk", "scaling", 2.0)  # 144 dpi
-        args = SimpleNamespace(project=self.project, agent="gemini", budget=3600)
+        root.tk.call("tk", "scaling", scale)
+        args = SimpleNamespace(project=project, agent=agent, budget=3600)
         with patch.object(root, "winfo_screenheight", return_value=420), patch.object(
-                root, "winfo_screenwidth", return_value=580):
+                root, "winfo_screenwidth", return_value=580), patch.object(
+                root, "bind", wraps=root.bind) as bind:
             app = setup.Launcher(root, args, self.home)
+        self.bindings = {call.args[0]: call.args[1] for call in bind.call_args_list}
         self.addCleanup(app.close)
         root.update_idletasks()
+        return root, app
+
+    def test_withdrawn_scaled_short_screen(self):
+        root, app = self.withdrawn_launcher(self.project, "gemini")
         self.assertEqual(root.state(), "withdrawn")
         self.assertEqual(app.scrollbar.winfo_manager(), "grid")
         self.assertLess(app.canvas.yview()[1], 1)
@@ -91,6 +97,54 @@ class LauncherTests(unittest.TestCase):
         root.update_idletasks()
         self.assertEqual(app.canvas.yview()[1], 1)
         self.assertEqual(root.state(), "withdrawn")
+
+    def test_onboarding_shortcuts_and_project_actions(self):
+        root, app = self.withdrawn_launcher()
+        with (patch.object(app.demo, "open", return_value=True) as demo,
+              patch.object(setup.installer, "apply") as apply,
+              patch("tkinter.filedialog.askdirectory", return_value=str(self.project))):
+            actions = app.button_rows[-1].winfo_children()
+            self.assertTrue(all(str(b["state"]) == "disabled" for b in actions))
+            self.bindings["<Control-d>"](None)
+            demo.assert_called_once_with(None, app.home, "codex", 3600, demo=True)
+            self.bindings["<Control-l>"](None)
+            self.assertTrue(app.english)
+            self.bindings["<Control-o>"](None)
+            self.assertEqual(app.path.get(), str(self.project.resolve()))
+            self.assertEqual(str(app.path["state"]), "readonly")
+            path = app.path
+            app.host_buttons["gemini"].invoke()
+            root.update_idletasks()
+            self.assertIs(app.path, path)
+            self.assertEqual(app.host_choice.get(), "gemini")
+            self.assertIn(str(installer.config_path(self.project, "gemini")), app.config_label["text"])
+            self.assertIn("PreCompress", " ".join(label["text"] for label in app.labels))
+            actions = app.button_rows[-1].winfo_children()
+            self.assertTrue(all(str(b["state"]) == "normal" for b in actions))
+            self.assertEqual([b["text"] for b in actions if b["bg"] == setup.FOREST],
+                             ["Enable project hooks"])
+            apply.assert_not_called()
+        self.assertFalse(self.home.exists())
+        self.assertEqual(root.state(), "withdrawn")
+
+    def test_withdrawn_resize_both_languages_at_double_scale(self):
+        root, app = self.withdrawn_launcher(self.project, scale=192 / 72)
+        for english in (False, True):
+            if english:
+                app.switch()
+            for width in (343, 1350, 360):
+                with self.subTest(english=english, width=width):
+                    app.canvas.event_generate("<Configure>", width=width, height=344)
+                    root.update_idletasks()
+                    self.assertEqual(app.body.winfo_width(), width)
+                    self.assertGreater(app.path.winfo_width(), 150)
+                    controls = [control for control, _ in app.inline.values()]
+                    for row in app.button_rows:
+                        controls.extend(row.winfo_children())
+                    for widget in controls + app.labels:
+                        self.assertLessEqual(widget.winfo_reqwidth(), widget.winfo_width(), widget["text"])
+                        self.assertLessEqual(widget.winfo_reqheight(), widget.winfo_height(), widget["text"])
+                    self.assertEqual(root.state(), "withdrawn")
 
     def test_no_implicit_project(self):
         with patch.object(setup.installer, "apply") as apply:

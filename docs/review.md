@@ -2,6 +2,14 @@
 
 [简体中文](review.zh-CN.md) · [Reproduce](#reproduce)
 
+## 0.5.0 revisions and budget
+
+Run `python -X utf8 evaluation/replay_changes.py` in a full clone to compare the excerpts and handoff text for [seven synthetic conversations](../evaluation/replay_changes.py). The script uses 0.4.3 from Git and the checkout. It makes no model calls.
+
+- **Short sessions.** During development two independent agents each read one set of six handoffs from 0.4.3 or a development build, followed by “继续” (continue). Manual inspection of the proposed next steps, scope and restrictions found both sets preserved the key requirements in all six, including keeping Redis and avoiding deployment. This was a single replay per set, before minor metadata and budgeting changes. It did not run full host sessions or measure real-world hallucination rates.
+- **104 turns at 900 bytes.** A CSV report, a CSV archive and a push prohibition precede 100 ordinary requests. Turn 104 asks to change CSV to JSON. Version 0.4.3 kept turns 2, 3 and 94–104. Version 0.5.0 kept 1, 2, 3 and 95–104. Both selected 13 turns. Trading turn 94 for turn 1 exposed both possible targets. No extra review cue fit in this case.
+- **Trade-offs.** Related sources can displace ordinary goals. Restrictions and changes rank higher. The promotion allowance for older supporting excerpts is at most a third of the budget. Matching nearby tool names can associate unrelated choices. The host can still misinterpret them.
+
 ## 0.4.0 update
 
 The [new run](../evaluation/results-0.4-review.json) passed all 24 frozen checks after preserving short horizontal gaps between adjacent surviving source fragments. The scorer is unchanged. We knew the examples while developing the fix. This result does not estimate real-model behavior, the accuracy of new review hints or reliability across hosts.

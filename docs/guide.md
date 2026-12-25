@@ -1,4 +1,4 @@
-# Constraint Relay 0.4.3 · Setup & troubleshooting
+# Constraint Relay 0.5.0 · Setup & troubleshooting
 
 [README](../README.md) · [简体中文](guide.zh-CN.md)
 
@@ -15,6 +15,16 @@ Try the demo first for disposable examples. Before enabling hooks, check [what g
 1. In the launcher, choose the **project folder where you start the agent** and select the agent. Choose **Enable project hooks**, then **Self-test**.
 2. Keep the launcher open while using the demo or project inspector. Closing it stops those local services. Installed hooks continue to work independently.
 3. Reopen the agent in that folder. Review the hook commands and approve them only if you trust the project and executable. Follow the [host check](#hosts).
+
+### When the current agent reviews a change
+
+A single, standalone assignment such as “Export as PDF.” followed by “Actually, use Markdown instead.” can be resolved locally. The older quote stays searchable. A quote that also asks for another task stays in the handoff when possible, so changing a format does not erase the work.
+
+Relay links some informal format corrections and recent technical choices within the last eight turns for tool changes. If scope is uncertain, spare bytes can carry up to three comparison cues, each with up to four earlier turns. All referenced turns must be present. The excerpts take priority over the cue. Missing cues do not guarantee clarity.
+
+This uses the current host and its configured model. The text consumes context. Relay makes no separate API call and saves no inferred decision. **助手核对范围** identifies a planned comparison in the preview. It cannot certify that an agent followed it. If necessary, state the affected target and scope explicitly.
+
+Launcher shortcuts include Ctrl+D for the demo, Ctrl+O for the project folder and Ctrl+L to change languages. In the inspector, use Ctrl+K or ⌘K, arrow keys and Enter to jump to a quote.
 
 ### Terminal installation
 

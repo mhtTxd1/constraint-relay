@@ -2,19 +2,19 @@
 
 [English](README.md) · **简体中文** · [配置与排错](docs/guide.zh-CN.md) · [效果评测](docs/review.zh-CN.md) · [和同类怎么选](docs/comparison.zh-CN.md) · [所有版本](https://github.com/mhtTxd1/constraint-relay/releases)
 
-[![CI](https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml/badge.svg)](https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml) · **0.4.3 测试版** · Codex · Claude Code · Gemini CLI
+[![CI](https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml/badge.svg)](https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml) · **0.5.0 测试版** · Codex · Claude Code · Gemini CLI
 
 **长任务中途改过几次需求，压缩后也能查到你最后怎么说的。** 平时照常对话。Constraint Relay 在本机保存你新发的消息，在同一会话压缩或恢复时，把筛选后的原话和来源轮次交回编程助手。无需额外模型、账号或常驻服务。
 
-> “全程不要改测试文件。” → “导出格式使用 CSV。” → “把 CSV 改成 JSON。” → “把 JSON 改成 XLSX。” → “继续。”
+> 你说“交付格式使用 PDF。”，后来又说“算了，还是用 Markdown 吧。”。交接时保留后一句，并标明原来的“交付格式”出自哪一轮。旧版要求仍可搜索。
 >
-> 交接保留测试限制和最后一次格式变更，同时注明“导出格式”来自第 2 轮。最早要求使用 CSV 的原话仍可在本机查到。
+> 如果报表和存档都用 CSV，你只说“把 CSV 改成 JSON”，插件会争取把两个目标一起带回。预算允许时，交接中会请**当前助手**判断变更范围。插件不会偷偷发起第二次模型请求，也不会因为猜测而删掉其中一项。
 
 ## 下载安装
 
 | 平台 | 打开方式 |
 | --- | --- |
-| **Windows x64 便携版** | [下载便携 ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.4.3/ConstraintRelay-0.4.3-windows-x64.zip)。完整解压，双击 **ConstraintRelay.exe**。不用安装 Python。[SHA-256 校验文件](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.4.3/ConstraintRelay-0.4.3-windows-x64.zip.sha256) |
+| **Windows x64 便携版** | [下载便携 ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.5.0/ConstraintRelay-0.5.0-windows-x64.zip)。完整解压，双击 **ConstraintRelay.exe**。不用安装 Python。[SHA-256 校验文件](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.5.0/ConstraintRelay-0.5.0-windows-x64.zip.sha256) |
 | **Windows 源码版** | [下载源码 ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip)，解压后双击 **Launch.cmd**。需 Python 3.10+ 和 Tk。 |
 | **macOS 和 Linux** | 下载并解压[源码 ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip)，在解压目录运行 `bash Launch.command`。需 Python 3.10+ 和 Tk。 |
 | **命令行或 Codex 原生插件** | 选择 [pip 安装](docs/guide.zh-CN.md#install) 或 [生成绑定项目的 Codex 插件](docs/guide.zh-CN.md#native)。同一助手只接入一次。 |
@@ -31,12 +31,14 @@ Windows 便携版未签名。钩子会调用解压目录里的程序，请保留
 
 ## 可以用它做什么
 
-- **检查压缩前后变了什么。** 点击 **与上次交接相比**。第一个示例新增两条，撤下一条旧的 CSV 要求。点击 **模拟输入**，选“把 Markdown 改成 HTML。”，再点 **加入对话**。用代码图标查看实际交接原文，点击 **模拟压缩** 生成新记录。
+- **判断临时改口。** 选择演示会话 **报告交付格式**，打开 **助手核对范围** 查看对应原话。点击代码图标可以看到交接内容。明确的格式改动由本地规则处理。部分模糊改动只添加轮次提示，最终判断取决于助手。
+
+- **检查压缩前后变了什么。** 悬停在一条原话上，轨迹图会高亮它经过的交接。点击 **与上次交接相比**。第一个示例新增两条，撤下一条旧的 CSV 要求。点击 **模拟输入**，选“把 Markdown 改成 HTML。”，再点 **加入对话**。用代码图标查看实际交接原文，点击 **模拟压缩** 生成新记录。
 - **核对外部摘要。** 在第一个示例中点 **核对摘要 → 填入有遗漏的示例**。摘要误用了旧的 PDF 要求，遗漏了“不要修改源代码”和改用 Markdown 的原话。插件会给出一段可编辑的核对提示，确认后再复制。粘贴的内容只在浏览器处理，关闭弹窗即清空。按文字核对可能漏掉改写。
 - **避免重新开始已完成的任务。** 对于能唯一对应的“编写安装说明。”和“安装说明已经写好了，不用再做。”，插件会撤下原任务，保留用户确认完成的原话，不会声称自行复测过。
 - **找出需要确认的要求。** 进入 **前端发布前检查 → 上下文体检**。示例里的推送要求相互冲突，CSV 变更可能指向两个目标，登录排查还在暂停。逐条点开看原话。体检只提示风险，不会自行授权。
 - **查漏。** 在同一示例点 **交接预算**，试算 900 字节，检查哪些原话没有带入。试算不改已安装的钩子预算。
-- **查原话。** 按 `/` 搜当前会话，按 `Ctrl K` 或 `⌘ K` 跨会话查同一项目、同一助手的原话。搜索会包含已失效的历史要求。
+- **查原话。** 按 `/` 搜当前会话，按 `Ctrl K` 或 `⌘ K` 跨会话查同一项目、同一助手的原话。用上下键选择结果，按回车跳到原话。搜索会包含已失效的历史要求。
 - **换助手继续做。** 点击 **导出交接**，勾选需要的来源，按需补充下一步，复制或下载 Markdown。分享前先审阅。插件不会在不同会话或助手间自动传递记录。
 
 [查看交接差异](docs/changes.png) · [上下文体检](docs/checks.png) · [手动交接预览](docs/handoff.png)
@@ -51,11 +53,11 @@ Windows 便携版未签名。钩子会调用解压目录里的程序，请保留
 
 [宿主配置、授权和排错](docs/guide.zh-CN.md#hosts) · [断开连接和升级](docs/guide.zh-CN.md#remove)
 
-**默认安静运行。** 压缩后不弹窗。仅当面板默认预算漏掉明确禁令，或遇到“全程不要推送”和“推送到测试分支”这样的直接冲突时，总览会显示一处轻提示。其他线索只在主动体检时展开。[了解和同类工具怎么选](docs/comparison.zh-CN.md)。
+**默认安静运行。** 压缩后不弹窗。仅当面板默认预算漏掉明确禁令，或遇到“全程不要推送”和“推送到测试分支”这样的直接冲突时，总览会显示一处轻提示。无需在每次压缩后打开面板。[了解和同类工具怎么选](docs/comparison.zh-CN.md)。
 
 ## 到底有没有效果
 
-在作者编写的 24 组原话筛选案例上，0.2 版通过 14 组，0.3 版通过 23 组，0.4 版通过 24 组。这是回归检查。一次脚本化 Codex 测试中，原生请求已经保留四条历史原话，插件额外突出其中两条仍有效的要求。真实模型的幻觉率是否下降仍待验证。插件无法强制限制操作、验证任务完成或找回安装前的对话。
+在作者编写的 24 组原话筛选案例上，0.2 版通过 14 组，0.3 版通过 23 组，0.4 和 0.5 版均通过 24 组。另一次 104 轮合成回放中，预算限制为 900 字节，0.5 版保住了两项 CSV 原始要求，0.4.3 只保住一项。新版少带入一条普通消息。这是回归检查。一次脚本化 Codex 测试中，原生请求已经保留四条历史原话，插件额外突出其中两条仍有效的要求。真实模型的幻觉率是否下降仍待验证。插件无法强制限制操作、验证任务完成或找回安装前的对话。
 
 [测试数据、基线与局限](docs/review.zh-CN.md) · [历史实验](evaluation/RESULTS.md) · [Lucide 图标许可](constraint_relay/static/LUCIDE-LICENSE.txt)
 

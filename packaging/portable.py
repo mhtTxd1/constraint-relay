@@ -65,7 +65,7 @@ def build():
                         str(ROOT / "packaging/desktop.py")], cwd=ROOT, check=True)
         package = base / "ConstraintRelay"
         verify(package / "ConstraintRelay.exe")
-        for name in ("ui.js", "ui.css", "index.html", "context.js", "context.css", "audit.js", "glass.css", "LUCIDE-LICENSE.txt"):
+        for name in ("ui.js", "ui.css", "index.html", "context.js", "context.css", "audit.js", "workspace.css", "LUCIDE-LICENSE.txt"):
             if not (package / "_internal/constraint_relay/static" / name).is_file():
                 raise RuntimeError("Missing dashboard asset " + name)
         for name in ("README.md", "README.zh-CN.md", "docs/guide.md", "docs/guide.zh-CN.md",

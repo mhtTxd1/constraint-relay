@@ -17,7 +17,7 @@ from .continuity import SENSITIVE, CONTINUE
 from .hooks import handle
 
 STATIC = Path(__file__).with_name("static")
-FILES = {"/audit.js": ("audit.js", "text/javascript"), "/glass.css": ("glass.css", "text/css"),
+FILES = {"/audit.js": ("audit.js", "text/javascript"), "/workspace.css": ("workspace.css", "text/css"),
          "/context.js": ("context.js", "text/javascript"), "/context.css": ("context.css", "text/css"),
          "/icon.svg": ("icon.svg", "image/svg+xml"), "/": ("index.html", "text/html"), "/ui.css": ("ui.css", "text/css"),
          "/ui.js": ("ui.js", "text/javascript"), "/icons.js": ("icons.js", "text/javascript")}
@@ -40,6 +40,7 @@ SAMPLES = [
                    "登录页已经做完了。", "补充键盘导航示例。", "继续"], (3, 5)),
     ("接口文档整理", ["整理接口文档。", "Use npm in web/.", "Use pnpm in web/.",
                 "补充鉴权错误的例子。", "用中文回复。"], (2, 4)),
+    ("报告交付格式", ["先写文档，输出成 PDF 就行。", "全程不要修改源代码。", "算了，还是用 Markdown 吧。", "继续"], (2,)),
 ]
 
 
@@ -159,7 +160,8 @@ class Workspace:
                                     selected=c["selected"], omitted=c["omitted"], time=d["created"],
                                     spans=c.get("spans"), budget=c.get("budget")))
             keys = ("seq", "body", "category", "state", "included", "paused_by", "replaced_by",
-                    "turn_only", "scope", "repeated", "subject", "conflict_with_turn", "hard_stop", "closed_by_user", "reported_done")
+                    "turn_only", "scope", "repeated", "subject", "conflict_with_turn", "hard_stop", "closed_by_user", "reported_done",
+                    "review_turns")
             rows, by_span = [], {}
             for r in view.rows:
                 if r["state"] in ("filtered", "continuation"):

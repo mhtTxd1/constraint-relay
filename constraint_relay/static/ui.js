@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
 const icon = (name, size=17) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
-const brand = `<svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#2458c6"/><g stroke="#fafbf5" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M8 11h4c6 0 6 14 12 14h4M8 18h20M8 25h4c6 0 6-14 12-14h4"/></g></svg>`;
+const brand = `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h6c7 0 7 16 14 16h6M3 24h6c3 0 4-2 5.2-4.2M17.8 12.2C19 10 20 8 23 8h6"/><path d="M3 16h6m14 0h6"/></g></svg>`;
 const hostName=()=>({codex:"Codex",claude:"Claude Code",gemini:"Gemini CLI"})[data.agent];
 const types = {goal:["任务目标","Target"], rule:["约束条件","ShieldCheck"], change:["要求变更","ArrowRightLeft"],note:["对话备注","TextQuote"]};
 const pages = {overview:["会话总览","LayoutDashboard"], list:["记忆清单","Layers"], review:["上下文体检","ScanLine"], history:["交接记录","History"]};
@@ -62,17 +62,17 @@ function frame(){
   $("rail").innerHTML=`
     <div class="brand">${brand}<b>Constraint Relay</b></div>
     <button class="project" data-do="sessionMenu">
-      <span class="projectLogo">${icon("Box",20)}</span>
+      <span class="projectLogo">${icon("Folder",18)}</span>
       <span class="truncate"><strong>${esc(data.project)}</strong><small>${hostName()} · ${data.demo?"示例项目":"本地项目"}</small></span>${icon("ChevronsUpDown",15)}
     </button>
-    <button class="projectSearch" data-do="findAll">${icon("Search",16)}搜索项目原话 <kbd>Ctrl K</kbd></button>
+    <button class="projectSearch" data-do="findAll">${icon("Search",16)}搜索项目原话 <kbd>${/Mac/.test(navigator.platform)?"⌘ K":"Ctrl K"}</kbd></button>
     <nav>${Object.entries(pages).map(([id,[name,s]])=>button("page:"+id,name,s,id===page?"selected":"")).join("")}${button("audit","核对摘要","TextQuote")}</nav>
     <section class="recent"><div class="caps">最近会话${tool("sessionMenu","搜索会话","Search")}</div>
-      <div class="sessions">${data.sessions.map((s,i)=>`<button data-do="session:${i}" class="${s===current()?"chosen":""}">${icon("MessageSquare",16)}<span class="truncate">${esc(s.name)}</span></button>`).join("") || '<span class="muted">暂时没有会话</span>'}</div>
+      <div class="sessions">${data.sessions.map((s,i)=>`<button data-do="session:${i}" class="${s===current()?"chosen":""}"><span class="truncate">${esc(s.name)}</span></button>`).join("") || '<span class="muted">暂时没有会话</span>'}</div>
     </section>
     <footer>${data.demo?button("setup","接入我的项目","PlugZap","connect"):""}
       ${button("help","使用指南","BookOpen")}${button("settings","面板设置","Settings")}
-      <div class="local">${icon("HardDrive",15)} 仅本地存储<span>v0.4.3</span></div>
+      <div class="local">${icon("HardDrive",14)} 本地存储<span>v0.5.0</span></div>
     </footer>`;
   $("bar").innerHTML=`${tool("menu","切换侧栏","PanelLeft")}<i></i>${icon("Folder",16)}<span class="truncate">${esc(data.project)}</span>${icon("ChevronRight",14)}<b>${pages[page][0]}</b><div class="spacer"></div>
     <span class="status"><em></em>${data.demo?"演示模式":"本地只读"}</span><i></i>
@@ -87,10 +87,11 @@ function render() {
     ${button("setup","查看接入步骤","PlugZap","primary")}</div>`;
     return;
   }
-  const title = page==="overview"?"上下文总览":pages[page][0];
+  const overview=page==="overview";
+  const title=overview?current().name:pages[page][0];
   $("main").innerHTML=`<div class="heading"><div class="headingText">
-    <h1>${esc(title)}</h1>
-    <div class="meta"><span class="sessionLabel">${esc(current().name)}</span><s></s>${hostName()}<s></s>${data.turns} 轮对话<s></s>${data.history.filter(e=>e.event==="compact").length} 次压缩<s></s>预览带入 ${data.coverage.selected} / ${data.coverage.eligible} 条</div></div>
+    <h1${overview?' class="sessionLabel"':""}>${esc(title)}</h1>
+    <div class="meta">${overview?"":`<span class="sessionLabel">${esc(current().name)}</span><s></s>`}${hostName()}<s></s>${data.turns} 轮对话<s></s>${data.history.filter(e=>e.event==="compact").length} 次压缩<s></s>${data.coverage.selected} 条将带入</div></div>
     <div class="actions">${data.demo?button("input","模拟输入","Plus","border")+button("compact","模拟压缩","ChevronsDownUp","border"):""}${button("compose","导出交接","ArrowUpRight","primary")}</div></div>`+
     (data.pending?'<p class="pending">Gemini CLI 已请求压缩。下一次用户输入时将尝试交接。</p>':"")+
     (page==="review"?reviewPage():page==="overview"?chart()+`<div class="columns">${memory()}${preview()}</div>`:page==="list"?memory():historyPage());
@@ -102,6 +103,7 @@ function chart(){
   frames.push({turn:data.turns, selected:data.coverage.selected,indexes:nowSet(), live:true});
   const keys=[...new Set(frames.flatMap(p=>p.indexes||[]))];
   const top=keys.slice(0,14);
+  if(frames.length===1||!top.length)return "";
   const x=i=>frames.length===1?50:9+82*i/(frames.length-1);
   const coords=frames.map(p=>{
     const members=new Set(p.indexes||[]);
@@ -117,17 +119,17 @@ function chart(){
       const color=row.category;
       if(!prev){
         const start=i===0?0:a-(b-a)*.48;
-        paths.push(`<path d="M${start} ${y} H${a}" class="${color} inlet"/>`);
+        paths.push(`<path data-source="${id}" d="M${start} ${y} H${a}" class="${color} inlet"/>`);
       }
       if(next!==undefined){
         const m=(a+b)/2;
-        paths.push(`<path class="${color}" d="M${a} ${y} C${m} ${y} ${m} ${next} ${b} ${next}"/>`);
+        paths.push(`<path data-source="${id}" class="${color}" d="M${a} ${y} C${m} ${y} ${m} ${next} ${b} ${next}"/>`);
       }else if(i===frames.length-1){
-        paths.push(`<path class="${color}" d="M${a} ${y} H1000"/>`);
+        paths.push(`<path data-source="${id}" class="${color}" d="M${a} ${y} H1000"/>`);
       }else{
-        paths.push(`<path class="${color} outlet" d="M${a} ${y} h${(b-a)*.43}"/>`);
+        paths.push(`<path data-source="${id}" class="${color} outlet" d="M${a} ${y} h${(b-a)*.43}"/>`);
       }
-      pins.push(`<i class="pin ${color}" style="left:${x(i)}%;top:${y}%"></i>`);
+      pins.push(`<i data-source="${id}" class="pin ${color}" style="left:${x(i)}%;top:${y}%"></i>`);
     }
   });
   const seen=Object.keys(types).filter(k=>top.some(i=>data.rows[i].category===k));
@@ -140,9 +142,7 @@ function chart(){
       <span>${p.live?"当前预览":kinds[p.event].replace("交接","") + " · #" + p.turn}</span>
       <small>${p.selected} 条${!p.indexes?" · 仅统计":""}</small></button>`).join("")}
     </div>
-    <div class="trail">${quietReview()}
-      ${keys.length>top.length?`<small>图中展示前 ${top.length} 条来源</small>`:""}
-      <div class="spacer"></div>${changeButton()}</div>
+        ${keys.length>top.length?`<small class="plotLimit">仅显示前 ${top.length} 段原话</small>`:""}
   </section>`;
 }
 function changeButton(){
@@ -203,7 +203,7 @@ function memory(){
   if(filter==="source")filters.source="来源轮次";
   if(list && data.coverage.omitted)filters.missing="未带入";
   return `<section class="card memories">
-    <div class="cardhead"><h2>对话摘录</h2><div class="spacer"></div>${list?"":button("page:list","查看全部", "ArrowUpRight","link")}</div>
+    <div class="cardhead"><h2>${list?"全部原话":"当前要求"}</h2><div class="spacer"></div>${list?"":button("page:list","查看全部", "ArrowUpRight","link")}</div>
     <div class="filters">${Object.entries(filters).map(([k,v])=>button("filter:"+k,v,null,k===filter?"picked":"")).join("")}
     <div class="spacer"></div>${list?"":tool("search","搜索记忆","Search")}</div>
     ${list?`<label class="search">${icon("Search")}<input id="query" type="search" placeholder="搜索内容或来源轮次" value="${esc(query)}"></label>`:""}
@@ -231,20 +231,60 @@ function results(){
     +(all&&rows.length>shown?button("more","再显示 80 条","ChevronDown","link more"):"")
     +(rows.length>cap&&!all?button("page:list",`另有 ${rows.length-cap} 段原话`,"ArrowRight","link more"):"");
 }
+function changes(){
+  const before=data.history.at(-1);
+  const delta=compare(before?.indexes,nowSet());
+  const checks=data.coverage.host_review_turns||[];
+  const review=checks.length?`<button class="scopeLink" data-do="scope">${icon("ArrowRightLeft",15)}助手核对范围 · 第 ${checks.join("、")} 轮${icon("ChevronRight",13)}</button>`:"";
+  if(!delta)return review+`<p class="subtle">${before?"上次交接没有保留来源位置。":"首次压缩后，这里会列出与上次交接的差异。"}</p>`;
+  const oldByTurn=new Map(),linked=new Set();
+  for(const i of delta.removed){
+    const row=data.rows[i];
+    if(!row.replaced_by)continue;
+    if(!oldByTurn.has(row.replaced_by))oldByTurn.set(row.replaced_by,[]);
+    oldByTurn.get(row.replaced_by).push(i);
+  }
+  const line=(id,kind)=>{
+    const r=data.rows[id];
+    const text=kind==="old"?"已替换":kind==="new"?"新带入":"未带入";
+    return `<button data-do="row:${id}" class="revisionLine ${kind}" aria-label="${text}，第 ${r.seq} 轮，${esc(r.body)}"><span>${kind==="new"?"+":"−"}</span><span>${esc(r.body)}</span><small>#${r.seq}</small></button>`;
+  };
+  let lines="";
+  for(const i of delta.added){
+    const seq=data.rows[i].seq;
+    if(oldByTurn.has(seq)){
+      for(const j of oldByTurn.get(seq)){
+        linked.add(j);lines+=line(j,"old");
+      }
+      oldByTurn.delete(seq);
+    }
+    lines+=line(i,"new");
+  }
+  for(const i of delta.removed)if(!linked.has(i))lines+=line(i,"missing");
+  return review+`<div class="diffTitle">自第 ${before.turn} 轮交接以来</div>`+(lines||'<p class="subtle">这次带入的原话没有变化。</p>');
+}
 function preview(){
-  const rows=active().filter(r=>r.included);
-  const groups=["rule","goal","change","note"].map(k=>{
-    const items=rows.filter(r=>r.category===k);
-    return !items.length?"":`<div class="group ${k}"><h3>${types[k][0]}</h3><ul>${items.map(r=>`<li>${r.paused_by?"[暂缓] ":""}${r.subject?esc(r.subject.quote)+" · ":""}${esc(r.body)}</li>`).join("")}</ul></div>`;
-  }).join("");
   return `<section class="card preview">
-    <div class="cardhead"><h2>${icon("FileText",18)}交接预览</h2>${tool("previewHelp","预览说明","CircleHelp","tiny")}
-      <div class="spacer"></div>${tool("raw",raw?"查看易读版":"查看原文",raw?"AlignLeft":"Code2",raw?"pressed":"")}${tool("copy","复制交接原文","Copy")}</div>
+    <div class="cardhead"><h2>${raw?"交接原文":"交接变化"}</h2>${tool("previewHelp","预览说明","CircleHelp","tiny")}
+      <div class="spacer"></div>${tool("raw",raw?"查看变化":"查看交接原文",raw?"AlignLeft":"Code2",raw?"pressed":"")}${tool("copy","复制交接原文","Copy")}</div>
+    <div class="readout">${raw?`<pre>${esc(data.brief)}</pre>`:changes()}</div>
+    ${!raw&&data.history.length?`<div class="detailLink">${changeButton()}</div>`:""}
     <div class="capacity"><button data-do="openBudget" title="试算交接预算">${icon("SlidersHorizontal",14)} ${data.budget===data.defaultBudget?"交接预算":"试算预算"}</button><b>${data.size.toLocaleString("en-US")} <small>/ ${data.budget.toLocaleString("en-US")} B</small></b>
       <div><span style="width:${100*data.size/data.budget}%"></span></div></div>
     ${data.coverage.omitted?`<button class="warning" data-do="type:missing">${icon("ListFilter",14)}${data.coverage.omitted} 条未带入，查看原话 ${icon("ChevronRight",13)}</button>`:""}
-    <div class="readout">${raw?`<pre>${esc(data.brief)}</pre>`:groups||'<div class="empty">暂无可交接的内容</div>'}</div>
+    <div class="trail">${quietReview()}</div>
   </section>`;
+}
+function showScope(){
+  const turns=data.coverage.host_review_turns||[];
+  const sections=turns.map(seq=>{
+    const msg=data.rows.find(r=>r.seq===seq&&r.included&&r.review_turns);
+    if(!msg)return "";
+    const older=data.rows.filter(r=>r.included&&msg.review_turns.includes(r.seq));
+    return `<h3>第 ${seq} 轮的改动</h3><blockquote>${esc(msg.body)}</blockquote>
+      <p>相关原话</p>${older.map(r=>`<button class="hit" data-do="row:${r.index}"><small>第 ${r.seq} 轮</small>${esc(r.body)}</button>`).join("")}`;
+  });
+  modal("交给当前助手核对",`<p>交接时会请助手判断改动适用于哪一项。无法确认时先保留原要求，并继续其他工作。插件不会另起模型，也不记录助手的判断。</p>${sections.join("")}`);
 }
 function historyPage(){
   return `<section class="card"><div class="cardhead"><h2>${icon("History",18)}已生成的交接</h2><span class="counter">${data.history.length}</span></div>
@@ -277,6 +317,7 @@ function describe(item) {
     <span>第 ${item.seq} 轮 · ${label(item)}</span></div><blockquote>${esc(item.body)}</blockquote>
     <p>摘自脱敏后的用户输入。${item.scope&&item.scope!=="project"?"范围为 "+esc(item.scope):""}${item.turn_only?"只在指定轮次有效。":""}</p>
     ${item.subject?`<p>原目标摘自第 ${item.subject.turn} 轮 · ${esc(item.subject.quote)}</p>`:""}
+    ${data.rows.filter(r=>r.replaced_by===item.seq&&!r.repeated).map(r=>`<h3>${item.reported_done?"原任务":"更新前"} · 第 ${r.seq} 轮</h3><button class="hit predecessor" data-do="row:${r.index}">${esc(r.body)} ${icon("ArrowUpRight",14)}</button>`).join("")}
     ${item.replaced_by?`<h3>第 ${item.replaced_by} 轮的更新</h3>${data.rows.filter(r=>r.seq===item.replaced_by).map(r=>`<blockquote>${esc(r.body)}</blockquote>`).join("")}`:""}
     ${button("copyRow:"+data.rows.indexOf(item),"复制原句","Copy","border")}`);
 }
@@ -327,9 +368,9 @@ function guides(action){
     ${data.agent==="gemini"?"<p>Gemini CLI 压缩后会在下一次用户输入时尝试交接。</p>":""}
     ${data.demo?`<h3>试一试</h3><p>点击「模拟输入」，添加一条新约束，再点击「模拟压缩」。此处只模拟钩子，不会调用模型或改动你的项目。</p>`:""}
     ${button("setup","查看接入步骤","PlugZap","primary")}`);
-  if(action==="previewHelp") modal("交接预览",`<p>这里展示下一次恢复时可使用的内容，按类别整理。点击代码图标可查看实际生成的文本。复制按钮始终复制原文。</p>
+  if(action==="previewHelp") modal("交接预览",`<p>将下一次交接预览与上次记录对比。减号表示没有带入，点击原话查看原因。点击代码图标可查看实际生成的文本。复制按钮始终复制原文。</p>
     <p>用量按 UTF-8 字节计算。预览没有活动轮次信息，会排除仅限单轮的规则。打开面板不会触发交接。</p>`);
-  if(action==="chartHelp") modal("如何读这张图",`<p>每一列是一份交接，最右侧是预览。一个点对应一段用户原话，实线连接两次均带入的片段。虚线表示带入或撤下，颜色按现在的类别区分。</p>
+  if(action==="chartHelp") modal("如何读这张图",`<p>每一列是一份交接，最右侧是预览。一个点对应一段用户原话，实线连接两次均带入的片段。将指针悬停在下方原话或交接变化上，即可查看它经过了哪几次压缩。虚线表示带入或撤下，颜色按现在的类别区分。</p>
     <p>最多展示最近三次交接和前 14 段来源。仅有统计的旧记录没有连线。图中间距不代表时间，用量和历史请点开各列核对。</p>`);
 }
 document.addEventListener("click", async e=>{
@@ -368,6 +409,7 @@ document.addEventListener("click", async e=>{
     case "row":describe(data.rows[v]);break;
     case "record":case "compare":compareRecord(Number(v));break;
     case "type":navigate("list");filter=v;render();break;
+    case "scope":showScope();break;
     case "openBudget":openBudget();break;
     case "budget":$("range").value=v;$("val").textContent=v;break;
     case "more":shown+=80;$("results").innerHTML=results();break;
@@ -381,7 +423,7 @@ document.addEventListener("click", async e=>{
     case "close":$("dialog").close();break;
     case "suggest":$("dialog").querySelector("textarea").value=node.textContent;$("dialog").querySelector("textarea").focus();break;
     case "input":
-      modal("模拟用户输入",`<form id="write"><textarea name="prompt" maxlength="4096" required aria-label="新的用户消息" placeholder="例如：全程不要修改测试文件。"></textarea><div class="suggest">${["把 Markdown 改成 HTML。","不要引入第三方库。","继续"].map(s=>button("suggest",s,null,"border")).join("")}</div>
+      modal("模拟用户输入",`<form id="write"><textarea name="prompt" maxlength="4096" required aria-label="新的用户消息" placeholder="例如：全程不要修改测试文件。"></textarea><div class="suggest">${["算了，还是用 HTML 吧。","把 Markdown 改成 HTML。","不要引入第三方库。","继续"].map(s=>button("suggest",s,null,"border")).join("")}</div>
       <p>只加入当前示例会话，不会发送给模型。请勿输入敏感内容。</p><div class="actions">${button("close","取消",null,"border")}<button class="primary" type="submit">${icon("Send",16)}加入对话</button></div></form>`);break;
     case "compact":await load("compact",data.current);break;
     case "confirmStop":modal("关闭演示服务",'<p>将停止本机演示服务并清除临时示例，真实会话不受影响。</p><div class="actions">'+button("close","取消",null,"border")+button("stop","关闭服务","X","primary")+'</div>');break;
@@ -393,7 +435,7 @@ document.addEventListener("click", async e=>{
 });
 document.addEventListener("input",e=>{
   if(e.target.id==="summary")$("auditResult").replaceChildren();
-  if(e.target.id==="findAll"){const term=e.target.value.trim();clearTimeout(findTimer);findTimer=setTimeout(()=>findAll(term),150);}
+  if(e.target.id==="findAll"){const term=e.target.value.trim();findSeq++;$("matches").replaceChildren();clearTimeout(findTimer);findTimer=setTimeout(()=>findAll(term),150);}
   if(e.target.id==="range")$("val").textContent=e.target.value;
   if(e.target.id==="query"){if(filter==="source"&&!/^\d+$/.test(e.target.value)){
     filter="all";document.querySelector('[data-do="filter:source"]')?.remove();
@@ -412,6 +454,19 @@ document.addEventListener("submit",e=>{
   $("dialog").close();query="";filter="all";page="overview"; load("input",data.current,text);
 });
 document.addEventListener("keydown",e=>{
+  if($("dialog").open && $("findAll") && !e.isComposing && ["ArrowDown","ArrowUp","Enter"].includes(e.key)){
+    const choices=[...$("matches").querySelectorAll(".hit")];
+    if(!choices.length)return;
+    if(e.key==="Enter"){
+      if(e.target===$("findAll")){e.preventDefault();choices[0].click();}
+      return;
+    }
+    e.preventDefault();
+    const i=choices.indexOf(document.activeElement);
+    if(i===0&&e.key==="ArrowUp")$("findAll").focus();
+    else choices[e.key==="ArrowDown"?(i+1)%choices.length:i<0?choices.length-1:i-1].focus();
+    return;
+  }
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"&&data&&!$("dialog").open){e.preventDefault();projectSearch();}
   if(e.key==="/" && !$("dialog").open && data?.current && !e.target.matches("input,textarea")){
     e.preventDefault();navigate("list");$("query").focus();
@@ -450,7 +505,7 @@ function animatePage(){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const blocks=[...$("main").children];
   blocks.forEach((block,i)=>block.animate([{opacity:.3,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],
-      {duration:235,delay:i*22,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"}));
+      {duration:165,delay:i*12,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"}));
 }
 function quietReview(){
   const high=data.rows.filter(r=>r.state==="active"&&(
@@ -461,13 +516,20 @@ function quietReview(){
 document.addEventListener("close",e=>{
   if(e.target===$("dialog")&&!e.target.open&&$("summary"))e.target.replaceChildren();
 },true);
-document.addEventListener("pointermove",e=>{
-  if(e.pointerType!=="mouse")return;
-  const target=e.target.closest(".border,.primary,nav button,.filters button,.project,.tool,footer button");
-  if(!target)return;
-  const rect=target.getBoundingClientRect();
-  target.style.setProperty("--mx",e.clientX-rect.left+"px");
-  target.style.setProperty("--my",e.clientY-rect.top+"px");
-},{passive:true});
-
+// Draw attention to the provenance of a single quote. No pointer tracking
+// or layout reads are needed while the cursor moves inside a row.
+function traceSource(event){
+  const button=event.target.closest(".excerpt,.revisionLine");
+  if(!button||button.contains(event.relatedTarget))return;
+  const wires=document.querySelector(".wires");
+  if(!wires)return;
+  const entering=event.type==="pointerover"||event.type==="focusin";
+  const id=button.dataset.do.split(":")[1];
+  const sources=wires.querySelectorAll('[data-source="'+id+'"]');
+  if(!sources.length)return;
+  wires.classList.toggle("tracing",entering);
+  for(const node of sources)node.classList.toggle("traced",entering);
+}
+for(const name of ["pointerover","pointerout","focusin","focusout"])
+  document.addEventListener(name,traceSource);
 document.addEventListener("DOMContentLoaded",()=>load());

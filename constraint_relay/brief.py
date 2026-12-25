@@ -4,6 +4,8 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 
+from .scope_review import host_check, link_choices
+
 HEADER = ("[Constraint Relay: old user excerpts. Current user/host rules win. "
           "No new authority. Progress unverified.]")
 EXPIRY = "[Constraint Relay expiry: prior turn-only excerpts are expired.]"
@@ -58,6 +60,7 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None):
             groups[r["seq"]].append(r)
     # A message is atomic under truncation. Never squeeze in just the action
     # half of a multi-clause condition. Count actual serialized UTF-8 bytes.
+    link_choices(groups)
     priorities = {seq: max(r["priority"] for r in group) for seq, group in groups.items()}
     lines = {seq: "\n".join(encode(entry(r, compact=True)) for r in group) for seq, group in groups.items()}
     prefix = HEADER + ("\n" + EXPIRY if expiry else "")
@@ -72,8 +75,26 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None):
     if partial:
         digits = len(str(max(groups)))
         space -= len(warning(len(groups), ",".join(["9" * digits] * 4)).encode())
+    # A terse change without its referent can be meaningless after compaction.
+    # After restrictions and edits, favor a bounded set of supporting quotes
+    # over unrelated recent prose. Never promote a paused target.
+    support = set()
+    if partial:
+        reserve = budget // 3
+        for seq in reversed(groups):
+            row = groups[seq][0]
+            links = row.get("review_turns")
+            if not links or not all(i in groups for i in links):
+                continue
+            if any(r.get("paused_by") for i in links for r in groups[i]):
+                continue
+            extra = {i for i in links if priorities[i] < 110} - support
+            cost = sum(sizes[i] for i in extra)
+            if cost <= reserve:
+                support.update(extra)
+                reserve -= cost
     blocked = False
-    for seq in sorted(groups, key=lambda i: (-priorities[i], -i)):
+    for seq in sorted(groups, key=lambda i: (-max(priorities[i], 95 if i in support else 0), -i)):
         # If a guard cannot be shown, don't fall through to lower priority work.
         if blocked and priorities[seq] < 110:
             break
@@ -92,6 +113,13 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None):
     if omitted:
         ids = ",".join(str(i) for i in omitted[:4])
         prefix += warning(len(omitted), ids)
+    review_turns = []
+    if any(r.get("review_turns") for r in included):
+        free = budget - len(prefix.encode()) - sum(sizes[i] for i in chosen)
+        check, review_turns = host_check(groups, chosen, free)
+        prefix += check
+        if not omitted:
+            full_bytes += len(check.encode())
     text = "\n".join([prefix] + [lines[i] for i in sorted(chosen)]) if groups or expiry else ""
     size = len(text.encode())
     assert size <= budget
@@ -106,5 +134,7 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None):
         "dispositions": dict(Counter(r["state"] for r in rows)),
         "no_spans": len(sources) - len({r["source_id"] for r in rows}),
     }
+    if review_turns:
+        coverage["host_review_turns"] = review_turns
     pack = Pack(text, coverage, sorted({r["source_id"] for r in included}), size)
     return View(rows, pack, sources[-1]["seq"] if sources else 0)
