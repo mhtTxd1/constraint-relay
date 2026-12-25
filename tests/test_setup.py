@@ -8,7 +8,7 @@ from unittest.mock import MagicMock, Mock, patch
 from constraint_relay import installer, setup
 
 
-class LauncherTests(unittest.TestCase):
+class LauncherFixture(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -20,6 +20,8 @@ class LauncherTests(unittest.TestCase):
             self.app = setup.Launcher(Mock(), args, self.home)
         self.addCleanup(self.app.close)
 
+
+class LauncherTests(LauncherFixture):
     def test_run_renders_without_starting_services_or_installing(self):
         args = SimpleNamespace(project=self.project, agent="claude", budget=2400)
         tk = MagicMock()
@@ -59,6 +61,70 @@ class LauncherTests(unittest.TestCase):
                 self.assertIn("next prompt" if english else "下一条提示词", message)
                 self.assertIn("17", message)
                 self.assertIn("29", message)
+
+    def test_no_implicit_project(self):
+        with patch.object(setup.installer, "apply") as apply:
+            for action in ("enable", "remove", "inspect", "check"):
+                with self.assertRaisesRegex(ValueError, "项目"):
+                    self.app.perform(action)
+            apply.assert_not_called()
+        with patch.object(self.app, "render"):
+            self.app.switch()
+        with self.assertRaisesRegex(ValueError, "existing project"):
+            self.app.perform("enable")
+
+    def test_check_enable_and_confirm_disconnect(self):
+        self.app.project = self.project
+        self.app.english = True
+        for agent in ("codex", "claude", "gemini"):
+            with self.subTest(agent=agent):
+                self.app.agent = agent
+                target = installer.config_path(self.project, agent)
+                self.assertIn("No project hooks", self.app.perform("check"))
+                self.assertFalse(target.exists())
+                self.assertIn("Hooks match", self.app.perform("enable"))
+                installed = target.read_bytes()
+                self.assertIn(installer.MARKER.encode(), installed)
+                with patch.object(self.app, "confirm", return_value=False):
+                    self.app.perform("remove")
+                self.assertEqual(installed, target.read_bytes())
+                with patch.object(self.app, "confirm", return_value=True):
+                    self.app.perform("remove")
+                self.assertNotIn(installer.MARKER.encode(), target.read_bytes())
+        self.assertFalse(self.home.exists())
+
+    def test_private_previews_and_cleanup(self):
+        listeners = []
+        create = setup.dashboard.server
+
+        def listen(workspace, port):
+            self.assertEqual(port, 0)
+            listeners.append(create(workspace, port))
+            return listeners[-1]
+
+        with patch.object(setup.dashboard, "server", listen), patch.object(
+                setup.webbrowser, "open", return_value=True) as browser:
+            self.app.perform("demo")
+            self.app.perform("demo")
+            self.app.project = self.project
+            self.app.perform("inspect")
+            demo, inspector = listeners
+            self.assertTrue(demo.workspace.demo)
+            self.assertTrue(demo.workspace.home.is_dir())
+            self.assertFalse(inspector.workspace.demo)
+            self.assertEqual(inspector.workspace.project, self.project.resolve())
+            browser.assert_called_with(f"http://{inspector.authority}/#{inspector.key}")
+            self.assertTrue(self.app.demo.worker.daemon)
+            self.app.close()
+            self.assertFalse(self.app.demo.worker.is_alive())
+            self.assertFalse(self.app.inspector.worker.is_alive())
+            self.assertFalse(demo.workspace.home.exists())
+            self.assertFalse(self.home.exists())
+            self.assertFalse(list(self.project.iterdir()))
+
+
+class NativeWindowTests(LauncherFixture):
+    """Exercise live Tk widgets in a disposable main-thread interpreter."""
 
     def withdrawn_launcher(self, project=None, agent="codex", scale=2.0):
         try:
@@ -147,63 +213,3 @@ class LauncherTests(unittest.TestCase):
                         self.assertLessEqual(widget.winfo_reqwidth(), widget.winfo_width(), widget["text"])
                         self.assertLessEqual(widget.winfo_reqheight(), widget.winfo_height(), widget["text"])
                     self.assertEqual(root.state(), "withdrawn")
-
-    def test_no_implicit_project(self):
-        with patch.object(setup.installer, "apply") as apply:
-            for action in ("enable", "remove", "inspect", "check"):
-                with self.assertRaisesRegex(ValueError, "项目"):
-                    self.app.perform(action)
-            apply.assert_not_called()
-        with patch.object(self.app, "render"):
-            self.app.switch()
-        with self.assertRaisesRegex(ValueError, "existing project"):
-            self.app.perform("enable")
-
-    def test_check_enable_and_confirm_disconnect(self):
-        self.app.project = self.project
-        self.app.english = True
-        for agent in ("codex", "claude", "gemini"):
-            with self.subTest(agent=agent):
-                self.app.agent = agent
-                target = installer.config_path(self.project, agent)
-                self.assertIn("No project hooks", self.app.perform("check"))
-                self.assertFalse(target.exists())
-                self.assertIn("Hooks match", self.app.perform("enable"))
-                installed = target.read_bytes()
-                self.assertIn(installer.MARKER.encode(), installed)
-                with patch.object(self.app, "confirm", return_value=False):
-                    self.app.perform("remove")
-                self.assertEqual(installed, target.read_bytes())
-                with patch.object(self.app, "confirm", return_value=True):
-                    self.app.perform("remove")
-                self.assertNotIn(installer.MARKER.encode(), target.read_bytes())
-        self.assertFalse(self.home.exists())
-
-    def test_private_previews_and_cleanup(self):
-        listeners = []
-        create = setup.dashboard.server
-
-        def listen(workspace, port):
-            self.assertEqual(port, 0)
-            listeners.append(create(workspace, port))
-            return listeners[-1]
-
-        with patch.object(setup.dashboard, "server", listen), patch.object(
-                setup.webbrowser, "open", return_value=True) as browser:
-            self.app.perform("demo")
-            self.app.perform("demo")
-            self.app.project = self.project
-            self.app.perform("inspect")
-            demo, inspector = listeners
-            self.assertTrue(demo.workspace.demo)
-            self.assertTrue(demo.workspace.home.is_dir())
-            self.assertFalse(inspector.workspace.demo)
-            self.assertEqual(inspector.workspace.project, self.project.resolve())
-            browser.assert_called_with(f"http://{inspector.authority}/#{inspector.key}")
-            self.assertTrue(self.app.demo.worker.daemon)
-            self.app.close()
-            self.assertFalse(self.app.demo.worker.is_alive())
-            self.assertFalse(self.app.inspector.worker.is_alive())
-            self.assertFalse(demo.workspace.home.exists())
-            self.assertFalse(self.home.exists())
-            self.assertFalse(list(self.project.iterdir()))
