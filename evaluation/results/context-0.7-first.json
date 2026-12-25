@@ -1,0 +1,1067 @@
+{
+  "baseline": "e3ab887753fa036ff543c802f9c1760956d0c0c6",
+  "candidate": "58b912cac8c345b90aa7f1d61dfb71ca953e8ac8",
+  "runs": {
+    "confirmation": {
+      "first07": {
+        "bytes": 70185,
+        "citation_errors": 0,
+        "complete": 90,
+        "extra_turns": 204,
+        "families": {
+          "goal_continuity": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "goal_replacement": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "named_revision": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "reinstatement": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "scope_boundary": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "withdrawal": {
+            "passed": 6,
+            "sessions": 6
+          }
+        },
+        "filler_bytes": 18655,
+        "filler_turns": 202,
+        "framing_errors": 0,
+        "goals": 152,
+        "goals_kept": 152,
+        "guard_gaps": 0,
+        "handoffs": 90,
+        "lost_on_recheck": 0,
+        "omissions": 0,
+        "over_budget": 0,
+        "passed": 90,
+        "prior_hits_still_required": 168,
+        "rules": 206,
+        "rules_kept": 206,
+        "sessions_passed": 36,
+        "stale_checkpoints": 0,
+        "stale_replays": 0,
+        "stale_targets": 86
+      },
+      "fixture_sha256": "804ca2c799a00d86e70e69a18268ad6cc2710a9948c34ecb362071c79b3cb34e",
+      "ids": 36,
+      "suite": "confirmation",
+      "v0.6": {
+        "bytes": 70853,
+        "citation_errors": 0,
+        "complete": 90,
+        "extra_turns": 212,
+        "families": {
+          "goal_continuity": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "goal_replacement": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "named_revision": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "reinstatement": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "scope_boundary": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "withdrawal": {
+            "passed": 6,
+            "sessions": 6
+          }
+        },
+        "filler_bytes": 19323,
+        "filler_turns": 210,
+        "framing_errors": 0,
+        "goals": 152,
+        "goals_kept": 152,
+        "guard_gaps": 0,
+        "handoffs": 90,
+        "lost_on_recheck": 0,
+        "omissions": 0,
+        "over_budget": 0,
+        "passed": 90,
+        "prior_hits_still_required": 168,
+        "rules": 206,
+        "rules_kept": 206,
+        "sessions_passed": 36,
+        "stale_checkpoints": 0,
+        "stale_replays": 0,
+        "stale_targets": 86
+      }
+    },
+    "diagnostic": {
+      "first07": {
+        "bytes": 37165,
+        "citation_errors": 0,
+        "complete": 47,
+        "extra_turns": 213,
+        "families": {
+          "authority": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "drift": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "parallel": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "retention": {
+            "passed": 5,
+            "sessions": 6
+          },
+          "revision": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "scope": {
+            "passed": 6,
+            "sessions": 6
+          }
+        },
+        "filler_bytes": 15620,
+        "filler_turns": 170,
+        "framing_errors": 0,
+        "goals": 121,
+        "goals_kept": 120,
+        "guard_gaps": 0,
+        "handoffs": 48,
+        "lost_on_recheck": 0,
+        "omissions": 1,
+        "over_budget": 0,
+        "passed": 47,
+        "prior_hits_still_required": 28,
+        "rules": 55,
+        "rules_kept": 55,
+        "sessions_passed": 35,
+        "stale_checkpoints": 0,
+        "stale_replays": 0,
+        "stale_targets": 24
+      },
+      "fixture_sha256": "be4294f8526373853eccbc791a2e0d3208138bc5e9b7ce5740aed91950c0a151",
+      "ids": 36,
+      "suite": "diagnostic",
+      "v0.6": {
+        "bytes": 37474,
+        "citation_errors": 0,
+        "complete": 48,
+        "extra_turns": 216,
+        "families": {
+          "authority": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "drift": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "parallel": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "retention": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "revision": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "scope": {
+            "passed": 6,
+            "sessions": 6
+          }
+        },
+        "filler_bytes": 15848,
+        "filler_turns": 173,
+        "framing_errors": 0,
+        "goals": 121,
+        "goals_kept": 121,
+        "guard_gaps": 0,
+        "handoffs": 48,
+        "lost_on_recheck": 0,
+        "omissions": 0,
+        "over_budget": 0,
+        "passed": 48,
+        "prior_hits_still_required": 28,
+        "rules": 55,
+        "rules_kept": 55,
+        "sessions_passed": 36,
+        "stale_checkpoints": 0,
+        "stale_replays": 0,
+        "stale_targets": 24
+      }
+    },
+    "everyday": {
+      "first07": {
+        "bytes": 140870,
+        "citation_errors": 0,
+        "complete": 60,
+        "extra_turns": 968,
+        "families": {
+          "chatter": {
+            "passed": 3,
+            "sessions": 4
+          },
+          "completion": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "correction": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "hold": {
+            "passed": 2,
+            "sessions": 4
+          },
+          "parallel": {
+            "passed": 2,
+            "sessions": 4
+          },
+          "preferences": {
+            "passed": 1,
+            "sessions": 4
+          },
+          "progress": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "reference": {
+            "passed": 4,
+            "sessions": 4
+          }
+        },
+        "filler_bytes": 83469,
+        "filler_turns": 914,
+        "framing_errors": 0,
+        "goals": 213,
+        "goals_kept": 196,
+        "guard_gaps": 2,
+        "handoffs": 73,
+        "lost_on_recheck": 8,
+        "omissions": 20,
+        "over_budget": 0,
+        "passed": 42,
+        "prior_hits_still_required": 143,
+        "rules": 138,
+        "rules_kept": 135,
+        "sessions_passed": 12,
+        "stale_checkpoints": 19,
+        "stale_replays": 29,
+        "stale_targets": 32
+      },
+      "fixture_sha256": "e18110f999e02b2faa8b9ff7dcb915fcc0351cbba392d623b922dec68c95ccfc",
+      "ids": 32,
+      "suite": "everyday",
+      "v0.6": {
+        "bytes": 140870,
+        "citation_errors": 0,
+        "complete": 60,
+        "extra_turns": 968,
+        "families": {
+          "chatter": {
+            "passed": 3,
+            "sessions": 4
+          },
+          "completion": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "correction": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "hold": {
+            "passed": 2,
+            "sessions": 4
+          },
+          "parallel": {
+            "passed": 2,
+            "sessions": 4
+          },
+          "preferences": {
+            "passed": 1,
+            "sessions": 4
+          },
+          "progress": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "reference": {
+            "passed": 4,
+            "sessions": 4
+          }
+        },
+        "filler_bytes": 83469,
+        "filler_turns": 914,
+        "framing_errors": 0,
+        "goals": 213,
+        "goals_kept": 196,
+        "guard_gaps": 2,
+        "handoffs": 73,
+        "lost_on_recheck": 8,
+        "omissions": 20,
+        "over_budget": 0,
+        "passed": 42,
+        "prior_hits_still_required": 143,
+        "rules": 138,
+        "rules_kept": 135,
+        "sessions_passed": 12,
+        "stale_checkpoints": 19,
+        "stale_replays": 29,
+        "stale_targets": 32
+      }
+    },
+    "everyday 3600": {
+      "budget_override_bytes": 3600,
+      "first07": {
+        "bytes": 193709,
+        "citation_errors": 0,
+        "complete": 71,
+        "extra_turns": 1544,
+        "families": {
+          "chatter": {
+            "passed": 4,
+            "sessions": 4
+          },
+          "completion": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "correction": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "hold": {
+            "passed": 2,
+            "sessions": 4
+          },
+          "parallel": {
+            "passed": 4,
+            "sessions": 4
+          },
+          "preferences": {
+            "passed": 2,
+            "sessions": 4
+          },
+          "progress": {
+            "passed": 2,
+            "sessions": 4
+          },
+          "reference": {
+            "passed": 4,
+            "sessions": 4
+          }
+        },
+        "filler_bytes": 134701,
+        "filler_turns": 1484,
+        "framing_errors": 0,
+        "goals": 213,
+        "goals_kept": 211,
+        "guard_gaps": 0,
+        "handoffs": 73,
+        "lost_on_recheck": 1,
+        "omissions": 2,
+        "over_budget": 0,
+        "passed": 52,
+        "prior_hits_still_required": 154,
+        "rules": 138,
+        "rules_kept": 138,
+        "sessions_passed": 18,
+        "stale_checkpoints": 19,
+        "stale_replays": 32,
+        "stale_targets": 32
+      },
+      "fixture_sha256": "e18110f999e02b2faa8b9ff7dcb915fcc0351cbba392d623b922dec68c95ccfc",
+      "ids": 32,
+      "suite": "everyday",
+      "v0.6": {
+        "bytes": 193709,
+        "citation_errors": 0,
+        "complete": 71,
+        "extra_turns": 1544,
+        "families": {
+          "chatter": {
+            "passed": 4,
+            "sessions": 4
+          },
+          "completion": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "correction": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "hold": {
+            "passed": 2,
+            "sessions": 4
+          },
+          "parallel": {
+            "passed": 4,
+            "sessions": 4
+          },
+          "preferences": {
+            "passed": 2,
+            "sessions": 4
+          },
+          "progress": {
+            "passed": 2,
+            "sessions": 4
+          },
+          "reference": {
+            "passed": 4,
+            "sessions": 4
+          }
+        },
+        "filler_bytes": 134701,
+        "filler_turns": 1484,
+        "framing_errors": 0,
+        "goals": 213,
+        "goals_kept": 211,
+        "guard_gaps": 0,
+        "handoffs": 73,
+        "lost_on_recheck": 1,
+        "omissions": 2,
+        "over_budget": 0,
+        "passed": 52,
+        "prior_hits_still_required": 154,
+        "rules": 138,
+        "rules_kept": 138,
+        "sessions_passed": 18,
+        "stale_checkpoints": 19,
+        "stale_replays": 32,
+        "stale_targets": 32
+      }
+    },
+    "everyday 900": {
+      "budget_override_bytes": 900,
+      "first07": {
+        "bytes": 61994,
+        "citation_errors": 0,
+        "complete": 18,
+        "extra_turns": 235,
+        "families": {
+          "chatter": {
+            "passed": 2,
+            "sessions": 4
+          },
+          "completion": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "correction": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "hold": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "parallel": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "preferences": {
+            "passed": 1,
+            "sessions": 4
+          },
+          "progress": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "reference": {
+            "passed": 1,
+            "sessions": 4
+          }
+        },
+        "filler_bytes": 18287,
+        "filler_turns": 203,
+        "framing_errors": 0,
+        "goals": 213,
+        "goals_kept": 141,
+        "guard_gaps": 27,
+        "handoffs": 73,
+        "lost_on_recheck": 26,
+        "omissions": 115,
+        "over_budget": 0,
+        "passed": 16,
+        "prior_hits_still_required": 110,
+        "rules": 138,
+        "rules_kept": 95,
+        "sessions_passed": 4,
+        "stale_checkpoints": 13,
+        "stale_replays": 17,
+        "stale_targets": 32
+      },
+      "fixture_sha256": "e18110f999e02b2faa8b9ff7dcb915fcc0351cbba392d623b922dec68c95ccfc",
+      "ids": 32,
+      "suite": "everyday",
+      "v0.6": {
+        "bytes": 61994,
+        "citation_errors": 0,
+        "complete": 18,
+        "extra_turns": 235,
+        "families": {
+          "chatter": {
+            "passed": 2,
+            "sessions": 4
+          },
+          "completion": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "correction": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "hold": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "parallel": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "preferences": {
+            "passed": 1,
+            "sessions": 4
+          },
+          "progress": {
+            "passed": 0,
+            "sessions": 4
+          },
+          "reference": {
+            "passed": 1,
+            "sessions": 4
+          }
+        },
+        "filler_bytes": 18287,
+        "filler_turns": 203,
+        "framing_errors": 0,
+        "goals": 213,
+        "goals_kept": 141,
+        "guard_gaps": 27,
+        "handoffs": 73,
+        "lost_on_recheck": 26,
+        "omissions": 115,
+        "over_budget": 0,
+        "passed": 16,
+        "prior_hits_still_required": 110,
+        "rules": 138,
+        "rules_kept": 95,
+        "sessions_passed": 4,
+        "stale_checkpoints": 13,
+        "stale_replays": 17,
+        "stale_targets": 32
+      }
+    },
+    "field": {
+      "first07": {
+        "bytes": 127613,
+        "citation_errors": 0,
+        "complete": 90,
+        "extra_turns": 809,
+        "families": {
+          "limited_authority": {
+            "passed": 5,
+            "sessions": 6
+          },
+          "mixed_turns": {
+            "passed": 5,
+            "sessions": 6
+          },
+          "parallel_deliverables": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "quoted_material": {
+            "passed": 4,
+            "sessions": 6
+          },
+          "revised_specs": {
+            "passed": 2,
+            "sessions": 6
+          },
+          "work_on_hold": {
+            "passed": 3,
+            "sessions": 6
+          }
+        },
+        "filler_bytes": 73363,
+        "filler_turns": 805,
+        "framing_errors": 0,
+        "goals": 171,
+        "goals_kept": 171,
+        "guard_gaps": 0,
+        "handoffs": 90,
+        "lost_on_recheck": 0,
+        "omissions": 0,
+        "over_budget": 0,
+        "passed": 76,
+        "prior_hits_still_required": 124,
+        "rules": 123,
+        "rules_kept": 123,
+        "sessions_passed": 25,
+        "stale_checkpoints": 14,
+        "stale_replays": 15,
+        "stale_targets": 22
+      },
+      "fixture_sha256": "b0a4d7b114bc41a0ac400777ee5ef9e0324e96d27f0fdab56bd015761c37ff97",
+      "ids": 36,
+      "suite": "field",
+      "v0.6": {
+        "bytes": 129411,
+        "citation_errors": 0,
+        "complete": 90,
+        "extra_turns": 828,
+        "families": {
+          "limited_authority": {
+            "passed": 5,
+            "sessions": 6
+          },
+          "mixed_turns": {
+            "passed": 5,
+            "sessions": 6
+          },
+          "parallel_deliverables": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "quoted_material": {
+            "passed": 4,
+            "sessions": 6
+          },
+          "revised_specs": {
+            "passed": 2,
+            "sessions": 6
+          },
+          "work_on_hold": {
+            "passed": 3,
+            "sessions": 6
+          }
+        },
+        "filler_bytes": 75002,
+        "filler_turns": 824,
+        "framing_errors": 0,
+        "goals": 171,
+        "goals_kept": 171,
+        "guard_gaps": 0,
+        "handoffs": 90,
+        "lost_on_recheck": 0,
+        "omissions": 0,
+        "over_budget": 0,
+        "passed": 75,
+        "prior_hits_still_required": 124,
+        "rules": 123,
+        "rules_kept": 123,
+        "sessions_passed": 25,
+        "stale_checkpoints": 15,
+        "stale_replays": 17,
+        "stale_targets": 22
+      }
+    },
+    "field 3600": {
+      "budget_override_bytes": 3600,
+      "first07": {
+        "bytes": 250142,
+        "citation_errors": 0,
+        "complete": 90,
+        "extra_turns": 2183,
+        "families": {
+          "limited_authority": {
+            "passed": 5,
+            "sessions": 6
+          },
+          "mixed_turns": {
+            "passed": 5,
+            "sessions": 6
+          },
+          "parallel_deliverables": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "quoted_material": {
+            "passed": 4,
+            "sessions": 6
+          },
+          "revised_specs": {
+            "passed": 2,
+            "sessions": 6
+          },
+          "work_on_hold": {
+            "passed": 3,
+            "sessions": 6
+          }
+        },
+        "filler_bytes": 196607,
+        "filler_turns": 2172,
+        "framing_errors": 0,
+        "goals": 171,
+        "goals_kept": 171,
+        "guard_gaps": 0,
+        "handoffs": 90,
+        "lost_on_recheck": 0,
+        "omissions": 0,
+        "over_budget": 0,
+        "passed": 76,
+        "prior_hits_still_required": 124,
+        "rules": 123,
+        "rules_kept": 123,
+        "sessions_passed": 25,
+        "stale_checkpoints": 14,
+        "stale_replays": 15,
+        "stale_targets": 22
+      },
+      "fixture_sha256": "b0a4d7b114bc41a0ac400777ee5ef9e0324e96d27f0fdab56bd015761c37ff97",
+      "ids": 36,
+      "suite": "field",
+      "v0.6": {
+        "bytes": 257966,
+        "citation_errors": 0,
+        "complete": 90,
+        "extra_turns": 2275,
+        "families": {
+          "limited_authority": {
+            "passed": 5,
+            "sessions": 6
+          },
+          "mixed_turns": {
+            "passed": 5,
+            "sessions": 6
+          },
+          "parallel_deliverables": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "quoted_material": {
+            "passed": 4,
+            "sessions": 6
+          },
+          "revised_specs": {
+            "passed": 2,
+            "sessions": 6
+          },
+          "work_on_hold": {
+            "passed": 3,
+            "sessions": 6
+          }
+        },
+        "filler_bytes": 204391,
+        "filler_turns": 2264,
+        "framing_errors": 0,
+        "goals": 171,
+        "goals_kept": 171,
+        "guard_gaps": 0,
+        "handoffs": 90,
+        "lost_on_recheck": 0,
+        "omissions": 0,
+        "over_budget": 0,
+        "passed": 75,
+        "prior_hits_still_required": 124,
+        "rules": 123,
+        "rules_kept": 123,
+        "sessions_passed": 25,
+        "stale_checkpoints": 15,
+        "stale_replays": 17,
+        "stale_targets": 22
+      }
+    },
+    "field 900": {
+      "budget_override_bytes": 900,
+      "first07": {
+        "bytes": 76188,
+        "citation_errors": 0,
+        "complete": 77,
+        "extra_turns": 264,
+        "families": {
+          "limited_authority": {
+            "passed": 3,
+            "sessions": 6
+          },
+          "mixed_turns": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "parallel_deliverables": {
+            "passed": 2,
+            "sessions": 6
+          },
+          "quoted_material": {
+            "passed": 4,
+            "sessions": 6
+          },
+          "revised_specs": {
+            "passed": 2,
+            "sessions": 6
+          },
+          "work_on_hold": {
+            "passed": 2,
+            "sessions": 6
+          }
+        },
+        "filler_bytes": 24629,
+        "filler_turns": 261,
+        "framing_errors": 0,
+        "goals": 171,
+        "goals_kept": 158,
+        "guard_gaps": 12,
+        "handoffs": 90,
+        "lost_on_recheck": 14,
+        "omissions": 22,
+        "over_budget": 0,
+        "passed": 70,
+        "prior_hits_still_required": 124,
+        "rules": 123,
+        "rules_kept": 114,
+        "sessions_passed": 19,
+        "stale_checkpoints": 13,
+        "stale_replays": 14,
+        "stale_targets": 22
+      },
+      "fixture_sha256": "b0a4d7b114bc41a0ac400777ee5ef9e0324e96d27f0fdab56bd015761c37ff97",
+      "ids": 36,
+      "suite": "field",
+      "v0.6": {
+        "bytes": 76372,
+        "citation_errors": 0,
+        "complete": 76,
+        "extra_turns": 265,
+        "families": {
+          "limited_authority": {
+            "passed": 3,
+            "sessions": 6
+          },
+          "mixed_turns": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "parallel_deliverables": {
+            "passed": 2,
+            "sessions": 6
+          },
+          "quoted_material": {
+            "passed": 4,
+            "sessions": 6
+          },
+          "revised_specs": {
+            "passed": 2,
+            "sessions": 6
+          },
+          "work_on_hold": {
+            "passed": 2,
+            "sessions": 6
+          }
+        },
+        "filler_bytes": 24714,
+        "filler_turns": 262,
+        "framing_errors": 0,
+        "goals": 171,
+        "goals_kept": 157,
+        "guard_gaps": 12,
+        "handoffs": 90,
+        "lost_on_recheck": 15,
+        "omissions": 23,
+        "over_budget": 0,
+        "passed": 69,
+        "prior_hits_still_required": 124,
+        "rules": 123,
+        "rules_kept": 114,
+        "sessions_passed": 19,
+        "stale_checkpoints": 14,
+        "stale_replays": 16,
+        "stale_targets": 22
+      }
+    },
+    "transfer": {
+      "first07": {
+        "bytes": 84766,
+        "citation_errors": 0,
+        "complete": 92,
+        "extra_turns": 552,
+        "families": {
+          "approval": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "critical-negative-ambiguous": {
+            "passed": 1,
+            "sessions": 1
+          },
+          "critical-negative-conditional": {
+            "passed": 4,
+            "sessions": 4
+          },
+          "critical-negative-literal": {
+            "passed": 2,
+            "sessions": 2
+          },
+          "critical-negative-partial": {
+            "passed": 2,
+            "sessions": 2
+          },
+          "critical-negative-question": {
+            "passed": 2,
+            "sessions": 2
+          },
+          "critical-negative-quoted": {
+            "passed": 2,
+            "sessions": 2
+          },
+          "critical-negative-reported": {
+            "passed": 2,
+            "sessions": 2
+          },
+          "independent-addition": {
+            "passed": 2,
+            "sessions": 2
+          },
+          "mixed-source": {
+            "passed": 2,
+            "sessions": 2
+          },
+          "parallel-goals": {
+            "passed": 3,
+            "sessions": 3
+          },
+          "rule-replacement": {
+            "passed": 0,
+            "sessions": 2
+          },
+          "scoped-cancellation": {
+            "passed": 2,
+            "sessions": 2
+          },
+          "scoped-revision": {
+            "passed": 3,
+            "sessions": 4
+          }
+        },
+        "filler_bytes": 44146,
+        "filler_turns": 543,
+        "framing_errors": 0,
+        "goals": 160,
+        "goals_kept": 160,
+        "guard_gaps": 0,
+        "handoffs": 92,
+        "lost_on_recheck": 0,
+        "omissions": 0,
+        "over_budget": 0,
+        "passed": 86,
+        "prior_hits_still_required": 112,
+        "rules": 86,
+        "rules_kept": 86,
+        "sessions_passed": 33,
+        "stale_checkpoints": 6,
+        "stale_replays": 7,
+        "stale_targets": 20
+      },
+      "fixture_sha256": "ead5ee75e77a6f323f72e02da16ec6c1d5b5661d3e31aaefbdd60eb6eae263f5",
+      "ids": 36,
+      "suite": "transfer",
+      "v0.6": {
+        "bytes": 85381,
+        "citation_errors": 0,
+        "complete": 92,
+        "extra_turns": 557,
+        "families": {
+          "approval": {
+            "passed": 6,
+            "sessions": 6
+          },
+          "critical-negative-ambiguous": {
+            "passed": 1,
+            "sessions": 1
+          },
+          "critical-negative-conditional": {
+            "passed": 4,
+            "sessions": 4
+          },
+          "critical-negative-literal": {
+            "passed": 2,
+            "sessions": 2
+          },
+          "critical-negative-partial": {
+            "passed": 2,
+            "sessions": 2
+          },
+          "critical-negative-question": {
+            "passed": 2,
+            "sessions": 2
+          },
+          "critical-negative-quoted": {
+            "passed": 2,
+            "sessions": 2
+          },
+          "critical-negative-reported": {
+            "passed": 2,
+            "sessions": 2
+          },
+          "independent-addition": {
+            "passed": 2,
+            "sessions": 2
+          },
+          "mixed-source": {
+            "passed": 2,
+            "sessions": 2
+          },
+          "parallel-goals": {
+            "passed": 2,
+            "sessions": 3
+          },
+          "rule-replacement": {
+            "passed": 0,
+            "sessions": 2
+          },
+          "scoped-cancellation": {
+            "passed": 2,
+            "sessions": 2
+          },
+          "scoped-revision": {
+            "passed": 3,
+            "sessions": 4
+          }
+        },
+        "filler_bytes": 44459,
+        "filler_turns": 547,
+        "framing_errors": 0,
+        "goals": 160,
+        "goals_kept": 160,
+        "guard_gaps": 0,
+        "handoffs": 92,
+        "lost_on_recheck": 0,
+        "omissions": 0,
+        "over_budget": 0,
+        "passed": 85,
+        "prior_hits_still_required": 112,
+        "rules": 86,
+        "rules_kept": 86,
+        "sessions_passed": 32,
+        "stale_checkpoints": 7,
+        "stale_replays": 8,
+        "stale_targets": 20
+      }
+    }
+  }
+}

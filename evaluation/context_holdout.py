@@ -38,6 +38,7 @@ SUITES = {
     "everyday": (FIXTURE.with_name("context_everyday.json"),
                  "e18110f999e02b2faa8b9ff7dcb915fcc0351cbba392d623b922dec68c95ccfc"),
 }
+FIRST07 = "58b912cac8c345b90aa7f1d61dfb71ca953e8ac8"
 FIRST = "dc7cffa65841fe2f84f0b65f83f5533f9bd3a846"
 CANDIDATE = "997ddc4eb40d6994610e69352c8b06dcc29e6f43"
 PRE_FIELD = "94cbd79a65d24ca586e1e7aea3b06281be47d5d0"
@@ -216,7 +217,7 @@ def snapshot(target, directory):
             shutil.copyfile(path, package / path.name)
     else:
         ref = {"first": FIRST, "candidate": CANDIDATE, "transfer": TRANSFER,
-               "pre-field": PRE_FIELD, "baseline": TAG, "v06": V06}[target]
+               "pre-field": PRE_FIELD, "baseline": TAG, "v06": V06, "first07": FIRST07}[target]
         revision = git("rev-parse", "--verify", ref + "^{commit}").decode().strip()
         if revision != (COMMIT if target == "baseline" else ref):
             raise ValueError("Unexpected benchmark commit")
@@ -247,9 +248,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--suite", choices=SUITES, default="diagnostic")
     parser.add_argument("--target", choices=("baseline", "first", "candidate", "transfer",
-                                             "pre-field", "current", "both", "v06", "compare"),
+                                             "pre-field", "current", "both", "v06", "compare", "first07", "first-compare"),
                         default="both", help="Score one target or compare current with "
-                        "v0.5.1 (both) or v0.6 (compare)")
+                        "v0.5.1 (both) or v0.6 (compare). Use first-compare for the frozen 0.7 candidate.")
     parser.add_argument("--budget", type=int, metavar="BYTES",
                         help="Override every session's byte budget (900..32768)")
     args = parser.parse_args()
@@ -265,7 +266,8 @@ def main():
     expected_count = 32 if args.suite == "everyday" else 36
     if len(ids) != len(data["cases"]) or len(ids) != expected_count:
         raise ValueError(f"Expected {expected_count} distinct sessions")
-    targets = {"both": ("baseline", "current"), "compare": ("v06", "current")}.get(
+    targets = {"both": ("baseline", "current"), "compare": ("v06", "current"),
+               "first-compare": ("v06", "first07")}.get(
         args.target, (args.target,))
     report = {"suite": args.suite, "ids": len(ids), "fixture_sha256": digest}
     if args.budget is not None:
