@@ -30,7 +30,7 @@ module.exports = async (browser, demo) => {
     await page.waitForLoadState("networkidle");
     assert.equal(new URL(page.url()).hash, "");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    const subject = ["changes", "handoff", "preferences"].includes(name) ? page.locator("dialog[open]") : page;
+    const subject = ["changes", "handoff", "preferences", "assist"].includes(name) ? page.locator("dialog[open]") : page;
     const image = await subject.screenshot({animations: "disabled"});
     shots.set(name, image);
   }
@@ -74,6 +74,13 @@ module.exports = async (browser, demo) => {
   await page.locator("dialog .trialQuote").first().waitFor();
   assert.equal(await page.locator("dialog .trialQuote").count(), 4);
   await capture("preferences");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", {name:"前端发布前检查",exact:true}).click();
+  await page.locator("h1.sessionLabel").filter({hasText: "前端发布前检查"}).waitFor();
+  await page.locator('.overviewTop [data-do="preferences"]').click();
+  await action("memoryAssist:host").click();
+  await page.locator("dialog .assistDetail").waitFor();
+  await capture("assist");
   assert.deepEqual(errors, []);
   const docs = path.resolve(__dirname, "../docs");
   const files = {};

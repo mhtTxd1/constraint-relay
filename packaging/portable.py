@@ -57,6 +57,7 @@ def verify(exe):
             print("Verified portable commands:", agent)
         verify_session(cmd, project)
         verify_lookback(cmd, project)
+        verify_assist(cmd, project)
         verify_adapters(cmd, project)
 
 
@@ -78,6 +79,65 @@ def verify_lookback(cmd, project):
     if not result or json.loads(result.splitlines()[-1]) != {"turn": 1, "quote": fact}:
         raise RuntimeError("Packaged lookback failed")
     print("Verified portable one-quote lookup after an omission")
+
+
+def verify_assist(cmd, project):
+    """Trigger host review with a two-turn conflict in a separate Codex session."""
+    session = "assist"
+    env = dict.fromkeys(("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "CODEX_HOME", "TEMP", "TMP"),
+                        str(project))
+    if os.name == "nt":
+        env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
+
+    def run(action, *args, data=b""):
+        return subprocess.check_output([*cmd, action, "--agent", "codex", *args],
+                                       cwd=project, env=env, input=data, timeout=20)
+
+    def hook(event, **fields):
+        payload = dict(cwd=str(project), session_id=session, hook_event_name=event, **fields)
+        raw = run("hook", "--event", event, "--budget", "900", data=json.dumps(payload).encode())
+        return json.loads(raw)["hookSpecificOutput"]["additionalContext"] if raw else ""
+
+    def compact(mode):
+        prefs = json.loads(run("preferences", "--project", ".", "--assist", mode))
+        if prefs.get("assist", "off") != mode:
+            raise RuntimeError("Portable assist preference mismatch: " + mode)
+        text = hook("SessionStart", source="compact")
+        size = len(text.encode())
+        last = json.loads(run("status", "--project", ".", "--session", session))["last_delivery"]
+        if "Never push." not in text or not last or last["event"] != "compact" or last["bytes"] != size:
+            raise RuntimeError("Portable assist handoff mismatch: " + mode)
+        return size, json.loads(last["coverage"])
+
+    for prompt in ("Never push.", "Push to staging."):
+        if hook("UserPromptSubmit", prompt=prompt):
+            raise RuntimeError("Unexpected context during portable assist capture")
+    host_bytes, coverage = compact("host")
+    off_bytes, baseline = compact("off")
+    if "assist" in baseline:
+        raise RuntimeError("Portable host assist remained active after opt-out")
+    extra = host_bytes - off_bytes
+    assist = coverage.get("assist", {})
+    if assist.get("check") != [1, 2] or extra <= 0 or assist.get("added_bytes") != extra:
+        raise RuntimeError("Portable host review did not match the compaction receipt")
+    print("Verified portable host assist opt-in and opt-out on compaction")
+
+    session = "assist-question"
+    facts = ["The quiet zone label is amber.", "The guest zone label is violet."]
+    for prompt in facts + [f"Never change the archived source file number {n}." for n in range(12)]:
+        if hook("UserPromptSubmit", prompt=prompt):
+            raise RuntimeError("Unexpected context on a regular prompt")
+    run("preferences", "--project", ".", "--assist", "host")
+    base = hook("SessionStart", source="compact")
+    question = "What was the quiet zone label and which guest zone label should appear?"
+    reply = hook("UserPromptSubmit", prompt=question)
+    if (not base or any(fact in base for fact in facts)
+            or not 0 < len(reply.encode()) <= 512
+            or [json.loads(line)["quote"] for line in reply.splitlines()[1:]] != facts
+            or hook("UserPromptSubmit", prompt="Again, " + question)):
+        raise RuntimeError("Packaged compound follow-up failed")
+    run("preferences", "--project", ".", "--assist", "off")
+    print("Verified one compound lookup in the remaining compaction allowance")
 
 
 @contextmanager
@@ -283,7 +343,7 @@ def build():
                 raise RuntimeError("Missing dashboard asset " + name)
         for name in ("README.md", "README.zh-CN.md", "docs/guide.md", "docs/guide.zh-CN.md",
                      "docs/review.md", "docs/review.zh-CN.md", "docs/dashboard.png", "docs/changes.png",
-                     "docs/checks.png", "docs/handoff.png", "docs/preferences.png",
+                     "docs/checks.png", "docs/handoff.png", "docs/preferences.png", "docs/assist.png",
                      "docs/overview-light.png", "docs/overview-dark.png",
                      "docs/comparison.md", "docs/comparison.zh-CN.md", "constraint_relay/static/icon.svg",
                      "constraint_relay/static/LUCIDE-LICENSE.txt"):

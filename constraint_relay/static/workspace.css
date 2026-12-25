@@ -301,6 +301,12 @@ dialog:has(.audit){width:min(94vw,625px)}
 .memoryLine .memoryLink,.memoryLine .recallLink{margin-right:-6px}
 .memoryBox p{margin:5px 0 12px;font-size:13px;line-height:1.75;color:var(--secondary)}
 .preferences .memoryLine:not(:first-child){border-top:1px solid var(--line);padding-top:13px}
+.preferences .memoryEdit [aria-pressed]{min-width:6.6em;padding-inline:6px}
+.preferences #assistHelp{margin-bottom:8px}
+.assistUsage{margin-bottom:13px;padding:9px 12px;border-radius:9px;background:var(--wash);color:var(--secondary);font-size:13px;line-height:1.7}
+.assistUsage>div{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;margin-bottom:3px;color:var(--fg)}
+.assistDetail{display:block;color:var(--fg);overflow-wrap:anywhere}
+.assistUsage strong{color:var(--brand);font-variant-numeric:tabular-nums}
 .preferences .memoryGuide{margin:14px 0 0;padding:10px 13px;background:var(--wash);border-radius:9px}
 .memoryGuide svg{vertical-align:-2px;color:var(--brand)}
 .memoryGuide code{font:12px var(--mono);color:var(--fg)}

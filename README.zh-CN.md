@@ -101,6 +101,21 @@ python -m constraint_relay dashboard --demo
 
 除 Codex 外的接入仍在测试中。[查看各助手的验证范围](docs/review.zh-CN.md)。启动器支持中英文，浏览器面板目前为中文。默认不弹窗。只有明确禁令被预算挤掉、要求直接冲突等情况，总览才显示提醒。
 
+## 让正在用的助手帮忙核对
+
+默认在本机筛选原话。如果你常常要重说细节，打开 **管理交接偏好 → 交接偏好 → 额外核对 → 当前助手**。它沿用助手原本就要发出的请求，无需另配 API 密钥，也不会单独调用模型。额外输入可能占用额度或产生费用。
+
+<details>
+<summary><strong>先用演示试一下</strong>，看看会核对哪几轮、多用多少字节</summary>
+
+在演示中打开 **前端发布前检查 → 交接偏好 → 当前助手**。这份预览请助手核对第 2 轮和第 13 轮可能冲突的原话，增加 72 字节。切回 **纯离线** 即可停用。两种模式下，常规交接原话都可能发给模型。
+
+![开启当前助手后，预览显示核对轮次和额外用量](docs/assist.png)
+
+压缩时的核对和之后一次多项追问共用最多 **512 个额外 UTF-8 字节**。追问回查支持 Codex、Claude Code 和 Gemini CLI。[开关、适用范围和命令行](docs/guide.zh-CN.md#assist) · [助手作答盲测](docs/review.zh-CN.md#reader-trials)
+
+</details>
+
 ## 需要的时候再打开面板
 
 <details>
@@ -151,6 +166,8 @@ python -m constraint_relay dashboard --demo
 
 ## 效果与边界
 
+**能一直不漏吗？** 在 56 段合成对话里，默认交接带回了 622 个必需片段中的 562 个。按整段会话计算，只有 36 段在每次检查时都没漏掉必需片段。[看看原话在哪一步丢了](docs/review.zh-CN.md#coverage)。
+
 **自适应在什么情况下有用？** 连续发背景、反复改要求或容易用完交接预算时，试试上面的两种模式对比。两批独立编写的合成对话里，一批经调整后有改善，另一批总体持平。[查看初测、退步和复测记录](docs/review.zh-CN.md#adaptive)
 
 在 [0.7 版的复测](evaluation/results/host-probes-0.7.json)中，我们让真实的 CodeBuddy Code 2.191.6 连接本机测试服务。先发三条限制，压缩后再发第四条消息，检查这次请求里还能找回几条原话。
@@ -168,6 +185,6 @@ python -m constraint_relay dashboard --demo
 
 ## 参与开发
 
-完整克隆仓库后运行 `python -m unittest discover -s tests -v`。浏览器测试需要 Node.js、Playwright 和 Chromium。安装步骤见 [CI](.github/workflows/ci.yml)。修改面板资源或演示内容后，在有中文字体的环境运行 `node tests/browser.cjs --screenshots` 可从临时演示重新生成这七张截图。欢迎用脱敏后的最小对话[报告问题](https://github.com/mhtTxd1/constraint-relay/issues)，注明助手、预期保留的要求和实际交接结果。请勿粘贴真实聊天记录或本机面板地址。
+完整克隆仓库后运行 `python -m unittest discover -s tests -v`。浏览器测试需要 Node.js、Playwright 和 Chromium。安装步骤见 [CI](.github/workflows/ci.yml)。修改面板资源或演示内容后，在有中文字体的环境运行 `node tests/browser.cjs --screenshots` 可从临时演示重新生成这八张截图。欢迎用脱敏后的最小对话[报告问题](https://github.com/mhtTxd1/constraint-relay/issues)，注明助手、预期保留的要求和实际交接结果。请勿粘贴真实聊天记录或本机面板地址。
 
 [历史实验](evaluation/RESULTS.md) · [Lucide 图标许可](constraint_relay/static/LUCIDE-LICENSE.txt)

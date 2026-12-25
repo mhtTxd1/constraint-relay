@@ -101,6 +101,21 @@ For **Codex**, select the directory where you normally start Codex, choose **Ena
 
 Integrations outside Codex are experimental. [See what was tested](docs/review.md). The launcher supports English and Chinese. The browser dashboard is currently in Chinese. No pop-ups after compaction. The overview flags high-priority issues such as a direct conflict or a prohibition dropped for lack of space.
 
+## Use the assistant you already have
+
+Relay selects quotes locally by default. If you keep having to repeat details, open **管理交接偏好 → 交接偏好 → 额外核对 → 当前助手**. The project setting uses the host's next model request. It needs no API key and makes no separate model call. Extra input may count toward your allowance or bill.
+
+<details>
+<summary><strong>Try it without changing a real project</strong> · See the exact turns and extra bytes</summary>
+
+Open the **前端发布前检查** demo, then **交接偏好 → 当前助手**. A possible conflict between turns 2 and 13 costs 72 extra bytes in this preview. Pick **纯离线** to turn the extra checks off. Both modes can send the standard handoff to your model.
+
+![Opt-in review of two existing quotes and a 72-byte preview](docs/assist.png)
+
+The optional check and one later multi-part question share up to **512 extra UTF-8 bytes** per compaction. Question lookup is available in Codex, Claude Code and Gemini CLI. [Setup, limits and CLI](docs/guide.md#assist) · [Blind reader test](docs/review.md#reader-trials)
+
+</details>
+
 ## Open the dashboard when you need it
 
 <details>
@@ -151,6 +166,8 @@ For an agent that needs to check its own citations, connect [read-only MCP tools
 
 ## Evidence and limits
 
+**How often is everything still there?** Across 56 synthetic conversations, 562 of 622 required excerpts reached the default handoff. Only 36 conversations kept every required excerpt at every checkpoint. [See where the rest went](docs/review.md#coverage).
+
 **When does adaptation help?** Try the comparison above if you send many observations, revise your requests or run short of context. We tested two independently written sets of synthetic conversations. After revisions, one set improved and the other tied overall. [See first runs, regressions and replays](docs/review.md#adaptive)
 
 In [our 0.7 retest](evaluation/results/host-probes-0.7.json) we connected the real CodeBuddy Code 2.191.6 CLI to a scripted local provider. We sent three restrictions, compacted the session and sent a fourth prompt. How many originals were present verbatim in that next user request?
@@ -168,6 +185,6 @@ Ambiguous changes can leave old instructions in the handoff. In [90 synthetic ch
 
 ## Contributing
 
-Run `python -m unittest discover -s tests -v` in a full clone. Browser tests use Node.js, Playwright and Chromium. See [CI](.github/workflows/ci.yml) for setup. After changing dashboard assets or sample prompts, run `node tests/browser.cjs --screenshots` with Chinese fonts installed to refresh all seven images. To [report a problem](https://github.com/mhtTxd1/constraint-relay/issues), include the agent, a minimal sanitized conversation, what should have survived and what actually came back. Please omit private chats and dashboard URLs.
+Run `python -m unittest discover -s tests -v` in a full clone. Browser tests use Node.js, Playwright and Chromium. See [CI](.github/workflows/ci.yml) for setup. After changing dashboard assets or sample prompts, run `node tests/browser.cjs --screenshots` with Chinese fonts installed to refresh all eight images. To [report a problem](https://github.com/mhtTxd1/constraint-relay/issues), include the agent, a minimal sanitized conversation, what should have survived and what actually came back. Please omit private chats and dashboard URLs.
 
 [Earlier experiments](evaluation/RESULTS.md) · [Lucide icon license](constraint_relay/static/LUCIDE-LICENSE.txt)

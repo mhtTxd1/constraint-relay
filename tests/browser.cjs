@@ -42,6 +42,10 @@ async function hostJourney(browser, agent) {
   if(manual){
     assert.equal(await action("compact").count(),0);
     assert.equal(await action("page:history").count(),0);
+    await action("preferences").click();
+    assert.match(await page.locator("dialog").innerText(),/额外核对\s*纯离线[\s\S]*仅记录输入/);
+    assert.equal(await action("memoryAssist:host").count(),0);
+    await action("close").click();
     await action("quickCopy").click();
     const copied=await page.evaluate(()=>window.copied);
     assert.match(copied,/全程不要修改源代码/);
@@ -179,6 +183,7 @@ async function memoryJourney(browser) {
   await edit(action("memoryMode:classic"),{op:"mode",value:"classic"},409);
   assert.match(await dialog.innerText(),/本次未保存/);
   assert.ok(await action("memoryMode:classic").isDisabled());
+  assert.ok(await action("memoryAssist:host").isDisabled());
   await action("refreshMemory","dialog").click();
   await page.waitForFunction(stamp=>data.memory.stamp!==stamp,initial.stamp);
   assert.equal(await page.evaluate(()=>data.memory.mode),"adaptive");
@@ -203,10 +208,57 @@ async function memoryJourney(browser) {
   await action("confirmMemoryReset").click();
   await edit(action("resetMemory"),{op:"reset"});
   assert.deepEqual(await page.evaluate(()=>[data.memory.mode,data.memory.votes,data.memory.patterns]),["classic",0,0]);
+
+  // Extra review is independent of selection mode. A quiet preview adds nothing.
+  const assist=dialog.getByRole("group",{name:"额外核对"});
+  const offline=assist.getByRole("button",{name:"纯离线"});
+  const host=assist.getByRole("button",{name:"当前助手"});
+  assert.equal(await offline.getAttribute("aria-pressed"),"true");
+  assert.match(await dialog.innerText(),/512 个 UTF-8 字节[\s\S]*32768 字节[\s\S]*费用/);
+  await offline.press("Space");
+  await edit(host,{op:"assist",value:"host"});
+  assert.deepEqual(await page.evaluate(()=>[data.memory.mode,data.memory.assist,data.coverage.assist.added_bytes]),["classic","host",0]);
+  assert.equal(await dialog.locator(".assistUsage strong").innerText(),"0 字节");
+  assert.ok(await host.evaluate(b=>b===document.activeElement));
+  assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  assert.equal(await page.locator("#toast.on").count(),0);
   await edit(action("memoryMode:adaptive"),{op:"mode",value:"adaptive"});
   assert.equal(await page.evaluate(()=>data.memory.deferred),4);
+  assert.equal(await host.getAttribute("aria-pressed"),"true");
   assert.ok(await page.evaluate(()=>![...Object.values(localStorage),...Object.values(sessionStorage)]
     .some(v=>v.includes("随记")||v.includes(data.memory.stamp)||v.includes(data.current))));
+
+  // Reload into a conflicting demo session with a tight preview budget.
+  await page.setViewportSize({width:1220,height:800});
+  await page.reload();
+  await page.getByRole("button",{name:"前端发布前检查",exact:true}).click();
+  await page.locator("h1.sessionLabel").filter({hasText:"前端发布前检查"}).waitFor();
+  await action("fold:changes").click();
+  await action("openBudget").click();
+  await action("budget:900").click();
+  await dialog.locator("#budgetForm [type=submit]").click();
+  await page.waitForFunction(()=>!busy&&data.budget===900);
+  const {size,coverage}=await page.evaluate(()=>({size:data.size,coverage:data.coverage}));
+  assert.ok(coverage.assist.added_bytes>0&&coverage.assist.added_bytes<=512);
+  assert.equal(await page.locator(".capacity small").innerText(),"/ "+coverage.budget.toLocaleString("en-US")+" B");
+  assert.ok(await page.locator(".capacity div span").evaluate(el=>el.offsetWidth<=el.parentElement.clientWidth));
+  await action("openBudget").click();
+  assert.equal(await page.locator("#range").inputValue(),"900");
+  await page.keyboard.press("Escape");
+  await action("preferences",".overviewTop").click();
+  assert.equal(await host.getAttribute("aria-pressed"),"true");
+  assert.equal(await dialog.locator(".assistUsage strong").innerText(),coverage.assist.added_bytes+" 字节");
+  const note=await dialog.locator(".assistDetail").innerText();
+  for(const n of coverage.assist.check)assert.ok(note.includes("#"+n));
+  await edit(offline,{op:"assist",value:"off"});
+  assert.equal(await dialog.locator(".assistDetail").count(),0);
+  assert.equal(await page.evaluate(()=>data.size),size-coverage.assist.added_bytes);
+  assert.equal(await page.evaluate(()=>data.memory.mode),"adaptive");
+  assert.equal(await dialog.locator(".assistUsage strong").innerText(),"0 字节");
+  await page.reload();
+  await action("preferences",".overviewTop").click();
+  assert.equal(await offline.getAttribute("aria-pressed"),"true");
+  assert.deepEqual(writes.filter(w=>w.op==="assist").map(w=>w.value),["host","off"]);
   assert.deepEqual(errors,[]);
   await page.close();
 }
@@ -295,6 +347,8 @@ async function connectionJourney(browser) {
       const snapshot=await (await route.fetch()).json();
       snapshot.demo=false;
       snapshot.memory.editable=false;
+      snapshot.memory.assist="host";
+      snapshot.coverage.assist={added_bytes:0,turns:[],check:[],base_budget:snapshot.budget,limit:512};
       return route.fulfill({json:snapshot});
     }
     requests.push(body);
@@ -307,6 +361,7 @@ async function connectionJourney(browser) {
   await page.goto(demo.href);
   await action("preferences").click();
   assert.match(await page.locator("dialog").innerText(),/管理交接偏好[\s\S]*--manage-memory/);
+  assert.match(await page.locator("dialog").innerText(),/额外核对\s*当前助手/);
   assert.equal(await page.locator("dialog .memoryEdit").count(),0);
   await action("close").click();
   await action("fold:memory").click();

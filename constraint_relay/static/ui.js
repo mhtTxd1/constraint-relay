@@ -247,7 +247,7 @@ function openBudget(){
   const full=data.coverage.full_bytes, target=Math.max(900,full);
   const maximum=Math.min(32768,Math.max(7200,data.defaultBudget,data.budget,target));
   modal("试算交接预算",`<form id="budgetForm">
-  <p>只改变面板预览。实际钩子仍按安装时的预算工作。</p>
+  <p>${assistMode()==="host"?"这里只试算基础预算。实际交接以安装预算为基础，额外核对的用量另计。":"只改变面板预览。实际钩子仍按安装时的预算工作。"}</p>
   <div class="budgetline"><b id="val">${data.budget}</b> UTF-8 字节</div>
   <input type="range" id="range" min="900" max="${maximum}" step="1" value="${data.budget}" aria-label="预览预算">
   <div class="preset">${[...new Set([900,1600,data.defaultBudget,maximum])].map(v=>button("budget:"+v,v===data.defaultBudget?"面板默认":v+" B",null,"border")).join("")}</div>
@@ -358,14 +358,15 @@ function changes(index=data.history.length){
 function preview(){
   const previous=data.history.at(-1);
   const original=raw||manualResume();
+  const ceiling=data.coverage.budget??data.budget;
   const title=manualResume()?"复制到豆包后接续":raw?"交接原文":!inlinePanel()?"交接变化":previous?.indexes?`自第 ${previous.turn} 轮交接以来`:"下次交接";
   return `<section class="card preview">
     <div class="cardhead"><h2>${title}</h2>${tool("previewHelp","预览说明","CircleHelp","tiny")}
       <div class="spacer"></div>${manualResume()?"":tool("raw",raw?"查看变化":"查看交接原文",raw?"AlignLeft":"Code2",raw?"pressed":"")}${tool("copy","复制交接原文","Copy")}</div>
     <div class="readout">${original?`<pre>${esc(data.brief)}</pre>`:changes()}</div>
     ${!original&&data.history.length?`<div class="detailLink">${changeButton()}</div>`:""}
-    <div class="capacity"><button data-do="openBudget" title="试算交接预算">${icon("SlidersHorizontal",14)} ${data.budget===data.defaultBudget?"交接预算":"试算预算"}</button><b>${data.size.toLocaleString("en-US")} <small>/ ${data.budget.toLocaleString("en-US")} B</small></b>
-      <div><span style="width:${100*data.size/data.budget}%"></span></div></div>
+    <div class="capacity"><button data-do="openBudget" title="试算交接预算">${icon("SlidersHorizontal",14)} ${data.budget===data.defaultBudget?"交接预算":"试算预算"}</button><b>${data.size.toLocaleString("en-US")} <small>/ ${ceiling.toLocaleString("en-US")} B</small></b>
+      <div><span style="width:${Math.min(100,100*data.size/ceiling)}%"></span></div></div>
     ${data.coverage.omitted?`<button class="warning" data-do="type:missing">${icon("ListFilter",14)}${data.coverage.omitted} 条因预算未带入，查看原话 ${icon("ChevronRight",13)}</button>`:""}
     <div class="trail"><button class="auditLink" data-do="audit">${icon("ScanLine",16)}核对一份摘要${icon("ChevronRight",13)}</button></div>
   </section>`;
@@ -404,6 +405,8 @@ async function copy(text) {
 
 const voteNames={more:"优先带入",less:"减少带入"};
 const modeNames={adaptive:"自适应",classic:"经典"};
+const assistNames={off:"纯离线",host:"当前助手"};
+const assistMode=()=>!manualResume()&&data.memory?.assist==="host"?"host":"off";
 const canEditMemory=()=>data.memory?.editable===true&&!memoryStale;
 const memoryLink=()=>data.memory&&current()?button("preferences","交接偏好","SlidersHorizontal","memoryLink",'aria-haspopup="dialog"'):"";
 const recallLink=()=>data.memory?.deferred?button("seeType:deferred",`${data.memory.deferred} 轮按需回查`,"ChevronRight","link recallLink"):"";
@@ -413,6 +416,24 @@ function memoryChoice(action,choices,selected){
   return Object.entries(choices).map(([value,name])=>button(action+":"+value,name,value===selected?"Check":null,
     "border",`aria-pressed="${value===selected}"`)).join("");
 }
+function assistPreference(){
+  const mode=assistMode();
+  const choice=canEditMemory()&&!manualResume()?
+    `<div class="memoryEdit assistChoices" role="group" aria-label="额外核对" aria-describedby="assistHelp assistUsage">${memoryChoice("memoryAssist",assistNames,mode)}</div>`:
+    `<strong>${assistNames[mode]}</strong>`;
+  const line=`<div class="memoryLine"><h3>额外核对</h3>${choice}</div>`;
+  if(manualResume())return line+"<p>豆包 PC 仅记录输入，不支持额外核对。手动粘贴的交接原话仍可能发给模型。</p>";
+  const review=mode==="host"?data.coverage.assist:null;
+  const added=mode==="host"?review?.added_bytes:0;
+  const refs=ids=>ids.filter(Number.isInteger).map(n=>`#${n}`).join("、");
+  const detail=added>0?`<span class="assistDetail">请助手核对 ${refs(review.check)}${review.turns.length?`，其中 ${refs(review.turns)} 为补回的原话`:"，只引用已有原话"}。</span>`:"";
+  const ask=["codex","claude","gemini"].includes(data.agent);
+  return line+`<p id="assistHelp">两种模式下，交接原话都可能发给助手。「当前助手」会在压缩后补可能遗漏的原话或提示核对冲突，沿用当前请求，无需另配密钥。</p>
+    <div class="assistUsage" id="assistUsage">
+      <div><span>本次预览额外用量</span><strong>${Number.isInteger(added)?added+" 字节":"暂无数据"}</strong></div>
+      ${detail}${ask?"压缩后追问多个细节时，可用余量再查一次。两次共用":"每次压缩最多追加"} 512 个 UTF-8 字节，交接总计不超过 32768 字节。额外输入可能消耗额度或产生费用。
+    </div>`;
+}
 function preferences(){
   const m=data.memory;
   if(!m||!current())return;
@@ -421,13 +442,14 @@ function preferences(){
       `<div class="memoryEdit modes" role="group" aria-label="交接模式">${memoryChoice("memoryMode",modeNames,m.mode)}</div>`:
       `<strong>${esc(modeNames[m.mode])}模式</strong>`}</div>
     <p>自适应会把信息量较低的原话留待回查，可能漏掉细节。经典模式按原有规则筛选，保留你的反馈。两种模式都受交接预算限制。</p>
+    ${assistPreference()}
     <div class="memoryLine"><h3>当前会话</h3>${recallLink()||"<span>0 轮按需回查</span>"}</div>
     <p>自动识别出重复背景 ${esc(m.automatic)} 轮，匹配个人模板的有 ${esc(m.learned)} 轮。${m.repeated?`另有 ${esc(m.repeated)} 个目标因省略后再次提出而提高优先级。`:""}${m.reconsidered?`你重申过省略的原话，后续 ${esc(m.reconsidered)} 轮相似内容已恢复常规筛选。`:""}${m.deferred?
       `按需回查的原话序列化后共 ${esc(m.saved_bytes.toLocaleString("zh-CN"))} 字节，实际用量见交接预览。`:""}</p>
     <div class="trialAction">${button("compareMemory","对比两种交接","ArrowUpRight","border",memoryStale?"disabled":"")}</div>
     <div class="memoryLine"><h3>本机学习</h3><span>${esc(data.project)} · ${hostName()}</span></div>
     <p>已反馈 ${esc(m.votes)} 轮，形成 ${esc(m.patterns)} 个个人模板。对两条不同原话给出一致反馈后，才会沿用共同的开头或标签。出现相反反馈时暂停套用。自动判断只在本会话生效。</p>
-    <p>偏好仅保存在本机，限同一项目和助手的会话使用。${data.demo?"关闭演示服务后清除。":"带入的原话仍可能交给模型。"}</p>
+    <p>偏好仅保存在本机，限同一项目和助手的会话使用。${data.demo?"关闭演示服务后清除。":""}</p>
     ${!m.editable?`<p class="memoryGuide">${icon("LockKeyhole",15)} 当前面板只读。请在启动器选择「管理交接偏好」，或使用 <code>dashboard --manage-memory</code> 打开管理面板。</p>`:
       canEditMemory()&&m.votes?`<div class="memoryEdit">${button("confirmMemoryReset","清除反馈","RotateCcw","border")}</div>`:""}
     ${memoryStatus()}</section>`);
@@ -544,6 +566,9 @@ async function saveMemory(node,op,value){
   }else if(op==="mode"){
     if(!Object.hasOwn(modeNames,value)||value===m.mode)return;
     payload.value=value;
+  }else if(op==="assist"){
+    if(manualResume()||!Object.hasOwn(assistNames,value)||value===assistMode())return;
+    payload.value=value;
   }else if(op!=="reset"||!m.votes||!node.matches(".clearMemory"))return;
   busy=true;
   box.setAttribute("aria-busy","true");
@@ -566,7 +591,7 @@ async function saveMemory(node,op,value){
     const fresh=result.rows[index];
     if(row&&fresh&&!dialog&&((filter==="deferred"&&!fresh.deferred)||(filter==="missing"&&fresh.included)))filter="all";
     useSnapshot(result,false,index);
-    const message=op==="reset"?"已清除反馈和个人模板":op==="mode"?`已切换到${modeNames[value]}模式`:
+    const message=op==="assist"?"":op==="reset"?"已清除反馈和个人模板":op==="mode"?`已切换到${modeNames[value]}模式`:
       `第 ${row.seq} 轮${value==="undo"?"已恢复默认":"反馈已保存"}`;
     if(dialog?.open&&box.isConnected){
       if(!row)preferences();
@@ -574,7 +599,7 @@ async function saveMemory(node,op,value){
       else dialog.close();
     }
     const target=dialog?dialog.querySelector(".memoryBox"):document.querySelector(`#reader .turnMemory[data-index="${index}"]`);
-    if(!target||dialog&&!dialog.open)return toast(message);
+    if(!target||dialog&&!dialog.open){if(message)toast(message);return;}
     target.querySelector(".memoryStatus").textContent=message;
     (target.querySelector(`[data-do="${node.dataset.do}"]:enabled`)||target.querySelector(".memoryEdit button:enabled"))?.focus();
   }catch{
@@ -809,6 +834,7 @@ document.addEventListener("click", async e=>{
     case "copyConnection":await copyConnection(node);break;
     case "rate":await saveMemory(node,"rate",v);break;
     case "memoryMode":await saveMemory(node,"mode",v);break;
+    case "memoryAssist":await saveMemory(node,"assist",v);break;
     case "confirmMemoryReset":confirmMemoryReset();break;
     case "resetMemory":await saveMemory(node,"reset");break;
     case "refreshMemory":$("dialog").close();await load("view",data.current);break;
