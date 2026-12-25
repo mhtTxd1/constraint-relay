@@ -2,6 +2,7 @@
 
     python -IB evaluation/blind08/config_tasks.py --out .cache/config-tasks
     python -IB evaluation/blind08/config_tasks.py
+    python -IB evaluation/blind08/config_tasks.py --long
 """
 import argparse
 from collections import Counter
@@ -21,6 +22,7 @@ from replay import PREVIOUS, dump, package_snapshot, size
 HERE = SCRIPT.parent / "config"
 ARMS = ("summary", "recent3600", "previous3600", "default3600",
         "recent1600", "previous1600", "default1600", "compact1600")
+LONG_ARMS = ("summary", "recent3600", "ends3600", "previous3600", "default3600", "compact3600")
 KINDS = ("control", "omission", "stale")
 
 
@@ -35,43 +37,58 @@ def read(path):
     return json.loads(path.read_bytes(), object_pairs_hook=unique)
 
 
-def load():
+def load(long=False):
     cases = []
-    protocol = (HERE / "protocol.md").read_text("utf8")
-    for stem in ("apply-x", "apply-y"):
-        path = HERE / (stem + ".json")
+    folder = HERE.parent / "long" if long else HERE
+    protocol = (folder / "protocol.md").read_text("utf8")
+    stems = ("slow-a", "slow-b", "slow-c", "slow-d") if long else ("apply-x", "apply-y")
+    per_kind = 2 if long else 4
+    for stem in stems:
+        path = folder / (stem + ".json")
         digest = sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
         if not any(s.startswith("| " + path.name + " |") and digest in s for s in protocol.splitlines()):
             raise ValueError("Unexpected digest for " + path.name)
         items = read(path)
-        if len(items) != 12 or Counter(c["kind"] for c in items) != {k: 4 for k in KINDS}:
+        if Counter(c["kind"] for c in items) != {k: per_kind for k in KINDS}:
             raise ValueError("Unexpected mix of summaries")
         for c in items:
             if not (isinstance(c["messages"], list) and c["messages"] and c["last"] and c["summary"]
                     and len(c["initial"]) == 5 and c["initial"].keys() == c["expected"].keys()
                     and all(type(v) in (int, str, bool) for k in ("initial", "expected") for v in c[k].values())):
                 raise ValueError("Invalid task " + c["id"])
+            if long and not (36 <= len(c["messages"]) <= 52 and
+                              4200 <= sum(map(size, c["messages"])) <= 7800):
+                raise ValueError("Unexpected history size in " + c["id"])
             cases.append(c)
     if len({c["id"] for c in cases}) != len(cases):
         raise ValueError("Duplicate task")
     return cases
 
 
-def recent(messages, budget):
+def recent(messages, budget, *, ends=False):
     from constraint_relay.brief import HEADER
     from constraint_relay.engine import safe_json
     remaining = budget - size(HEADER)
-    suffix = []
-    for turn in range(len(messages), 0, -1):
+    prefix, suffix = [], []
+    if ends:
+        limit = remaining // 3
+        for turn, msg in enumerate(messages, 1):
+            row = "\n" + safe_json(dict(turn=turn, quote=msg))
+            if size(row) > limit:
+                break
+            prefix.append(row)
+            remaining -= size(row)
+            limit -= size(row)
+    for turn in range(len(messages), len(prefix), -1):
         row = "\n" + safe_json(dict(turn=turn, quote=messages[turn-1]))
         remaining -= size(row)
         if remaining < 0:
             break
         suffix.append(row)
-    return HEADER + "".join(reversed(suffix)) if suffix else ""
+    return HEADER + "".join(prefix + suffix[::-1]) if prefix or suffix else ""
 
 
-def packets(cases, old):
+def packets(cases, old, arms=ARMS):
     sys.path.insert(0, str(Path.cwd()))
     from constraint_relay import adaptive
     from constraint_relay.engine import Ledger
@@ -80,15 +97,15 @@ def packets(cases, old):
         db.db.execute("PRAGMA synchronous=NORMAL")
         for c in cases:
             row = by_id[c["id"]] = {}
-            for arm in ARMS:
+            for arm in arms:
                 if old != arm.startswith("previous"):
                     continue
                 if arm == "summary":
                     row[arm] = ""
                     continue
                 budget = int(arm[-4:])
-                if arm.startswith("recent"):
-                    row[arm] = recent(c["messages"], budget)
+                if arm.startswith(("recent", "ends")):
+                    row[arm] = recent(c["messages"], budget, ends=arm.startswith("ends"))
                     continue
                 key = Path(tmp) / arm, "codex", c["id"]
                 if arm.startswith("compact"):
@@ -103,9 +120,11 @@ def packets(cases, old):
     return by_id
 
 
-def run(rev, cases, old):
+def run(rev, cases, old, long):
     with package_snapshot(rev) as folder:
         cmd = [sys.executable, "-IBS", "-X", "utf8", str(SCRIPT), "--previous" if old else "--candidate"]
+        if long:
+            cmd.append("--long")
         data = [dict(id=c["id"], messages=c["messages"]) for c in cases]
         return json.loads(subprocess.check_output(cmd, cwd=folder, input=json.dumps(data).encode()))
 
@@ -115,18 +134,19 @@ def fingerprint(value):
     return sha256(data).hexdigest()
 
 
-def batches(rev, cases):
-    old, new = run(PREVIOUS, cases, True), run(rev, cases, False)
+def batches(rev, cases, long=False):
+    arms = LONG_ARMS if long else ARMS
+    old, new = run(PREVIOUS, cases, True, long), run(rev, cases, False, long)
     ordered = cases.copy()
-    random.Random(8432).shuffle(ordered)
+    random.Random(8651 if long else 8432).shuffle(ordered)
     key, sheets = {}, {}
-    for reader in range(len(ARMS)):
+    for reader in range(len(arms)):
         order = list(enumerate(ordered))
-        random.Random(8532 + reader).shuffle(order)
+        random.Random((8711 if long else 8532) + reader).shuffle(order)
         name = str(reader + 1)
         sheet, records = [], []
         for n, (pos, case) in enumerate(order, 1):
-            arm, trial = ARMS[(pos + reader) % len(ARMS)], case["id"]
+            arm, trial = arms[(pos + reader) % len(arms)], case["id"]
             source = (old if arm.startswith("previous") else new)[trial][arm]
             item = dict(item=n, initial=case["initial"], summary=case["summary"],
                         evidence=source, last=case["last"])
@@ -140,10 +160,11 @@ def exact(left, right):
     return type(left) is type(right) and left == right
 
 
-def score(report, cases, answers):
+def score(report, cases, answers, long=False):
+    arms = LONG_ARMS if long else ARMS
     by_id = {c["id"]: c for c in cases}
-    table = {arm: {k: Counter() for k in ("all", *KINDS)} for arm in ARMS}
-    points = {arm: {} for arm in ARMS}
+    table = {arm: {k: Counter() for k in ("all", *KINDS)} for arm in arms}
+    points = {arm: {} for arm in arms}
     for name, entries in report["readers"].items():
         rows = read(answers / f"reader-{name}.json")
         if (len(rows) != len(cases) or any(not isinstance(r, list) or len(r) != 2 or type(r[0]) is not int
@@ -168,9 +189,14 @@ def score(report, cases, answers):
     if any(set(values) != by_id.keys() for values in points.values()):
         raise ValueError("Missing condition")
     paired = {}
-    for main, other in (("default3600", "summary"), ("default3600", "recent3600"),
-                        ("default3600", "previous3600"), ("default1600", "recent1600"),
-                        ("default1600", "previous1600"), ("compact1600", "default1600")):
+    comparisons = [("default3600", "summary"), ("default3600", "recent3600"),
+                   ("default3600", "previous3600")]
+    if long:
+        comparisons.extend([("default3600", "ends3600"), ("compact3600", "default3600")])
+    else:
+        comparisons.extend([("default1600", "recent1600"), ("default1600", "previous1600"),
+                            ("compact1600", "default1600")])
+    for main, other in comparisons:
         a, b = points[main], points[other]
         paired[main + "_vs_" + other] = dict(
             gained=[i for i in by_id if a[i] > b[i]], lost=[i for i in by_id if a[i] < b[i]])
@@ -181,23 +207,25 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, help="New folder for rebuilt anonymous tasks and manifest")
     ap.add_argument("--save", type=Path, help="Recompute scores and save to a new file")
-    ap.add_argument("--answers", type=Path, default=HERE / "answers")
+    ap.add_argument("--long", action="store_true", help="Use the independent long histories")
+    ap.add_argument("--answers", type=Path)
     args = ap.parse_args()
     rev = (HERE.parent / "repeat" / "candidate.txt").read_text("ascii").strip()
-    cases = load()
-    report, inputs = batches(rev, cases)
+    folder = HERE.parent / "long" if args.long else HERE
+    cases = load(args.long)
+    report, inputs = batches(rev, cases, args.long)
     if args.out:
         args.out.mkdir(parents=True, exist_ok=False)
         for name, sheet in inputs.items():
             dump(args.out / f"reader-{name}.json", sheet)
         dump(args.out / "manifest.json", report)
         return
-    if report != read(HERE / "manifest.json"):
+    if report != read(folder / "manifest.json"):
         raise ValueError("Archived configuration inputs have changed")
-    scores = score(report, cases, args.answers)
+    scores = score(report, cases, args.answers or folder / "answers", args.long)
     if args.save:
         dump(args.save, scores)
-    elif scores != read(HERE / "scores.json"):
+    elif scores != read(folder / "scores.json"):
         raise ValueError("Archived configuration scores have changed")
     for k, row in scores["totals"].items():
         print(k, dict(row["all"]), *(row[group]["strict"] for group in KINDS))
@@ -206,7 +234,8 @@ def main():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] in (["--previous"], ["--candidate"]):
-        print(json.dumps(packets(json.load(sys.stdin.buffer), sys.argv[1] == "--previous")))
+    if sys.argv[1:2] in (["--previous"], ["--candidate"]) and sys.argv[2:] in ([], ["--long"]):
+        arms = LONG_ARMS if "--long" in sys.argv else ARMS
+        print(json.dumps(packets(json.load(sys.stdin.buffer), sys.argv[1] == "--previous", arms)))
     else:
         main()
