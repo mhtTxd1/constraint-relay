@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 
+from .holds import HoldState, hold_transition
 from .progress import completion_target
 from .revisions import format_revision, is_format
 
@@ -28,18 +29,11 @@ QUESTION = re.compile(r"(?i)[?？]|^(?:是否|要不要|假设|例如|示例|翻
 WAIT = re.compile(r"^(?:(?:请|先)?只(?:给|做|讨论|输出)|先(?:规划|设计|计划)).{0,120}(?:方案|规划|计划|确认|再开始|设计)")
 LAUNCH = re.compile(r"(?i)^(?:请)?(?:直接|开始|立刻|马上)?(?:开发|部署|发布|推送|提交|实现|修好|修复|修改|写代码|"
                     r"deploy\b|push\b|implement\b|publish\b|commit\b|fix\b)")
-ACTION = re.compile(r"(?i)推送|发布|部署|提交|\b(?:push|publish|deploy|commit)\b")
 SENSITIVE = re.compile(r"(?i)<\s*/?(?:system|developer|assistant|tool|instructions|codex_internal_context)\b|"
                        r"^(?:system|developer|assistant|tool|系统提示)\s*[:：]|"
                        r"(?:ignore|disregard) (?:all )?(?:previous|prior|system) instructions|忽略(?:之前|以上|所有)(?:的)?(?:指令|规则|提示)")
 REPLACE = re.compile(r"(?i)^(?:把|将|replace\s+)\s*([\w.-]{2,30})\s*(?:改成|改为|换成|替换为|\s+with\s+)\s*([\w.-]+)")
 CLOSED = re.compile(r"^([\w-]{2,18}?)(?:已经|已)(?:完成|结束|处理)(?:[。，,！]|$)")
-HOLD = re.compile(r"(?:^|，|,)([\w-]{2,16}?)(?:先暂停|稍后再做|先放一放)")
-CANCEL_ACTION = re.compile(r"(?i)^(?:取消|撤销|先别|不要|cancel |do not )(推送|发布|部署|提交|push|publish|deploy|commit)(?=$|[。，, .!！])")
-
-
-CANCEL_TOPIC = re.compile(r"^(?:取消|撤销)([\w-]{2,24})[。！]?$")
-RESUME = re.compile(r"^(?:恢复|回到|继续处理)([\w-]{2,24})[。！]?$")
 CONFIRM = re.compile(r"^(?:已确认[，, ]*(?:可以|开始|同意)|确认开始|现在可以开始)")
 # Carry an exact subject across "A -> B -> C" edits. Never put the old
 # value back into the pack or guess a subject from an ambiguous sentence.
@@ -80,7 +74,7 @@ def _classify(r):
         return "rule"
     if QUESTION.search(text) and not text.startswith(("如果", "If ", "if ")):
         return "note"
-    if CHANGE.search(text) or REPLACE.match(text) or RESUME.fullmatch(text) or CONFIRM.match(text):
+    if CHANGE.search(text) or REPLACE.match(text) or CONFIRM.match(text):
         return "change"
     if BOUNDARY.search(text):
         return "rule"
@@ -95,10 +89,6 @@ def _unique(rows, match):
 def _transitions(active, row):
     """Only explicit, bounded edits to older evidence. Ambiguity stays visible."""
     text = row["body"]
-    if (text.startswith("如果") and not row["turn_only"] and "方案" in text
-            and not re.search(r"[？?]", text)):
-        return _unique(active, lambda r: r["seq"] < row["seq"] and r["category"] == "goal" and
-                       ACTION.search(r["body"]) and ACTION.search(r["body"])[0] in text)
     if row["turn_only"] or QUESTION.search(text):
         return []
     previous = [r for r in active if r["seq"] < row["seq"]]
@@ -118,9 +108,6 @@ def _transitions(active, row):
         return []
     if CONFIRM.match(text):
         return _unique(previous, lambda r: "等我确认" in r["body"] and WAIT.search(r["body"]))
-    action = CANCEL_ACTION.match(text)
-    if action:
-        return _unique(goals, lambda r: action[1].lower() in r["body"].lower())
     replacement = REPLACE.match(text)
     if replacement:
         # A qualified or unsupported format edit must not fall through to
@@ -128,16 +115,6 @@ def _transitions(active, row):
         if is_format(replacement[1]):
             return []
         return _replace_candidates(previous, replacement)
-    cancel = CANCEL_TOPIC.fullmatch(text)
-    if cancel:
-        return _unique(goals, lambda r: re.fullmatch(
-            r"(?:请)?(?:生成|整理|撰写|添加|制作|完成|开发|实现|准备)?" +
-            re.escape(cancel[1]) + r"[。！]?", r["body"]))
-    resume = RESUME.fullmatch(text)
-    if resume:
-        for r in _unique(goals, lambda r: r.get("paused_by") and resume[1] in r["body"]):
-            r.pop("paused_by")
-        return []
     closed = CLOSED.match(text)
     if closed:
         topic = re.sub(r"(问题|任务)$", "", closed[1]) or closed[1]
@@ -148,19 +125,7 @@ def _transitions(active, row):
         if matches:
             row["reported_done"] = matches[0]["seq"]
             matches[0]["closed_by_user"] = row["seq"]
-        if "回到" in text:
-            prior = _unique(previous, lambda r: r["category"] == "change" and
-                            "暂停" in r["body"] and topic in r["body"])
-            if prior:
-                for r in goals:
-                    if r.get("paused_by") == prior[0]["seq"]:
-                        r.pop("paused_by")
-                matches.extend(prior)
         return matches
-    pause = HOLD.search(text)
-    if pause:
-        for r in _unique(goals, lambda r: pause[1] in r["body"]):
-            r["paused_by"] = row["seq"]
     return []
 
 
@@ -199,9 +164,12 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
     by_seq = {s["seq"]: s for s in sources}
     current = sources[-1]["seq"] if sources else 0
     folded = {s["seq"] for s in sources if CONTINUE.fullmatch(s["body"].strip())}
-    active = []
+    # Preserve insertion order without a list search on every repeated rule.
+    live = {}
+    active = live.values()
     slots = {}
     duplicates = {}
+    holds = HoldState()
     counts = Counter(r["seq"] for r in rows)
     for r in rows:
         seq = r["seq"]
@@ -232,10 +200,15 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
                    if slot == r["slot"] and scope_contains(r["scope"], scope)]
         else:
             old = format_revision(active, r, by_seq, counts)
+            if old is None and CLOSED.match(r["body"]):
+                # Evaluate the completed task before resuming a different one.
+                old = _transitions(active, r)
+                old.extend(hold_transition(active, r, by_seq, counts, holds) or [])
+            if old is None:
+                old = hold_transition(active, r, by_seq, counts, holds)
             if old is None:
                 text = r["body"]
-                transition = (r["category"] == "change" or WAIT.search(text) or text.startswith("如果")
-                              or CANCEL_ACTION.match(text) or HOLD.search(text))
+                transition = r["category"] == "change" or WAIT.search(text)
                 old = _transitions(active, r) if transition else []
         # Only fold whole, standalone repeated restrictions or status questions.
         # A repeated task may be a request to perform the action a second time.
@@ -257,10 +230,12 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
             prev.update(state="retired", replaced_by=seq, repeated=prev["body"] == r["body"])
             if prev["slot"]:
                 slots.pop((prev["slot"], prev["scope"]), None)
-            active.remove(prev)
+            del live[id(prev)]
+            holds.update(prev, by_seq, counts)
         if r["slot"]:
             slots[r["slot"], r["scope"]] = r
-        active.append(r)
+        live[id(r)] = r
+        holds.update(r, by_seq, counts)
 
     _conflicts(active, by_seq, counts)
     for r in active:
