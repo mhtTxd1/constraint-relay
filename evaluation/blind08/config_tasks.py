@@ -239,7 +239,7 @@ def main():
         return
     if report != read(folder / "manifest.json"):
         raise ValueError("Archived configuration inputs have changed")
-    scores = score(report, cases, args.answers or folder / "answers", args.long)
+    scores = score(report, cases, args.answers or folder / "answers", arms)
     if args.save:
         dump(args.save, scores)
     elif scores != read(folder / "scores.json"):
