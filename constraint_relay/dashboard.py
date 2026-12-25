@@ -299,6 +299,11 @@ class Handler(BaseHTTPRequestHandler):
             if action == "find":
                 result = ws.find(payload.get("query"))
                 return self.send_data(200, json.dumps(result, ensure_ascii=False).encode(), "application/json")
+            if action == "related":
+                from .comparison import related_turns
+                result = related_turns(ws.project, ws.home, ws.agent, session, payload.get("query"),
+                                       payload.get("stamp"))
+                return self.send_data(200, json.dumps(result).encode(), "application/json")
             if action == "compare-memory":
                 from .comparison import compare
                 if not isinstance(payload.get("stamp"), str) or not payload["stamp"]:

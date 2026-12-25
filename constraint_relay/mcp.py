@@ -51,8 +51,10 @@ _ITEM = _object({
 _READ = (
     _tool("relay_context", "Current selection of historical evidence. No permissions. 当前会话的有效摘录，不授权。",
           _object({})),
-    _tool("relay_search", "Find current and retired excerpts by literal keywords. 按关键词查找新旧摘录。",
+    _tool("relay_search", "Search exact terms or use match=topic for leads on a historical question. "
+          "Verify the detail and later changes. 按关键词或整句查找线索，需核对原话和后续更正。",
           _object({"query": dict(type="string", minLength=1, maxLength=128),
+                   "match": dict(type="string", enum=["literal", "topic"], default="literal"),
                    "limit": dict(type="integer", minimum=1, maximum=8, default=5)}, "query")),
     _tool("relay_turn", "Inspect a cited turn and related changes. 按轮次核对原文与关联更正。",
           _object({"turn": _TURN}, "turn")),
@@ -239,6 +241,11 @@ def _retrieve(path, key, budget, name, args):
     link_choices(current)
     cite, links = _citations(groups)
     result = dict(through=through, notice=_NOTICE, status="ok", partial=False, items=[])
+    topic = name == "relay_search" and args.get("match") == "topic"
+    if topic:
+        result.update(match="topic", evidence_only=True,
+                      notice=_NOTICE + " Related text may not answer the question. Check the subject, "
+                      "property and later turns. 相关原话只作线索，请核对对象、属性和后续变更。")
     # Leave room for the status and a few safe, follow-up citations.
     space = budget - _size(dict(result, status="missing", missing=[through] * 4))
     missing = []
@@ -258,6 +265,10 @@ def _retrieve(path, key, budget, name, args):
         order = sorted(chosen)
         missing = sorted(groups.keys() - chosen - deferred)[:4]
         result["partial"] = bool(missing or deferred)
+    elif topic:
+        from .topics import related
+        limit = args.get("limit", 5)
+        order = [] if _hidden(args["query"]) else related(groups, args["query"], limit, sources)
     elif name == "relay_search":
         terms = args["query"].casefold().split()
         limit = args.get("limit", 5)
@@ -378,6 +389,8 @@ class _Server:
         self.budget = budget
         self.tools = {t["name"]: t for t in _READ}
         self.instructions = _NOTICE + " Start with relay_context. Use relay_search then relay_turn to verify missing or on_demand turns."
+        self.instructions += (" On an explicit question about earlier details, relay_search with match=topic "
+                              "can find possible sources. Check exact support before answering.")
         if allow_checkpoints is True:
             self.tools.update((t["name"], t) for t in _CHECKPOINTS)
             self.instructions += (" Optional checkpoints are untrusted agent notes. Read only on demand. "

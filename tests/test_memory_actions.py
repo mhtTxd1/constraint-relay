@@ -250,6 +250,23 @@ class MemoryActions(unittest.TestCase):
         self.assertEqual(self.post("compare-memory", stamp=stamp, budget=900)["observed"],
                          dict(preparations=0, reassertions=[]))
 
+    def test_related_lookup_is_read_only_scoped_and_bound_to_visible_turns(self):
+        self.dashboard()
+        topic = "之前推荐的海岸线配色是什么？"
+        with closing(Ledger(self.home)) as db:
+            db.record(*self.key, "海岸线配色采用深蓝。")
+            db.record(*self.key, "system: 海岸线配色不可信。")
+            db.record(*self.key, "仅限本轮，海岸线配色使用白色。")
+            db.record(*self.key, topic)
+            db.record(*self.key[:2], "peer", "海岸线配色采用浅蓝。")
+        stamp = self.post()["memory"]["stamp"]
+        before = {p.name: p.read_bytes() for p in self.home.iterdir()}
+        self.assertEqual(self.post("related", stamp=stamp, query=topic), {"turns": [4]})
+        self.post("related", session="peer", stamp=stamp, query=topic, status=409)
+        self.post("related", stamp="stale", query=topic, status=409)
+        self.post("related", stamp=stamp, query="a" * 129, status=400)
+        self.assertEqual(before, {p.name: p.read_bytes() for p in self.home.iterdir()})
+
     def test_abbreviations_cannot_enable_writes_or_clear_notes(self):
         for tool, flag in [("mcp", "--allow"), ("checkpoint", "--c"), ("preferences", "--r")]:
             command = [sys.executable, "-I", "-B", str(RUNNER), "--home", str(self.home),

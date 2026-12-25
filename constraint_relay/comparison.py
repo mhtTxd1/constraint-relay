@@ -54,3 +54,24 @@ def compare(project, home, agent, session, budget, *, stamp=None):
         report[mode].update(unique=unique[:16], unique_count=len(unique))
     report["observed"] = dict(preparations=len(windows), reassertions=observed)
     return report
+
+
+def related_turns(project, home, agent, session, query, stamp):
+    """Offer only references into the open, unchanged session. No stored queries."""
+    from .mcp import _hidden, _visible, _within_bounds
+    from .topics import related
+    if (not isinstance(query, str) or not 1 <= len(query.strip()) <= 128
+            or not query.isprintable() or not isinstance(stamp, str) or not stamp):
+        raise ValueError("Invalid search")
+    with existing_ledger((Path(home) / "ledger.sqlite3").resolve()) as db:
+        ledger = Ledger.reader(db)
+        sid = ledger.session(project, agent, session)
+        if not sid or stamp != session_stamp(db, profile(db, project_key(project), agent).stamp, sid):
+            raise ChangedMemory("Session or preferences changed")
+        if _hidden(query):
+            return {"turns": []}
+        if not _within_bounds(db, sid):
+            return {"turns": [], "reason": "archive_limit"}
+        sources, rows = ledger._history(sid, False, None)
+    groups, _ = _visible(sources, rows)
+    return {"turns": related(groups, query, 8, sources)[:8]}

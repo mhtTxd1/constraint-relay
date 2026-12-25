@@ -696,8 +696,37 @@ async function findAll(term){
     box.innerHTML=hits.length?`<p>最近 ${hits.length} 条，包含已失效的原话</p>`+hits.map((h,i)=>{
       const s=data.sessions.find(s=>s.id===h.session);
       return `<button class="hit" data-do="hit:${i}"><small>${esc(s?.name||h.session.slice(0,12))} · #${h.seq}</small><span>${highlightHit(h.body,term)}</span></button>`;
-    }).join(""):"<p>没找到匹配的原话。</p>";
+    }).join(""):"<p>没找到完全匹配的原话。</p>";
+    if(term.length>=3&&current()&&data.memory?.stamp){
+      box.insertAdjacentHTML("beforeend",button("findTopic","在当前会话找相关原话","Search","quick topicLink"));
+    }
   }catch{if(ticket===findSeq)box.textContent="搜索失败，请稍后再试。";}
+}
+async function findTopic(){
+  const term=$("findAll")?.value.trim(),box=$("matches"),session=data.current,stamp=data.memory?.stamp;
+  if(!box||!term||!session||!stamp)return;
+  const ticket=++findSeq;
+  hits=[];
+  box.innerHTML="<p>正在查找本会话…</p>";
+  try{
+    const resp=await post({action:"related",query:term,session,stamp});
+    if(ticket!==findSeq)return;
+    if(resp.status===409){box.innerHTML="<p>会话已更新，请刷新再查。</p>";return;}
+    if(!resp.ok)throw Error();
+    const json=await resp.json();
+    if(ticket!==findSeq||$("findAll")?.value.trim()!==term||data.memory?.stamp!==stamp)return;
+    if(json.reason==="archive_limit"){box.innerHTML="<p>会话过长，请改用关键词查找。</p>";return;}
+    for(const seq of json.turns){
+      const rows=data.rows.filter(r=>r.seq===seq);
+      if(!rows.length)continue;
+      const state=rows.find(r=>r.replaced_by||r.paused_by||r.closed_by_user)||rows[0];
+      hits.push({session,seq,body:rows.map(r=>r.body).join(" "),status:label(state)});
+    }
+    box.innerHTML=(hits.length?`<p>当前会话 · 相关线索，请核对原话及后续变更</p>`+
+      hits.map((h,i)=>`<button class="hit" data-do="hit:${i}"><small>#${h.seq} · ${esc(h.status)}</small><span>${esc(h.body.slice(0,210))}${h.body.length>210?"…":""}</span></button>`).join(""):
+      "<p>当前会话里没有找到相关原话。</p>")+button("findLiteral","返回项目关键词搜索","ArrowRight","quick topicLink");
+    $("findAll").focus({preventScroll:true});
+  }catch{if(ticket===findSeq)box.textContent="查找失败，请刷新后再试。";}
 }
 async function visitHit(i){
   const h=hits[i];
@@ -761,6 +790,8 @@ document.addEventListener("click", async e=>{
       catch{$("repair").select();node.textContent="请手动复制";}break;
     case "compose":openComposer();break;
     case "findAll":projectSearch();break;
+    case "findTopic":await findTopic();break;
+    case "findLiteral":$("findAll").focus();await findAll($("findAll").value.trim());break;
     case "hit":await visitHit(Number(v));break;
     case "session":
       $("dialog").close();document.body.classList.remove("opened");

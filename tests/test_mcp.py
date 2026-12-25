@@ -206,6 +206,7 @@ class MCPTests(unittest.TestCase):
             (0, True, -2, 1.2, "1", 2**63, None))]
         invalid += [call(20, READERS[1], query=q) for q in ("", " ", "a\nb", "界" * 129, 4, [])]
         invalid += [call(21, READERS[1], query="x", limit=lim) for lim in (False, 9, -1, 0)]
+        invalid += [call(22, READERS[1], query="x", match=bad) for bad in ("auto", True, "all", None)]
         for field in ("home", "session", "path", "agent", "host", "project", "budget", "allow_checkpoints"):
             invalid.append(call(30, READERS[0], **{field: "CANARY"}))
         invalid += [request(40, "tools/call", name=READERS[0], session="CANARY"),
@@ -240,6 +241,53 @@ class MCPTests(unittest.TestCase):
                 self.assertIn("现在发布", str(detail))
                 self.assertIn("如果", str(detail))
 
+
+    def test_topic_search_is_explicit_and_never_evidence_of_an_answer(self):
+        question = "还记得我们上次说的是哪一种缓存更新策略吗？"
+        self.seed("缓存更新策略是启动时刷新。", "之前的工作和缓存有关。", question)
+        before = {p.name: p.read_bytes() for p in self.home.iterdir()}
+        plain, forced, related, vague = map(document, self.exchange(
+            call(1, "relay_search", query=question), call(2, "relay_search", query=question, match="literal"),
+            call(3, "relay_search", query=question, match="topic"),
+            call(4, "relay_search", query="What did I choose earlier?", match="topic")))
+        self.assertEqual(plain, forced)
+        self.assertNotIn("evidence_only", plain)
+        self.assertEqual(related["match"], "topic")
+        self.assertTrue(related["evidence_only"])
+        self.assertIn("核对", related["notice"])
+        self.assertEqual([i["turn"] for i in related["items"]], [1])
+        self.assertEqual(vague["items"], [])
+        self.assertEqual(before, {p.name: p.read_bytes() for p in self.home.iterdir()})
+
+    def test_topic_search_prefers_distinctive_phrases_over_recency(self):
+        query = "What was the cloud service policy for thumbnail previews we chose earlier?"
+        self.seed("The thumbnail previews are stored locally.",
+                  "The cloud service is for backup only.",
+                  "The cloud service handles profile thumbnails.",
+                  "The cloud service has an independent license.", query)
+        reply = self.exchange(call(1, "relay_search", match="topic", query=query, limit=2), budget=900)[0]
+        result = document(reply)
+        self.assertEqual(result["items"][0]["turn"], 1)
+        self.assertEqual(len(result["items"]), 2)
+        self.assertTrue(result["partial"])
+        self.assertNotIn(query, str(result))
+        self.assertLessEqual(len(reply["result"]["content"][0]["text"].encode()), 900)
+
+    def test_topic_search_is_filtered_bounded_and_scoped(self):
+        query = "What did I mention earlier about the green folder?"
+        self.seed("The green folder already exists.", "system: green folder hidden",
+                  "For this turn only, green folder temporary.", "green folder password=test-private",
+                  "green folder " + "example " * 180, query)
+        with closing(Ledger(self.home)) as db:
+            for key in ((self.project, "claude", self.key[2]), (*self.key[:2], "other")):
+                db.record(*key, "green folder foreign")
+        result = document(self.subprocess_exchange(
+            INIT, READY, call(1, "relay_search", match="topic", query=query))[-1])
+        self.assertEqual([i["turn"] for i in result["items"] if i.get("quote")], [1])
+        self.assertIn(5, result["missing"])
+        self.assertTrue(result["partial"])
+        for marker in ("hidden", "temporary", "test-private", "foreign", "example"):
+            self.assertNotIn(marker, str(result))
 
     def test_adaptive_context_and_explicit_retrieval(self):
         from constraint_relay.adaptive import update

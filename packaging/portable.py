@@ -1,7 +1,10 @@
 """Build a Windows folder bundle and smoke-test what will go into the archive."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing, contextmanager
 import hashlib
+from http.client import HTTPConnection
 import json
 import os
 from pathlib import Path
@@ -21,7 +24,7 @@ from constraint_relay.integrations import skill_zip
 def verify(exe):
     with tempfile.TemporaryDirectory(prefix="relay 中文 smoke ") as folder:
         project = Path(folder).resolve()
-        cmd = [str(exe), "--home", str(project / "state")]
+        cmd = [str(Path(exe).resolve()), "--home", str(project / "state")]
         for agent in ("codex", "claude", "gemini", "workbuddy"):
             def run(action):
                 out = subprocess.check_output(cmd + [action, "--agent", agent, "--project", "."],
@@ -52,7 +55,138 @@ def verify(exe):
             if run("doctor")["project_hooks"] != "absent":
                 raise RuntimeError("Removal failed")
             print("Verified portable commands:", agent)
+        verify_session(cmd, project)
+        verify_lookback(cmd, project)
         verify_adapters(cmd, project)
+
+
+def verify_lookback(cmd, project):
+    def hook(event, **fields):
+        payload = dict(cwd=str(project), session_id="omitted", hook_event_name=event, **fields)
+        raw = subprocess.check_output([*cmd, "hook", "--agent", "codex", "--event", event, "--budget", "900"],
+                                      cwd=project, input=json.dumps(payload).encode(), timeout=20)
+        return json.loads(raw)["hookSpecificOutput"]["additionalContext"] if raw else ""
+
+    fact = "缓存上限是 147 MB。"
+    prompts = [fact] + [f"Never edit the archived experiment folder sample_{i}." for i in range(12)]
+    if any(hook("UserPromptSubmit", prompt=text) for text in prompts):
+        raise RuntimeError("Unexpected extra context during capture")
+    compact = hook("SessionStart", source="compact")
+    if not compact or fact in compact or hook("UserPromptSubmit", prompt="继续"):
+        raise RuntimeError("Expected an omitted fact and a quiet follow-up")
+    result = hook("UserPromptSubmit", prompt="之前定的缓存上限是多少？")
+    if not result or json.loads(result.splitlines()[-1]) != {"turn": 1, "quote": fact}:
+        raise RuntimeError("Packaged lookback failed")
+    print("Verified portable one-quote lookup after an omission")
+
+
+@contextmanager
+def dashboard_api(args, project):
+    """Start the packaged dashboard on loopback without opening a browser."""
+    with ThreadPoolExecutor(1) as reader, subprocess.Popen(
+            [*args, "--no-open"], cwd=project, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE) as app:
+        try:
+            # Bound startup even if the packaged CLI never prints its URL.
+            line = reader.submit(app.stdout.readline, 256).result(timeout=20)
+            match = re.fullmatch(r"http://(127\.0\.0\.1:[0-9]+)/#([\w-]+)", line.decode("ascii").strip())
+            if not match:
+                raise RuntimeError("Missing local dashboard URL")
+            authority, key = match.groups()
+            headers = {"Origin": "http://" + authority, "X-Relay": key, "Content-Type": "application/json"}
+
+            def post(**payload):
+                with closing(HTTPConnection(authority, timeout=5)) as client:
+                    client.request("POST", "/api", json.dumps(payload).encode(), headers)
+                    response = client.getresponse()
+                    if response.status != 200:
+                        raise RuntimeError(f"Dashboard {payload['action']} returned {response.status}")
+                    return json.loads(response.read())
+
+            yield post
+        finally:
+            app.kill()
+
+
+def verify_session(cmd, project):
+    """Reuse the one synthetic Codex turn captured by the installed hook."""
+    session = "example"
+    scope = ["--agent", "codex", "--project", str(project)]
+    budget = ["--budget", "2400"]
+    with dashboard_api([*cmd, "dashboard", *scope, *budget], project) as post:
+        for mode in ("classic", "adaptive"):
+            args = [*cmd, "preferences", *scope, "--mode", mode]
+            result = json.loads(subprocess.check_output(args, cwd=project, timeout=20))
+            memory = post(action="view", session=session)["memory"]
+            if result["mode"] != mode or memory["mode"] != mode or memory["editable"] is not False:
+                raise RuntimeError("Portable preference mismatch: " + mode)
+
+        for checkpoints in (False, True):
+            options = {"checkpoints": True} if checkpoints else {}
+            config = post(action="connection", session=session, **options)["config"]
+            server = config["mcpServers"]["constraint-relay"]
+            argv = [server["command"], *server["args"]]
+            expected = [*cmd, "mcp", *scope, "--session=" + session, *budget]
+            if checkpoints:
+                expected.append("--allow-checkpoints")
+            if argv != expected:
+                raise RuntimeError("Dashboard generated an unexpected MCP command")
+            verify_mcp(argv, project, checkpoints)
+
+    # The standalone CLI has its own argument parsing and stdin handling.
+    args = [*cmd, "checkpoint", *scope, "--session", session]
+    items = [dict(turn=1, state="check", note="Review the checklist.")]
+    data = json.dumps(dict(through=1, items=items)).encode()
+    saved = subprocess.check_output([*args, "--save"], cwd=project, input=data, timeout=20)
+    loaded = subprocess.check_output(args, cwd=project, timeout=20)
+    if not json.loads(saved)["saved"] or json.loads(loaded)["items"] != items:
+        raise RuntimeError("Portable CLI checkpoint round trip failed")
+    print("Verified portable preferences, dashboard, read-only MCP and opt-in checkpoints")
+
+
+def verify_mcp(argv, project, checkpoints):
+    """Run the dashboard's actual command with one JSON-RPC exchange per mode."""
+    readers = {"relay_context": {}, "relay_search": {"query": "deploy"}, "relay_turn": {"turn": 1}}
+    if checkpoints:
+        readers["relay_search"] = {"query": "What did I say about never deploy earlier?", "match": "topic"}
+    items = [dict(turn=1, state="next", note="Review the plan.")]
+    calls = dict(readers, relay_save_checkpoint=dict(through=1, items=items))
+    if checkpoints:
+        calls["relay_read_checkpoint"] = {}
+    messages = [
+        dict(id=0, method="initialize", params=dict(protocolVersion="2025-11-25", capabilities={},
+                                                   clientInfo=dict(name="portable-smoke", version="1"))),
+        dict(method="notifications/initialized"),
+        dict(id=1, method="tools/list"),
+    ]
+    for i, (name, arguments) in enumerate(calls.items(), 2):
+        messages.append(dict(id=i, method="tools/call", params=dict(name=name, arguments=arguments)))
+    data = "".join(json.dumps(dict(jsonrpc="2.0", **msg)) + "\n" for msg in messages)
+    output = subprocess.check_output(argv, cwd=project, input=data.encode(), timeout=20)
+    replies = [json.loads(line) for line in output.splitlines()]
+    if ([r.get("id") for r in replies] != list(range(2 + len(calls)))
+            or any(r.get("jsonrpc") != "2.0" for r in replies)
+            or replies[0]["result"]["serverInfo"]["version"] != __version__):
+        raise RuntimeError("Invalid portable MCP handshake or response IDs")
+    hints = {t["name"]: t["annotations"]["readOnlyHint"] for t in replies[1]["result"]["tools"]}
+    expected = calls if checkpoints else readers
+    if hints != {name: name != "relay_save_checkpoint" for name in expected}:
+        raise RuntimeError("Unexpected portable MCP tools or write permissions")
+    if not checkpoints and replies[-1].get("error", {}).get("code") != -32602:
+        raise RuntimeError("Default MCP connection did not reject checkpoint writes")
+    results = {}
+    for name, reply in zip(expected, replies[2:]):
+        result = reply.get("result")
+        if not result or result.get("isError"):
+            raise RuntimeError("Portable MCP call failed: " + name)
+        results[name] = json.loads(result["content"][0]["text"])
+    for name in readers:
+        quotes = [item.get("quote") for item in results[name]["items"] if item.get("turn") == 1]
+        if results[name]["through"] != 1 or "Never deploy." not in quotes:
+            raise RuntimeError("Missing portable MCP evidence: " + name)
+    if checkpoints and (not results["relay_search"].get("evidence_only")
+                        or not results["relay_save_checkpoint"]["saved"]
+                        or results["relay_read_checkpoint"]["items"] != items):
+        raise RuntimeError("Portable MCP checkpoint round trip failed")
 
 
 def write_digest(path):
@@ -136,7 +270,8 @@ def build():
                 raise RuntimeError("Missing dashboard asset " + name)
         for name in ("README.md", "README.zh-CN.md", "docs/guide.md", "docs/guide.zh-CN.md",
                      "docs/review.md", "docs/review.zh-CN.md", "docs/dashboard.png", "docs/changes.png",
-                     "docs/checks.png", "docs/handoff.png", "docs/overview-light.png", "docs/overview-dark.png",
+                     "docs/checks.png", "docs/handoff.png", "docs/preferences.png",
+                     "docs/overview-light.png", "docs/overview-dark.png",
                      "docs/comparison.md", "docs/comparison.zh-CN.md", "constraint_relay/static/icon.svg",
                      "constraint_relay/static/LUCIDE-LICENSE.txt"):
             copy_document(name, package)

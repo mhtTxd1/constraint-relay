@@ -211,6 +211,41 @@ async function memoryJourney(browser) {
   await page.close();
 }
 
+async function topicJourney(browser) {
+  const page=await browser.newPage({viewport:{width:1120,height:760}});
+  page.setDefaultTimeout(8000);
+  const errors=[],topics=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  page.on("request",r=>{
+    if(new URL(r.url()).origin!==demo.origin)errors.push("external request");
+    if(r.url()===demo.origin+"/api"&&r.postDataJSON().action==="related")topics.push(r.postDataJSON());
+  });
+  await page.goto(demo.href);
+  await page.locator("h1.sessionLabel").filter({hasText:"编写双语使用指南"}).waitFor();
+  await page.keyboard.press("Control+k");
+  const text="我们之前定的交付格式是什么？";
+  await page.locator("#findAll").fill(text);
+  await page.locator('[data-do="findTopic"]').waitFor();
+  assert.equal(topics.length,0);
+  await page.locator("#findAll").press("Enter");
+  const hit=page.locator("#matches .hit").filter({hasText:"交付格式使用 PDF"});
+  await hit.waitFor();
+  assert.match(await hit.innerText(),/已被第 10 轮替代/);
+  assert.equal(topics.length,1);
+  assert.equal(topics[0].session,await page.evaluate(()=>data.current));
+  await page.setViewportSize({width:320,height:660});
+  assert.ok(await page.locator("dialog[open]").evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await page.locator('[data-do="findLiteral"]').click();
+  await page.locator('[data-do="findTopic"]').click();
+  await hit.click();
+  await page.locator("#results .row").filter({hasText:"交付格式使用 PDF"}).waitFor();
+  assert.equal(await page.locator("#query").inputValue(),"4");
+  assert.ok(await page.evaluate(q=>![...Object.values(localStorage),...Object.values(sessionStorage)]
+    .some(v=>v.includes(q)),text));
+  assert.deepEqual(errors,[]);
+  await page.close();
+}
+
 async function reassertionJourney(browser) {
   const page=await browser.newPage({viewport:{width:1200,height:790}});
   page.setDefaultTimeout(8000);
@@ -313,6 +348,7 @@ async function journey(browser) {
   await readmeJourney(browser);
   await memoryJourney(browser);
   await reassertionJourney(browser);
+  await topicJourney(browser);
   await connectionJourney(browser);
   const page = await browser.newPage({viewport: {width: 1440, height: 960}, acceptDownloads: true});
   page.setDefaultTimeout(10000);

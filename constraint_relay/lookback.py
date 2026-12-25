@@ -8,6 +8,7 @@ from .adaptive import _AUTHORITY, _form, receipt_turns
 from .engine import safe_json
 from .literals import _TOKEN, _UNITS
 from .selection import _DIRECTED, _REQUEST
+from .topics import _HAN_SEP, _STOP, _features
 from .mcp import _hidden, _temporary, _visible, _within_bounds
 
 _TURN = re.compile(
@@ -30,46 +31,18 @@ _HAN_ASK = re.compile(
 _EN_ASK = re.compile(
     r"\b(?:what|which|where|when|how (?:many|much|long|big|large|wide|high|often)|"
     r"remind me|(?:do |can |could |would )?you (?:remember|recall))\b", re.I)
-_HAN_SEP = re.compile(
-    r"之前|以前|当[初时]|先前|上[回次面]|前[文面]|原[来先本定]|最[初早]|刚[才刚]|"
-    r"还?记得|我想(?:问|看|查|确认)|请问|麻烦|帮我|提醒|回忆|再说|"
-    r"我[们俩]?|你们?|咱[们俩]?|那个|这个|一下|有没|到底|具体|最后|"
-    r"说好|说过|提过|提到|讨论过|约定|敲定|商量|决定|确定|"
-    r"定下[来]?|选[了定]|(?:设|定|配|用|说|挑|选|写|报|填)[为成到的是了过]|"
-    r"多少|多[大久长宽高]|什么|啥|哪[个边种里]?|几|来着|的|是|为|把|将|吗|呢|[^\u4e00-\u9fff]+")
-_STOP = frozenset((
-    "what which where when how many much long big large wide high often this that it again once we i "
-    "you our my your the in of for at as on is are was were did do had have has been would can could me "
-    "please before previously previous earlier last time back then original originally initial initially "
-    "remind remember recall say said settle settled mention mentioned agree agreed decide decided set "
-    "pick picked use used choose chose chosen specify specified call called talk talked discuss discussed "
-    "about one value number exact exactly description message give gave according per "
-    "want wanted choice went put mine ours ago tell told so if up out by more with from to or"
-).split())
-
-
-def _word_groups(question):
-    run = []
-    for word in re.findall(r"[a-z0-9_-]+|[^a-z0-9_\s-]", question.casefold()) + ["."]:
-        if len(word) >= 3 and word not in _STOP and word[0].isalpha():
-            run.append(word)
-        else:
-            if len(run) > 1:
-                yield run
-            run = []
 
 
 def _anchors(question):
     # Look for contiguous pairs of content words or three Han characters.
     # A lone noun, number, punctuation or question scaffolding is insufficient.
     parts = set()
-    for chunk in _HAN_SEP.split(question):
-        parts.update(chunk[i:i+3] for i in range(len(chunk) - 2))
-    for run in _word_groups(question):
-        for left, right in zip(run, run[1:]):
-            if left != right:
-                pair = re.escape(left) + r"\s+" + re.escape(right)
-                parts.add(r"(?<![a-z0-9_-])" + pair + r"(?![a-z0-9_-])")
+    for key in _features(question):
+        if isinstance(key, str):
+            parts.add(re.escape(key))
+        else:
+            pair = r"\s+".join(map(re.escape, key))
+            parts.add(r"(?<![a-z0-9_-])" + pair + r"(?![a-z0-9_-])")
     return re.compile("|".join(sorted(parts)), re.I) if parts else None
 
 
