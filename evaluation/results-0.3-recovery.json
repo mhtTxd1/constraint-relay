@@ -1,0 +1,45 @@
+{
+  "case": "export-chain",
+  "codex": "codex-cli 0.180.0-alpha.5.1",
+  "provider": "loopback fixed WIRE_OK, no model",
+  "query": "继续处理导出格式，核对用户最新要求和测试限制。",
+  "native_whole_request_input": {
+    "exact_source_turns": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "utf8": 21388
+  },
+  "lcm_replayed_events": {
+    "revision": "f0a3a92c4f11ae63b51989856472f24d0206321a",
+    "pack_markdown": {
+      "exact_source_turns": [
+        1,
+        2
+      ],
+      "utf8": 1504
+    },
+    "postcompact_and_start": {
+      "exact_source_turns": [],
+      "utf8": 1013
+    }
+  },
+  "candidate_whole_request_input": {
+    "exact_source_turns": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "utf8": 21836
+  },
+  "candidate_extra_block": {
+    "exact_source_turns": [
+      1,
+      4
+    ],
+    "utf8": 277
+  }
+}

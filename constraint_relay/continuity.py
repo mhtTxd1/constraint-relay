@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
 
 CONTINUE = re.compile(r"(?i)(?:继续(?:吧|一下)?|接着来|continue|go on|keep going)[。.!！]*")
 REVOKE = re.compile(
@@ -11,7 +12,7 @@ REVOKE = re.compile(
 )
 BOUNDARY = re.compile(
     r"(?i)全程|整个项目|不要|禁止|不准|不能|不允许|别改|不得|请勿|保持离线|先别|不改|"
-    r"必须|只允许|仅限|只能|等我确认|除非|如果|仅.{1,16}使用|"
+    r"必须|只允许|仅限|只能|等我确认|除非|如果|仅.{1,16}使用|仅在|"
     r"\b(?:never|must|only|do not|don't|until|without|unless|always|offline|if|no push|no deploy)\b"
 )
 CHANGE = re.compile(
@@ -34,13 +35,49 @@ HOLD = re.compile(r"(?:^|，|,)([\w-]{2,16}?)(?:先暂停|稍后再做|先放一
 CANCEL_ACTION = re.compile(r"(?i)^(?:取消|撤销|先别|不要|cancel |do not )(推送|发布|部署|提交|push|publish|deploy|commit)(?=$|[。，, .!！])")
 
 
+CANCEL_TOPIC = re.compile(r"^(?:取消|撤销)([\w-]{2,24})[。！]?$")
+RESUME = re.compile(r"^(?:恢复|回到|继续处理)([\w-]{2,24})[。！]?$")
+CONFIRM = re.compile(r"^(?:已确认[，, ]*(?:可以|开始|同意)|确认开始|现在可以开始)")
+# Carry an exact subject across "A -> B -> C" edits. Never put the old
+# value back into the pack or guess a subject from an ambiguous sentence.
+SUBJECT = re.compile(
+    r"(?i)^(?P<label>[\w-]{0,12}(?:格式|主题|颜色|字体|语言)|导出|输出|"
+    r"export(?: format)?|output(?: format)?|theme|font|language)"
+    r"(?:\s*(?:使用|为|采用|设为|[:：])\s*|\s+(?:as|is|in)\s+|\s+)"
+    r"(?P<value>[\w.-]+?)[。.!！]?$")
+EXTRA_CLAUSE = re.compile(r"(?i)[，,；;]|(?<!^)(?:并且|同时|另外|还要)|\b(?:and|but|with|while|also)\b")
+SIMPLE_END = re.compile(r"^[。.!！\s]*$")
+
+
+def _replace_candidates(previous, replacement):
+    """A chain can retire an earlier change only if it has no other clauses."""
+    old = replacement[1].casefold()
+    token = re.compile(r"(?<![a-z0-9_-])" + re.escape(old) + r"(?![a-z0-9_-])")
+    matches = []
+    for r in previous:
+        if r["category"] == "goal" and token.search(r["body"].casefold()):
+            if EXTRA_CLAUSE.search(r["body"]):
+                return []
+            matches.append(r)
+        elif r["category"] == "change":
+            prior = REPLACE.match(r["body"])
+            if prior and prior[2].rstrip(".").casefold() == old:
+                # Its extra conditions, if any, must not be retired with it.
+                if not SIMPLE_END.fullmatch(r["body"][prior.end():]):
+                    return []
+                matches.append(r)
+        if len(matches) > 1:
+            return []
+    return matches
+
+
 def _classify(r):
     text = r["body"]
     if r["slot"]:
         return "rule"
     if QUESTION.search(text) and not text.startswith(("如果", "If ", "if ")):
         return "note"
-    if CHANGE.search(text) or REPLACE.match(text):
+    if CHANGE.search(text) or REPLACE.match(text) or RESUME.fullmatch(text) or CONFIRM.match(text):
         return "change"
     if BOUNDARY.search(text):
         return "rule"
@@ -72,18 +109,28 @@ def _transitions(active, row):
     if text.startswith(("原任务已经结束", "原任务已完成", "原任务已结束")):
         return _unique(goals, lambda r: True)
     if WAIT.search(text):
-        # Do not remove independent deliverables, only a single earlier launch.
-        return _unique(goals, lambda r: LAUNCH.search(r["body"]))
-    if re.match(r"^(?:已确认|确认开始|现在可以开始)", text):
+        # A plan for another topic does not cancel earlier deliverables.
+        if "等我确认" in text or "再开始" in text:
+            return _unique(goals, lambda r: LAUNCH.search(r["body"]))
+        return []
+    if CONFIRM.match(text):
         return _unique(previous, lambda r: "等我确认" in r["body"] and WAIT.search(r["body"]))
     action = CANCEL_ACTION.match(text)
     if action:
         return _unique(goals, lambda r: action[1].lower() in r["body"].lower())
     replacement = REPLACE.match(text)
     if replacement:
-        old = replacement[1].casefold()
-        return _unique(goals, lambda r: re.search(r"(?<![a-z0-9_-])" + re.escape(old) +
-                       r"(?![a-z0-9_-])", r["body"].casefold()))
+        return _replace_candidates(previous, replacement)
+    cancel = CANCEL_TOPIC.fullmatch(text)
+    if cancel:
+        return _unique(goals, lambda r: re.fullmatch(
+            r"(?:请)?(?:生成|整理|撰写|添加|制作|完成|开发|实现|准备)?" +
+            re.escape(cancel[1]) + r"[。！]?", r["body"]))
+    resume = RESUME.fullmatch(text)
+    if resume:
+        for r in _unique(goals, lambda r: r.get("paused_by") and resume[1] in r["body"]):
+            r.pop("paused_by")
+        return []
     closed = CLOSED.match(text)
     if closed:
         topic = re.sub(r"(问题|任务)$", "", closed[1]) or closed[1]
@@ -111,6 +158,8 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
     folded = {s["seq"] for s in sources if CONTINUE.fullmatch(s["body"].strip())}
     active = []
     slots = {}
+    duplicates = {}
+    counts = Counter(r["seq"] for r in rows)
     for r in rows:
         seq = r["seq"]
         r["scope"] = package_scope(r["body"]) if r["slot"] == "package_manager" else "project"
@@ -134,8 +183,24 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
         else:
             old = _transitions(active, r) if (r["category"] == "change" or WAIT.search(r["body"])
                                               or r["body"].startswith("如果") or CANCEL_ACTION.match(r["body"]) or HOLD.search(r["body"])) else []
+        # Only fold whole, standalone repeated restrictions or status questions.
+        # A repeated task may be a request to perform the action a second time.
+        if (counts[seq] == 1 and by_seq[seq]["body"].strip() == r["body"]
+                and r["category"] in ("rule", "note") and not r["slot"]
+                and not r["turn_only"] and len(r["body"]) < 512):
+            prior = duplicates.get(r["body"])
+            if prior and prior["state"] == "active" and prior not in old:
+                old.append(prior)
+            duplicates[r["body"]] = r
+        if len(old) == 1 and (edit := REPLACE.match(r["body"])):
+            source = old[0]
+            subject = SUBJECT.fullmatch(source["body"])
+            if subject and subject["value"].casefold() == edit[1].casefold():
+                r["subject"] = {"turn": source["seq"], "quote": subject["label"]}
+            elif "subject" in source:
+                r["subject"] = source["subject"]
         for prev in old:
-            prev.update(state="retired", replaced_by=seq)
+            prev.update(state="retired", replaced_by=seq, repeated=prev["body"] == r["body"])
             if prev["slot"]:
                 slots.pop((prev["slot"], prev["scope"]), None)
             active.remove(prev)

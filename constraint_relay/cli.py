@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import sqlite3
 from contextlib import closing
 import json
 from pathlib import Path
@@ -15,7 +16,7 @@ def main():
     parser.add_argument("--home", type=Path, default=None)
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name in ("hook", "recall", "status", "forget", "pack", "page", "install", "uninstall",
-                 "dashboard", "bundle"):
+                 "dashboard", "bundle", "doctor"):
         p = sub.add_parser(name)
         scoped = name in ("recall", "status", "forget", "pack", "page")
         if name != "bundle":
@@ -57,7 +58,10 @@ def main():
         from .dashboard import run
         return run(args, home)
     try:
-        if args.cmd == "bundle":
+        if args.cmd == "doctor":
+            from .diagnostics import check
+            output = check(args.project, home, args.agent, args.budget)
+        elif args.cmd == "bundle":
             output = bundle(args.output, args.project, home, args.budget)
         elif args.cmd in ("install", "uninstall"):
             params = (args.project, args.agent, home, args.budget, args.cmd == "uninstall")
@@ -80,7 +84,7 @@ def main():
                 else:
                     pack = ledger.preview(*key, args.budget).pack
                     output = dict(text=pack.text, coverage=pack.coverage, bytes=pack.byte_count)
-    except (ValueError, FileExistsError) as exc:
+    except (ValueError, OSError, sqlite3.Error) as exc:
         parser.error(str(exc))
     print(json.dumps(output, ensure_ascii=False, indent=2))
     return 0

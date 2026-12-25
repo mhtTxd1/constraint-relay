@@ -34,6 +34,8 @@ def entry(r, *, compact=False):
         item["assignment"] = {r["slot"]: r["value"]}
     if r["slot"] == "package_manager" and r["scope"] != "project":
         item["applies_to"] = r["scope"]
+    if "subject" in r:
+        item["subject"] = r["subject"]
     if r["turn_only"]:
         item["scope"] = "turn-only"
     if "paused_by" in r:

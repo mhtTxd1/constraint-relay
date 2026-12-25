@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from contextlib import closing, nullcontext
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import hashlib
 import json
 from pathlib import Path
 import secrets
@@ -21,8 +22,8 @@ SAMPLES = [
     ("订单导出与筛选优化", [
         "为订单列表增加批量导出功能。", "全程不要修改数据库结构。", "支持按日期和订单状态筛选。",
         "导出格式使用 CSV。", "把默认排序改为最新订单优先。", "整个项目不要引入新依赖。", "导出时保留当前筛选条件。",
-        "继续", "把 CSV 改成 XLSX。", "导出文件必须兼容中文文件名。", "继续", "补充空结果和大数据量的测试。"
-    ], (3, 7, 10)),
+        "继续", "导出文件必须兼容中文文件名。", "把 CSV 改成 XLSX。", "继续", "补充空结果和大数据量的测试。"
+    ], (3, 6, 9)),
     ("登录页深色模式", ["给登录页添加深色模式。", "仅登录页使用大号字体。", "继续",
                    "整个项目不要更换图标库。", "同步系统主题。", "继续"], (2, 5)),
     ("重构支付回调", ["重构支付回调处理流程。", "全程保持接口向后兼容。", "补充重复通知的回归测试。",
@@ -36,6 +37,8 @@ class Workspace:
     def __init__(self, project, home, agent, budget, demo=False):
         self.project, self.home, self.agent = project.resolve(), home, agent
         self.budget, self.demo = budget, demo
+        self.project_id = project_key(self.project)
+        self.db_uri = (self.home / "ledger.sqlite3").resolve().as_uri() + "?mode=ro"
         self.titles = {}
         if demo:
             for i, (title, prompts, marks) in enumerate(SAMPLES, 1):
@@ -68,20 +71,33 @@ class Workspace:
         else:
             raise ValueError("Unsupported operation")
 
-    def snapshot(self, session=""):
+    def snapshot(self, session="", revision=None, budget=None):
+        budget = self.budget if budget is None else budget
+        if type(budget) is not int or not 900 <= budget <= 32768:
+            raise ValueError("Invalid preview budget")
         result = dict(project=self.project.name, demo=self.demo, agent=self.agent,
-                      budget=self.budget, sessions=[])
+                      budget=budget, defaultBudget=self.budget, sessions=[])
         path = self.home / "ledger.sqlite3"
         if not path.is_file():
             return result
         # No schema migration, directory creation, receipt, or lease mutation.
-        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+        with closing(sqlite3.connect(self.db_uri, uri=True)) as conn:
             conn.row_factory = sqlite3.Row
             conn.execute("BEGIN")
-            items = conn.execute("""SELECT s.id, s.session, max(t.created) AS updated
-                FROM sessions s JOIN sources t ON s.id=t.session_id
-                WHERE s.project=? AND s.agent=? GROUP BY s.id ORDER BY updated DESC""",
-                (project_key(self.project), self.agent)).fetchall()
+            # Look up just the last user event and delivery in each session.
+            # Sources are append-only. Deletions remove their entire session.
+            items = conn.execute("""SELECT s.id, s.session, t.created AS updated, t.seq, t.digest,
+                (SELECT d.id FROM deliveries d WHERE d.session_id=s.id ORDER BY d.id DESC LIMIT 1) AS event
+                FROM sessions s JOIN sources t ON t.id=(
+                    SELECT id FROM sources WHERE session_id=s.id ORDER BY seq DESC LIMIT 1)
+                WHERE s.project=? AND s.agent=? ORDER BY updated DESC,s.id DESC""",
+                (self.project_id, self.agent)).fetchall()
+            if not session and items:
+                session = min(r["session"] for r in items) if self.demo else items[0]["session"]
+            stamp = hashlib.sha256(repr((session, budget, [tuple(r) for r in items])).encode()).hexdigest()[:24]
+            result["revision"] = stamp
+            if revision == stamp and any(r["session"] == session for r in items):
+                return {"unchanged": True, "revision": stamp}
             for r in items:
                 name = self.titles.get(r["session"], "会话 " + r["session"][:12])
                 result["sessions"].append(dict(id=r["session"], name=name, updated=r["updated"]))
@@ -89,29 +105,42 @@ class Workspace:
                 return result
             if self.demo:
                 result["sessions"].sort(key=lambda s: s["id"])
-            session = session or result["sessions"][0]["id"]
             sid = next((r["id"] for r in items if r["session"] == session), None)
             if sid is None:
                 raise ValueError("Unknown session")
             db = Ledger.reader(conn)
-            view = db.preview(self.project, self.agent, session, self.budget)
+            view = db.preview(self.project, self.agent, session, budget)
             records = []
             for d in conn.execute("""SELECT seq, event, bytes, coverage, created FROM deliveries
                                     WHERE session_id=? AND event IN ('compact','resume','SessionStart')
                                     ORDER BY id""", (sid,)):
                 c = json.loads(d["coverage"])
                 records.append(dict(turn=d["seq"], event=d["event"], size=d["bytes"],
-                                    selected=c["selected"], omitted=c["omitted"], time=d["created"]))
+                                    selected=c["selected"], omitted=c["omitted"], time=d["created"],
+                                    spans=c.get("spans"), budget=c.get("budget")))
             keys = ("seq", "body", "category", "state", "included", "paused_by", "replaced_by",
-                    "turn_only", "scope")
-            rows = [{k: r[k] for k in keys if k in r} for r in view.rows
-                    if r["state"] not in ("filtered", "continuation")]
+                    "turn_only", "scope", "repeated", "subject")
+            rows, by_span = [], {}
+            for r in view.rows:
+                if r["state"] in ("filtered", "continuation"):
+                    continue
+                by_span[(r["seq"], r["start"], r["stop"])] = len(rows)
+                rows.append({k: r[k] for k in keys if k in r})
+            for record in records:
+                spans = record.pop("spans")
+                # Legacy counts and spans removed by a parser migration cannot
+                # establish the exact historical set. Do not guess from today's pack.
+                if spans is not None and all(tuple(pos) in by_span for pos in spans):
+                    record["indexes"] = [by_span[tuple(pos)] for pos in spans]
             result.update(current=session, rows=rows, turns=view.revision, history=records,
                           brief=view.pack.text, size=view.pack.byte_count, coverage=view.pack.coverage)
         return result
 
 
 class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    timeout = 12
+
     def log_message(self, *args):
         pass
 
@@ -141,9 +170,9 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             return self.send_data(400)
         if not 0 < size <= 32768:
+            self.close_connection = True
             return self.send_data(413)
         # Drain the bounded body before a refusal so Windows can deliver the 403.
-        self.connection.settimeout(3)
         raw = self.rfile.read(size)
         if (self.headers.get("Host") != self.server.authority or self.path != "/api" or
                 self.headers.get("Origin") != "http://" + self.server.authority or
@@ -161,7 +190,8 @@ class Handler(BaseHTTPRequestHandler):
                     self.server.shutdown()
                     return
                 ws.mutate(action, session, payload.get("prompt"))
-            result = ws.snapshot(session)
+            result = ws.snapshot(session, payload.get("revision") if action == "view" else None,
+                                 payload.get("budget") if action == "view" else None)
             self.send_data(200, json.dumps(result, ensure_ascii=False).encode(), "application/json")
         except (ValueError, TypeError, AttributeError):
             self.send_data(400)
