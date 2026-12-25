@@ -72,7 +72,7 @@ function frame(){
     </section>
     <footer>${data.demo?button("setup","接入我的项目","PlugZap","connect"):""}
       ${button("help","使用指南","BookOpen")}${button("settings","面板设置","Settings")}
-      <div class="local">${icon("HardDrive",14)} 本地存储<span>v0.5.0</span></div>
+      <div class="local">${icon("HardDrive",14)} 本地存储<span>v0.5.1</span></div>
     </footer>`;
   $("bar").innerHTML=`${tool("menu","切换侧栏","PanelLeft")}<i></i>${icon("Folder",16)}<span class="truncate">${esc(data.project)}</span>${icon("ChevronRight",14)}<b>${pages[page][0]}</b><div class="spacer"></div>
     <span class="status"><em></em>${data.demo?"演示模式":"本地只读"}</span><i></i>

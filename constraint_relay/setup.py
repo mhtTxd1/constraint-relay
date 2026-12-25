@@ -223,7 +223,10 @@ class Launcher:
         for item, (control, side) in self.inline.items():
             control.configure(wraplength=button_wrap)
             space = available - int(control.winfo_reqwidth()) - 12
-            stacked = space < available / 2
+            # The path entry also loses its frame padding and focus ring.
+            # Keep it legible when macOS reports wider native button insets.
+            minimum = 202 if item is self.path.master else 0
+            stacked = space < max(available / 2, minimum)
             gap = (0, 12) if side == "left" else (12, 0)
             control.pack_configure(side="top" if stacked else side,
                                    padx=0 if stacked else gap, pady=(0, 5) if stacked else 0)

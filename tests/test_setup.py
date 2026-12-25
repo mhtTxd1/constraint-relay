@@ -134,7 +134,7 @@ class LauncherTests(unittest.TestCase):
         for english in (False, True):
             if english:
                 app.switch()
-            for width in (343, 1350, 360):
+            for width in (343, 1350, 360, 392, 405):
                 with self.subTest(english=english, width=width):
                     app.canvas.event_generate("<Configure>", width=width, height=344)
                     root.update_idletasks()

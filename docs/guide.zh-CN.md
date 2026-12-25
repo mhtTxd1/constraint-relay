@@ -1,4 +1,4 @@
-# Constraint Relay 0.5.0 · 安装与排错
+# Constraint Relay 0.5.1 · 安装与排错
 
 [项目首页](../README.zh-CN.md) · [English](guide.md)
 

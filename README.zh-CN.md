@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文** · [配置与排错](docs/guide.zh-CN.md) · [效果评测](docs/review.zh-CN.md) · [和同类怎么选](docs/comparison.zh-CN.md) · [所有版本](https://github.com/mhtTxd1/constraint-relay/releases)
 
-[![CI](https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml/badge.svg)](https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml) · **0.5.0 测试版** · Codex · Claude Code · Gemini CLI
+[![CI](https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml/badge.svg)](https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml) · **0.5.1 测试版** · Codex · Claude Code · Gemini CLI
 
 **长任务中途改过几次需求，压缩后也能查到你最后怎么说的。** 平时照常对话。Constraint Relay 在本机保存你新发的消息，在同一会话压缩或恢复时，把筛选后的原话和来源轮次交回编程助手。无需额外模型、账号或常驻服务。
 
@@ -14,7 +14,7 @@
 
 | 平台 | 打开方式 |
 | --- | --- |
-| **Windows x64 便携版** | [下载便携 ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.5.0/ConstraintRelay-0.5.0-windows-x64.zip)。完整解压，双击 **ConstraintRelay.exe**。不用安装 Python。[SHA-256 校验文件](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.5.0/ConstraintRelay-0.5.0-windows-x64.zip.sha256) |
+| **Windows x64 便携版** | [下载便携 ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.5.1/ConstraintRelay-0.5.1-windows-x64.zip)。完整解压，双击 **ConstraintRelay.exe**。不用安装 Python。[SHA-256 校验文件](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.5.1/ConstraintRelay-0.5.1-windows-x64.zip.sha256) |
 | **Windows 源码版** | [下载源码 ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip)，解压后双击 **Launch.cmd**。需 Python 3.10+ 和 Tk。 |
 | **macOS 和 Linux** | 下载并解压[源码 ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip)，在解压目录运行 `bash Launch.command`。需 Python 3.10+ 和 Tk。 |
 | **命令行或 Codex 原生插件** | 选择 [pip 安装](docs/guide.zh-CN.md#install) 或 [生成绑定项目的 Codex 插件](docs/guide.zh-CN.md#native)。同一助手只接入一次。 |
