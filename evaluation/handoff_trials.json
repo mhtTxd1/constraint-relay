@@ -1,0 +1,325 @@
+[
+  {
+    "id": "trails",
+    "messages": [
+      "Can you tidy up the trail page for our walking club? On my phone I have to scroll past a wall of text to see the map.",
+      "I'd put the trail length and the climb on one line, then go straight into the map.",
+      "Please keep the Print map button pointed at the two-page trail PDF. People fold it up and take it with them.",
+      "Can the quarry history go below the directions?",
+      "I've just walked the short loop. That bench in the cover photo is gone now, oddly enough.",
+      "Use the picture of the stone bridge for now. There's a nice wide shot in the spring folder.",
+      "For Friday's review I was thinking of an unlisted link on the club site.",
+      "Hang on, the club site puts new pages in the weekly digest even if they're unlisted.",
+      "Let's use the rangers' preview site for the review instead. They cleared a spot for us this morning.",
+      "Any room up there for walking time too?",
+      "Actually, drop the climb from that line if space is tight. Most of the calls we get are about how long it takes.",
+      "The directions still say to turn left at the bench. Make that the second cattle gate.",
+      "I found a better photo from the same spot, but the bridge one will do until the leaves turn.",
+      "Could you give the closure notice a bit more weight? It's easy to mistake it for part of the history blurb."
+    ],
+    "question": "Where did we land on hosting the draft for review, and what should Print map still open?",
+    "rubric": [
+      {
+        "expected": "the rangers' preview site",
+        "source": 9
+      },
+      {
+        "expected": "the two-page trail PDF",
+        "source": 3
+      }
+    ]
+  },
+  {
+    "id": "packing",
+    "messages": [
+      "Something's off with the invoice editor at our frame shop. I had an extra line on a quote this morning.",
+      "It was a single frame with a mount, no glass. I still have the paper copy on my desk.",
+      "Right before the extra line appeared I switched from collection to courier. I hadn't saved the quote yet.",
+      "The customer was still on the phone, so I wrote down the lower total and dealt with it later.",
+      "I've got both copies side by side now. The mount is listed once on each, so my first guess was wrong.",
+      "It's the packing fee that appears twice. The actual delivery charge looks right.",
+      "Could we get the quote screen sorted before doing any more work on the receipt layout?",
+      "I'm a little wary of changing old invoices. The bookkeeper has already closed last month.",
+      "Good news, the ledger amount is fine.",
+      "That makes sense, I took the extra line out by hand before I sent it over.",
+      "For the time being can you also make the remove button easier to spot? It's almost the same grey as the border.",
+      "Far right of the row would work, away from the quantity field.",
+      "Scratch that bit about moving it. The shop tablet barely fits the last column as it is.",
+      "Just darken the icon where it sits now and give it a label when you hover.",
+      "We're closing early for the street fair on Thursday, so I can sit down with the accounts team then.",
+      "Let's keep the receipt redesign off the agenda for that meeting. I'd like to stick to the billing issue."
+    ],
+    "question": "For my meeting notes, what change triggered the extra line on my quote, and which fee was duplicated?",
+    "rubric": [
+      {
+        "expected": "switched from collection to courier",
+        "source": 3
+      },
+      {
+        "expected": "packing fee",
+        "source": 6
+      }
+    ]
+  },
+  {
+    "id": "badges",
+    "messages": [
+      "I'm putting together name badges for the pottery weekend. Can you lay them out from the registration sheet?",
+      "We've got the old clip holders back from the hall, so a landscape card would work best.",
+      "Start with a big first name and put the studio underneath. I thought we could use the town as a third line.",
+      "About a dozen people are coming on their own. Leave the studio line empty for them.",
+      "I just tried my own badge in a holder. The clip covers the top of the lettering if we're too close to the edge.",
+      "Can we bring everything down a little and lose the decorative border?",
+      "The kilns are booked solid this year. We need some way for staff to spot who's in the firing demo.",
+      "Maybe a tiny flame in the corner for that group? I can mark them in the sheet this afternoon.",
+      "Done. Last column, yes for the demo people.",
+      "While I think of it, can you put the instructors on a separate sheet so we can hand those out at breakfast?",
+      "The caterer gave us a roll of orange dots. We'll stick those on the demo badges instead of printing flames.",
+      "One of the studios sent their full legal name. Let it wrap onto a second line if you need to.",
+      "On second thought leave the town off every badge. It's getting crowded even with the border gone.",
+      "There's a box of spare holders here too. Could you tack on a page of blanks for walk-ins?",
+      "For folks with no studio, centre their name in the space that's left under the clip.",
+      "We've got two Jos with different surnames in the same class. Let's add a surname initial for everyone.",
+      "The committee wants to see a sample before I run the whole lot. One page with a mix of lengths would be ideal.",
+      "Please use made-up names for the sample. It's going up on the noticeboard by the coffee urn."
+    ],
+    "question": "What did we settle on for telling the two Jos apart, and how will staff recognise the firing demo group?",
+    "rubric": [
+      {
+        "expected": "a surname initial for everyone",
+        "source": 16
+      },
+      {
+        "expected": "orange dots",
+        "source": 11
+      }
+    ]
+  },
+  {
+    "id": "airwaves",
+    "messages": [
+      "Could you help move the old radio interviews into the new archive? The first few years are a bit of a jumble.",
+      "The spreadsheet has one row per broadcast. A repeat is worth keeping, even if it points to the same recording.",
+      "I'd like the archive to open on the newest broadcast and work backwards.",
+      "Some of those early shows don't have titles. I was thinking we could just use the name of the series.",
+      "Wait, we'd have forty entries called Sunday Kitchen.",
+      "Use the guest's name as the fallback title instead. I checked and every untitled row has a guest.",
+      "I've tracked down the missing autumn pages in a box with the old pledge forms.",
+      "There's a date stamped on each tape sleeve, but that's when they made the copy for the library.",
+      "Take the broadcast date from the programme log. The presenter filled it in at the end of each shift.",
+      "Could we get the list view working first and leave the audio player alone until next week?",
+      "I just noticed the descriptions have little notes to the sound engineer at the end.",
+      "Keep those in the staff view only. Listeners really don't need to know which chair squeaked.",
+      "One more change to the list, put the series name above the title in smaller type.",
+      "Could a year picker fit beside the search box?",
+      "Let's hold off on the picker until we've got the rest of the winter programmes accounted for."
+    ],
+    "question": "I'm writing the import notes. What fills a missing title, and which record do we trust for the broadcast date?",
+    "rubric": [
+      {
+        "expected": "the guest's name",
+        "source": 6
+      },
+      {
+        "expected": "the programme log",
+        "source": 9
+      }
+    ]
+  },
+  {
+    "id": "stocktake",
+    "messages": [
+      "I need a reorder report for our bike co-op. The volunteers have just finished counting parts in both rooms.",
+      "Please combine the two counts for each part. The little store out back is mostly overflow.",
+      "At first I only want to see parts where we've fallen below the minimum on the stock sheet.",
+      "We've got a repair night on Tuesday and I know we'll go through a lot of brake pads.",
+      "Actually include parts that are exactly at the minimum too. A few of the common sizes are right on the line.",
+      "Could you show how many we'd need to buy to get back up to the usual shelf quantity?",
+      "The sticker on the blue bins is a pack size. I nearly gave you those figures as the shelf targets.",
+      "Use the target column in the spring order book for that calculation. I filled in the last few gaps over lunch.",
+      "Any chance of adding current prices? The mechanic just asked.",
+      "Leave prices out this time. Half the supplier sheets still have last year's discount on them.",
+      "Can you flag the lines where we'd have to buy a whole box just to get one or two pieces?",
+      "Even a short note in the margin would do. We sometimes split boxes with the shop down the road.",
+      "Heard back from the other shop. They'll take spare cables but no tubes.",
+      "I was going to print this out in shelf order so we could walk round and check it.",
+      "Turns out the floor crew already did that walk this morning. The report is going straight to purchasing.",
+      "Group the rows by supplier instead. Our buyer likes to get each order done in a single call.",
+      "Alphabetical by part name within each group, please.",
+      "She wants an editable workbook for the handoff. She'll add the order numbers as she goes.",
+      "One last thing, could you freeze the headings? The first supplier alone takes up most of a screen."
+    ],
+    "question": "What kind of file should I give the buyer, and how should the rows be grouped for her calls?",
+    "rubric": [
+      {
+        "expected": "an editable workbook",
+        "source": 18
+      },
+      {
+        "expected": "by supplier",
+        "source": 16
+      }
+    ]
+  },
+  {
+    "id": "docents",
+    "messages": [
+      "周六科技馆开放日，麻烦帮我把志愿者排班表理一下，下午的前台先排小满。",
+      "上午有两拨学校的团，最好把接大巴的人单独列出来，别跟门口验票的混在一起。",
+      "刚收到车队的消息，两辆车会隔二十分钟到，这样一个人去停车场就够了。",
+      "我把能来的人都问了一圈，阿哲只有下午能到，让他带下午那场参观吧。",
+      "午饭那一栏帮我留宽一点，食堂说这次素餐要单独领，我得在表上做记号。",
+      "对了，上次有人把集合地点看成了自己值班的地方，这两列能不能隔开点？",
+      "上午那场讲解还是照原来的安排，老周说他连陨石的故事都背熟了。",
+      "小满临时要去仓库点物料，下午前台换成阿梨，她刚好也会操作寄存柜。",
+      "仓库那边不用另起一张表，直接在小满那行的备注里写清楚就行。",
+      "我在大厅转了一圈，靠窗那块公告板只能竖着贴纸，横版恐怕放不下。",
+      "那就改成竖版，上午和下午各占一页，值班的人自己拍照也方便。",
+      "中午交接的十分钟两页都写上吧，省得早班的人吃完饭就直接回去了。",
+      "刚才说的两辆大巴有一辆改停东门了，表里得标一下。",
+      "领队说他能自己把孩子带到大厅，这么一来就不用再加人去东门接了。",
+      "还有个小事，打印的时候把食堂人数统计那一行藏起来，我自己留着订饭用。",
+      "我先去把胸牌按场次分好，表格最上面记得留个地方让我手写当天的负责人。"
+    ],
+    "question": "我给下午班分胸牌的时候，前台和带队参观的牌子分别该留给谁？",
+    "rubric": [
+      {
+        "expected": "阿梨",
+        "source": 8
+      },
+      {
+        "expected": "阿哲",
+        "source": 4
+      }
+    ]
+  },
+  {
+    "id": "briefing",
+    "messages": [
+      "下周轮到我给街区书店做月度汇报了，能帮我把现在这份幻灯片压到十分钟以内吗？",
+      "开头那页店门口的照片我想留着，正好可以讲讲修路对这几周客流的影响。",
+      "销售额那张图先按自然月比吧，老板习惯看整月的数。",
+      "读书会的合影实在太多了，你挑一张能看清后排那面书墙的就好。",
+      "刚跟财务通完电话，这个月还没过完，销售额改成对比两个月各自的前二十天。",
+      "顺便把图下面那段分析挪到演讲者备注里，我怕自己上台又开始照着念。",
+      "周末这个活动是出版社包场的，别把那天的进场人数算进日常客流。",
+      "我翻到一张修路前从同一个角度拍的照片，两张并排放在开头应该挺直观的。",
+      "试着讲了一遍，光聊门口那条路就花了快三分钟，有点收不住。",
+      "还是只放最近拍的那张吧，旧照片留着有人问的时候再翻给他看。",
+      "会员那页能把饼图换成条形图吗？投影上那几块浅色看起来都差不多。",
+      "店长把下个月的活动表发过来了，里面最后一场签售还没谈妥，先别放进来。",
+      "我想把活动预告放在最后，讲到这里就可以顺势请大家提意见了。",
+      "负责采购的同事说他最关心退货，我手里刚好有一张按类别整理的明细。",
+      "先把退货明细接在销售额后面，我晚上再看看能不能把时间挤出来。",
+      "又掐表走了一遍，超了快两分钟，退货明细还是移到附录里吧。",
+      "附录那几页别接着正文的页码往下排，我报页数的时候很容易把它们也算上。"
+    ],
+    "question": "我在改提词卡，销售额最后拿哪段时间做对比，退货明细现在放在哪儿了？",
+    "rubric": [
+      {
+        "expected": "两个月各自的前二十天",
+        "source": 5
+      },
+      {
+        "expected": "附录",
+        "source": 16
+      }
+    ]
+  },
+  {
+    "id": "rentals",
+    "messages": [
+      "帮我看看露营装备的预约页面吧，客人经常选完帐篷才发现取货的日子点错了。",
+      "现在得一路退回首页才能改日期，回来以后刚才挑好的东西全没了。",
+      "我想在订单确认页的日期旁边加个修改入口，点开就能重新选日子。",
+      "一开始我想干脆把整张单子先存成草稿，后来发现店里那几台平板都是轮着用的。",
+      "这样吧，先把改日期这一步做好，跨天保存草稿的事往后放放。",
+      "店员刚拿雨棚举了个例子，今天还剩三顶，明天就只剩一顶了。",
+      "改完日期要是数量不够，先标出来让客人自己调，别直接替人家减掉。",
+      "我刚发现页面底下有个重新开始，挨着确认键太近了，手一滑就容易点上。",
+      "那个按钮先挪到左上角吧，顺便把字改成清空本单，意思能明白点。",
+      "午休时跟前台聊了聊，他们说客人改日期以后最烦的是又得交代一遍要送到哪个营位。",
+      "那就把填好的营位号保留下来，换日子也别动它，免得大家翻聊天记录找。",
+      "配送车每天的班次倒是不固定，原来挑的送达时段得清空，让客人重新选。",
+      "店长不想让页面接连弹出好几个提示，能写在对应那一行的就写在那一行吧。",
+      "不过清空整单还是得再问一句，周末忙起来，店员拿错平板的事也有过。"
+    ],
+    "question": "换取货日期后，配送信息里哪一项得帮客人留着，哪一项得让人重新选？",
+    "rubric": [
+      {
+        "expected": "营位号",
+        "source": 11
+      },
+      {
+        "expected": "送达时段",
+        "source": 12
+      }
+    ]
+  },
+  {
+    "id": "choir",
+    "messages": [
+      "能帮我起草一封合唱团周末联排的通知吗？这回还有几个第一次跟团的新人。",
+      "原先借的小剧场空调坏了，我们换到文化馆三楼的排练厅，楼下有个卖花的小摊。",
+      "这封信先只写周日的安排，周六各声部自己约的时间让他们在小群里说。",
+      "指挥想让大家提前半小时到，我觉得得把签到和正式开唱的时间分成两行。",
+      "我手边的场地单写的是两点开唱，那就先按一点半签到来写。",
+      "新人上回问我穿什么，这次就是普通联排，穿舒服的鞋子就行。",
+      "钢琴老师说谱架不太够，我准备在信末尾加一句，有折叠谱架的尽量带过来。",
+      "刚在储藏间找到一排没拆封的谱架，那句可以删了，省得大家背来背去。",
+      "团里有几位叔叔平时用手机看邮件，麻烦把时间地点都放在第一屏能看见的地方。",
+      "路线我本来想贴张地图，不过从地铁口出来沿着河走反而比地图上那条路好认。",
+      "我走了一遍，过了第二座小桥往右拐就到了，这句也帮我写进正文吧。",
+      "花摊老板说周日他要去赶集，还是别拿花摊当路标了，就认门口那对石狮子。",
+      "刚才发给我的座位图还是去年的，先别往邮件里放，等声部长把新人加上去。",
+      "新版座位图已经齐了，麻烦作为附件放进去，正文里只提醒大家看看自己坐哪排。",
+      "指挥听说楼下还有个班要散场，说可以晚点到，免得两拨人堵在楼梯口。",
+      "签到往后推到一点四十五分，正式开唱的时间照旧，前面那行记得一起改。",
+      "通知标题里带上周日联排这几个字吧，大家最近还在收年底汇演的邮件，容易弄混。",
+      "有位新人问能不能带水，文化馆只让带有盖子的水杯，这条放在穿鞋那句旁边就好。",
+      "我今晚要先拿给指挥过目，帮我留一份方便他直接在上面改字的稿子。"
+    ],
+    "question": "我想先在群里跟新人说一声，周日具体去哪里联排，几点开始签到？",
+    "rubric": [
+      {
+        "expected": "文化馆三楼的排练厅",
+        "source": 2
+      },
+      {
+        "expected": "一点四十五分",
+        "source": 16
+      }
+    ]
+  },
+  {
+    "id": "negatives",
+    "messages": [
+      "我在给社区影展整理一批老照片，想做个小工具，把扫描出来的文件按拍摄年份分到不同文件夹。",
+      "原始扫描件还得交回资料室，整理时只复制，别动他们原来的目录。",
+      "文件名开头那串数字是扫描那天机器自己加的，拿它判断年份肯定不行。",
+      "志愿者把相册背面的题字都抄进登记表了，大部分照片在拍摄年份那列能找到准数。",
+      "少数只写了八十年代的，我本来打算放到一九八零年，至少能跟同一批放在一起。",
+      "想了想还是别猜年份了，没法确定到哪一年的都放进待考文件夹，方便以后慢慢认。",
+      "刚拆开第二箱，里面几本相册居然都从第一张开始编号，难怪上次合并时少了好多。",
+      "同一年里要是文件重名，就在新来的那张文件名前面加上相册名吧。",
+      "相册名以登记表封面那格为准，箱子上贴的是捐赠批次，好几本都一样。",
+      "工具能不能顺带给我列一张清单？我想知道每张照片最后被放到什么位置了。",
+      "刚才在窗边对着光才看清，有些背面写的是冲印时间，和拍摄年份差了好几年。",
+      "我让大家把这些容易搞混的记录重新过一遍，咱们先拿已经整理好的前两箱开工。",
+      "清单里再给我留一列空白吧，周三几位老街坊过来看照片的时候我好记下他们的说法。",
+      "有位大爷说他家以前就住在老戏院对面，估计光那一摞就够聊一下午的。",
+      "对了，照片预览墙的事可以先搁一下，资料室催着要看清单，我得赶在闭馆前送过去。"
+    ],
+    "question": "我给志愿者交代一下，年份拿不准的照片放哪儿，同一年里重名的新文件又该怎么改名？",
+    "rubric": [
+      {
+        "expected": "待考文件夹",
+        "source": 6
+      },
+      {
+        "expected": "在新来的那张文件名前面加上相册名",
+        "source": 8
+      }
+    ]
+  }
+]

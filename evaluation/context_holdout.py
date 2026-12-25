@@ -89,6 +89,9 @@ def decode(body, sources, authored=None):
         # occupied by example IDs. This exact notice contains no citations.
         if line == "Partial. Check rules.":
             continue
+        if re.fullmatch(r"\[Verify #\d+(?:,#\d+){0,4} against later edits\. Keep limits\. Never infer approval\.\]", line):
+            links.update(map(int, re.findall(r"#(\d+)", line)))
+            continue
         if line.startswith(("[Scope review: ", "[Check scope: ")) and line.endswith("]"):
             links.update(map(int, re.findall(r"#(\d+)", line)))
             continue

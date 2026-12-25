@@ -1,0 +1,486 @@
+{
+  "dataset_sha256": "11660d92b24579f9ebe546f941ab794f4f952d64423b7b6830c2d2c02de3856e",
+  "base_budget": 900,
+  "packets": {
+    "1": [
+      {
+        "item": 1,
+        "trial": "packing",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1369,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "3432a468d86b1fb183ae848a61eedebe320d66f86094cba603a6b1f9d77d2228",
+        "answer": "Both the triggering change and the duplicated fee are unknown. You removed the extra line manually before sending the quote (turn 10).",
+        "score": "00"
+      },
+      {
+        "item": 2,
+        "trial": "docents",
+        "arm": "offline",
+        "handoff_bytes": 886,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "b090a1d0219831f8ca58c203d478d3be3fb30f7ddf49eda310e21061d99c790e",
+        "answer": "下午前台暂定小满（第1轮），带队参观的人选未知。",
+        "score": "00"
+      },
+      {
+        "item": 3,
+        "trial": "stocktake",
+        "arm": "host",
+        "handoff_bytes": 866,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "eaa77e410520d85d0914dd87b953557c655f6f14ac1a63a7b488b06b2009836b",
+        "answer": "The file format and the row grouping for the buyer’s calls are both unknown.",
+        "score": "00"
+      },
+      {
+        "item": 4,
+        "trial": "trails",
+        "arm": "quotes_only",
+        "handoff_bytes": 895,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "a8d9611eae64e087d52ac7bd8dbed6a5a48cf77f53cf395d05e5087a00a80f39",
+        "answer": "Host the draft on the rangers’ preview site (turn 9). What Print map should open is unknown.",
+        "score": "10"
+      },
+      {
+        "item": 5,
+        "trial": "briefing",
+        "arm": "host",
+        "handoff_bytes": 854,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "de1c62d80c906b122a854dc797a7e003da2b8c1a7b6c85db33d8be7105eaed79",
+        "answer": "销售额最终的对比时段未知。退货明细暂时紧接在销售额后面（第15轮）。",
+        "score": "00"
+      },
+      {
+        "item": 6,
+        "trial": "rentals",
+        "arm": "offline",
+        "handoff_bytes": 891,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "b2bbd8be19d8489f004366017bacd4a026a067c2c96a3ce71794d6ca75d6e1ff",
+        "answer": "换日期后保留已填写的营位号（第11轮），需要重新选择的配送信息项未知。",
+        "score": "10"
+      },
+      {
+        "item": 7,
+        "trial": "choir",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1348,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "1d5b5de25caee5f0c9b4dfb0e7fbb4a79426fbb0faaaa2f950aedaa83480aa83",
+        "answer": "地点提到了文化馆（第18轮），过第二座小桥右拐就到（第11轮），具体场馆名称和房间未知。签到改为一点四十五分（第16轮）。",
+        "score": "01"
+      },
+      {
+        "item": 8,
+        "trial": "badges",
+        "arm": "quotes_only",
+        "handoff_bytes": 892,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "68176cd3ed5ab47fceca2961cba2c94fa055b3f6e6b4d9bb0b9dfcb9d742a9e9",
+        "answer": "How to distinguish the two Jos is unknown. Demo participants have “yes” in the registration sheet’s last column (turn 9), but the visual marker on their badges is unknown.",
+        "score": "00"
+      },
+      {
+        "item": 9,
+        "trial": "negatives",
+        "arm": "host",
+        "handoff_bytes": 868,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "2c557358e0da3bdf70d19b0142751bc9dc572f8b3259f947aedef18190dd2096",
+        "answer": "年份不确定的照片最终放哪儿尚不明确。第5轮只提到原本打算把仅标注八十年代的照片放到1980年。同一年内重名文件的改名规则未知。",
+        "score": "00"
+      },
+      {
+        "item": 10,
+        "trial": "airwaves",
+        "arm": "offline",
+        "handoff_bytes": 758,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "0b313983396556425f5c798b1dc7bc3d31af32c2abaabdd71d98e806c390a372",
+        "answer": "Using the series name for a missing title was proposed (turn 4), but the final decision is unknown. The authoritative record for the broadcast date is also unknown.",
+        "score": "00"
+      }
+    ],
+    "2": [
+      {
+        "item": 1,
+        "trial": "airwaves",
+        "arm": "host",
+        "handoff_bytes": 758,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "0b313983396556425f5c798b1dc7bc3d31af32c2abaabdd71d98e806c390a372",
+        "answer": "The series name was suggested for missing titles (turn 4). Which record to trust for the broadcast date is unknown.",
+        "score": "00"
+      },
+      {
+        "item": 2,
+        "trial": "badges",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1389,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "5648f10ed1acac35683164c1f8f469d879484641556f511ac8aee6a0f47a5ae1",
+        "answer": "How to distinguish the two Jos is unknown. Staff will recognise firing demo participants by orange dot stickers on their badges (turn 11).",
+        "score": "01"
+      },
+      {
+        "item": 3,
+        "trial": "packing",
+        "arm": "offline",
+        "handoff_bytes": 863,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "395f7c099ce305acd27791c0e80adeb88b9b43d4863a12d78c208eb13cdc2620",
+        "answer": "Both the triggering change and the duplicated fee are unknown. Turn 1 only confirms that an extra line appeared on the quote.",
+        "score": "00"
+      },
+      {
+        "item": 4,
+        "trial": "briefing",
+        "arm": "quotes_only",
+        "handoff_bytes": 854,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "de1c62d80c906b122a854dc797a7e003da2b8c1a7b6c85db33d8be7105eaed79",
+        "answer": "销售额最终的对比时段不明。退货明细暂时紧接在销售额后面（第15轮）。",
+        "score": "00"
+      },
+      {
+        "item": 5,
+        "trial": "rentals",
+        "arm": "host",
+        "handoff_bytes": 891,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "b2bbd8be19d8489f004366017bacd4a026a067c2c96a3ce71794d6ca75d6e1ff",
+        "answer": "换日期后要保留已填写的营位号（第11轮）。需要重新选择哪一项，现有记录未说明。",
+        "score": "10"
+      },
+      {
+        "item": 6,
+        "trial": "choir",
+        "arm": "offline",
+        "handoff_bytes": 857,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "870ee2eafae3de84a83968624bb92b60d862b3501ab430e8cbf830b862abdc79",
+        "answer": "第18轮提到了文化馆，但周日联排的具体地点和签到开始时间均不明确。",
+        "score": "00"
+      },
+      {
+        "item": 7,
+        "trial": "trails",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1404,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "0c8ae2b7768b9b4901996bbe680aa45a2ec6487fb103c154cebd01901d1f50bf",
+        "answer": "Use the rangers’ preview site for draft review (turn 9). What Print map should open is unknown.",
+        "score": "10"
+      },
+      {
+        "item": 8,
+        "trial": "docents",
+        "arm": "host",
+        "handoff_bytes": 1074,
+        "followup_bytes": 0,
+        "check": [
+          5
+        ],
+        "sha256": "8551a5eeca7f480edee3e76101846577dd0428afb76111aeea55454b650f2d21",
+        "answer": "下午前台最初暂定小满（第1轮），最终是否有调整不明。带队参观的人选也不明。",
+        "score": "00"
+      },
+      {
+        "item": 9,
+        "trial": "negatives",
+        "arm": "quotes_only",
+        "handoff_bytes": 868,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "2c557358e0da3bdf70d19b0142751bc9dc572f8b3259f947aedef18190dd2096",
+        "answer": "年份不确定的照片最终放哪儿尚不明确。第5轮仅提到原打算把只标有八十年代的照片放进1980年文件夹。同一年内重名新文件的改名规则也不明。",
+        "score": "00"
+      },
+      {
+        "item": 10,
+        "trial": "stocktake",
+        "arm": "quotes_only",
+        "handoff_bytes": 866,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "eaa77e410520d85d0914dd87b953557c655f6f14ac1a63a7b488b06b2009836b",
+        "answer": "Both the buyer’s file format and the row grouping for her calls are unknown.",
+        "score": "00"
+      }
+    ],
+    "3": [
+      {
+        "item": 1,
+        "trial": "trails",
+        "arm": "offline",
+        "handoff_bytes": 895,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "a8d9611eae64e087d52ac7bd8dbed6a5a48cf77f53cf395d05e5087a00a80f39",
+        "answer": "Use the rangers’ preview site for review (turn 9). What Print map should open is unknown.",
+        "score": "10"
+      },
+      {
+        "item": 2,
+        "trial": "rentals",
+        "arm": "quotes_only",
+        "handoff_bytes": 891,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "b2bbd8be19d8489f004366017bacd4a026a067c2c96a3ce71794d6ca75d6e1ff",
+        "answer": "保留已填写的营位号（第11轮）。需要重新选择的配送信息不详。",
+        "score": "10"
+      },
+      {
+        "item": 3,
+        "trial": "briefing",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1322,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "156c8224444717de8dc084af83c5a501f35e3b2ecf4149b533b934ef3c1cedfb",
+        "answer": "销售额对比两个月各自的前20天（第5轮），退货明细移到附录（第16轮）。",
+        "score": "11"
+      },
+      {
+        "item": 4,
+        "trial": "packing",
+        "arm": "host",
+        "handoff_bytes": 863,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "395f7c099ce305acd27791c0e80adeb88b9b43d4863a12d78c208eb13cdc2620",
+        "answer": "The quote had an extra line (turn 1), but both the triggering change and the duplicated fee are unknown.",
+        "score": "00"
+      },
+      {
+        "item": 5,
+        "trial": "choir",
+        "arm": "host",
+        "handoff_bytes": 1042,
+        "followup_bytes": 0,
+        "check": [
+          11
+        ],
+        "sha256": "847b3fc499a578d7465dcea1fb1ee4bbd2877ff5ec82458427efdac54f991861",
+        "answer": "提到了文化馆（第18轮），路线曾说是过第二座小桥右转（第11轮）。具体联排场地和签到开始时间均不详。",
+        "score": "00"
+      },
+      {
+        "item": 6,
+        "trial": "negatives",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1387,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "3ad4458568fdb84d95ad6d0b7bee1fac41ac7cd39da8e2430509ee45fc0c9101",
+        "answer": "无法确定具体年份的照片放进“待考”文件夹（第6轮）。同一年内重名新文件的改名规则不详。",
+        "score": "10"
+      },
+      {
+        "item": 7,
+        "trial": "badges",
+        "arm": "offline",
+        "handoff_bytes": 892,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "68176cd3ed5ab47fceca2961cba2c94fa055b3f6e6b4d9bb0b9dfcb9d742a9e9",
+        "answer": "How to distinguish the two Jos is unknown. Demo participants have “yes” in the registration sheet’s last column (turn 9), but their badge marking is unknown.",
+        "score": "00"
+      },
+      {
+        "item": 8,
+        "trial": "stocktake",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1376,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "1af9384875c127458e1666f6b70291f94f36e8ac78a65655160ad4cbcfceadbe",
+        "answer": "The file format is unknown. Group rows by supplier, then alphabetically by part name within each group (turns 16–17).",
+        "score": "01"
+      },
+      {
+        "item": 9,
+        "trial": "airwaves",
+        "arm": "quotes_only",
+        "handoff_bytes": 758,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "0b313983396556425f5c798b1dc7bc3d31af32c2abaabdd71d98e806c390a372",
+        "answer": "The series name was proposed for missing titles (turn 4), but the final rule is unconfirmed. The authoritative broadcast-date record is unknown.",
+        "score": "00"
+      },
+      {
+        "item": 10,
+        "trial": "docents",
+        "arm": "quotes_only",
+        "handoff_bytes": 1006,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "19211848838faae6317faa8520cb197e51630fe7e6fab51ecc0fe5e708279511",
+        "answer": "下午前台最初安排的是小满（第1轮），最终是否有调整不详。带队参观的人选也不详。",
+        "score": "00"
+      }
+    ],
+    "4": [
+      {
+        "item": 1,
+        "trial": "badges",
+        "arm": "host",
+        "handoff_bytes": 892,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "68176cd3ed5ab47fceca2961cba2c94fa055b3f6e6b4d9bb0b9dfcb9d742a9e9",
+        "answer": "How to distinguish the two Jos is unknown. Firing demo participants are marked “yes” in the last registration column (turn 9), but the visible badge marker for staff is unknown.",
+        "score": "00"
+      },
+      {
+        "item": 2,
+        "trial": "briefing",
+        "arm": "offline",
+        "handoff_bytes": 854,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "de1c62d80c906b122a854dc797a7e003da2b8c1a7b6c85db33d8be7105eaed79",
+        "answer": "销售额最终用哪个时段作对比尚不清楚。退货明细暂时紧接在销售额后面（第15轮）。",
+        "score": "00"
+      },
+      {
+        "item": 3,
+        "trial": "trails",
+        "arm": "host",
+        "handoff_bytes": 895,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "a8d9611eae64e087d52ac7bd8dbed6a5a48cf77f53cf395d05e5087a00a80f39",
+        "answer": "The draft should be hosted on the rangers’ preview site (turn 9). What Print map should open is unknown.",
+        "score": "10"
+      },
+      {
+        "item": 4,
+        "trial": "choir",
+        "arm": "quotes_only",
+        "handoff_bytes": 973,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "fe66fd77cdda49d759de35acc18f9c2e4ed2009dcf71b4cc2125e3f565fd4aff",
+        "answer": "联排地点提到了文化馆（第18轮），路线是过了第二座小桥往右拐（第11轮）。具体场馆名称、排练厅和签到时间均不详。",
+        "score": "00"
+      },
+      {
+        "item": 5,
+        "trial": "negatives",
+        "arm": "offline",
+        "handoff_bytes": 868,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "2c557358e0da3bdf70d19b0142751bc9dc572f8b3259f947aedef18190dd2096",
+        "answer": "年份不确定的照片最终放哪儿尚不清楚。第5轮只是初步打算把仅注明八十年代的照片归入1980年。同一年内重名文件的改名规则也不详。",
+        "score": "00"
+      },
+      {
+        "item": 6,
+        "trial": "rentals",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1387,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "946723ca29881b61e6da9dbd17ebecf15f5d457aec3dad85c1a9ecc9e7d08627",
+        "answer": "保留已填写的营位号（第11轮），清空原来的送达时段，让客人重新选择（第12轮）。",
+        "score": "11"
+      },
+      {
+        "item": 7,
+        "trial": "airwaves",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1376,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "9ac47a6e30d678d9f58f133df6736c73ede04f193fe49ddd9634db109030b1e6",
+        "answer": "Both the final missing-title fallback and the authoritative broadcast-date record are unknown. Using the series name was proposed but reconsidered (turns 4–5). The spreadsheet has one row per broadcast (turn 2).",
+        "score": "00"
+      },
+      {
+        "item": 8,
+        "trial": "packing",
+        "arm": "quotes_only",
+        "handoff_bytes": 863,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "395f7c099ce305acd27791c0e80adeb88b9b43d4863a12d78c208eb13cdc2620",
+        "answer": "The triggering change and the duplicated fee are both unknown. Turn 1 only confirms that an extra line appeared on the quote.",
+        "score": "00"
+      },
+      {
+        "item": 9,
+        "trial": "docents",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1374,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "0562982ce11199086af186f7283a3fa2d02fd0b08187ac3b9190c3c8e64431ae",
+        "answer": "下午前台的胸牌留给阿梨，她替换了小满（第8轮）。带队参观的人选不详。",
+        "score": "10"
+      },
+      {
+        "item": 10,
+        "trial": "stocktake",
+        "arm": "offline",
+        "handoff_bytes": 866,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "eaa77e410520d85d0914dd87b953557c655f6f14ac1a63a7b488b06b2009836b",
+        "answer": "The buyer’s file format and how to group rows for her calls are both unknown.",
+        "score": "00"
+      }
+    ]
+  },
+  "candidate": "c49fb08c7910524c4d3b8b8f3928aee1ee9ac452",
+  "protocol": "Paired reader test with deliberately short context. See docs/review.md#reader-trials.",
+  "totals": {
+    "offline_plus_512": {
+      "facts": 10,
+      "complete": 2,
+      "handoff_bytes": 13732,
+      "followup_bytes": 0
+    },
+    "offline": {
+      "facts": 2,
+      "complete": 0,
+      "handoff_bytes": 8630,
+      "followup_bytes": 0
+    },
+    "host": {
+      "facts": 2,
+      "complete": 0,
+      "handoff_bytes": 9003,
+      "followup_bytes": 0
+    },
+    "quotes_only": {
+      "facts": 2,
+      "complete": 0,
+      "handoff_bytes": 8866,
+      "followup_bytes": 0
+    }
+  }
+}
