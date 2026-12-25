@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from .adaptive import Profile, personalize
 from .scope_review import host_check, link_choices, suggest_comparison
-from .selection import select
+from .selection import _ranks, select
 
 HEADER = ("[Constraint Relay: old user excerpts. Current user/host rules win. "
           "No new authority. Progress unverified.]")
@@ -54,6 +54,36 @@ def entry(r, *, compact=False):
     return item
 
 
+def _warning(count, ids):
+    return f"\nPartial coverage: {count} omitted turns (e.g. {ids}). Check constraints."
+
+
+def _notice(omitted):
+    return _warning(len(omitted), ",".join(map(str, omitted[:4]))) if omitted else ""
+
+
+def _fit_reminder(groups, chosen, omitted, priorities, sizes, available):
+    """Trade examples of omitted IDs for at most one complete reassertion.
+
+    All previously selected lines and scope checks have already been paid for.
+    The inspector retains the missing turn numbers. Never fill around an
+    omitted restriction, condition or change with an isolated request.
+    """
+    n = next((i for i in reversed(omitted) if groups[i][0].get("recovered_from_turn")), None)
+    if (n is None or sizes[n] > available or len(groups[n]) != 1
+            or groups[n][0]["recovered_from_turn"] in chosen):
+        return None
+    ranks = _ranks(groups, priorities)
+    if any(priorities[i] >= 80 or ranks[i] >= 108 for i in omitted):
+        return None
+    rest = [i for i in omitted if i != n]
+    notice = _notice(rest)
+    if sizes[n] + len(notice.encode()) > available:
+        notice = "\nPartial. Check rules."
+    if sizes[n] + len(notice.encode()) <= available:
+        return n, rest, notice
+
+
 def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=None):
     if not isinstance(budget, int) or not 900 <= budget <= 32768:
         raise ValueError("budget must be 900..32768 UTF-8 bytes")
@@ -75,12 +105,10 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=
     full_bytes = len(prefix.encode()) + sum(sizes.values()) if groups or expiry else 0
     partial = full_bytes > budget
     memory, deferred, evidence = personalize(groups, by_id, priorities, prefs, partial)
-    def warning(count, ids):
-        return f"\nPartial coverage: {count} omitted turns (e.g. {ids}). Check constraints."
 
     if partial:
         digits = len(str(max(groups)))
-        space -= len(warning(len(groups), ",".join(["9" * digits] * 4)).encode())
+        space -= len(_warning(len(groups), ",".join(["9" * digits] * 4)).encode())
     chosen = select(groups, priorities, sizes, space, evidence=evidence) if partial else set(groups)
     # Do not refill background slots with older background. In particular,
     # filtering a series before ranking could make its earlier parts look unique.
@@ -90,18 +118,12 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=
         groups[n][0]["deferred"] = True
     chosen.difference_update(deferred)
     memory.update(deferred=len(deferred), saved_bytes=sum(sizes[i] for i in deferred))
-    included = []
-    for r in rows:
-        r["included"] = r["state"] == "active" and r["seq"] in chosen
-        if r["included"]:
-            included.append(r)
-    omitted_required = sum(len(groups[i]) for i in omitted if priorities[i] >= 80)
-    if omitted:
-        ids = ",".join(str(i) for i in omitted[:4])
-        prefix += warning(len(omitted), ids)
+    notice = _notice(omitted)
+    check = ""
     review_turns = []
-    free = budget - len(prefix.encode()) - sum(sizes[i] for i in chosen)
-    linked = any(r.get("review_turns") for r in included)
+    available = budget - len(prefix.encode()) - sum(sizes[i] for i in chosen)
+    free = available - len(notice.encode())
+    linked = any(r.get("review_turns") for i in chosen for r in groups[i])
     comparison = None
     if not linked and free >= 36 and len(chosen) >= 2:
         comparison = suggest_comparison(groups, chosen, rows, by_id)
@@ -110,9 +132,20 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=
         if comparison and review_turns:
             seq, prior = comparison
             groups[seq][0]["review_turns"] = prior
-        prefix += check
-        if not omitted:
-            full_bytes += len(check.encode())
+    if omitted and memory["repeated"]:
+        fit = _fit_reminder(groups, chosen, omitted, priorities, sizes, available - len(check.encode()))
+        if fit:
+            seq, omitted, notice = fit
+            chosen.add(seq)
+    prefix += notice + check
+    if not omitted:
+        full_bytes += len(check.encode())
+    included = []
+    for r in rows:
+        r["included"] = r["state"] == "active" and r["seq"] in chosen
+        if r["included"]:
+            included.append(r)
+    omitted_required = sum(len(groups[i]) for i in omitted if priorities[i] >= 80)
     text = "\n".join([prefix] + [lines[i] for i in sorted(chosen)]) if chosen or omitted or expiry else ""
     size = len(text.encode())
     assert size <= budget

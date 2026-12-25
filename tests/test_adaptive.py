@@ -65,6 +65,58 @@ class PersonalMemory(unittest.TestCase):
         self.assertEqual(view.pack.coverage["memory"]["votes"], 0)
         self.assertLessEqual(view.pack.byte_count, 900)
 
+    def reminder_history(self, target="表头是浅灰色。", *, prepare=True, key=None):
+        modules = "gateway parser archive formatter editor previews calendar".split()
+        tasks = [f"Write an example covering the {name} and the default {i} setting."
+                 for i, name in enumerate(modules, 4)]
+        self.record("Prepare a migration guide.", "Never publish or modify source files.",
+                    target, *tasks, "Check the table of contents.", key=key)
+        if prepare:
+            packet = self.db.pack(*(key or self.key), event="compact", budget=900)
+            self.assertIn(3, packet.coverage["omitted_turns"])
+        self.record("我说过，" + target, key=key)
+
+    def test_reassertion_replaces_only_the_example_omission_list(self):
+        other = (*self.key[:2], "no-receipt")
+        self.reminder_history()
+        self.reminder_history(prepare=False, key=other)
+        baseline = self.view(other, budget=900).pack
+        renewed = self.db.pack(*self.key, event="compact", budget=900)
+        old, new = baseline.text.splitlines(), renewed.text.splitlines()
+        self.assertIn("Partial coverage:", old[1])
+        self.assertEqual(new[1], "Partial. Check rules.")
+        self.assertEqual(old[0], new[0])
+        self.assertEqual(old[2:], new[2:-1])
+        self.assertEqual(json.loads(new[-1]), {"turn": 12, "quote": "我说过，表头是浅灰色。"})
+        self.assertEqual(renewed.byte_count, len(renewed.text.encode()))
+        self.assertLessEqual(renewed.byte_count, 900)
+        self.assertEqual(renewed.coverage["omitted_turns"], [3, 4])
+        self.assertEqual(renewed.coverage["selected"], len(new) - 2)
+        self.assertEqual(renewed.coverage["omitted_required"], 0)
+        self.assertEqual(len(renewed.source_ids), len(new) - 2)
+        self.assertIn("Never publish or modify source files.", renewed.text)
+
+    def test_no_short_notice_when_the_original_fits_or_a_guard_is_missing(self):
+        self.reminder_history()
+        other_budget = self.view(budget=920).pack
+        self.assertIn("Partial coverage:", other_budget.text)
+        self.assertIn("表头是浅灰色。", other_budget.text)
+        self.assertNotIn("我说过，", other_budget.text)
+        self.record("Never edit " + "a" * 850 + ".")
+        blocked = self.view(budget=900).pack
+        self.assertGreater(blocked.coverage["omitted_required"], 0)
+        self.assertIn("Partial coverage:", blocked.text)
+        self.assertNotIn("我说过，", blocked.text)
+
+    def test_a_long_reassertion_is_not_truncated_to_fit(self):
+        self.reminder_history("表头是浅灰色" + "浅" * 52 + "。")
+        packet = self.view(budget=900).pack
+        self.assertEqual(packet.coverage["memory"]["repeated"], 1)
+        self.assertIn(12, packet.coverage["omitted_turns"])
+        self.assertIn("Partial coverage:", packet.text)
+        self.assertNotIn("我说过，", packet.text)
+        self.assertLessEqual(packet.byte_count, 900)
+
     def test_preview_alone_and_a_delivered_repeat_do_not_train(self):
         self.record("Prepare my notes.", *NOTES, "Add a bibliography.")
         self.assertNotIn(NOTES[0], self.view().pack.text)

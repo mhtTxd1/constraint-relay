@@ -85,6 +85,10 @@ def decode(body, sources, authored=None):
             counts["citation_errors"] += sum(
                 int(i) not in sources for i in re.findall(r"\d+", notice[1]))
             continue
+        # Under pressure a complete reassertion may use the space normally
+        # occupied by example IDs. This exact notice contains no citations.
+        if line == "Partial. Check rules.":
+            continue
         if line.startswith(("[Scope review: ", "[Check scope: ")) and line.endswith("]"):
             links.update(map(int, re.findall(r"#(\d+)", line)))
             continue
@@ -228,7 +232,8 @@ def snapshot(target, directory):
     else:
         ref = {"first": FIRST, "candidate": CANDIDATE, "transfer": TRANSFER,
                "pre-field": PRE_FIELD, "baseline": TAG, "v06": V06, "first07": FIRST07,
-               "lookback0": "e8e79f0c88f924cefa7d1f5d6cc2d1c8e36b57df"}[target]
+               "lookback0": "e8e79f0c88f924cefa7d1f5d6cc2d1c8e36b57df",
+               "before_reminder_fit": "c9ed1b46556ba855c2fdfe66cedf69bb43a766bc"}[target]
         revision = git("rev-parse", "--verify", ref + "^{commit}").decode().strip()
         if revision != (COMMIT if target == "baseline" else ref):
             raise ValueError("Unexpected benchmark commit")
