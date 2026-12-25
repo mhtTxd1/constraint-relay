@@ -15,7 +15,7 @@ BADGE = "The guest badge color is green."
 SINGLE = "What was the quiet zone label earlier?"
 TURN = "What did I say in turn #1?"
 COMPOUND = "What was the quiet zone label and which guest badge color did we choose earlier?"
-RULE = "Never modify these project folders: " + ", ".join(f"archive-folder-{i}" for i in range(35)) + "."
+RULE = "Never modify these project folders: " + ", ".join(f"archive-folder-{i}" for i in range(34)) + "."
 
 
 class EvidenceFilterTests(unittest.TestCase):
@@ -44,7 +44,9 @@ class LookupAuthorityTests(unittest.TestCase):
         self.number += 1
         key = self.project, agent, str(self.number)
         update(self.db, self.project, agent, None, "assist", value="host" if extra else "off")
-        for text in (fact, extra or BADGE, RULE):
+        # Keep the restriction itself in view, but force the factual turns
+        # out even if an entire sensitive source is filtered before packing.
+        for text in (fact, extra or BADGE, RULE, "The sky in the park was cloudy yesterday."):
             self.db.record(*key, text)
 
         def hook(event, **data):
@@ -61,6 +63,7 @@ class LookupAuthorityTests(unittest.TestCase):
         state = self.db.status(*key)
         coverage = json.loads(state["last_delivery"]["coverage"])
         prepared = {n for n, _, _ in coverage["spans"]}
+        self.assertIn(3, prepared)
         self.assertFalse(prepared.intersection({1, 2} if extra else {1}))
         quotes = [json.loads(line) for line in output.splitlines() if line.startswith("{")]
         # Gemini's base handoff accompanies its inline supplement.
