@@ -44,6 +44,8 @@ def main():
         if name == "preferences":
             choices = p.add_mutually_exclusive_group()
             choices.add_argument("--mode", choices=("adaptive", "classic"))
+            choices.add_argument("--assist", choices=("host", "off"),
+                                 help="Set host assistance for this project and agent (off by default)")
             choices.add_argument("--reset", action="store_true", help="Clear project and agent feedback only")
             choices.add_argument("--rate", choices=("more", "less", "undo"))
             p.add_argument("--session")
@@ -102,16 +104,18 @@ def main():
             from .comparison import compare
             output = compare(args.project, home, args.agent, args.session, args.budget)
         elif args.cmd == "preferences":
-            from .adaptive import update
+            from .adaptive import update, validate_assist
             if args.rate and (not args.session or not args.turn):
                 raise ValueError("Specify --session and --turn to rate an excerpt")
             if not args.rate and (args.session is not None or args.turn is not None):
                 raise ValueError("--session and --turn require --rate")
-            op = "mode" if args.mode else "rate" if args.rate else "reset" if args.reset else None
+            if args.assist:
+                validate_assist(args.agent, args.assist)
+            op = next((name for name in ("mode", "assist", "rate", "reset") if getattr(args, name)), None)
             if op:
                 with closing(Ledger(home)) as ledger:
                     output = update(ledger, args.project, args.agent, args.session, op,
-                                    value=args.mode or args.rate, turn=args.turn)
+                                    value=None if op == "reset" else getattr(args, op), turn=args.turn)
             else:
                 with Ledger.inspect(home) as ledger:
                     output = ledger.preferences(args.project, args.agent).summary()

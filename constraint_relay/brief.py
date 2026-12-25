@@ -84,7 +84,7 @@ def _fit_reminder(groups, chosen, omitted, priorities, sizes, available):
         return n, rest, notice
 
 
-def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=None):
+def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=None, allow_assist=False):
     if not isinstance(budget, int) or not 900 <= budget <= 32768:
         raise ValueError("budget must be 900..32768 UTF-8 bytes")
     by_id = {s["id"]: s for s in sources}
@@ -137,9 +137,24 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=
         if fit:
             seq, omitted, notice = fit
             chosen.add(seq)
-    prefix += notice + check
+    assistance = None
+    extra = ""
+    if allow_assist and prefs.assist == "host":
+        from .assist import augment
+        # A reassertion may have traded the example IDs for a shorter notice.
+        # Keep that saving when estimating the additional host review cost.
+        compact_notice = notice if notice != _notice(omitted) else ""
+        def next_notice(missing):
+            return compact_notice if compact_notice and missing else _notice(missing)
+        extra, omitted, assistance = augment(groups, by_id, chosen, omitted, priorities,
+                                             sizes, review_turns, budget, next_notice)
+        chosen.update(assistance["turns"])
+        notice = next_notice(omitted)
+        if assistance["added_bytes"]:
+            budget += assistance["limit"]
+    prefix += notice + check + extra
     if not omitted:
-        full_bytes += len(check.encode())
+        full_bytes += len((check + extra).encode())
     included = []
     for r in rows:
         r["included"] = r["state"] == "active" and r["seq"] in chosen
@@ -161,6 +176,8 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=
         "dispositions": dict(Counter(r["state"] for r in rows)),
         "no_spans": len(sources) - len({r["source_id"] for r in rows}),
     }
+    if assistance is not None:
+        coverage["assist"] = assistance
     if review_turns:
         coverage["host_review_turns"] = review_turns
     pack = Pack(text, coverage, sorted({r["source_id"] for r in included}), size)

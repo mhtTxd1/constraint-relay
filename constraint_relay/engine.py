@@ -191,6 +191,8 @@ class Ledger:
         CREATE TABLE IF NOT EXISTS memory_modes(
           project TEXT NOT NULL,agent TEXT NOT NULL,mode TEXT NOT NULL CHECK(mode IN ('adaptive','classic')),
           revision TEXT NOT NULL,PRIMARY KEY(project,agent));
+        CREATE TABLE IF NOT EXISTS memory_assist(
+          project TEXT NOT NULL,agent TEXT NOT NULL,PRIMARY KEY(project,agent)) WITHOUT ROWID;
         CREATE TABLE IF NOT EXISTS memory_votes(
           source_id INTEGER PRIMARY KEY REFERENCES sources(id) ON DELETE CASCADE,
           project TEXT NOT NULL,agent TEXT NOT NULL,direction TEXT NOT NULL CHECK(direction IN ('more','less')),
@@ -365,7 +367,8 @@ class Ledger:
         try:
             sid = self.session(project, agent, session)
             sources, rows = self._history(sid, include_turn_only, active_turn_id)
-            return render(sources, rows, budget, safe_json, expiry, exclude_seq, self.preferences(project, agent, sid))
+            return render(sources, rows, budget, safe_json, expiry, exclude_seq,
+                          self.preferences(project, agent, sid), True)
         finally:
             if owner:
                 self.db.execute("ROLLBACK")
@@ -458,14 +461,15 @@ class Ledger:
         with self._writer(join=True):
             return self._expire(self.session(project, agent, session), active_turn_id)
 
-    def _tentative_view(self, key, budget, turn, exclude_seq):
+    def _tentative_view(self, key, budget, turn, exclude_seq, event):
         version = self.db.execute("PRAGMA data_version").fetchone()[0]
         self.db.execute("BEGIN")
         try:
             sid = self.session(*key)
             state = self._expiry_state(sid, turn)
             sources, rows = self._history(sid, bool(turn), turn, snapshot=state)
-            view = render(sources, rows, budget, safe_json, state[1] is not None, exclude_seq, self.preferences(*key[:2], sid))
+            view = render(sources, rows, budget, safe_json, state[1] is not None, exclude_seq,
+                          self.preferences(*key[:2], sid), event == "compact")
             return version, sid, state, sources, view
         finally:
             self.db.execute("ROLLBACK")
@@ -509,7 +513,7 @@ class Ledger:
                 return self.pack(*key, budget, event, exclude_seq=exclude_seq, include_turn_only=False,
                                  active_turn_id=turn, invalidate_prior_turn_only=True)
 
-        version, sid, state, sources, view = self._tentative_view(key, budget, turn, exclude_seq)
+        version, sid, state, sources, view = self._tentative_view(key, budget, turn, exclude_seq, event)
         with self._writer():
             if self.session(*key) != sid:
                 return render([], [], budget, safe_json).pack
@@ -538,7 +542,8 @@ class Ledger:
         with self._writer(join=True):
             sid = self.session(project, agent, session)
             sources, rows = self._history(sid, include_turn_only, active_turn_id)
-            view = render(sources, rows, budget, safe_json, invalidate_prior_turn_only, exclude_seq, self.preferences(project, agent, sid))
+            view = render(sources, rows, budget, safe_json, invalidate_prior_turn_only, exclude_seq,
+                          self.preferences(project, agent, sid), event == "compact")
             return self._deliver(sid, event, view)
 
     def _deliver(self, sid, event, view):

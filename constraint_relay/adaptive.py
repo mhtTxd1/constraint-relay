@@ -1,8 +1,8 @@
 """Private, reversible handoff preferences. No new text or authority is created.
 
-Automatic evidence is session-local. Only deliberate human ratings can travel
-between sessions, and then only under the same project key and host. Stored
-forms are fingerprints of a short, user-supplied label, not prompt text.
+Automatic evidence is session-local. Explicit settings and ratings are shared
+only within the same project and host. Stored forms are fingerprints of a
+short, user-supplied label.
 """
 from __future__ import annotations
 
@@ -29,9 +29,13 @@ class Profile:
     votes: dict = field(default_factory=dict)
     learned: dict = field(default_factory=dict)
     windows: tuple = ()
+    assist: str = "off"
 
     def summary(self):
-        return dict(mode=self.mode, votes=len(self.votes), patterns=len(self.learned))
+        result = dict(mode=self.mode, votes=len(self.votes), patterns=len(self.learned))
+        if self.assist == "host":
+            result["assist"] = self.assist
+        return result
 
 
 def _digest(record):
@@ -113,11 +117,17 @@ def _recoveries(windows, groups):
 
 
 def profile(db, project_id, agent, sid=None):
-    # A read-only 0.6 ledger may have neither table yet.
+    # Older read-only ledgers may lack all preferences or just host assist.
     scope = project_id, agent
-    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='memory_modes'").fetchone():
+    tables = {row[0] for row in db.execute("""
+        SELECT name FROM sqlite_master WHERE type='table' AND name IN ('memory_modes','memory_assist')""")}
+    if "memory_modes" not in tables:
         return Profile(stamp=_digest((scope, None, [], ())))
     config = db.execute("SELECT mode, revision FROM memory_modes WHERE project=? AND agent=?", scope).fetchone()
+    assist = "off"
+    if "memory_assist" in tables and db.execute(
+            "SELECT 1 FROM memory_assist WHERE project=? AND agent=?", scope).fetchone():
+        assist = "host"
     votes = []
     counts = defaultdict(lambda: defaultdict(set))
     direct = {}
@@ -138,7 +148,7 @@ def profile(db, project_id, agent, sid=None):
     mode = config[0] if config else "adaptive"
     windows = _handoff_windows(db, sid) if mode == "adaptive" else ()
     return Profile(mode, _digest((scope, tuple(config) if config else None, votes, windows)),
-                   direct, learned, windows)
+                   direct, learned, windows, assist=assist)
 
 
 def session_stamp(db, profile_stamp, sid):
@@ -173,6 +183,13 @@ def _form(text):
     return _digest(("label", tag))
 
 
+def validate_assist(agent, value):
+    if value not in ("host", "off"):
+        raise ValueError("Invalid assist setting")
+    if agent == "doubao" and value == "host":
+        raise ValueError("Doubao is capture-only and does not support host assist")
+
+
 def update(ledger, project, agent, session, op, *, value=None, turn=None, stamp=None):
     """Change one preference. Handoff preparation never calls this method."""
     from .engine import project_key
@@ -187,6 +204,12 @@ def update(ledger, project, agent, session, op, *, value=None, turn=None, stamp=
         mode = before.mode
         if op == "mode" and value in ("adaptive", "classic") and turn is None:
             mode = value
+        elif op == "assist" and turn is None:
+            validate_assist(agent, value)
+            if value == "host":
+                db.execute("INSERT INTO memory_assist(project,agent) VALUES (?,?) ON CONFLICT DO NOTHING", scope)
+            else:
+                db.execute("DELETE FROM memory_assist WHERE project=? AND agent=?", scope)
         elif op == "reset" and value is None and turn is None:
             db.execute("DELETE FROM memory_votes WHERE project=? AND agent=?", scope)
         elif op == "rate" and value in ("more", "less", "undo") and type(turn) is int and 0 < turn < 2**63:
@@ -210,6 +233,7 @@ def update(ledger, project, agent, session, op, *, value=None, turn=None, stamp=
                            (source_id, *scope, value, _form(body.strip())))
         else:
             raise ValueError("Invalid memory action")
+        # All preferences share one revision, including assist changes in either mode.
         db.execute("""INSERT INTO memory_modes(project,agent,mode,revision) VALUES (?,?,?,?)
                       ON CONFLICT(project,agent) DO UPDATE SET mode=excluded.mode,revision=excluded.revision""",
                    (*scope, mode, secrets.token_hex(12)))
