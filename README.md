@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md) · [Setup & troubleshooting](docs/guide.md) · [Evidence](docs/review.md) · [Compare tools](docs/comparison.md) · [Releases](https://github.com/mhtTxd1/constraint-relay/releases)
 
-[![CI](https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml/badge.svg)](https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml) · **0.4.0 alpha** · Codex · Claude Code · Gemini CLI
+[![CI](https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml/badge.svg)](https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml) · **0.4.1 alpha** · Codex · Claude Code · Gemini CLI
 
 **Carry the latest requirements through a long coding session.** Keep chatting normally. Constraint Relay saves new user prompts locally. On compaction or resume, it gives the same session a short set of excerpts with their original turn numbers. No extra model, account or always-on server.
 
@@ -14,7 +14,7 @@
 
 | Platform | Open the launcher |
 | --- | --- |
-| **Windows x64** | [Download portable ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.4.0/ConstraintRelay-0.4.0-windows-x64.zip). Extract the whole folder and double-click **ConstraintRelay.exe**. No Python installation needed. [SHA-256](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.4.0/ConstraintRelay-0.4.0-windows-x64.zip.sha256) |
+| **Windows x64** | [Download portable ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.4.1/ConstraintRelay-0.4.1-windows-x64.zip). Extract the whole folder and double-click **ConstraintRelay.exe**. No Python installation needed. [SHA-256](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.4.1/ConstraintRelay-0.4.1-windows-x64.zip.sha256) |
 | **Windows from source** | [Download source ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip), extract it and double-click **Launch.cmd**. Requires Python 3.10+ with Tk. |
 | **macOS & Linux** | Extract the [source ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip). Run `bash Launch.command` from the extracted folder with Python 3.10+ and Tk. |
 | **Terminal or native Codex plugin** | [Install with pip](docs/guide.md#install) or [build a project-bound Codex plugin](docs/guide.md#native). Choose one integration per host. |

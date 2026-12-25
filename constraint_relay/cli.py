@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import sqlite3
+import sys
 from contextlib import closing
 import json
 from pathlib import Path
@@ -89,5 +90,11 @@ def main():
                     output = dict(text=pack.text, coverage=pack.coverage, bytes=pack.byte_count)
     except (ValueError, OSError, sqlite3.Error) as exc:
         parser.error(str(exc))
-    print(json.dumps(output, ensure_ascii=False, indent=2))
+    # Windows' redirected stdout can use a legacy code page. The structured
+    # CLI output has the same UTF-8 contract as the installed hook.
+    document = json.dumps(output, ensure_ascii=False, indent=2) + "\n"
+    if hasattr(sys.stdout, "buffer"):
+        sys.stdout.buffer.write(document.encode("utf-8"))
+    else:
+        sys.stdout.write(document)
     return 0

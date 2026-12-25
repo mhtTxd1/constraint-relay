@@ -1,6 +1,9 @@
 """Keep nudges passive. Do not turn uncertain text into a hard conflict."""
 from contextlib import closing
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -25,6 +28,16 @@ class QuietTests(unittest.TestCase):
                 db.record(*key, msg)
             db.restore_for_turn(*key, budget, "compact")
             return Workspace(self.project, self.home, "codex", budget).snapshot(session)
+
+    def test_redirected_cli_is_utf8_even_with_legacy_stdio(self):
+        project = self.project / "示例 project"
+        project.mkdir()
+        result = subprocess.check_output(
+            [sys.executable, "-B", "-m", "constraint_relay", "--home", str(self.home),
+             "install", "--project", str(project), "--agent", "codex", "--dry-run"],
+            env=dict(os.environ, PYTHONIOENCODING="gbk"),
+            cwd=Path(__file__).resolve().parents[1], timeout=10)
+        self.assertIn("示例 project", json.loads(result.decode("utf8"))["config"])
 
     def test_automatic_annotation_requires_clear_opposition(self):
         for messages in (["全程不要推送。", "推送到测试分支。"], ["Never deploy.", "Deploy to staging."]):

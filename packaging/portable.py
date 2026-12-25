@@ -16,7 +16,7 @@ from constraint_relay import __version__
 
 
 def verify(exe):
-    with tempfile.TemporaryDirectory(prefix="relay smoke ") as folder:
+    with tempfile.TemporaryDirectory(prefix="relay 中文 smoke ") as folder:
         project = Path(folder).resolve()
         cmd = [str(exe), "--home", str(project / "state")]
         for agent in ("codex", "claude", "gemini"):
