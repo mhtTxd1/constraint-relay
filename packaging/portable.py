@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -100,6 +101,19 @@ def verify_adapters(cmd, project):
     print("Verified DSH commands, Doubao dispatch and WorkBuddy desktop skill")
 
 
+def copy_document(name, package):
+    """Keep bundled images and guides local. Link source-only files to this release."""
+    target = package / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.suffix != ".md":
+        shutil.copyfile(ROOT / name, target)
+        return
+    source = (ROOT / name).read_text("utf-8")
+    base = f"https://github.com/mhtTxd1/constraint-relay/blob/v{__version__}/"
+    source = re.sub(r"\]\((?:\.\./)?((?:evaluation|\.github)/[^)]+)\)", rf"]({base}\1)", source)
+    target.write_text(source, encoding="utf-8", newline="\n")
+
+
 def build():
     if sys.platform != "win32":
         raise SystemExit("Build this distribution on Windows.")
@@ -125,8 +139,7 @@ def build():
                      "docs/checks.png", "docs/handoff.png", "docs/overview-light.png", "docs/overview-dark.png",
                      "docs/comparison.md", "docs/comparison.zh-CN.md", "constraint_relay/static/icon.svg",
                      "constraint_relay/static/LUCIDE-LICENSE.txt"):
-            (package / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / name, package / name)
+            copy_document(name, package)
         for name in ("LICENSE.txt", "tcl/tcl8.6/license.terms", "tcl/tk8.6/license.terms"):
             source = Path(sys.base_prefix) / name
             if source.is_file():

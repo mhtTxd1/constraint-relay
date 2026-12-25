@@ -2,6 +2,7 @@
 
 // node tests/browser.cjs --screenshots. The runner only opens a fresh, disposable demo.
 const assert = require("node:assert/strict");
+const {execFileSync} = require("node:child_process");
 const {createHash} = require("node:crypto");
 const {writeFile} = require("node:fs/promises");
 const path = require("node:path");
@@ -73,5 +74,7 @@ module.exports = async (browser, demo) => {
     await writeFile(path.join(docs, file), image);
     files[file] = createHash("sha256").update(image).digest("hex");
   }
-  await writeFile(path.join(docs, "screenshots.json"), JSON.stringify({version, files}, null, 2) + "\n");
+  const dashboard = execFileSync("python", ["-B", path.join(__dirname, "test_docs.py"), "--fingerprint"],
+    {encoding: "utf8", windowsHide: true}).trim();
+  await writeFile(path.join(docs, "screenshots.json"), JSON.stringify({version, dashboard, files}, null, 2) + "\n");
 };

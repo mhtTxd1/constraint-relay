@@ -1,11 +1,12 @@
 {
   "version": "0.6.0",
+  "dashboard": "3d143625754cf81aedd8202bd5b420a6a74a544102f5487a3053acd3b89e8ef8",
   "files": {
     "overview-light.png": "22566fc25622e2bdc465c5de678a14e8ef5b61cb24d79c205e2db7d536c8e6fa",
     "overview-dark.png": "ff45b22915dfaccdb3ae724ba22fe094f1ba3c03ed42c700338a65c53fba9183",
-    "dashboard.png": "868b55933ffc028ced13103b7319dc397ef81a186724d0b607384b7b3ae10db3",
+    "dashboard.png": "11eb741c9e7af782ac7c09aa289d7129114a6b456129e7397ed779cf8d127a49",
     "changes.png": "443d8950c1f4360dcc218965f323c6a33a17f4a676dbd30e681c84f4bd8f8fd3",
-    "handoff.png": "88609a6d17328648d7c21c90ecc89797d3080eaf9e6917e3a3639496fb693e2f",
-    "checks.png": "01e9166264dac21f8002281ce96b111e11d876995840cacec19f2cf0aabcdb88"
+    "handoff.png": "49084544bcbd39378142bc813eac1dea1e77969cc1feebce3d41faf489cfa1d4",
+    "checks.png": "d06bf6d4dda01fd6f3fe98468943ea32dc618d23939d61d6143ce2b7a2a90659"
   }
 }
