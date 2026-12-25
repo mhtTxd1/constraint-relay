@@ -89,9 +89,9 @@ class RepeatedCancellation(unittest.TestCase):
                         self.assertTrue(all(n >= 4 for n, _ in tight))
                         self.assertEqual(coverage["eligible"], 3)
                         if chain == EN and last == amended:
-                            self.assertEqual(tight, [(5, guard)])
-                            self.assertEqual(coverage["omitted_turns"], [4, 6])
-                            self.assertEqual(coverage["omitted_required"], 1)
+                            self.assertEqual(tight, [(4, last), (5, guard)])
+                            self.assertEqual(coverage["omitted_turns"], [6])
+                            self.assertEqual(coverage["omitted_required"], 0)
                             self.assertEqual(self.handoff(902)[0], [(4, last), (5, guard)])
                         else:
                             self.assertIn((4, last), tight)

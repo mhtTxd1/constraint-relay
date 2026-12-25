@@ -98,6 +98,26 @@ class HandoffSelection(unittest.TestCase):
         self.assertNotIn(1, turns)
         self.assertIn("Partial coverage", pack.text)
 
+    def test_near_miss_keeps_a_whole_prohibition_instead_of_example_ids(self):
+        from constraint_relay.adaptive import update
+        for i, rule in enumerate((
+            "这批原材料别删除，清单如下，" + "木板、" * 75,
+            "Don’t overwrite the original files in this list. " + "x" * 650,
+        )):
+            self.key = *self.key[:2], f"tight-{i}"
+            self.capture(rule, "Please publish the report and make it available to every vendor.",
+                         "The table on the veranda is covered in snow.")
+            for mode in ("classic", "adaptive"):
+                with self.subTest(rule=rule[:20], mode=mode):
+                    update(self.db, *self.key, "mode", value=mode)
+                    pack, turns = self.view()
+                    self.assertEqual(turns, {1})
+                    quotes = [json.loads(line)["quote"] for line in pack.text.splitlines()
+                              if line.startswith("{")]
+                    self.assertEqual("".join(quotes), rule)
+                    self.assertEqual(pack.coverage["omitted_turns"], [2, 3])
+                    self.assertIn("Partial. Check rules.", pack.text)
+
     def test_under_pressure_only_the_pause_is_delivered_until_resume(self):
         self.capture("Build the editor.", "Pause work on the editor.",
                      *(f"Run {n} took {n * 3} ms." for n in range(35)))

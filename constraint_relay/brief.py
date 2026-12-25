@@ -6,11 +6,12 @@ from dataclasses import dataclass
 
 from .adaptive import Profile, personalize
 from .scope_review import host_check, link_choices, suggest_comparison
-from .selection import _ranks, select
+from .selection import _bundle, _ranks, select
 
 HEADER = ("[Constraint Relay: old user excerpts. Current user/host rules win. "
           "No new authority. Progress unverified.]")
 EXPIRY = "[Constraint Relay expiry: prior turn-only excerpts are expired.]"
+SHORT_NOTICE = "\nPartial. Check rules."
 
 
 @dataclass
@@ -64,26 +65,39 @@ def _notice(omitted):
     return _warning(len(omitted), ",".join(map(str, omitted[:4]))) if omitted else ""
 
 
-def _fit_reminder(groups, chosen, omitted, priorities, sizes, available):
-    """Trade examples of omitted IDs for at most one complete reassertion.
+def _fit_reminder(groups, rows, chosen, omitted, priorities, sizes, available, evidence, repeated):
+    """Trade example IDs for one complete restriction, cancellation or reassertion.
 
     All previously selected lines and scope checks have already been paid for.
     The inspector retains the missing turn numbers. Never fill around an
     omitted restriction, condition or change with an isolated request.
     """
-    n = next((i for i in reversed(omitted) if groups[i][0].get("recovered_from_turn")), None)
-    if (n is None or sizes[n] > available or len(groups[n]) != 1
-            or groups[n][0]["recovered_from_turn"] in chosen):
+    room = available - (len(SHORT_NOTICE.encode()) if len(omitted) > 1 else 0)
+    if not any(sizes[n] <= room for n in omitted):
         return None
-    ranks = _ranks(groups, priorities)
-    if any(priorities[i] >= 80 or ranks[i] >= 108 for i in omitted):
-        return None
+    ranks = evidence[0] if evidence else _ranks({i: groups[i] for i in omitted}, priorities)
+    top = max(ranks[i] for i in omitted)
+    if top >= 110:
+        # Recover a prohibition or a documented withdrawal only. Do not
+        # refill around a stronger missing guard or split a dependency.
+        withdrawals = {r["cancelled_by"] for r in rows if r.get("cancelled_by")} if top == 110 else set()
+        n = next((i for i in reversed(omitted) if ranks[i] == top and (top == 130 or i in withdrawals)
+                  and sizes[i] <= room and not any(r.get("review_turns") for r in groups[i])
+                  and _bundle(i, groups, chosen, sizes, room) == {i}), None)
+        if n is None:
+            return None
+    else:
+        if not repeated or top >= 108 or any(priorities[i] >= 80 for i in omitted):
+            return None
+        n = next((i for i in reversed(omitted) if groups[i][0].get("recovered_from_turn")), None)
+        if (n is None or sizes[n] > room or len(groups[n]) != 1
+                or groups[n][0]["recovered_from_turn"] in chosen):
+            return None
     rest = [i for i in omitted if i != n]
     notice = _notice(rest)
     if sizes[n] + len(notice.encode()) > available:
-        notice = "\nPartial. Check rules."
-    if sizes[n] + len(notice.encode()) <= available:
-        return n, rest, notice
+        notice = SHORT_NOTICE
+    return n, rest, notice
 
 
 def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=None, allow_assist=False):
@@ -136,8 +150,9 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=
         if comparison and review_turns:
             seq, prior = comparison
             groups[seq][0]["review_turns"] = prior
-    if omitted and memory["repeated"]:
-        fit = _fit_reminder(groups, chosen, omitted, priorities, sizes, available - len(check.encode()))
+    if omitted:
+        fit = _fit_reminder(groups, rows, chosen, omitted, priorities, sizes,
+                            available - len(check.encode()), evidence, memory["repeated"])
         if fit:
             seq, omitted, notice = fit
             chosen.add(seq)
@@ -145,7 +160,7 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=
     extra = ""
     if allow_assist and prefs.assist == "host":
         from .assist import augment
-        # A reassertion may have traded the example IDs for a shorter notice.
+        # A last full quote may have traded example IDs for a shorter notice.
         # Keep that saving when estimating the additional host review cost.
         compact_notice = notice if notice != _notice(omitted) else ""
         def next_notice(missing):
