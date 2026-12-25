@@ -395,6 +395,43 @@ class NativeWindowTests(LauncherFixture):
         self.assertEqual(app.canvas.yview()[1], 1)
         self.assertEqual(root.state(), "withdrawn")
 
+    def test_reveal_follows_latest_focus_on_a_short_screen(self):
+        root, app = self.withdrawn_launcher(self.project, scale=192 / 72)
+        first, last = app.controls["language"], app.controls["demo"]
+        # Deliver the bindings without giving the withdrawn window OS focus.
+        for old, new in ((first, last), (last, first)):
+            old.event_generate("<FocusIn>")
+            new.event_generate("<FocusIn>")
+            root.update_idletasks()
+            top = new.winfo_rooty() - app.body.winfo_rooty()
+            self.assertGreaterEqual(top, app.canvas.canvasy(0))
+            self.assertLessEqual(top + new.winfo_height(), app.canvas.canvasy(app.canvas.winfo_height()))
+
+    def test_pending_reveal_cancelled_on_rebuild_and_close(self):
+        root, app = self.withdrawn_launcher(self.project)
+
+        def pending():
+            return set(root.tk.splitlist(root.tk.call("after", "info")))
+
+        with patch.object(app, "perform", return_value="Done"):
+            for change in (app.switch, lambda: app.select("gemini"), app.close):
+                root.update_idletasks()
+                before = pending()
+                app.controls["check"].event_generate("<FocusIn>")
+                app.act("check")
+                jobs = pending() - before
+                self.assertEqual(len(jobs), 1)
+                change()
+                self.assertFalse(jobs & pending())
+
+    def test_destroy_cancels_focus_before_launcher_close(self):
+        root, app = self.withdrawn_launcher(self.project)
+        before = root.tk.call("after", "info")
+        app.controls["demo"].event_generate("<FocusIn>")
+        self.assertNotEqual(root.tk.call("after", "info"), before)
+        app.body.destroy()
+        self.assertEqual(root.tk.call("after", "info"), before)
+
     def test_onboarding_shortcuts_and_project_actions(self):
         root, app = self.withdrawn_launcher()
         with (patch.object(app.demo, "open", return_value=True) as demo,

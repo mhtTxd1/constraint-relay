@@ -115,6 +115,8 @@ class Launcher:
         self.project = args.project.resolve() if args.project else None
         self.agent, self.budget = args.agent, args.budget
         self.english = False
+        self._reveal_id = self._reveal_target = None
+        self._revealing = False
         self.demo, self.inspector, self.manager = Preview(), Preview(), Preview()
         root.title(f"Constraint Relay  {__version__}")
         root.configure(bg=PAPER)
@@ -199,6 +201,7 @@ class Launcher:
 
     def refresh_host(self):
         import tkinter as tk
+        self._cancel_reveal()
         t = self.tr
         for agent, button in self.host_buttons.items():
             chosen = agent == self.agent
@@ -406,12 +409,35 @@ class Launcher:
                 copy.pack_configure(before=self.status)
                 self.inline[self.status] = copy, "right"
         self.reflow(self.layout_width)
-        self.root.after_idle(self.reveal, self.status)
+        self._queue_reveal(self.status)
+
+    def _queue_reveal(self, widget):
+        self._reveal_target = widget
+        if self._reveal_id is None and not self._revealing:
+            self._reveal_id = self.root.after_idle(self._flush_reveal)
+
+    def _cancel_reveal(self):
+        if self._reveal_id is not None:
+            self.root.after_cancel(self._reveal_id)
+            self._reveal_id = None
+        self._reveal_target = None
+
+    def _flush_reveal(self):
+        self._reveal_id = None
+        # Layout can run other idle handlers, including a rebuild or close.
+        # Let them replace or clear the target without nesting another update.
+        self._revealing = True
+        try:
+            self.root.update_idletasks()
+        finally:
+            self._revealing = False
+            widget, self._reveal_target = self._reveal_target, None
+        if widget is not None:
+            self.reveal(widget)
 
     def reveal(self, widget):
         if not widget.winfo_exists():
             return
-        self.root.update_idletasks()
         top = widget.winfo_rooty() - self.body.winfo_rooty()
         height = self.canvas.winfo_height()
         bottom = top + widget.winfo_height()
@@ -456,13 +482,14 @@ class Launcher:
         canvas.configure(yscrollcommand=scroll)
         canvas.bind("<Configure>", resize)
         self.body.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
+        self.body.bind("<Destroy>", lambda e: self._cancel_reveal())
         root.bind("<MouseWheel>", lambda e: canvas.yview_scroll(-3 if e.delta > 0 else 3, "units"))
         if self.platform == "x11":
             root.bind("<Button-4>", lambda e: canvas.yview_scroll(-3, "units"))
             root.bind("<Button-5>", lambda e: canvas.yview_scroll(3, "units"))
         root.bind("<Prior>", lambda e: canvas.yview_scroll(-1, "pages"))
         root.bind("<Next>", lambda e: canvas.yview_scroll(1, "pages"))
-        root.bind("<FocusIn>", lambda e: root.after_idle(self.reveal, e.widget)
+        root.bind("<FocusIn>", lambda e: self._queue_reveal(e.widget)
                   if isinstance(e.widget, (tk.Button, tk.Radiobutton, tk.Entry)) else None)
         shortcuts = {"o": self.browse, "d": lambda: self.act("demo"), "l": self.switch}
         for key, command in shortcuts.items():
@@ -712,6 +739,7 @@ class Launcher:
         self.controls.get(focus_key, self.host_buttons[self.agent] if ready else browse).focus_set()
 
     def close(self):
+        self._cancel_reveal()
         with ExitStack() as stack:
             stack.callback(self.demo.close)
             stack.callback(self.inspector.close)
