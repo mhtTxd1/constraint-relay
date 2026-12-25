@@ -114,14 +114,18 @@ class Workspace:
         match = re.compile(re.escape(query), re.I | re.ASCII).search
         remaining = 150
         with existing_ledger(self.database) as conn:
+            from .withholding import search_exclusions
+            ledger, exclusions = Ledger.reader(conn), {}
             # Search the source first: an old extractor may have skipped the
             # real instruction after a pasted handoff, or indexed its header.
-            for session, seq, source_id, original in conn.execute("""
-                SELECT s.session,t.seq,t.id,t.body
+            for sid, session, seq, source_id, original in conn.execute("""
+                SELECT s.id,s.session,t.seq,t.id,t.body
                 FROM sessions s JOIN sources t ON t.session_id=s.id
                 WHERE s.project=? AND s.agent=? AND instr(lower(t.body), lower(?)) > 0
                 ORDER BY t.created DESC, t.id DESC LIMIT 150""", (self.project_id, self.agent, query)):
-                if redact(original) != original:
+                if sid not in exclusions:
+                    exclusions[sid] = search_exclusions(ledger, sid)
+                if seq in exclusions[sid] or redact(original) != original:
                     continue
                 if needs_reparse(original):
                     candidates = (row[2] for row in clauses(original))

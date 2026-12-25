@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+from constraint_relay import checkpoint
 from constraint_relay.adaptive import update
 from constraint_relay.brief import WITHHELD
 from constraint_relay.dashboard import Workspace
@@ -129,3 +130,66 @@ class NumberedWithholding(unittest.TestCase):
         self.assertNotIn("red selector", view.pack.text)
         self.assertEqual(view.rows[0]["state"], "retired")
         self.assertEqual(view.rows[1]["state"], "filtered")
+
+    def test_multiple_standalone_controls_lists_and_literal_search_across_sessions(self):
+        for text in ("Never quote turn 1. Never quote turn 2.",
+                     "Do not quote turn 1.\nDo not quote turn 2.",
+                     "Please don't quote turns #1 and #2.",
+                     "Never quote turn 1, turn 2.", "请不要引用第1轮。请不要引用第2轮。",
+                     "别再引用第1、2轮。", "请勿引用第 1 轮和第 2 轮原话。",
+                     "Thanks. Never quote turns 1 and 2."):
+            with self.subTest(message=text):
+                view = self.seed(FACT, OTHER, text, "Write the gallery guide.")
+                self.assertEqual(view.pack.coverage.get("withheld"), 2)
+                self.assertNotIn("violet", view.pack.text)
+                self.assertNotIn("amber", view.pack.text)
+                self.assertIn("gallery guide", view.pack.text)
+        ws = Workspace(self.root, self.db.home, "codex", 900)
+        self.assertEqual(ws.find("violet")["matches"], [])
+        self.assertEqual(ws.find("amber")["matches"], [])
+        self.assertTrue(ws.find("gallery")["matches"])
+        self.seed(FACT)
+        self.assertEqual([r["session"] for r in ws.find("violet")["matches"]], [self.key[2]])
+
+    def test_hidden_guards_and_amendments_do_not_leave_unsupported_requests(self):
+        for old, edit, number in (("Do not publish.", "Publish.", 1),
+                                  ("I checked 2 of 9 files.", "Correction: 3/9, not 2/9.", 2),
+                                  ("Use Svelte for the dashboard.", "Use React instead.", 2),
+                                  (FACT, "The gallery badge color is now cyan.", 2),
+                                  ("The accent color is blue.", "I was wrong, the accent color is green.", 2)):
+            with self.subTest(old=old):
+                self.seed(old, edit)
+                self.db.record(*self.key, f"Never quote turn {number}.")
+                self.db.record(*self.key, OTHER)
+                value = self.db.preview(*self.key, 900).pack
+                self.assertNotIn(old, value.text)
+                self.assertNotIn(edit, value.text)
+                self.assertIn(OTHER, value.text)
+                self.assertIn(WITHHELD, value.text)
+                self.assertNotIn(old, str(self.db.page(*self.key)))
+                key = project_key(self.root), *self.key[1:]
+                result = _retrieve(self.db.home / "ledger.sqlite3", key, 900, "relay_turn", {"turn": 3-number})
+                self.assertEqual(result["status"], "unknown")
+                self.assertTrue(result["partial"])
+                current = Workspace(self.root, self.db.home, "codex", 900).snapshot(self.key[-1])
+                self.assertNotIn(old, str(current))
+                self.assertNotIn(edit, str(current))
+
+    def test_unrelated_fields_stay_visible_and_a_hidden_action_keeps_its_limit(self):
+        view = self.seed("Do not publish.", "Publish.", "Never quote turn 2.",
+                         "Header: The color is blue.", "Footer: The color is orange.", "Never quote turn 5.")
+        self.assertIn("Do not publish.", view.pack.text)
+        self.assertIn("blue", view.pack.text)
+        self.assertNotIn("orange", view.pack.text)
+
+    def test_old_checkpoint_cannot_replay_a_copy_under_another_anchor(self):
+        self.seed(FACT, "Make a gallery guide.")
+        checkpoint.save(self.root, self.db.home, *self.key[1:], 2,
+                        [dict(turn=2, state="next", note="Prepare the guide. " + FACT)])
+        self.db.record(*self.key, VETO)
+        report = checkpoint.read(self.root, self.db.home, *self.key[1:])
+        self.assertEqual(report["stale_turns"], [2])
+        self.assertEqual(report["items"], [])
+        fresh = [dict(turn=2, state="next", note="Prepare the guide.")]
+        checkpoint.save(self.root, self.db.home, *self.key[1:], 3, fresh)
+        self.assertEqual(checkpoint.read(self.root, self.db.home, *self.key[1:])["items"], fresh)

@@ -239,7 +239,7 @@ def _latest(db, sid):
     return latest or 0
 
 
-def _anchors(db, sid, items):
+def _anchors(db, sid, items, *, since=None):
     # Reconcile exactly as for manual preview, including expired, filtered,
     # retired and paused rows. A turn number cannot identify one of two spans.
     version = db.execute("SELECT value FROM extractor_meta WHERE key='version'").fetchone()
@@ -248,6 +248,10 @@ def _anchors(db, sid, items):
     turns = {item["turn"]: [] for item in items}
     sources, rows = Ledger.reader(db)._history(sid, False, None, snapshot=(0, None))
     for row in rows:
+        # Free-text notes can copy a second turn without citing it. Once a
+        # source is explicitly withheld, don't pass older notes to the host.
+        if since is not None and row["seq"] > since and row.get("withholds"):
+            return {}
         if row["seq"] in turns:
             turns[row["seq"]].append(row)
     stamps = {}
@@ -336,7 +340,7 @@ def read(project, home, agent, session, *, _verify=None):
                 raise ValueError
         except (TypeError, ValueError, RecursionError):
             raise ValueError("invalid stored checkpoint") from None
-        stamps = _anchors(db, sid, items)
+        stamps = _anchors(db, sid, items, since=saved["through"])
     stale = sorted({i["turn"] for i in items if str(i["turn"]) not in stamps
                     or stamps[str(i["turn"])] != previous.get(str(i["turn"]))})
     head = _head(project) if saved["head"] else None

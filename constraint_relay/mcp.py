@@ -287,10 +287,13 @@ def _retrieve(path, key, budget, name, args, *, lifetime=None):
     link_choices(current)
     cite, links = _citations(groups)
     result = dict(through=through, notice=_NOTICE, status="ok", partial=False, items=[])
+    if any(r.get("withheld") for r in rows):
+        from .brief import WITHHELD
+        result.update(partial=True, notice=_NOTICE + " " + WITHHELD)
     topic = name == "relay_search" and args.get("match") == "topic"
     if topic:
         result.update(match="topic", evidence_only=True,
-                      notice=_NOTICE + " Related text may not answer the question. Check the subject, "
+                      notice=result["notice"] + " Related text may not answer the question. Check the subject, "
                       "property and later turns. 相关原话只作线索，请核对对象、属性和后续变更。")
     # Leave room for the status and a few safe, follow-up citations.
     space = budget - _size(dict(result, status="missing", missing=[through] * 4))
@@ -310,7 +313,7 @@ def _retrieve(path, key, budget, name, args, *, lifetime=None):
         chosen.difference_update(deferred)
         order = sorted(chosen)
         missing = sorted(groups.keys() - chosen - deferred)[:4]
-        result["partial"] = bool(missing or deferred)
+        result["partial"] = result["partial"] or bool(missing or deferred)
     elif topic:
         from .topics import related
         limit = args.get("limit", 5)

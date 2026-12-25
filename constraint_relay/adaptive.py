@@ -411,6 +411,32 @@ def _boost_subject(text):
             return match[1], match[3]
 
 
+def _rating_field(body, *, include_observations=True):
+    """Match a whole field within its label, retaining an explicit edit flag."""
+    text = body.casefold().rstrip(".!。！")
+    scope = ""
+    edit = _RETHINK.match(text)
+    if not edit and (label := _LABEL.match(text)):
+        # Preserve distinct scopes such as Header: and Footer:.
+        tag = (label[1] or label[2]).strip()
+        if tag not in ("note", "aside", "随记", "备注", "旁注"):
+            scope = tag
+        text = text[label.end():]
+        edit = _RETHINK.match(text)
+    withdrawal = _TAKE_BACK.fullmatch(text)
+    if withdrawal:
+        subject = withdrawal[1] or withdrawal[2]
+    elif edit:
+        subject = _boost_subject(text[edit.end():])
+    elif include_observations:
+        subject = _boost_subject(text)
+    else:
+        return None, False
+    if not subject or _UNCLEAR.search(text):
+        return None, False
+    return (scope, subject), bool(edit or withdrawal)
+
+
 def _limit_more(groups, boosted):
     """Remove only the ranking bonus. Both quotes and the vote stay intact."""
     revised = set()
@@ -428,33 +454,15 @@ def _limit_more(groups, boosted):
                 and groups[seq + 1][0].get("previous_withdrawal")):
             row["memory_superseded"] = True
             boosted.discard(seq)
-        text = row["body"].casefold().rstrip(".!。！")
-        scope = ""
-        edit = _RETHINK.match(text)
-        if not edit and (label := _LABEL.match(text)):
-            # Preserve distinct scopes such as Header: and Footer:.
-            tag = (label[1] or label[2]).strip()
-            if tag not in ("note", "aside", "随记", "备注", "旁注"):
-                scope = tag
-            text = text[label.end():]
-            edit = _RETHINK.match(text)
-        withdrawal = _TAKE_BACK.fullmatch(text)
-        if withdrawal:
-            subject = withdrawal[1] or withdrawal[2]
-        elif edit:
-            subject = _boost_subject(text[edit.end():])
-        elif revised and seq in boosted:
-            subject = _boost_subject(text)
-        else:
+        key, edit = _rating_field(row["body"], include_observations=bool(revised and seq in boosted))
+        if not key:
             continue
-        if not subject or _UNCLEAR.search(text):
-            continue
-        if (scope, subject) in revised and not row.get("recovered_from_turn"):
+        if key in revised and not row.get("recovered_from_turn"):
             if seq in boosted:
                 row["memory_superseded"] = True
             boosted.discard(seq)
-        if edit or withdrawal:
-            revised.add((scope, subject))
+        if edit:
+            revised.add(key)
 
 
 def personalize(groups, by_id, priorities, prefs, under_pressure):
