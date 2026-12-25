@@ -46,6 +46,31 @@ def _anchors(question):
     return re.compile("|".join(sorted(parts)), re.I) if parts else None
 
 
+# A programming identifier can be more specific than two adjacent words.
+# Require a delimited, case-sensitive name and a *whole* scalar declaration.
+# Backticks may surround that name only, never a command or an expression.
+_NAME = re.compile(r"(?<![a-zA-Z0-9_./-])[a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*"
+                   r"(?![a-zA-Z0-9_/-]|\.[a-zA-Z0-9])")
+_PRIVATE_NAME = re.compile(r"key|pass|pin|secret|auth|cookie|token|session|credential", re.I)
+
+
+def _identifier(question):
+    keys = [m[0] for m in _NAME.finditer(question)
+            if 4 <= len(m[0]) <= 64 and re.search(r"[_.]|[a-z][A-Z]", m[0])]
+    if len(keys) == 1 and not _PRIVATE_NAME.search(keys[0]):
+        return keys[0]
+
+
+def _setting(key, text):
+    literal = re.escape(key)
+    name = rf"(?:\x60{literal}\x60|{literal})"
+    return re.fullmatch(
+        rf"(?:{name}\s*(?:=|:|是|为|定为|设为|is\b)|"
+        rf"(?i:(?:i|we) set ){name} (?i:to)\b|(?:我|我们)把\s*{name}\s*(?:设为|定为))"
+        r"\s*(?:[0-9]{1,10}(?:\.[0-9]{1,6})?(?:\s*(?:ms|s|min|px|[KMGT]i?B|毫秒|秒|分钟|像素|%))?"
+        r"|true|false)[.。]?", text)
+
+
 # An exact subject can still refer to the wrong property or environment.
 # These checks can only veto a quote, never manufacture an answer.
 _MEASURE = re.compile(
@@ -58,8 +83,9 @@ _QUANTITY = re.compile(
     r"half|daily|weekly|monthly|hourly|never|always|unlimited)\b", re.I)
 _TENTATIVE = re.compile(
     r"\b(?:tentative|maybe|example|sample|dummy|mock|prototype|undecided|uncertain|"
-    r"might|possibly|probably|unsure|provisional|placeholder|draft only|not final)\b|"
-    r"暂定|仅供|示例|举例|演示|模拟|可能|没定|待定|未定|不确定|估计|测试用|仅测试|还没决定", re.I)
+    r"might|possibly|probably|unsure|provisional|placeholder|draft only|not final|"
+    r"not (?:yet )?(?:chosen|decided|agreed)|still deciding|to be decided)\b|"
+    r"暂定|仅供|示例|举例|演示|模拟|可能|没定|待定|未定|不确定|估计|测试用|仅测试|还没决定|还在选", re.I)
 _TIME = re.compile(r"多久|多长时间|\bhow long\b", re.I)
 _TIME_UNIT = re.compile(
     r"超时|间隔|时长|秒|小时|分钟|天|周|个月|\b(?:seconds?|minutes?|hours?|days?|weeks?|months?)\b|"
@@ -71,6 +97,44 @@ _UNIT_ASK = re.compile(r"(?:几|多少)(毫秒|分钟|小时|秒|天|周|页|行
 _PALETTE = re.compile(
     r"#[0-9a-f]{3,8}\b|\b(?:color|colour|red|green|blue|purple|violet|black|white|gr[ae]y|yellow|"
     r"orange|pink|gold|amber|teal|cyan|navy|indigo|cream)\b", re.I)
+_CONVERSATION = re.compile(
+    r"\b(?:in|from|during) (?:our |the )?(?:last|previous|earlier) (?:chat|discussion|conversation)\b", re.I)
+_PAST_DURATION = re.compile(
+    r"\bhow long did (?:i|we) say\b.{1,80}?(?P<end> should (?:be|last))\s*[?]?$", re.I)
+# Recognize concrete values only for a property explicitly asked about.
+# A format, time or product name on its own is never a subject anchor.
+_FORMAT = re.compile(
+    r"\b(?:jsonl?|csv|tsv|xml|ya?ml|toml|pdf|html|markdown|xlsx|docx|svg|webp|"
+    r"png|jpe?g|gif|wav|mp3|flac|mp4|mov|webm)\b(?![-_]|\s+(?:parser|importer|viewer|plugin)\b)", re.I)
+_BROWSER = re.compile(r"\b(?:firefox|chrome|safari|chromium|vivaldi|microsoft edge)\b", re.I)
+_STATISTIC = re.compile(r"\b(?:median|mean|average|percentile|variance|standard deviation|p\d{2})\b", re.I)
+_SCHEDULE = re.compile(
+    r"\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun)days?|"
+    r"mornings?|evenings?|afternoons?|noon|\d{1,2}:\d{2}|\d{1,2}\s*(?:am|pm))\b", re.I)
+_QUANTIFIED = re.compile(
+    r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|half)-"
+    r"(column|row|day|week|hour|minute|second|page|pixel)\b", re.I)
+
+
+def _wording(question):
+    """Ignore conversational framing, never a component or environment."""
+    q = _CONVERSATION.sub(" ", question)
+    # Allow historical "how long did we say X should last" without
+    # accepting "how long should X last" as a request for recall.
+    duration = _PAST_DURATION.search(q)
+    return q[:duration.start("end")] if duration else q
+
+
+def _value_words(q, text):
+    """Extra document terms for residual property checks, not for search."""
+    if re.search(r"\b(?:what|which) (?:file )?format\b", q) and _FORMAT.search(text):
+        yield "format"
+        if "file format" in q:
+            yield "file"
+    for name, pattern in (("browser", _BROWSER), ("statistic", _STATISTIC), ("time slot", _SCHEDULE)):
+        if re.search(r"\b(?:what|which) " + name + r"\b", q) and pattern.search(text):
+            yield name.split()[-1]
+    yield from _QUANTIFIED.findall(text)
 
 
 def _supported_word(word, evidence):
@@ -80,6 +144,8 @@ def _supported_word(word, evidence):
         return True
     if not re.fullmatch("[a-z]{3,}", word):
         return False
+    if word + "s" in evidence:
+        return True
     root = re.sub(r"(?:ed|ing|s)$", "", word)
     return len(root) >= 3 and any(root + suffix in evidence for suffix in ("", "ed", "ing", "s", "d", "es", "ation"))
 
@@ -95,10 +161,11 @@ def _supports(question, text):
         return False
     if _TIME.search(question) and not _TIME_UNIT.search(text):
         return False
-    q, t = unicodedata.normalize("NFKC", question).casefold(), text.casefold()
+    q, t = _wording(unicodedata.normalize("NFKC", question)).casefold(), text.casefold()
     if any(unit not in t for unit in _UNIT_ASK.findall(q)):
         return False
     evidence = set(re.findall(r"[a-z0-9_-]+", t))
+    evidence.update(_value_words(q, t))
     for word in re.findall(r"[a-z0-9_-]+", q):
         if word in _STOP or len(word) == 1 and word.isalpha():
             continue
@@ -108,9 +175,11 @@ def _supports(question, text):
             continue
         if not _supported_word(word, evidence):
             return False
+    # Match an explicit grammatical link without dropping either side.
+    joined = re.sub(r"(?:设|定|选)(?:为|成|作)了?", "", t)
     for chunk in _HAN_SEP.split(q):
         for phrase in _PARTICLES.split(chunk):
-            if len(phrase) < 2 or phrase in t:
+            if len(phrase) < 2 or phrase in t or len(phrase) >= 4 and phrase in joined:
                 continue
             # Allow grammatical endings only if the remaining phrase has
             # direct support in the quote. No approximate identifier matching.
@@ -118,7 +187,7 @@ def _supports(question, text):
                 continue
             if phrase in ("快捷键", "组合键") and any(m["key"] for m in _TOKEN.finditer(text)):
                 continue
-            stem = re.sub(r"(?:使用|方式|方法|出来|留|隔|里|号|时|后|中)$", "", phrase)
+            stem = re.sub(r"(?:使用|方式|方法|来|留|隔|里|号|时|后|中)$", "", phrase)
             if len(stem) >= 2 and stem in t:
                 continue
             return False
@@ -130,7 +199,7 @@ def _supports(question, text):
 _AMEND = re.compile(
     r"改[成回为到至用]|换[成回为]|调整[为到至]|更正|纠正|算了|作废|说错|不对|撤[销回]|取消|不算|"
     r"不是|不用了|不要了|先放一放|先搁置|先暂停|先别|以.{1,20}为准|^\s*(?:no\b|不[，,])|"
-    r"\b(?:actually|correction|instead|scratch that|i meant|make that|replace|revert|cancel|"
+    r"\b(?:actually|correction|instead|scratch that|i meant|make (?:it|that)|replace|revert|cancel(?:l?ed)?|"
     r"forget (?:it|that|this)|scratch (?:the|it)|changed? (?:it|that|this|my mind)|"
     r"(?:raise|lower|bump|drop|update)[d]? (?:it|that|this)|use .{1,40} now)\b", re.I)
 _UNSAFE = re.compile(
@@ -167,11 +236,18 @@ def _query(prompt):
     exact = _TURN.fullmatch(question)
     if exact:
         return int(exact[1] or exact[2]) or None
-    if (len(question) > 180 or _NEW_WORK.search(question)
+    if len(question) > 180:
+        return None
+    key = _identifier(question)
+    plain = question.replace(f"\x60{key}\x60", key) if key else question
+    if (_NEW_WORK.search(_wording(plain))
             or re.search(r"[!?！？].*\S", question)
             or not (_HAN_ASK.search(question) or _EN_ASK.search(question))):
         return None
-    return _anchors(question)
+    anchor = _anchors(question)
+    if key and (plain != question or not anchor):
+        return key
+    return anchor
 
 
 def _latest(db, sid, seq):
@@ -203,8 +279,13 @@ def recall(ledger, project, agent, session, seq, prompt, budget):
         sources, rows = ledger._history(sid, False, None)
         if not sources or (sources[-1]["seq"], sources[-1]["body"]) != (seq, prompt):
             return None
-        matches = [s for s in sources[:-1] if (s["seq"] == query if isinstance(query, int)
-                   else query.search(unicodedata.normalize("NFKC", s["body"])))]
+        if isinstance(query, int):
+            matches = [s for s in sources[:-1] if s["seq"] == query]
+        else:
+            # A similar spelling is a reason to withhold, never a reason
+            # to return an approximate identifier or a second declaration.
+            anchor = re.compile(re.escape(query), re.I) if isinstance(query, str) else query
+            matches = [s for s in sources[:-1] if anchor.search(unicodedata.normalize("NFKC", s["body"]))]
         if len(matches) != 1:
             return None
         source = matches[0]
@@ -212,6 +293,10 @@ def recall(ledger, project, agent, session, seq, prompt, budget):
         if n > through or n in prepared or len(text) > 240 or not text.isprintable():
             return None
         normalized = unicodedata.normalize("NFKC", text)
+        if isinstance(query, str):
+            if query not in text or query not in prompt or not _setting(query, normalized):
+                return None
+            normalized = normalized.replace("\x60", "")
         if (not isinstance(query, int) and not _supports(prompt, normalized)
                 or _AUTHORITY.search(normalized) or _UNSAFE.search(normalized)
                 or _REQUEST.search(normalized) or _DIRECTED.search(normalized)
