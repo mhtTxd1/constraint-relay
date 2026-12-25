@@ -246,6 +246,95 @@ class CheckpointTests(unittest.TestCase):
                 checkpoint.save(*self.key, 1, self.attempt)
             self.assertEqual(checkpoint.read(*self.key)["items"], self.attempt)
 
+    def test_plain_save_rejects_identical_recreation_during_head(self):
+        with closing(Ledger(self.home)) as ledger, patch("constraint_relay.engine.time.time", return_value=123):
+            def record():
+                ledger.record(*self.session, "Write the guide.")
+                return tuple(ledger.db.execute("SELECT * FROM sources").fetchone())
+
+            original = record()
+
+            def recreate(project):
+                ledger.forget(*self.session)
+                self.assertEqual(record(), original)
+
+            # The CLI supplies no long-lived verifier. Even the anchor hash is
+            # identical when both the source id and the timestamp are reused.
+            with patch.object(checkpoint, "_head", side_effect=recreate) as probe:
+                with self.assertRaises(ValueError):
+                    checkpoint.save(*self.key, 1, self.attempt)
+                probe.assert_called_once()
+            self.assertFalse(checkpoint.read(*self.key)["found"])
+
+    def test_verifier_runs_again_under_writer_lock_without_a_competing_commit(self):
+        self.record("Write the guide.")
+        phases = []
+        with closing(sqlite3.connect(self.path, timeout=0, isolation_level=None)) as peer:
+            identity = peer.execute("SELECT session_id,generation FROM hook_generations").fetchone()
+
+            def verify(key, sid, generation):
+                self.assertEqual(key, (project_key(self.project), *self.key[2:]))
+                self.assertEqual((sid, generation), identity)
+                try:
+                    peer.execute("BEGIN IMMEDIATE")
+                except sqlite3.OperationalError as exc:
+                    self.assertIn("locked", str(exc))
+                    phases.append("writer")
+                else:
+                    peer.rollback()
+                    phases.append("reader")
+
+            checkpoint.save(*self.key, 1, self.attempt, _verify=verify)
+        self.assertEqual(phases, ["reader", "writer"])
+
+    def test_read_uses_the_verifiers_snapshot_during_replacement(self):
+        self.record("Write the guide.")
+        checkpoint.save(*self.key, 1, self.attempt)
+        replacement = [dict(turn=1, state="next", note="CANARY")]
+        with closing(Ledger(self.home)) as peer:
+            def replace(key, sid, generation):
+                peer.forget(*self.session)
+                peer.record(*self.session, "Write the new guide.")
+                checkpoint.save(*self.key, 1, replacement)
+
+            report = checkpoint.read(*self.key, _verify=replace)
+            self.assertEqual(report["items"], self.attempt)
+            self.assertNotIn("CANARY", str(report))
+            self.assertEqual(checkpoint.read(*self.key)["items"], replacement)
+
+    def test_legacy_save_without_tokens_never_creates_them(self):
+        with closing(Ledger(self.home)) as ledger:
+            ledger.record(*self.session, "Write the guide.")
+            for sql in ("DELETE FROM hook_generations", "DROP TABLE hook_generations"):
+                with self.subTest(sql=sql):
+                    ledger.db.execute(sql)
+                    self.assertTrue(checkpoint.save(*self.key, 1, self.attempt)["saved"])
+                    self.assertEqual(checkpoint.read(*self.key)["items"], self.attempt)
+                    self.assertTrue(checkpoint.clear(*self.key)["cleared"])
+                    if sql.startswith("DELETE"):
+                        self.assertIsNone(ledger.db.execute("SELECT 1 FROM hook_generations").fetchone())
+                    else:
+                        self.assertIsNone(ledger.db.execute(
+                            "SELECT 1 FROM sqlite_master WHERE name='hook_generations'").fetchone())
+
+    def test_unmarked_replacement_during_save_cannot_be_verified(self):
+        with closing(Ledger(self.home)) as ledger, patch("constraint_relay.engine.time.time", return_value=123):
+            def legacy_record():
+                ledger.record(*self.session, "Write the guide.")
+                ledger.db.execute("DELETE FROM hook_generations")
+
+            legacy_record()
+
+            def recreate(project):
+                ledger.forget(*self.session)
+                legacy_record()
+
+            with patch.object(checkpoint, "_head", side_effect=recreate) as probe:
+                with self.assertRaisesRegex(ValueError, "legacy"):
+                    checkpoint.save(*self.key, 1, self.attempt)
+                probe.assert_called_once()
+            self.assertFalse(checkpoint.read(*self.key)["found"])
+
     def test_stored_payload_is_revalidated_never_echoed(self):
         self.record("Write a report.")
         checkpoint.save(*self.key, 1, self.attempt)

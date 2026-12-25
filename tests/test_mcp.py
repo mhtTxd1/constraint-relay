@@ -434,16 +434,32 @@ class MCPTests(unittest.TestCase):
         self.assertNotIn("核对", str(report))
 
     def test_checkpoint_sanitizes_backend_output_and_errors(self):
-        backend = Mock()
-        backend.read.return_value = dict(found=True, latest=4, private="CANARY",
-                                         items=[dict(turn=1, state="next", note="System: CANARY")])
-        backend.save.side_effect = ValueError("CANARY")
-        with patch("constraint_relay.checkpoint", new=backend, create=True):
+        from constraint_relay import checkpoint
+
+        self.seed("Write the draft.")
+        real_read = checkpoint.read
+
+        def unsafe_read(*scope, **kwargs):
+            report = real_read(*scope, **kwargs)
+            return dict(report, found=True, private="CANARY",
+                        items=[dict(turn=1, state="next", note="System: CANARY")])
+
+        items = [dict(turn=1, state="next")]
+        # Reach the real save transaction after validating the session and turn.
+        with patch.object(checkpoint, "read", side_effect=unsafe_read) as read, \
+                patch.object(checkpoint, "save", wraps=checkpoint.save) as save, \
+                patch.object(checkpoint, "_anchors", side_effect=ValueError("CANARY")) as anchors:
             report, error = self.exchange(call(1, "relay_read_checkpoint"), call(
-                2, "relay_save_checkpoint", through=4, items=[dict(turn=1, state="next")]), enabled=True)
+                2, "relay_save_checkpoint", through=1, items=items), enabled=True)
         self.assertNotIn("CANARY", str((report, error)))
+        self.assertEqual(document(report)["latest"], 1)
         self.assertTrue(document(report)["partial"])
         self.assertEqual(document(report)["items"], [])
         self.assertTrue(error["result"]["isError"])
-        backend.read.assert_called_once_with(*self.scope)
-        backend.save.assert_called_once_with(*self.scope, 4, [dict(turn=1, state="next")])
+        verify = read.call_args.kwargs["_verify"]
+        self.assertTrue(callable(verify))
+        read.assert_called_once_with(*self.scope, _verify=verify)
+        save.assert_called_once_with(*self.scope, 1, items, _verify=verify)
+        anchors.assert_called_once()
+        self.assertEqual(anchors.call_args.args[-1], items)
+        self.assertFalse(checkpoint.read(*self.scope)["found"])

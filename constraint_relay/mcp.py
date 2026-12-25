@@ -11,6 +11,7 @@ import unicodedata
 
 from . import __version__
 from .adaptive import Profile, personalize, profile
+from .checkpoint import _identity
 from .continuity import SENSITIVE
 from .engine import EXTRACTOR_VERSION, TURN_ONLY, Ledger, project_key, redact, safe_json
 from .hosts import HOSTS
@@ -122,6 +123,53 @@ class _TooLarge(ValueError):
     """Only the session watermark is available. Do not guess the current state."""
 
 
+class _Expired(ValueError):
+    """The process cannot establish continuity with its original session."""
+
+
+class _Lifetime:
+    """Pin the first observable generation, including an empty host startup."""
+
+    _CHANGED = "Session unavailable or changed. Verify the binding and reconnect."
+    _UNTRACKED = ("No verifiable session generation at binding. Verify the session, let the updated "
+                  "hook capture a prompt there, then reconnect MCP.")
+
+    def __init__(self, path, key):
+        self.path, self.key = path, key
+        self.identity = None
+        self.error = None
+        try:
+            if path.is_file():
+                with existing_ledger(path, timeout=.15) as db:
+                    self.session(db)
+        except (OSError, sqlite3.Error, ValueError):
+            # An unreadable ledger at process start is not proof of absence.
+            # Keep the transport alive, but never adopt a later replacement.
+            self.error = self.error or self._CHANGED
+
+    def session(self, db):
+        sid, _ = _identity(db, self.key, self.verify)
+        return sid
+
+    def verify(self, key, sid, generation):
+        """Called inside each history, checkpoint read and checkpoint write snapshot."""
+        if self.error:
+            raise _Expired
+        # A later token on an unmarked legacy row could be either a hook
+        # upgrade or a forget and recreation with identical ids and text.
+        if key != self.key:
+            self.error = self._CHANGED
+        elif self.identity is not None:
+            if self.identity != (sid, generation):
+                self.error = self._CHANGED
+        elif generation is not None:
+            self.identity = sid, generation
+        elif sid is not None:
+            self.error = self._UNTRACKED
+        if self.error:
+            raise _Expired
+
+
 def _within_bounds(db, sid):
     """Never reconcile a tail alone, even for a narrow question."""
     for query, cap in (
@@ -136,20 +184,15 @@ def _within_bounds(db, sid):
     return True
 
 
-def _history(path, key, *, context):
-    if not path.is_file():
+def _history(lifetime, *, context):
+    if not lifetime.path.is_file():
+        lifetime.session(None)
         return [], [], Profile()
-    with existing_ledger(path, timeout=.15) as db:
+    with existing_ledger(lifetime.path, timeout=.15) as db:
         ledger = Ledger.reader(db)
-        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sessions'").fetchone():
+        sid = lifetime.session(db)
+        if sid is None:
             return [], [], Profile()
-        match = db.execute("SELECT id FROM sessions WHERE project=? COLLATE BINARY "
-                           "AND agent=? COLLATE BINARY AND session=? COLLATE BINARY LIMIT 2", key).fetchall()
-        if not match:
-            return [], [], Profile()
-        if len(match) != 1:
-            raise ValueError("ambiguous session")
-        sid = match[0][0]
         version = db.execute("SELECT value FROM extractor_meta WHERE key='version'").fetchone()
         if not version or version[0] != EXTRACTOR_VERSION:
             raise ValueError("unknown extractor")
@@ -162,7 +205,7 @@ def _history(path, key, *, context):
         if len(rows) > _MAX_SPANS:
             # Repairing an old quote boundary can restore additional spans.
             raise _TooLarge(sources[-1]["seq"])
-        prefs = profile(db, *key[:2], sid) if context else None
+        prefs = profile(db, *lifetime.key[:2], sid) if context else None
         if any(not _valid(s["seq"], _TURN) for s in sources):
             raise ValueError("invalid turn")
         return sources, rows, prefs
@@ -231,9 +274,9 @@ def _size(obj):
     return len(safe_json(obj).encode("utf-8"))
 
 
-def _retrieve(path, key, budget, name, args):
+def _retrieve(path, key, budget, name, args, *, lifetime=None):
     try:
-        sources, rows, prefs = _history(path, key, context=name == "relay_context")
+        sources, rows, prefs = _history(lifetime or _Lifetime(path, key), context=name == "relay_context")
     except _TooLarge as exc:
         return dict(through=exc.args[0], notice=_NOTICE, status="missing",
                     reason="archive_limit", partial=True, items=[])
@@ -332,7 +375,7 @@ def _retrieve(path, key, budget, name, args):
     return result
 
 
-def _checkpoint(scope, name, args, budget):
+def _checkpoint(scope, name, args, budget, lifetime):
     from . import checkpoint
 
     if name == "relay_save_checkpoint":
@@ -340,9 +383,9 @@ def _checkpoint(scope, name, args, budget):
                or _temporary(item.get("note", ""))
                for item in args["items"]):
             raise ValueError("invalid citation or note")
-        data = checkpoint.save(*scope, args["through"], args["items"])
+        data = checkpoint.save(*scope, args["through"], args["items"], _verify=lifetime.verify)
     else:
-        data = checkpoint.read(*scope)
+        data = checkpoint.read(*scope, _verify=lifetime.verify)
     result = dict(notice=_UNTRUSTED, untrusted=True, provenance="unverified_agent_report",
                   authority="none", partial=False, items=[])
     # Never relay exception messages, paths or arbitrary fields from storage.
@@ -389,6 +432,7 @@ class _Server:
         self.scope = project, home, agent, session
         self.path = home / "ledger.sqlite3"
         self.key = project_key(project), agent, session
+        self.lifetime = _Lifetime(self.path, self.key)
         self.budget = budget
         self.tools = {t["name"]: t for t in _READ}
         self.instructions = _NOTICE + " Start with relay_context. Use relay_search then relay_turn to verify missing or on_demand turns."
@@ -404,13 +448,17 @@ class _Server:
         if not _valid(args, self.tools[name]["inputSchema"]):
             return _content({"error": "Invalid arguments. Check the tool schema."}, True)
         try:
+            if self.lifetime.error:
+                raise _Expired
             if name in ("relay_save_checkpoint", "relay_read_checkpoint"):
-                doc = _checkpoint(self.scope, name, args, self.budget)
+                doc = _checkpoint(self.scope, name, args, self.budget, self.lifetime)
             else:
-                doc = _retrieve(self.path, self.key, self.budget, name, args)
+                doc = _retrieve(self.path, self.key, self.budget, name, args, lifetime=self.lifetime)
             if _size(doc) > self.budget:
                 raise ValueError("over budget")
             return _content(doc)
+        except _Expired:
+            return _content({"error": self.lifetime.error}, True)
         except (sqlite3.Error, OSError, ImportError, LookupError, RuntimeError, ValueError, TypeError, OverflowError):
             message = ("Checkpoint rejected or unavailable. Recheck through, citations and notes."
                        if name == "relay_save_checkpoint" else "Local data unavailable.")

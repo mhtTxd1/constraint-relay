@@ -214,6 +214,22 @@ def _session(db, key):
     return rows[0][0] if rows else None
 
 
+def _identity(db, key, verify=None):
+    """Resolve the exact scope and its optional generation in this snapshot."""
+    sid = _session(db, key) if db is not None else None
+    generation = None
+    if sid is not None and _has(db, "hook_generations"):
+        rows = db.execute("SELECT generation FROM hook_generations WHERE session_id=? LIMIT 2",
+                          (sid,)).fetchall()
+        if rows:
+            generation = rows[0][0]
+            if len(rows) != 1 or not isinstance(generation, bytes) or len(generation) != 16:
+                raise ValueError("invalid session generation")
+    if verify is not None:
+        verify(key, sid, generation)
+    return sid, generation
+
+
 def _latest(db, sid):
     if sid is None or not _has(db, "sources"):
         return 0
@@ -250,17 +266,18 @@ def _anchors(db, sid, items):
     return stamps
 
 
-def save(project, home, agent, session, through, items):
+def save(project, home, agent, session, through, items, *, _verify=None):
     """Explicitly replace one report if the caller has seen the latest user turn."""
     if not _turn(through):
         raise ValueError("invalid through turn")
     items = _items(items)
     project, path, key = _scope(project, home, agent, session)
     if not path.is_file():
+        _identity(None, key, _verify)
         raise ValueError("no matching session")
     with existing_ledger(path, write=True) as db:
         version = db.execute("PRAGMA data_version").fetchone()[0]
-        sid = _session(db, key)
+        sid, generation = _identity(db, key, _verify)
         if sid is None:
             raise ValueError("no matching session")
         if _latest(db, sid) != through:
@@ -274,9 +291,15 @@ def save(project, home, agent, session, through, items):
         head = _head(project)
         db.execute("PRAGMA query_only=OFF")
         db.execute("BEGIN IMMEDIATE")
+        # Row ids and even all anchor fields can repeat after a forget. Always
+        # verify the lifetime under the writer lock, including for CLI saves.
+        if _identity(db, key, _verify) != (sid, generation):
+            raise ValueError("session changed during save")
         if db.execute("PRAGMA data_version").fetchone()[0] != version:
-            if (_session(db, key) != sid or _latest(db, sid) != through
-                    or _anchors(db, sid, items) != stamps):
+            # A quiet legacy ledger remains usable without creating tokens.
+            if generation is None:
+                raise ValueError("retry after concurrent changes to the legacy ledger")
+            if _latest(db, sid) != through or _anchors(db, sid, items) != stamps:
                 raise ValueError("stale through turn or anchors")
             db.execute("PRAGMA query_only=OFF")
         if not _has_checkpoints(db):
@@ -290,14 +313,15 @@ def save(project, home, agent, session, through, items):
     return dict(saved=True, through=through, count=len(items), **_PROVENANCE)
 
 
-def read(project, home, agent, session):
+def read(project, home, agent, session, *, _verify=None):
     """Return unverified reports for surviving anchors, without any source text."""
     project, path, key = _scope(project, home, agent, session)
     empty = dict(found=False, latest=0, items=[])
     if not path.is_file():
+        _identity(None, key, _verify)
         return empty
     with existing_ledger(path) as db:
-        sid = _session(db, key)
+        sid, _ = _identity(db, key, _verify)
         current = empty["latest"] = _latest(db, sid)
         if sid is None or not _has_checkpoints(db):
             return empty
