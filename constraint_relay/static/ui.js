@@ -48,12 +48,58 @@ function useSnapshot(result,reset=false,readerIndex){
   if(switching||reset||selectedReceipt()?.time!==result.history?.[atReceipt]?.time)atReceipt=null;
   data=result;
   memoryStale=false;
-  if(switching)restoreOverview();
+  if(switching){filter="all";query="";raw=false;restoreOverview();}
   data.rows?.forEach((r,index)=>r.index=index);
   if((filter==="deferred"&&!data.memory?.deferred)||(filter==="missing"&&!data.coverage?.omitted))filter="all";
   sessionLabels();
   render(readerIndex);
+  if(switching&&drawerOpen())$("rail").querySelector(".projectSearch").focus();
   return switching;
+}
+// Rebuild from the complete new snapshot even when turn counts haven't changed.
+// Resolve references before replacing data. Only positions and controls survive.
+function refreshView(result){
+  function rowIndex(index){
+    const row=data.rows?.[index];
+    return row?result.rows.findIndex(r=>r.seq===row.seq&&r.body===row.body):-1;
+  }
+  const selected=rowIndex(document.querySelector("#results .currentRow")?.dataset.do.split(":")[1]);
+  const active=document.activeElement;
+  const id=active.id;
+  const scope=["#rail","#bar","#results","#reader",".preview","#main"].find(s=>active.closest(s));
+  let action=active.dataset.do;
+  const [kind,index]=(action||"").split(":");
+  if(kind==="row"||kind==="copyRow")action=kind+":"+rowIndex(index);
+  if(kind==="session")action="session:"+result.sessions.findIndex(s=>s.id===data.sessions[index].id);
+  const details=[...document.querySelectorAll("#main details")];
+  const expanded=details.map(d=>d.open);
+  const summary=details.findIndex(d=>d.querySelector("summary")===active);
+  const start=Number($("baseRecord")?.value),end=Number($("endRecord")?.value);
+  const live=end===data.history?.length;
+  const scrolls=["#rail",".sessions","#reader",".comparison",".readout",".filters",".ctx-evidence"].map(selector=>
+    [selector,Array.from(document.querySelectorAll(selector),el=>[el.scrollLeft,el.scrollTop])]);
+  const left=window.scrollX,top=window.scrollY;
+  useSnapshot(result,false,selected);
+  // Keep a chosen comparison, but let the default pair follow the latest receipt.
+  if($("pair")&&start<end&&end<=data.history.length&&(!live||start!==end-1))
+    $("pair").innerHTML=pairBody(start,live?data.history.length:end);
+  const reading=document.querySelector("#results .currentRow");
+  const sameRow=reading?.dataset.do==="row:"+selected;
+  const sections=document.querySelectorAll("#main details");
+  sections.forEach((d,i)=>{if(i<expanded.length)d.open=expanded[i];});
+  for(const [selector,positions] of scrolls){
+    if(selector==="#reader"&&!sameRow)continue;
+    document.querySelectorAll(selector).forEach((el,i)=>{if(positions[i])el.scrollTo(...positions[i]);});
+  }
+  let target=sections[summary]?.querySelector("summary")||(id?$(id):null);
+  if(scope&&action)target=document.querySelector(scope+' [data-do="'+CSS.escape(action)+'"]');
+  if(kind==="session"&&!target)target=document.querySelector(".sessions .chosen");
+  if(scope==="#reader"&&!sameRow)target=reading;
+  if(!target&&(scope==="#results"||scope==="#reader"))target=reading||document.querySelector(".filters .picked");
+  if(drawerOpen()&&!target)target=$("rail").querySelector(".projectSearch");
+  target?.focus({preventScroll:true});
+  window.scrollTo(left,top);
+  if(kind==="session")target?.scrollIntoView({block:"nearest"});
 }
 async function load(action="view", session="", prompt="", budget=null, silent=false) {
   if(busy) return;
@@ -62,7 +108,14 @@ async function load(action="view", session="", prompt="", budget=null, silent=fa
     const same=action==="view" && session && session===data?.current;
     const revision=same && !memoryStale && (budget===null||budget===data.budget) ? data.revision : null;
     if(same && budget===null) budget=data.budget;
-    const response = await post({action,session,prompt,revision,budget});
+    let response = await post({action,session,prompt,revision,budget});
+    if(same&&response.status===400){
+      // A forgotten session is unknown when others remain. Drop its content
+      // before requesting the default view, even if that second request fails.
+      const {version,project,agent,demo,defaultBudget}=data;
+      useSnapshot({version,project,agent,demo,defaultBudget,budget:defaultBudget,sessions:[]});
+      response=await post({action:"view"});
+    }
     if(!response.ok) throw Error(response.status===403 ? "请从终端重新打开带有访问密钥的本地链接。" : "无法读取会话，请刷新后重试。");
     const result=await response.json();
     if(result.unchanged){if(!silent)toast("已是最新记录");return;}
@@ -72,6 +125,7 @@ async function load(action="view", session="", prompt="", budget=null, silent=fa
       return;
     }
     if(silent && ($("dialog").open||document.activeElement=== $("query")))return;
+    if(action==="view"&&data&&result.current===data.current)return refreshView(result);
     const switching=useSnapshot(result,action!=="view");
     if(switching&&!silent)animatePage();
     if(action!=="view") toast(action==="compact" ? (data.pending?"已标记，模拟下一条输入后交接":"已模拟压缩，交接记录已更新") : action==="input" ? "已加入一轮用户输入" : "已恢复初始示例");
@@ -97,6 +151,28 @@ function sessionLabels(){
     current().name=title.slice(0,28).join("")+(title.length>28?"…":"");
   }
 }
+const narrowScreen=matchMedia("(max-width: 900px)");
+const drawerOpen=()=>document.body.classList.contains("opened");
+function syncMenu(){
+  const toggle=$("bar")?.querySelector('[data-do="menu"]');
+  if(!toggle)return;
+  toggle.setAttribute("aria-controls","rail");
+  toggle.setAttribute("aria-expanded",String(narrowScreen.matches?drawerOpen():!document.body.classList.contains("collapsed")));
+  return toggle;
+}
+function setDrawer(open){
+  if(open===drawerOpen())return;
+  document.body.classList.toggle("opened",open);
+  $("workspace").inert=open;
+  const toggle=syncMenu();
+  if(open)$("rail").querySelector(".projectSearch").focus();
+  else toggle.focus({preventScroll:true});
+}
+narrowScreen.addEventListener("change",()=>{
+  if(drawerOpen())setDrawer(false);
+  else syncMenu();
+});
+
 function frame(){
   const recent=data.sessions.slice(0,16);
   // Always leave a path back to a selected older session, without
@@ -126,6 +202,7 @@ function frame(){
     ${icon("ChevronRight",13)}<b>${pages[page][0]}</b><div class="spacer"></div>
     <div class="utilities"><span class="status"><em></em>${data.demo?"演示模式":data.memory?.editable?"偏好可编辑":"本地只读"}</span><i></i>
     ${tool("refresh","刷新会话","RefreshCw")}${tool("theme","切换主题",document.documentElement.dataset.theme==="dark"?"Sun":"Moon")}</div>`;
+  syncMenu();
 }
 // Small, self-contained chapter illustrations. No text or data is encoded in them.
 function chapterMark(name){
@@ -195,7 +272,7 @@ function render(readerIndex) {
   const overview=page==="overview";
   const title=overview?current().name:pages[page][0];
   $("main").innerHTML=`<div class="heading"><div class="headingText">
-    ${overview?"":chapterMark(page)}<h1${overview?' class="sessionLabel"':""}>${esc(title)}</h1>
+    ${overview?"":chapterMark(page)}<h1 id="pageTitle" tabindex="-1"${overview?' class="sessionLabel"':""}>${esc(title)}</h1>
     <div class="meta">${overview?"":`<span class="sessionLabel">${esc(current().name)}</span><s></s>`}${icon("SquareTerminal",15)}${hostName()}<s></s>${data.turns} 轮对话<s></s>${manualResume()?"手动接续":data.history.filter(e=>e.event==="compact").length+" 次压缩"}</div></div>
     <div class="actions">${past()?button("time:"+data.history.length,"返回当前预览","ArrowLeft","primary"):
       (data.demo?button("input","模拟输入","Plus","border"):"")+
@@ -278,9 +355,11 @@ function matchingRows(){
   const term=query.toLowerCase();
   if(page==="list")return data.rows.filter(r=>{
     if(filter==="source")return String(r.seq)===term;
-    const match=filter==="deferred"?r.deferred:filter==="retired"?r.state!=="active":filter==="missing"?r.state==="active"&&!r.included&&!r.deferred:
-      r.state==="active"&&(filter==="all"||r.category===filter);
-    return match&&(!term||r.body.toLowerCase().includes(term)||String(r.seq)===term);
+    if(term&&!r.body.toLowerCase().includes(term)&&String(r.seq)!==term)return false;
+    if(filter==="all")return !!term||r.state==="active";
+    if(filter==="retired")return r.state!=="active";
+    if(filter==="deferred")return r.deferred;
+    return r.state==="active"&&(filter==="missing"?!r.included&&!r.deferred:r.category===filter);
   });
   return (past()?selectedReceipt().indexes:nowSet()).map(i=>data.rows[i]).filter(r=>filter==="all"||r.category===filter);
 }
@@ -311,13 +390,15 @@ function results(rows){
   }
   const cap=all?shown:9+(shown-80);
   return rows.slice(0,cap).map(r=>{
-    const annotation=past()?(r.replaced_by>selectedReceipt().turn?"后来在第 "+r.replaced_by+" 轮更新":""):r.paused_by||r.reported_done||r.restored_by||!r.included?label(r):
-      r.corrects_turn?`更正第 ${esc(r.corrects_turn)} 轮`:r.restores?.length?"恢复第 "+r.restores.join("、")+" 轮":
+    const annotation=past()?(r.replaced_by>selectedReceipt().turn?"后来在第 "+r.replaced_by+" 轮更新":""):
+      filter==="all"&&query&&r.state!=="active"?"已失效 · "+label(r):
+      r.paused_by||r.reported_done||r.restored_by||!r.included?label(r):
+      r.corrects_turn?`更正第 ${r.corrects_turn} 轮`:r.restores?.length?"恢复第 "+r.restores.join("、")+" 轮":
       origins.has(r.seq)?"更新了第 "+origins.get(r.seq)+" 轮":"";
     return `<button class="row excerpt" data-do="row:${r.index}" title="查看第 ${r.seq} 轮原话">
       <small class="turnNo" aria-label="第 ${r.seq} 轮">${String(r.seq).padStart(2,"0")}</small>
       <span class="bodyText"><span class="${all?"":"shortQuote"}">${esc(r.body)}</span>
-      ${annotation?`<small class="annotation">${annotation}</small>`:""}</span>${icon("ArrowUpRight",15)}</button>`;
+      ${annotation?`<small class="annotation">${esc(annotation)}</small>`:""}</span>${icon("ArrowUpRight",15)}</button>`;
   }).join("")
     +(rows.length>cap?button("more",`再显示 ${Math.min(rows.length-cap,80)} 条`,"ChevronDown","link more"):"");
 }
@@ -383,6 +464,7 @@ function showScope(){
   modal("交给当前助手核对",`<p>交接时会请助手判断改动适用于哪一项。无法确认时先保留原要求，并继续其他工作。插件不会另起模型，也不记录助手的判断。</p>${sections.join("")}`);
 }
 function modal(title,body){
+  setDrawer(false);
   $("dialog").innerHTML=`<div class="cardhead"><h2 id="dialogTitle">${esc(title)}</h2><div class="spacer"></div>${tool("close","关闭","X")}</div><div class="dialogBody">${body}</div>`;
   $("dialog").setAttribute("aria-labelledby","dialogTitle");
   if(!$("dialog").open)$("dialog").showModal();
@@ -391,7 +473,7 @@ function modal(title,body){
 }
 function navigate(target){
   atReceipt=null;page=target;shown=80; filter="all";query="";
-  $("dialog").close(); document.body.classList.remove("opened");
+  $("dialog").close();setDrawer(false);
   render(); window.scrollTo(0,0);
 }
 function menuList(term=""){
@@ -802,7 +884,6 @@ document.addEventListener("click", async e=>{
   const node=e.target.closest("[data-do]");
   if(!node||node.classList.contains("off")||busy||!data)return;
   const [a,v]=node.dataset.do.split(":");
-  if(node.closest("#matches,nav,footer"))document.body.classList.remove("opened");
   switch(a){
     case "page":if(!current()){guides("setup");break;}navigate(v);animatePage();break;
     case "audit":if(current())openAudit();else guides("setup");break;
@@ -819,14 +900,17 @@ document.addEventListener("click", async e=>{
     case "findLiteral":$("findAll").focus();await findAll($("findAll").value.trim());break;
     case "hit":await visitHit(Number(v));break;
     case "session":
-      $("dialog").close();document.body.classList.remove("opened");
+      $("dialog").close();setDrawer(false);
       if(data.sessions[v].id===data.current){navigate("overview");break;}
       filter="all";query="";page="overview";raw=false;shown=80;
       await load("view",data.sessions[v].id); window.scrollTo(0,0); break;
     case "sessionMenu":
       modal("切换会话",`<label class="search">${icon("Search")}<input id="sessionSearch" placeholder="搜索会话或 ID" type="search"></label><div id="sessionOptions"></div>`);
       menuList();break;
-    case "menu": document.body.classList.toggle(matchMedia("(max-width: 900px)").matches?"opened":"collapsed"); break;
+    case "menu":
+      if(narrowScreen.matches)setDrawer(!drawerOpen());
+      else{document.body.classList.toggle("collapsed");syncMenu();}
+      break;
     case "refresh": await load("view",data.current);break;
     case "preferences":preferences();break;
     case "compareMemory":await compareMemory(node);break;
@@ -896,6 +980,7 @@ document.addEventListener("click", async e=>{
     case "reset":$("dialog").close();filter="all";query="";await load("reset",data.current);break;
     default:guides(a);
   }
+  if(e.detail===0&&(a==="page"||a==="session")&&!$("dialog").open)$("pageTitle")?.focus({preventScroll:true});
 });
 document.addEventListener("input",e=>{
   if(e.target.id==="checkpoints"||e.target.id==="connectionFormat"){
@@ -931,6 +1016,15 @@ document.addEventListener("submit",e=>{
   $("dialog").close();query="";filter="all";page="overview"; load("input",data.current,text);
 });
 document.addEventListener("keydown",e=>{
+  if(drawerOpen()&&e.key==="Tab"&&!$("dialog").open){
+    const buttons=$("rail").querySelectorAll("button:enabled");
+    const first=buttons[0],last=buttons[buttons.length-1];
+    if(e.target===(e.shiftKey?first:last)||!$("rail").contains(e.target)){
+      e.preventDefault();
+      (e.shiftKey?last:first).focus();
+    }
+    return;
+  }
   if($("dialog").open && $("findAll") && !e.isComposing && ["ArrowDown","ArrowUp","Enter"].includes(e.key)){
     const choices=[...$("matches").querySelectorAll("button")];
     if(!choices.length)return;
@@ -949,7 +1043,7 @@ document.addEventListener("keydown",e=>{
     e.preventDefault();navigate("list");$("query").focus();
   }
   if(e.key==="Escape"&&!$("dialog").open){
-    if(document.body.classList.contains("opened"))document.body.classList.remove("opened");
+    if(drawerOpen())setDrawer(false);
     else if(past()&&!e.defaultPrevented)selectTime(data.history.length,true);
   }
 });

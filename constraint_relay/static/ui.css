@@ -171,6 +171,7 @@ textarea{resize:vertical;min-height:125px;width:100%;border:1px solid var(--hair
  .actions{gap:7px}.border,.primary{padding-inline:11px}
 }
 @media(max-width:900px){
+ body.opened{overflow:hidden}
  #rail{display:none;width:min(270px,90vw);padding-inline:15px}.opened #rail{display:flex}#workspace{margin-left:0}
  .opened #shade{display:block;background:#09133255;z-index:3;position:fixed;inset:0;border-radius:0}
 }

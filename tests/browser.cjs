@@ -398,8 +398,164 @@ async function connectionJourney(browser) {
   await page.close();
 }
 
+// Drive the normal read-only polling path using only disposable demo responses.
+async function navigationJourney(browser) {
+  const page=await browser.newPage({viewport:{width:1180,height:420},reducedMotion:"reduce"});
+  page.setDefaultTimeout(6000);
+  const errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  const action=name=>page.locator('[data-do="'+name+'"]').first();
+  const focused=selector=>page.evaluate(s=>document.activeElement.matches(s),selector);
+  let snapshot,forgotten=false,views=0;
+  await page.clock.install();
+  await page.route("**/api",async route=>{
+    const request=route.request().postDataJSON();
+    if(request.action!=="view")return route.abort();
+    if(forgotten&&request.session)return route.fulfill({status:400});
+    if(!snapshot||forgotten){
+      const response=await route.fetch({data:{action:"view",session:forgotten?"example-2":""}});
+      snapshot=await response.json();
+      snapshot.demo=false;
+      snapshot.memory.editable=false;
+      if(forgotten)snapshot.sessions=snapshot.sessions.filter(s=>s.id!=="example-1");
+      else snapshot.rows.find(r=>r.seq===10).body+="长原话。".repeat(100);
+      forgotten=false;
+    }
+    await route.fulfill({json:{...snapshot,revision:String(++views)}});
+  });
+  const tick=async()=>{
+    const last=views;
+    await page.clock.fastForward(10001);
+    await page.waitForFunction(()=>!busy);
+    assert.ok(views>last);
+  };
+  await page.goto(demo.href);
+  await action("page:list").press("Enter");
+  assert.ok(await focused("#main h1"));
+  const query=page.locator("#query"),turns=page.locator("#results .turnNo");
+  for(const term of ["交付格式使用 PDF","4"]){
+    await query.fill(term);
+    assert.deepEqual(await turns.allTextContents(),["04"]);
+    assert.match(await page.locator("#results .annotation").innerText(),/已失效.*第 10 轮替代/);
+  }
+  await query.fill("pdf");
+  assert.deepEqual(await turns.allTextContents(),["04","10"]);
+  await action("filter:change").click();
+  assert.deepEqual(await turns.allTextContents(),["10"]);
+  await action("filter:all").click();
+  await query.fill("");
+  assert.equal(await turns.count(),9);
+  assert.equal(views,1);
+
+  await page.locator('#results [title="查看第 10 轮原话"]').press("Enter");
+  const position=()=>page.evaluate(()=>[window.scrollY,document.querySelector("#reader").scrollTop]);
+  await page.evaluate(()=>{window.scrollTo(0,300);document.querySelector("#reader").scrollTop=55;});
+  const before=await position();
+  assert.ok(before.every(value=>value>0));
+  snapshot.sessions[1].turns++;
+  await tick();
+  assert.deepEqual(await position(),before);
+  assert.ok(await focused("#results .currentRow"));
+  assert.match(await page.locator("#reader blockquote").innerText(),/Markdown/);
+  assert.equal(await page.locator("dialog[open],#toast.on").count(),0);
+
+  // Neither a stable turn count nor a reused row index proves the text is unchanged.
+  snapshot.rows.find(r=>r.seq===10).body="<b>新原话</b>";
+  await tick();
+  assert.match(await page.locator("#results").innerText(),/<b>新原话<\/b>/);
+  assert.equal(await page.locator("#results b").count(),0);
+  assert.doesNotMatch(await page.locator("#main").innerText(),/长原话/);
+  await action("page:review").click();
+  await page.locator(".checkCategory summary").nth(1).press("Enter");
+  await tick();
+  assert.ok(await focused(".checkCategory[open] summary"));
+  assert.equal(await page.locator(".checkCategory[open]").count(),2);
+  await action("page:history").click();
+  await page.locator("#baseRecord").selectOption("0");
+  await page.locator("#endRecord").selectOption("1");
+  await tick();
+  assert.ok(await focused("#endRecord"));
+  assert.deepEqual(await page.locator("#pair select").evaluateAll(els=>els.map(el=>el.value)),["0","1"]);
+
+  await page.setViewportSize({width:390,height:620});
+  await page.locator('#bar [data-do="menu"]').press("Enter");
+  await page.locator('.sessions [data-do="session:1"]').focus();
+  const session=snapshot.sessions[1].id;
+  snapshot.sessions.reverse();
+  await tick();
+  assert.ok(await page.evaluate(id=>{
+    const el=document.activeElement,rect=el.getBoundingClientRect();
+    return el.matches(".sessions button")&&data.sessions[el.dataset.do.split(":")[1]].id===id&&
+      el.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+  },session));
+  await page.keyboard.press("Escape");
+  forgotten=true;
+  await tick();
+  assert.equal(await page.evaluate(()=>data.current),"example-2");
+  assert.doesNotMatch(await page.locator("body").innerText(),/新原话|README/);
+  snapshot={version:snapshot.version,project:snapshot.project,agent:snapshot.agent,sessions:[],budget:3600,defaultBudget:3600};
+  await tick();
+  assert.equal(await page.locator("#main h1").innerText(),"等待第一段会话");
+  assert.equal(await page.locator("#results,#reader,.chosen").count(),0);
+  await page.locator('#bar [data-do="menu"]').press("Enter");
+  await page.locator('#rail [data-do="settings"]').focus();
+  await tick();
+  assert.ok(await focused('#rail [data-do="settings"]'));
+  assert.deepEqual(errors,[]);
+  await page.close();
+}
+
+async function drawerJourney(browser){
+  const page=await browser.newPage({viewport:{width:390,height:700},reducedMotion:"reduce"});
+  page.setDefaultTimeout(6000);
+  const errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  const menu=page.locator('#bar [data-do="menu"]');
+  const press=key=>page.keyboard.press(key);
+  const focused=selector=>page.evaluate(s=>document.activeElement.matches(s),selector);
+  await page.goto(demo.href);
+  for(const width of [390,768,900]){
+    await page.setViewportSize({width,height:700});
+    await menu.press("Enter");
+    assert.equal(await menu.getAttribute("aria-controls"),"rail");
+    assert.equal(await menu.getAttribute("aria-expanded"),"true");
+    assert.ok(await page.locator("#workspace").evaluate(el=>el.inert));
+    assert.ok(await focused("#rail .projectSearch"));
+    await press("Shift+Tab");
+    assert.ok(await focused('#rail [data-do="settings"]'));
+    await press("Tab");
+    assert.ok(await focused("#rail .projectSearch"));
+    await press("Tab");
+    assert.ok(await focused("#rail nav button"));
+    await press("Escape");
+    assert.ok(await focused('#bar [data-do="menu"]'));
+    assert.equal(await menu.getAttribute("aria-expanded"),"false");
+    assert.equal(await page.locator("#workspace[inert],#rail:visible").count(),0);
+  }
+  await menu.press("Enter");
+  await press("Enter");
+  assert.ok(await focused("#findAll"));
+  assert.equal(await page.locator("#workspace[inert],#rail:visible").count(),0);
+  await press("Escape");
+  assert.ok(await focused('#bar [data-do="menu"]'));
+  await menu.press("Enter");
+  await page.locator('#rail [data-do="page:list"]').press("Enter");
+  assert.ok(await focused("#main h1"));
+  await menu.press("Enter");
+  await page.setViewportSize({width:1024,height:700});
+  await page.waitForFunction(()=>!document.querySelector("#workspace").inert);
+  assert.equal(await menu.getAttribute("aria-expanded"),"true");
+  await menu.press("Enter");
+  assert.equal(await menu.getAttribute("aria-expanded"),"false");
+  assert.equal(await page.locator("#rail:visible").count(),0);
+  assert.deepEqual(errors,[]);
+  await page.close();
+}
+
 async function journey(browser) {
   if(process.argv[2])return hostJourney(browser, process.argv[2]);
+  await navigationJourney(browser);
+  await drawerJourney(browser);
   await readmeJourney(browser);
   await memoryJourney(browser);
   await reassertionJourney(browser);
