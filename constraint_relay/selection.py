@@ -37,6 +37,55 @@ _STATUS = re.compile(
     r"(?: (?:report|update|sample))?\b)", re.I)
 
 
+# A run number is often repeated in very different natural-language status
+# messages. A stable (counter - turn) identifies a real sequence without
+# relying on a fixed prefix, a specific tool, or a learned vocabulary.
+_SAMPLE = re.compile(r"(?<![a-zA-Z0-9_./-])[0-9]{1,9}(?![a-zA-Z0-9_-]|\.\d)")
+_RUN_COUNT = re.compile(
+    r"\b(?:run|trial|batch|sample|pass|round|iteration|test|attempt|cycle|build)\s*#?\d+|"
+    r"第\s*\d+\s*(?:轮|批|遍|次|组)|(?:编号|样本)\s*\d+", re.I)
+_SIGNIFICANT = re.compile(
+    r"\b(?:error|exception|failed|failure|broken|crash|warning|regression|deadline|blocker|"
+    r"instead|change|replace|set|limit|please|expect|need|want|require|should|must)\b|"
+    r"报错|异常|失败|出错|回退|告警|警告|阻塞|超时|崩溃|修复|请|希望|需要|目标|上限|至少|最多|改成|要求|换成",
+    re.I)
+
+
+def _serial_reports(groups, ranks):
+    """Return turns belonging to a dense run of numbered measurements.
+
+    Look for multiple measurements, or an explicit trial number. Preserve
+    requests, linked evidence, failed runs, changes and restrictions.
+    """
+    offsets = {}
+    reports = set()
+    for seq, group in groups.items():
+        if (ranks[seq] >= 90 or any(r.get("paused_by") or r.get("review_turns")
+                                    or r["category"] != "goal" for r in group)):
+            offsets = {}
+            continue
+        text = "".join(r["body"] for r in group)
+        nums = _SAMPLE.findall(text) if len(text) <= 320 else []
+        if (not nums or len(nums) > 6 or (len(nums) == 1 and not _RUN_COUNT.search(text))
+                or _SIGNIFICANT.search(text)
+                or any(_REQUEST.match(r["body"].lstrip()) for r in group)):
+            offsets = {}
+            continue
+        current = {}
+        for n in set(nums):
+            key = int(n) - seq
+            start, last = offsets.get(key, (seq, seq - 1))
+            if last != seq - 1:
+                start = seq
+            current[key] = (start, seq)
+            if seq - start == 3:
+                reports.update(range(start, seq + 1))
+            elif seq - start > 3:
+                reports.add(seq)
+        offsets = current
+    return reports
+
+
 def _ranks(groups, priorities):
     """Diversity before repetition. Repeated requests remain independent.
 
@@ -93,7 +142,8 @@ def _bundle(seq, groups, chosen, sizes, space):
         needed.add(i)
         for r in groups[i]:
             todo.extend(r.get("review_turns", ()))
-            for link in ("paused_by", "conflict_with_turn"):
+            todo.extend(r.get("restores", ()))
+            for link in ("paused_by", "conflict_with_turn", "restored_by"):
                 if r.get(link):
                     todo.append(r[link])
     return needed
@@ -101,14 +151,20 @@ def _bundle(seq, groups, chosen, sizes, space):
 
 def select(groups, priorities, sizes, space):
     ranks = _ranks(groups, priorities)
+    samples = _serial_reports(groups, ranks)
+    for seq in samples:
+        ranks[seq] = 5
     chosen = set()
     blocked = 0
     reserved = False
+    spare_samples = 2
     for seq in sorted(groups, key=lambda i: (-ranks[i], -i)):
         if seq in chosen:
             continue
         rank = ranks[seq]
         if rank < blocked:
+            break
+        if seq in samples and not spare_samples:
             break
         if rank < 110 and all(r.get("paused_by") for r in groups[seq]):
             # Under pressure the explicit pause is enough. Leave the
@@ -129,6 +185,8 @@ def select(groups, priorities, sizes, space):
             if rank >= 110:
                 blocked = max(blocked, rank)
             continue
+        if seq in samples:
+            spare_samples -= 1
         chosen.update(bundle)
         space -= sum(sizes[i] for i in bundle)
     return chosen

@@ -302,7 +302,10 @@ def hold_transition(active, row, sources, counts, holds):
         if prior and prior["state"] == "active":
             old.append(prior)
         if kind in ("cancel", "stop") or isinstance(name, tuple):
-            # A stopped operation stays in recall, never in a resumable goal.
+            # Only a standalone cancellation of ordinary work can be undone.
+            # Never create a path to restart a stopped operation or a grant.
+            if kind == "cancel" and command and isinstance(name, str) and not target.get("paused_by"):
+                target["cancelled_by"] = seq
             old.append(target)
         elif kind == "pause":
             target["paused_by"] = seq

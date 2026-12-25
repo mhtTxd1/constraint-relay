@@ -5,7 +5,9 @@ import re
 from collections import Counter
 
 from .holds import HoldState, hold_transition
+from .literals import literal_pairs
 from .progress import completion_target
+from .redirects import redirects
 from .revisions import ChoiceIndex, format_revision, is_format
 
 CONTINUE = re.compile(r"(?i)(?:继续(?:吧|一下)?|接着来|continue|go on|keep going)[。.!！]*")
@@ -238,6 +240,18 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
         live[id(r)] = r
         holds.update(r, by_seq, counts)
 
+    changes = dict(literal_pairs(rows, by_seq, counts))
+    if changes:
+        edits = set(changes.values())
+        for r in rows:
+            if r["state"] != "active":
+                continue
+            if r["seq"] in changes:
+                r.update(state="retired", replaced_by=changes[r["seq"]], repeated=False)
+            if r["seq"] in edits and r["category"] == "goal":
+                r["category"] = "change"
+    redirects(rows, by_seq)
+    active = [r for r in rows if r["state"] == "active"]
     _conflicts(active, by_seq, counts)
     for r in active:
         critical = r["category"] == "rule" or BOUNDARY.search(r["body"])

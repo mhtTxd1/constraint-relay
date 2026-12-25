@@ -1,6 +1,5 @@
 from __future__ import annotations
 from .brief import render
-from .continuity import reconcile
 from contextlib import contextmanager
 import hashlib
 import json
@@ -288,6 +287,9 @@ class Ledger:
         if include_turn_only:
             watermark = self._watermark(sid) if snapshot is None else snapshot[0]
             include_turn_only = self._can_replay(sources, active_turn_id, watermark)
+        # Quiet prompt capture needs no historical reconciliation. Keep its
+        # cold path free of revision parsers until a preview or restore.
+        from .continuity import reconcile
         return sources, reconcile(sources, rows, include_turn_only, active_turn_id,
                                   package_scope, scope_contains)
 
