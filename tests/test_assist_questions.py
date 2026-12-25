@@ -157,6 +157,18 @@ class QuestionTest(unittest.TestCase):
             self.assertFalse(self.ask())
         self.assertEqual(self.receipts(), [])
 
+    def test_similar_matches_require_at_most_one_ranking_pass_per_slot(self):
+        self.enable()
+        repeats = [f"The quiet zone label belongs on page {n}." for n in range(100)]
+        self.capture(["Plan the trip.", *repeats, "The guest zone label is violet."])
+        self.restore()
+        # Count candidate ranking passes, independent of machine speed.
+        with patch.object(question, "max", wraps=max, create=True) as choose:
+            reply = self.ask()
+        self.assertIn("guest zone label", reply)
+        self.assertLessEqual(choose.call_count, question.MAX_TURNS)
+        self.assertEqual(reply.count("quiet zone label"), 1)
+
     def test_concurrent_delivery_only_claims_the_allowance_once(self):
         self.enable()
         self.capture()

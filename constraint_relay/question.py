@@ -111,7 +111,7 @@ def _select(question, sources, rows, through, prepared, prefs, remaining):
                 or not _safe(groups[n], s, by_id, prefs)):
             continue
         line = "\n" + safe_json(dict(turn=n, quote=text))
-        options[n] = common, line, edited, bool(timed and _TIME.search(text))
+        options[n] = common, line, edited, bool(timed and _TIME.search(text)), len(line.encode())
     # Require more than one lexical clue somewhere in this conversation.
     if len(frequency) < 2 or not options:
         return None
@@ -127,14 +127,20 @@ def _select(question, sources, rows, through, prepared, prefs, remaining):
         # Prefer relevant turns with some new evidence for the other part of
         # a compound question. Break ties toward more recent user statements.
         def rank(n):
-            common, _, edited, when = options[n]
+            common, _, edited, when, _ = options[n]
             score = sum(sorted(weights[k] * (0.18 if k in covered else 1) for k in common))
             return score * (1.7 if edited else 1) * (1.5 if when else 1), n
-        n = max(options, key=rank)
-        common, line, edited, _ = options.pop(n)
-        size = len(line.encode())
-        if size > left or (common <= covered and not edited) or (focus and not common & focus):
-            continue
+        # A quote that cannot fit, or adds no new clues, cannot become
+        # useful as remaining space shrinks and coverage grows. Filter
+        # before ranking so even a long run of near-duplicates takes at
+        # most MAX_TURNS passes instead of one pass per rejected quote.
+        eligible = (i for i, (keys, _, edit, _, size) in options.items()
+                    if size <= left and (edit or not keys <= covered)
+                    and (not focus or not keys.isdisjoint(focus)))
+        n = max(eligible, key=rank, default=None)
+        if n is None:
+            break
+        common, line, _, _, size = options.pop(n)
         selected[n] = line
         covered.update(common)
         left -= size
