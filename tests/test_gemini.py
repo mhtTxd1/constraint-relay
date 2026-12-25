@@ -67,24 +67,40 @@ class GeminiHooks(unittest.TestCase):
         before = self.settings.read_bytes()
         preview = self.cli("install", "--dry-run")
         self.assertEqual(self.settings.read_bytes(), before)
+        events = ("BeforeAgent", "SessionStart", "PreCompress")
+        planned = preview["proposed"]["hooks"]
+        self.assertEqual(set(preview["proposed"]), {"hooks"})
+        self.assertEqual(set(planned), set(events))
+        self.assertEqual(preview["hook_counts"]["added"], len(events))
         hooks = self.install()
-        self.assertEqual(hooks, preview["proposed"]["hooks"])
         self.assertEqual(hooks["BeforeAgent"][:-1], [existing])
         self.assertEqual(hooks["AfterAgent"], [existing])
-        for event in ("BeforeAgent", "SessionStart", "PreCompress"):
-            group = hooks[event][-1]
+        expected = json.loads(before)
+        for event in events:
+            group, = planned[event]
+            expected["hooks"].setdefault(event, []).append(group)
             self.assertNotIn("matcher", group)
             handler, = group["hooks"]
             self.assertEqual(handler["type"], "command")
             self.assertEqual(handler["timeout"], 3000)
             self.assertEqual(handler["name"], "constraint-relay-" + event)
             self.assertNotIn("additionalContextLimit", handler)
+        self.assertEqual(json.loads(self.settings.read_bytes()), expected)
         self.assertFalse(self.cli("install")["changed"])
         report = self.cli("doctor")
         self.assertEqual(report["project_hooks"], "match")
         self.assertEqual(report["isolated_self_test"], "pass")
         self.assertEqual(report["sessions"], 0)
         self.assertEqual(self.cli("doctor", "--budget", "1800")["project_hooks"], "different")
+        installed = self.settings.read_bytes()
+        removal = self.cli("uninstall", "--dry-run")
+        self.assertEqual(self.settings.read_bytes(), installed)
+        self.assertEqual(removal["proposed"], {"hooks": {}})
+        self.assertEqual(removal["hook_counts"]["removed"], len(events))
+        for view in (preview, removal):
+            output = json.dumps(view)
+            for private in ("echo existing", "AfterAgent", '"theme"', '"Default"'):
+                self.assertNotIn(private, output)
         self.assertTrue(self.cli("uninstall")["changed"])
         self.assertEqual(json.loads(self.settings.read_bytes()), original)
         self.assertFalse(self.cli("uninstall")["changed"])

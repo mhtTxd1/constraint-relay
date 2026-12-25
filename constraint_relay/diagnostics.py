@@ -1,9 +1,7 @@
 """Check the local install without touching host trust or printing saved prompts."""
 from __future__ import annotations
 
-from contextlib import closing
 from pathlib import Path
-import sqlite3
 import tempfile
 
 from . import __version__
@@ -11,6 +9,7 @@ from .engine import project_key
 from .hooks import handle
 from .hosts import PROJECT_CONFIGS
 from .installer import review
+from .storage import existing_ledger
 
 
 def check(project, home, agent, budget):
@@ -26,7 +25,7 @@ def check(project, home, agent, budget):
             # A manual export is a preview. Do not fabricate a delivery for
             # an upstream event that does not allow additional context.
             from .engine import Ledger
-            with closing(Ledger(store)) as db:
+            with Ledger.inspect(store) as db:
                 block = db.preview(project, agent, sample["session_id"], budget).pack.text
         elif agent == "gemini":
             handle(agent, "PreCompress", dict(sample, trigger="manual"), store, budget)
@@ -47,9 +46,9 @@ def check(project, home, agent, budget):
     report = dict(version=__version__, agent=agent, isolated_self_test="pass",
                   project_hooks=status, expected_budget=budget, sessions=0, handoffs=0,
                   host_trust="unknown", native_plugin="not_checked")
-    db = (home / "ledger.sqlite3").resolve()
+    db = home.resolve() / "ledger.sqlite3"
     if db.is_file():
-        with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as conn:
+        with existing_ledger(db) as conn:
             report["sessions"], report["handoffs"] = conn.execute("""
                 SELECT COUNT(DISTINCT s.id), COUNT(d.id)
                 FROM sessions s LEFT JOIN deliveries d ON d.session_id=s.id
