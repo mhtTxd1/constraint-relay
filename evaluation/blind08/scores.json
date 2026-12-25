@@ -1,0 +1,100 @@
+{
+  "revision": "f5da02d18eec224b2ad06acbe24af244f7f8c427",
+  "sheet_sha256": "db2dae475767739d9108f6b17e239e20785683868c9b189dd6fec13ae25a035a",
+  "totals": {
+    "previous_host": {
+      "questions": 24,
+      "strict": 29,
+      "correct_including_uncited": 29,
+      "wrong_both": 0,
+      "wrong_either": 0,
+      "silent_both": 19,
+      "disagreements": 0,
+      "both": 11
+    },
+    "off": {
+      "questions": 24,
+      "strict": 12,
+      "correct_including_uncited": 12,
+      "wrong_both": 0,
+      "wrong_either": 0,
+      "silent_both": 36,
+      "disagreements": 0,
+      "both": 1
+    },
+    "host": {
+      "questions": 24,
+      "strict": 20,
+      "correct_including_uncited": 20,
+      "wrong_both": 0,
+      "wrong_either": 0,
+      "silent_both": 28,
+      "disagreements": 0,
+      "both": 4
+    },
+    "room": {
+      "questions": 24,
+      "strict": 27,
+      "correct_including_uncited": 27,
+      "wrong_both": 0,
+      "wrong_either": 0,
+      "silent_both": 21,
+      "disagreements": 0,
+      "both": 6
+    },
+    "compact": {
+      "questions": 24,
+      "strict": 20,
+      "correct_including_uncited": 20,
+      "wrong_both": 0,
+      "wrong_either": 0,
+      "silent_both": 28,
+      "disagreements": 0,
+      "both": 4
+    },
+    "matched": {
+      "questions": 24,
+      "strict": 17,
+      "correct_including_uncited": 17,
+      "wrong_both": 0,
+      "wrong_either": 0,
+      "silent_both": 31,
+      "disagreements": 0,
+      "both": 2
+    }
+  },
+  "paired": {
+    "host_vs_previous_host": {
+      "more": 1,
+      "fewer": 7,
+      "gained_both": 0,
+      "lost_both": 7
+    },
+    "host_vs_off": {
+      "more": 7,
+      "fewer": 0,
+      "gained_both": 3,
+      "lost_both": 0
+    },
+    "host_vs_room": {
+      "more": 2,
+      "fewer": 9,
+      "gained_both": 2,
+      "lost_both": 4
+    },
+    "host_vs_compact": {
+      "more": 0,
+      "fewer": 0,
+      "gained_both": 0,
+      "lost_both": 0
+    },
+    "host_vs_matched": {
+      "more": 3,
+      "fewer": 2,
+      "gained_both": 2,
+      "lost_both": 0
+    }
+  },
+  "graded_facts": 288,
+  "disagreements": []
+}
