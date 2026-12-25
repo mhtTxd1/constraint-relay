@@ -14,10 +14,13 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         python: ["3.10", "3.12"]
         include:
+          # Compare native Tk on the same macOS release across both architectures.
           - os: macos-15-intel
             python: "3.12"
-          - os: macos-latest
+            machine: x86_64
+          - os: macos-15
             python: "3.12"
+            machine: arm64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     env:
@@ -32,9 +35,14 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Check the native macOS Tk runtime
         if: runner.os == 'macOS'
+        env:
+          EXPECTED_MACHINE: ${{ matrix.machine }}
         run: |
           python - <<'PY'
+          import os
+          import platform
           import tkinter as tk
+          assert platform.machine() == os.environ["EXPECTED_MACHINE"], platform.platform()
           root = tk.Tk()
           root.withdraw()
           assert root.tk.call("tk", "windowingsystem") == "aqua"
