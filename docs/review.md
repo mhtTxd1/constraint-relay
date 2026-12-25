@@ -22,6 +22,57 @@ Each synthetic checkpoint requires the exact goals and restrictions, correct cit
 
 The conservative selector keeps the classic selection outside detected background streams and deferred remarks when there is no feedback. On Everyday this gained nine passes and lost none. Guard gaps fell from 2 to 1. Stale excerpts appeared 30 times instead of 28 in classic, across 19 checkpoints in each mode. At a fixed 900 B, passes went from 16 to 27, but stale occurrences also rose from 17 to 22. At 3,600 B, passes went from 52 to 54. Unseen tied at both limits. Message order, subject ambiguity and a tiny budget can still defeat selection.
 
+<a name="coverage"></a>
+### Does 90% of the session survive?
+
+**There is no such guarantee.** A requirement that stays relevant across compactions counts at each checkpoint. An individual quote, a checkpoint and an entire conversation answer different questions.
+
+| Adaptive, extra checks off | Everyday | Unseen | Combined |
+| :--- | ---: | ---: | ---: |
+| Required excerpts in the handoff | 347/351 | 215/271 | **562/622 (90.4%)** |
+| Handoffs with every required excerpt | 70/73 | 36/71 | **106/144 (73.6%)** |
+| Sessions complete at every handoff | 29/32 | 7/24 | **36/56 (64.3%)** |
+| Handoffs passing all checks | 51/73 | 27/71 | 78/144 |
+| Sessions passing every check every time | 17/32 | 2/24 | 19/56 |
+
+The [stage audit](../evaluation/results/coverage-0.7.json) starts with synthetic prompts sent straight to the recorder. All 622 labelled excerpts were available in the stored turns, extracted snippets and active text. The final selection under a byte limit missed 60. There were 45 checkpoints with stale material and 10 actions missing a guard. These can overlap. Neither capture reliability in the host nor model compliance follows from this test.
+
+### What happens when a user repeats an omission?
+
+The [reassertion test](../evaluation/results/reassertions-0.7.json) combines eight requests, three kinds of background and three budgets. In 43 of 72 sessions the first handoff already included the quote. For the remaining 29, the user repeated it. We checked immediately and 6, 20 and 58 turns later, giving 116 correlated comparisons. With identical prompts, consulting the previous delivery raised coverage from 57 to **87**. No prior quotes were displaced. Another 29 checks still missed the wording. A shorter omission notice made room.
+
+In a [two-compaction Codex CLI test](../evaluation/results/repeat-wire-0.7.json), short native history already contained the rule, so repeating it was redundant. In a long history, only the adaptive request carried the reassertion about the light gray table header. It appeared once, preserving all nine other quotes and the guard. The handoff went from 869 to 876 bytes. The local provider returned a scripted response.
+
+### Should I enable extra review?
+
+[Replaying the original budgets](../evaluation/results/assist-0.7.json), 7 of 144 compactions triggered the option, adding about 473 input tokens total. None of the 73 Everyday checkpoints needed it. In Unseen, completeness rose from 36 to 40, missing guards fell from 9 to 5, stale replays stayed at 32 and strict passes rose from 27 to 28. No selected quotes were displaced. Adding 512 bytes to every budget cost about 13,037 extra input tokens across the two suites. This measures compaction only. Both suites informed development.
+
+In [paired real Codex 0.180.0 requests](../evaluation/results/assist-wire-0.7.json), each arm made 14 requests to a scripted loopback provider for 13 user inputs. The baseline omitted a separate Linux installation example. With the option enabled it appeared once for 246 extra bytes. In a [compound follow-up test](../evaluation/results/question-wire-0.7.json), both arms made 10 requests. The extra 190 bytes carried each missing quote once. A repeat added nothing. These tests measure delivery.
+
+In [152 single-detail questions](../evaluation/results/assist-single-0.7.json), all 76 abstention prompts stayed quiet. Of the 76 positive prompts, 33 got the expected quote at question time. Four quotes had already appeared at compaction, including three cases where the later question called for silence. A quiet question means no additional lookup output on that prompt.
+
+<a name="reader-trials"></a>
+### Can an assistant answer from the restored evidence?
+
+**Retrieval at question time helped on fresh cases.** A larger fixed budget helped too. The additional instruction to verify did not show an independent gain. [Enable or disable the option](guide.md#assist).
+
+Each synthetic conversation ended in a question about two facts. We stressed a **900-byte** base, well below the 3,600-byte default. Separate assistant readers received only the handoff, any supplemental lookup and the question. They could not see the full transcript, expected answers or setting names. A rotating assignment across four batches kept each reader from seeing two versions of a trial. One response per condition per question. Token totals use `o200k_base` on the joined handoff and follow-up evidence. They exclude host framing, question, caching and output. They do not estimate the bill.
+
+| Evidence supplied | Development facts / 20 | Fresh facts / 24 | Both fresh facts / 12 | Fresh input tokens |
+| :--- | ---: | ---: | ---: | ---: |
+| Default handoff | 2 | 6 | 0 | 2,918 |
+| Current assistant enabled | **16** | **14** | 4 | 3,704 |
+| Same evidence without the extra compaction instruction | 16 | 14 | 4 | 3,655 |
+| Similar mean byte increase, fixed | 9 | 10 | 2 | 3,764 |
+| Fixed 512-byte increase | 10 | 16 | 5 | 4,587 |
+
+- **Initial failure.** On [ten development questions](../evaluation/results/reader-first-0.7.json), checking at compaction alone scored 2/20, matching the default. Adding compound-question lookup raised the [retest](../evaluation/results/reader-retest-0.7.json) to 16/20. This set informed development.
+- **Fresh cases.** Another author without access to the implementation wrote [12 fresh conversations](../evaluation/reader_check.json). Eight triggered lookup. The reader recovered an eight-second undo window and a separate grouping setting per store, but missed both the field and the switch needed for an audio archive. Tightening the single-fact gate later left all 88 input hashes unchanged across the two sets and four initial conditions.
+- **Scoring correction.** [Responses, original scores and review](../evaluation/results/reader-check-0.7.json) are retained. First-pass graders saw the rubric without the question and scored 5, 12, 12, 10 and 15 in table order. Two fresh assistant graders each took six trials, with the question, the original rubric and responses shuffled across conditions. The table uses this second pass. In r01, `year unknown` is the requested literal label. In r05, “portrait” identifies the affected thumbnails. In r08, waking by reopening the lid identifies the trigger. Lunch was incidental.
+- **Post hoc cost control.** We rounded the observed mean increase over the default to 353 bytes for the development set and 253 bytes for the fresh set. One new reader per set answered from that fixed budget. Whole turns lead to slightly different actual sizes.
+
+Assistants wrote the cases, answered and graded them. Interpretation can vary. A real host may also supply a native summary or recent messages. The study cannot establish task success or a hallucination rate. Conversations that already fit the base budget may see no benefit.
+
 ### One question after a real Codex compaction
 
 The [native probe](../evaluation/codex_native_lookback.py) started four independent Codex app-server threads. Each received six synthetic user turns before a real manual compact. A loopback server returned a constant response. We deliberately used long sample data so the host dropped “The cache ceiling is 147 MB.” from the replacement history. Relay also omitted it from a 769-byte handoff with a 900-byte budget.

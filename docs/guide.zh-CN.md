@@ -4,7 +4,7 @@
 
 [安装](#install) · [选择助手](#hosts) · [Codex 原生插件](#native) · [DeepSeek Harness](#deepseek) · [豆包 PC](#doubao) · [WorkBuddy](#workbuddy)
 
-[查看器与命令行](#settings) · [自适应记忆](#memory) · [MCP](#mcp) · [进度笔记](#checkpoint) · [隐私](#privacy) · [卸载](#remove) · [排错](#troubleshooting)
+[查看器与命令行](#settings) · [自适应记忆](#memory) · [额外核对](#assist) · [MCP](#mcp) · [进度笔记](#checkpoint) · [隐私](#privacy) · [卸载](#remove) · [排错](#troubleshooting)
 
 <a name="install"></a>
 ## 安装与启动
@@ -209,6 +209,35 @@ constraint-relay preferences --agent codex --project . --reset
 ```
 
 Relay 只在本机调整交接内容，不训练模型，也不会从反馈中推断新指令、操作权限或任务完成情况。要停止记录，请[断开接入](#remove)。要删除会话，请查看 [`forget`](#privacy)。
+
+<a name="assist"></a>
+### 用当前助手核对，还是只在本机筛选？
+
+**默认选择「纯离线」。** Relay 在本机筛选、记录和回查原话。这个选项只关闭下方的额外核对。常规交接、预算内的变更核对提示和自适应模式的[单项回查](#lookback)仍然有效。使用云端助手时，这些内容可能随正常请求发给模型。
+
+如果压缩后常常要重复多个细节，可以为当前项目试用 **当前助手**。在启动器选择 **管理交接偏好**，进入会话并打开 **交接偏好 → 额外核对**。选 **当前助手** 开启，选 **纯离线** 关闭。设置立即保存在本机，只对同一项目和助手生效。演示中的操作不会改动真实项目。
+
+在项目目录运行下面任意一行，分别是开启、查看和关闭。使用其他助手时替换 `codex`。查看结果含 `"assist":"host"` 表示已启用，缺少该字段表示关闭。
+
+```sh
+constraint-relay preferences --agent codex --project . --assist host
+constraint-relay preferences --agent codex --project .
+constraint-relay preferences --agent codex --project . --assist off
+```
+
+| 什么时候 | 开启后会多做什么 |
+| :--- | :--- |
+| 压缩后恢复 | 本机优先检查遗漏的限制、目标和尚未解决的冲突。保留已选中的原话，最多再补 3 轮完整原话，或请助手对照已选轮次。没有合适的候选就不追加。 |
+| 之后追问多个细节 | 例如“接待台和带队参观分别由谁负责？”如果有余量，可在同一会话里找这次交接没带上的原话，最多 3 轮。每次压缩最多成功补一次，找不到就不占用这次机会。 |
+| 其他时候 | 普通输入、恢复旧会话、手动导出都不会因为这个开关额外调用模型。面板预览只在本机试算。 |
+
+**额度怎么算？** 两项共用至多 512 个额外 UTF-8 字节，计入提示、引用和格式。基础预算和额外额度合计不超过 32,768 字节。基础预算为 3,600 字节时，如果核对先用了 190 字节，追问最多还能用 322 字节。字节与 token 没有固定换算关系。打开交接轨迹查看实际生成的核对和回查用量。交接偏好中的「对比两种交接」仅比较相同基础预算下的自适应和经典筛选。
+
+**助手怎么收到？** 插件通过宿主钩子的 `additionalContext` 附上原话和轮次，沿用宿主已经配置的账号与模型。插件不会提取登录凭据、调用另一个模型接口或保存助手的推断。额外输入可能增加上下文用量、消耗套餐额度或产生费用。模型可能忽略提示或误读原话，引用不能授权操作。关闭只影响后续请求，已经送出的内容可能保留在宿主历史里。
+
+**支持范围。** [Codex](https://learn.chatgpt.com/docs/hooks)、[Claude Code](https://code.claude.com/docs/en/hooks) 和 [Gemini CLI](https://geminicli.com/docs/hooks/reference/) 支持这两步。Gemini 可在压缩后的第一次输入合并处理。DeepSeek Harness 和 WorkBuddy Code CLI 只支持压缩时的核对。豆包 PC 仅记录输入，WorkBuddy 桌面技能需手动交接。外部接入仍在测试。
+
+**边界。** 额外回查只处理有明确记录的近期交接、短问题和可验证的完整原话。超过 2,048 轮会跳过额外回查。改口、同义词、多义词或被过滤的内容都可能造成漏找或误找。切换经典模式、清除反馈或删除单个会话不会关掉项目开关。要关闭它，请选 **纯离线**。要停用全部交接，请[断开接入](#remove)。[查看盲测与失败案例](review.zh-CN.md#reader-trials)。
 
 <a name="lookback"></a>
 ### 压缩后追问原话

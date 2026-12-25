@@ -4,7 +4,7 @@
 
 [Setup](#install) · [Choose a host](#hosts) · [Native Codex](#native) · [DeepSeek Harness](#deepseek) · [Doubao PC](#doubao) · [WorkBuddy](#workbuddy)
 
-[Inspector & CLI](#settings) · [Adaptive memory](#memory) · [MCP](#mcp) · [Checkpoints](#checkpoint) · [Privacy](#privacy) · [Removal](#remove) · [Troubleshooting](#troubleshooting)
+[Inspector & CLI](#settings) · [Adaptive memory](#memory) · [Current assistant](#assist) · [MCP](#mcp) · [Checkpoints](#checkpoint) · [Privacy](#privacy) · [Removal](#remove) · [Troubleshooting](#troubleshooting)
 
 <a name="install"></a>
 ## Set up Relay
@@ -209,6 +209,35 @@ constraint-relay preferences --agent codex --project . --reset
 ```
 
 Relay adjusts selection locally without training a model. Feedback cannot add instructions, grant permissions or verify progress. To stop capture, [disconnect the integration](#remove). To delete a session, see [`forget`](#privacy).
+
+<a name="assist"></a>
+### Use the current assistant for an extra check
+
+**Local selection (纯离线) is the default.** Relay selects, stores and retrieves quotes on the machine. The switch controls the extra checks described here. Standard handoffs, change comparisons within the base budget and adaptive [single-detail lookup](#lookback) still work. These can reach a cloud model in an ordinary host request.
+
+If you often repeat several details after compaction, try **当前助手** (current assistant). In the launcher choose **管理交接偏好** (manage handoff preferences), open the conversation and choose **交接偏好 → 额外核对**. Select **当前助手** to enable it or **纯离线** to turn it off. The setting takes effect locally for this project and agent. Trying it in the demo leaves real projects alone.
+
+Run one of these commands in the project folder to enable, inspect or disable the setting. Replace `codex` for other hosts. Inspection shows `"assist":"host"` when enabled and omits the field when off.
+
+```sh
+constraint-relay preferences --agent codex --project . --assist host
+constraint-relay preferences --agent codex --project .
+constraint-relay preferences --agent codex --project . --assist off
+```
+
+| Event | What the option adds |
+| :--- | :--- |
+| Restore after compaction | Relay checks locally for omitted limits, goals and unresolved conflicts. It preserves the existing selection. It can add up to three whole user turns or ask the host to compare selected turns. If nothing qualifies, it adds nothing. |
+| A later question with several parts | For example, “What was the quiet zone label and which guest zone label should appear?” With space left, Relay looks for up to three missing quotes from this session. One successful supplement per compaction. A miss leaves that opportunity open. |
+| Other activity | Ordinary work prompts, session resume and manual export do not trigger extra model requests through this switch. Dashboard previews run locally. |
+
+**Allowance.** Both steps share at most 512 extra UTF-8 bytes including instructions, quotes and formatting. The base budget plus the allowance cannot exceed 32,768 bytes. With a 3,600-byte base, a 190-byte check leaves at most 322 bytes for a later question. Token counts vary by text and tokenizer. Inspect a point on the handoff timeline for recorded usage. **对比两种交接** compares only Classic and adaptive selection at the same base budget.
+
+**Account and cost.** Relay supplies turn numbers and evidence using the host hook’s `additionalContext`. The host uses its configured account and model. Relay does not extract sign-in credentials, make a separate inference request or store the model’s conclusions. Added input can use context, consume quota or incur a charge. The model may miss or misread the evidence. No quotation grants permission. Turning the feature off affects future requests. Earlier quotes can remain in host history.
+
+**Availability.** [Codex](https://learn.chatgpt.com/docs/hooks), [Claude Code](https://code.claude.com/docs/en/hooks) and [Gemini CLI](https://geminicli.com/docs/hooks/reference/) support both steps. Gemini can combine them on the first prompt after compression. DeepSeek Harness and WorkBuddy Code CLI support the compaction step only. Doubao PC captures prompts only. WorkBuddy Desktop uses manual handoffs. Integrations beyond Codex remain experimental.
+
+**Limits.** Extra retrieval needs a valid recent compaction receipt, a short question and whole verifiable user messages. It skips sessions exceeding 2,048 turns. Revisions, ambiguous words, paraphrases and filters can cause misses or misleading leads. The setting survives a switch to Classic, feedback reset or deletion of one session. Choose **纯离线** to turn it off. To stop all handoffs, [disconnect the integration](#remove). [See the blind tests and failures](review.md#reader-trials).
 
 <a name="lookback"></a>
 ### Ask about an earlier detail
