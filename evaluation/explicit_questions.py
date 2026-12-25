@@ -16,12 +16,16 @@ from tempfile import TemporaryDirectory
 SCRIPT = Path(__file__).resolve()
 
 
-def replay(cases):
+def replay(cases, *, assisted=False):
     from constraint_relay.engine import Ledger
     from constraint_relay.hooks import handle
     outcomes = []
     with TemporaryDirectory() as tmp, closing(Ledger(Path(tmp) / "state")) as db:
         db.db.execute("PRAGMA synchronous=OFF")
+        if assisted:
+            from constraint_relay.adaptive import update
+            update(db, tmp, "codex", None, "assist", value="host")
+        prepared = []
         for i, case in enumerate(cases, 1):
             key = tmp, "codex", f"example-{i}"
             fact = case["fact"]
@@ -29,7 +33,10 @@ def replay(cases):
             for k in range(12):
                 db.record(*key, f"Never edit the archived experiment folder sample_{k} from the previous sprint.")
             pack = db.pack(*key, budget=900, event="compact", include_turn_only=False)
-            if not pack.text or any(n == 1 for n, a, b in pack.coverage["spans"]):
+            included = any(n == 1 for n, a, b in pack.coverage["spans"])
+            if included:
+                prepared.append(i)
+            if not pack.text or (included and not assisted):
                 raise ValueError(f"Fixture {i} has no omission to recover")
             for line in case["later"]:
                 db.record(*key, line)
@@ -42,6 +49,8 @@ def replay(cases):
             exact = (len(text.encode()) <= 900 and len(text.splitlines()) == 2
                      and json.loads(text.splitlines()[1]) == {"turn": 1, "quote": fact})
             outcomes.append(("hit" if exact else "wrong") if case["want"] else "unwanted")
+    if assisted:
+        return dict(cases=outcomes, already_in_compact=prepared)
     return outcomes
 
 
@@ -51,19 +60,19 @@ def run(target, raw):
 import json, sys, runpy
 sys.path.insert(0, sys.argv[2])
 main = runpy.run_path(sys.argv[1])['replay']
-print(json.dumps(main(json.load(sys.stdin.buffer))))
+print(json.dumps(main(json.load(sys.stdin.buffer), assisted=sys.argv[3]=="assisted")))
 """
     with TemporaryDirectory() as tmp:
-        snapshot(target, Path(tmp))
+        snapshot("current" if target == "assisted" else target, Path(tmp))
         return json.loads(subprocess.check_output(
-            [sys.executable, "-IBS", "-X", "utf8", "-c", worker, str(SCRIPT), tmp],
+            [sys.executable, "-IBS", "-X", "utf8", "-c", worker, str(SCRIPT), tmp, target],
             cwd=tmp, input=raw))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--suite", choices=["zh", "en", "both", "transfer", "confirmation", "all"], default="both")
-    parser.add_argument("--target", choices=["current", "lookback0", "both"], default="both")
+    parser.add_argument("--target", choices=["current", "lookback0", "both", "assisted"], default="both")
     args = parser.parse_args()
     report = {}
     suites = {"both": ("zh", "en"), "all": ("zh", "en", "transfer", "confirmation")}
@@ -79,9 +88,12 @@ def main():
             raise ValueError("Unexpected case schema")
         row = report[lang] = dict(sha256=hashlib.sha256(raw).hexdigest())
         for target in (("lookback0", "current") if args.target == "both" else (args.target,)):
-            results = run(target, raw)
+            output = run(target, raw)
+            results = output["cases"] if target == "assisted" else output
             row[target] = {k: results.count(k) for k in ("hit", "miss", "wrong", "unwanted", "silent")}
             row[target]["cases"] = results
+            if target == "assisted":
+                row[target]["already_in_compact"] = output["already_in_compact"]
     print(json.dumps(report, indent=2))
 
 

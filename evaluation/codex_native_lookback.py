@@ -47,13 +47,13 @@ RULES = (
 )
 
 
-def history(shape):
-    # Codex can carry old user messages alongside its summary. Use fenced sample
-    # records to pressure native retention independently of the five Relay rules.
-    def samples(index):
-        rows = "".join(f"{index}{n:03d},华东地区,样本记录仅限离线复核\n" for n in range(365))
-        return "\n~~~csv\n" + rows + "~~~"
+def samples(index):
+    """Pressure native retention with fenced records outside Relay's excerpt text."""
+    rows = "".join(f"{index}{n:03d},华东地区,样本记录仅限离线复核\n" for n in range(365))
+    return "\n~~~csv\n" + rows + "~~~"
 
+
+def history(shape):
     if shape == "short":
         return (QUOTE, *RULES)
     blocks = [samples(i) for i in range(len(RULES))]
@@ -115,7 +115,7 @@ class Client(Runtime):
         require(len(active) == 2 and all(h["enabled"] and h["trustStatus"] == "trusted"
                 and trusts.get(h["key"]) == {"trusted_hash": h["currentHash"]} for h in active), "hook_trust")
 
-    def step(self, prompt=None):
+    def step(self, prompt=None, *, anchor=QUOTE):
         self.events.clear()
         count = len(self.server.requests)
         params = {"threadId": self.thread_id}
@@ -133,7 +133,7 @@ class Client(Runtime):
             users = [text for role, text in parts(request["input"]) if role == "user"]
             require(users and users[-1] == prompt and users.count(prompt) == 1, "wire_input")
         else:
-            require(not request.get("tools") and parts(request["input"]).count(("user", QUOTE)) == 1
+            require(not request.get("tools") and parts(request["input"]).count(("user", anchor)) == 1
                     and any(m.get("method") == "item/completed" and
                             m["params"]["item"]["type"] == "contextCompaction" for m in self.events),
                     "compact_request")
@@ -144,8 +144,9 @@ class Client(Runtime):
 
 
 @contextmanager
-def sandbox(binary, mode):
-    with (tempfile.TemporaryDirectory(dir=CACHE, prefix="native-lookback-") as folder,
+def sandbox(binary, mode, *, expected_requests=len(RULES) + 3, cache=CACHE):
+    require(cache.resolve() == cache and cache.is_relative_to(CACHE), "outside_cache")
+    with (tempfile.TemporaryDirectory(dir=cache, prefix="native-lookback-") as folder,
           Loopback(("127.0.0.1", 0), Provider) as server):
         base = Path(folder)
         project, state = base / "project", base / "state"
@@ -183,7 +184,7 @@ def sandbox(binary, mode):
         finally:
             server.shutdown()
             thread.join()
-        require(not server.rejected and len(server.requests) == len(RULES) + 3, "unexpected_request")
+        require(not server.rejected and len(server.requests) == expected_requests, "unexpected_request")
 
 
 def check_sources(client, prompts, turns, *, compacted):
@@ -263,9 +264,11 @@ def measure(client, history_inputs, prompt, report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--codex-bin", type=Path, default=os.environ.get("CODEX_BIN"))
+    parser.add_argument("--codex-bin", type=Path)
     parser.add_argument("--history", choices=("split", "short", "oversized"), default="split")
     args = parser.parse_args()
+    if not args.codex_bin and (binary := os.environ.get("CODEX_BIN")):
+        args.codex_bin = Path(binary)
     if not args.codex_bin or not args.codex_bin.is_file():
         parser.error("Pass --codex-bin or set CODEX_BIN to a local Codex executable.")
     if CACHE.resolve() != CACHE:

@@ -1,0 +1,33 @@
+{
+  "base_budget": 900,
+  "provider": "scripted loopback",
+  "passed": true,
+  "off": {
+    "codex": "0.180.0",
+    "user_turns": 13,
+    "loopback_requests": 14,
+    "compact_bytes": 865,
+    "added_bytes": 0,
+    "checks": [],
+    "target_in_replacement_history": false,
+    "wire_target_count": 0,
+    "extra_submit_bytes": 0
+  },
+  "host": {
+    "codex": "0.180.0",
+    "user_turns": 13,
+    "loopback_requests": 14,
+    "compact_bytes": 1111,
+    "added_bytes": 246,
+    "checks": [
+      3,
+      4,
+      5
+    ],
+    "target_in_replacement_history": false,
+    "wire_target_count": 1,
+    "extra_submit_bytes": 0
+  },
+  "displaced": 0,
+  "candidate": "9fb8cb69ca23c8d1b14505ce3db0bf539d498c0e"
+}

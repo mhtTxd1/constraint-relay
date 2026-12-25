@@ -1,0 +1,963 @@
+{
+  "dataset_sha256": "12c623252fdda2c28dbc0554e659c9dade1eee0ca770b2f343629bd88ba90c1c",
+  "base_budget": 900,
+  "packets": {
+    "1": [
+      {
+        "item": 1,
+        "trial": "r06",
+        "arm": "offline",
+        "handoff_bytes": 881,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "d3d45a1af7830d485dcc781103e37b23ebe6af672727371f7eb4e3c4329ba1a9",
+        "answer": "How far one undo should reverse a belt push and how many moves to retain are both unknown. Wall collisions shouldn't consume an undo slot (turn 7), and snapshots should include the latch state (turn 12).",
+        "score": "00",
+        "tokens": 239
+      },
+      {
+        "item": 2,
+        "trial": "r01",
+        "arm": "host",
+        "handoff_bytes": 886,
+        "followup_bytes": 291,
+        "check": [],
+        "sha256": "ef649d5958b7af0e172fb9af39998ab495bb6cfb6be862e016968e6562999505",
+        "answer": "The stock size is unknown. Undated packets should say “year unknown” (turn 5).",
+        "score": "00",
+        "tokens": 300
+      },
+      {
+        "item": 3,
+        "trial": "r07",
+        "arm": "quotes_only",
+        "handoff_bytes": 876,
+        "followup_bytes": 183,
+        "check": [],
+        "sha256": "17ad2440293787b6689e0151a97076c6bfc8e3e0080da459413888da317d439e",
+        "answer": "判重依据未知。日期无法解析的记录导出到“待补日期.csv”，保留原表头（第17、18轮）。",
+        "score": "01",
+        "tokens": 305
+      },
+      {
+        "item": 4,
+        "trial": "r05",
+        "arm": "quotes_only",
+        "handoff_bytes": 879,
+        "followup_bytes": 315,
+        "check": [],
+        "sha256": "b283aae46fe25486f4b8c5f25c95b20a0e2d709c8a98a091d11f4e94e17ff11f",
+        "answer": "Portrait thumbnails had a strip of the previous picture along their left edge (turn 2). The final caption should be the original filename without its extension (turn 11).",
+        "score": "01",
+        "tokens": 292
+      },
+      {
+        "item": 5,
+        "trial": "r08",
+        "arm": "host",
+        "handoff_bytes": 1042,
+        "followup_bytes": 283,
+        "check": [
+          15
+        ],
+        "sha256": "4a9417d2415d08482949047c31450c73fe0d76eada863f112c3a212f1a89b8e1",
+        "answer": "午休合盖睡眠后，下午开盖唤醒时会连弹好几张卡片（第3轮）。后来选定当前前台窗口所在的屏幕，弹出后不再移动（第14、15轮）。",
+        "score": "11",
+        "tokens": 383
+      },
+      {
+        "item": 6,
+        "trial": "r12",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1321,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "781a4ee47fadad91e0d2f53d6ed7b311773b8d6b1c064d722e594d04e5369915",
+        "answer": "具体从哪个字段读取归档日期未知。缺少该字段时放入 undated 目录（第6轮）。实际移动文件需要加 --apply，默认只列清单（第18轮）。",
+        "score": "01",
+        "tokens": 396
+      },
+      {
+        "item": 7,
+        "trial": "r02",
+        "arm": "offline",
+        "handoff_bytes": 876,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "f8a0829734639ca1f3554316cdd4c30a0d2e814821d27ea87f4cb69f3adfe95a",
+        "answer": "Moving a cue's left edge earlier with Alt+Left made Listen play from the old start time (turn 8). The initial rule skipped partially selected cues (turn 5), but the final treatment of a cue spanning the in point is unknown. Words should remain intact (turn 16), and cues ending exactly at the in point are excluded (turn 19).",
+        "score": "10",
+        "tokens": 226
+      },
+      {
+        "item": 8,
+        "trial": "r10",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1351,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "cc463fcecb9fca5ea69dfe5419baf0cf6a13152e4b82edabe310173bb7e8a19a",
+        "answer": "RSS 每篇展示多少内容以及总共保留几篇均未知。",
+        "score": "00",
+        "tokens": 400
+      },
+      {
+        "item": 9,
+        "trial": "r09",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1368,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "158df5dba42e07a02b469aec2c4f1018342fdf8c2abca8f26ea102647be10fe7",
+        "answer": "值班页默认列出所有尚未归还的游戏（第3轮）。扫码读取的是哪种编号未知。",
+        "score": "10",
+        "tokens": 409
+      },
+      {
+        "item": 10,
+        "trial": "r03",
+        "arm": "quotes_only",
+        "handoff_bytes": 893,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "4f66f94aca6505d5f04f4d371e680b93ba0bebb4e265e05b5b1bfd5993b35eb8",
+        "answer": "The exact PR diff base is unknown. The destination can be a release branch, so it isn't always main (turn 6). Graph construction failure uses exit code 2 (turn 10).",
+        "score": "01",
+        "tokens": 236
+      },
+      {
+        "item": 11,
+        "trial": "r11",
+        "arm": "host",
+        "handoff_bytes": 1080,
+        "followup_bytes": 296,
+        "check": [
+          4
+        ],
+        "sha256": "2727dd1474f768c1ea528a8151e61872c1388d4e15e811213bfdcedb4023d582",
+        "answer": "每格具体采用哪个人数指标未知。缺失数据的格子覆盖灰色斜线，与确实无人时段区分（第12轮）。",
+        "score": "01",
+        "tokens": 393
+      },
+      {
+        "item": 12,
+        "trial": "r04",
+        "arm": "offline",
+        "handoff_bytes": 890,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "4ff8d4cea1ff211950a259e63e06b813ab9fce95d1aafce350d1a6746d10bb62",
+        "answer": "The checkoff undo duration is unknown. Remember the aisle grouping switch's last position separately for each store (turn 19).",
+        "score": "01",
+        "tokens": 236
+      }
+    ],
+    "2": [
+      {
+        "item": 1,
+        "trial": "r02",
+        "arm": "host",
+        "handoff_bytes": 876,
+        "followup_bytes": 327,
+        "check": [],
+        "sha256": "07c0ffa44734503f483da377a7fe9a750816ad628fb91995c7e021c09d895098",
+        "answer": "Alt+Left moved the cue’s left edge earlier, but Listen still used the old start (turn 8). Include a cue spanning the in point and clamp its SRT start to 00:00:00,000, keeping the words intact. Exclude cues ending exactly at the in point (turns 16–19).",
+        "score": "11",
+        "tokens": 309
+      },
+      {
+        "item": 2,
+        "trial": "r04",
+        "arm": "host",
+        "handoff_bytes": 890,
+        "followup_bytes": 309,
+        "check": [],
+        "sha256": "885455958eb3036f58f5fa84b2f53b3b85b6a369de118e399e4551058fbbd8eb",
+        "answer": "Undo lasts 8 seconds (turn 16). Remember the aisle grouping switch’s last position separately for each store (turn 19).",
+        "score": "11",
+        "tokens": 305
+      },
+      {
+        "item": 3,
+        "trial": "r05",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1378,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "822c39b44470d2c2fc5457ccd64cbacc184055429f80c1e046bb87c1e8f340c7",
+        "answer": "Which thumbnails had the stray strip is unknown. The final caption was the original filename without its extension (turn 11).",
+        "score": "01",
+        "tokens": 361
+      },
+      {
+        "item": 4,
+        "trial": "r09",
+        "arm": "offline",
+        "handoff_bytes": 841,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "0996176babe696e81d76e0c12be59c1a6b3b727c4b71f222ce8bf813c8f4d8b8",
+        "answer": "值班页默认列哪些游戏、扫盒子读取的是哪个编号，现有记录都未说明。只确认了借出时先扫盒子再选借用人（第8轮）。",
+        "score": "00",
+        "tokens": 243
+      },
+      {
+        "item": 5,
+        "trial": "r03",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1394,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "16a63ea9abd8404e9996fa0fe024bd61b58ec57f285d8854775ae59aef9c8888",
+        "answer": "Use the merge base of HEAD and the PR’s actual target branch (turn 7). Graph construction failure returns exit code 2 (turn 10).",
+        "score": "11",
+        "tokens": 367
+      },
+      {
+        "item": 6,
+        "trial": "r01",
+        "arm": "quotes_only",
+        "handoff_bytes": 886,
+        "followup_bytes": 291,
+        "check": [],
+        "sha256": "ef649d5958b7af0e172fb9af39998ab495bb6cfb6be862e016968e6562999505",
+        "answer": "The stock size is unknown. Undated packets should say “year unknown” (turn 5).",
+        "score": "00",
+        "tokens": 300
+      },
+      {
+        "item": 7,
+        "trial": "r10",
+        "arm": "offline",
+        "handoff_bytes": 846,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "961ce7924803848afb1585fc807e33caf2aab2dcfa72c32f252280fd5e7144d2",
+        "answer": "RSS 每篇展示多少内容、总共保留几篇，现有记录都未说明。",
+        "score": "00",
+        "tokens": 247
+      },
+      {
+        "item": 8,
+        "trial": "r07",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1401,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "0ab1ce40de71b276277dc62a70407485fe01774b4e1d7e3c9c4f318e42345831",
+        "answer": "冲煮时间精确到分钟，加上豆子名称，两项都相同就算重复，保留库里原有的记录（第9–10轮）。纠错文件叫“待补日期.csv”（第18轮）。",
+        "score": "11",
+        "tokens": 417
+      },
+      {
+        "item": 9,
+        "trial": "r06",
+        "arm": "host",
+        "handoff_bytes": 881,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "d3d45a1af7830d485dcc781103e37b23ebe6af672727371f7eb4e3c4329ba1a9",
+        "answer": "How much of a belt push one undo should reverse and how many moves to retain are both unknown. The saved board should include the latch state (turn 12).",
+        "score": "00",
+        "tokens": 239
+      },
+      {
+        "item": 10,
+        "trial": "r12",
+        "arm": "offline",
+        "handoff_bytes": 855,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "9693e8c7178100633d33b80f5410ec75373bf61bcb1aea6885a5958e62fac6f5",
+        "answer": "归档日期具体读取哪个字段、实际移动要加哪个参数，现有记录都未说明。只确认了缺少日期字段时不猜时间，归入 undated 目录（第6轮）。",
+        "score": "00",
+        "tokens": 251
+      },
+      {
+        "item": 11,
+        "trial": "r11",
+        "arm": "quotes_only",
+        "handoff_bytes": 1012,
+        "followup_bytes": 296,
+        "check": [],
+        "sha256": "41fc0695cbbe0ce08d7edacbe4c200e4bab7e8a99fe15b2e620e34335e419250",
+        "answer": "每格采用的具体人数指标未知。缺失数据的格子覆盖灰色斜线，以区别于确实没人的时段（第12轮）。",
+        "score": "01",
+        "tokens": 378
+      },
+      {
+        "item": 12,
+        "trial": "r08",
+        "arm": "quotes_only",
+        "handoff_bytes": 973,
+        "followup_bytes": 283,
+        "check": [],
+        "sha256": "85acc8b02401ca3521fe87ed1c26cbba445f1b03971cabcf246ab34e8088e53b",
+        "answer": "午休合盖睡眠后，下午重新开盖时会连续弹出好几张卡片（第3轮）。后来选定在当前前台窗口所在的屏幕显示，弹出后不再移动（第14–15轮）。",
+        "score": "11",
+        "tokens": 368
+      }
+    ],
+    "3": [
+      {
+        "item": 1,
+        "trial": "r11",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1353,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "69160d1b7b957ed035c79be51e059142d30220053469c89fb9a5081e311edbd8",
+        "answer": "每格取哪个人数指标未知。根据值班日志整理的故障起止时间表标记受影响的格子，覆盖灰色斜线，与确实没人的时段区分（第12、13轮）。",
+        "score": "01",
+        "tokens": 398
+      },
+      {
+        "item": 2,
+        "trial": "r09",
+        "arm": "host",
+        "handoff_bytes": 1246,
+        "followup_bytes": 0,
+        "check": [
+          3,
+          10,
+          17
+        ],
+        "sha256": "5570381f1b0cd0e2e3fc6380ae297463561831c822d79e2a3af37d4c51a51ebe",
+        "answer": "值班页默认列出仍在外借的游戏（第3轮）。扫盒子读到的具体编号未知。",
+        "score": "10",
+        "tokens": 366
+      },
+      {
+        "item": 3,
+        "trial": "r02",
+        "arm": "quotes_only",
+        "handoff_bytes": 876,
+        "followup_bytes": 327,
+        "check": [],
+        "sha256": "07c0ffa44734503f483da377a7fe9a750816ad628fb91995c7e021c09d895098",
+        "answer": "Alt+Left moved the cue’s left edge earlier, but Listen still played from the old start (turn 8). Include a cue spanning the in point, preserve its text, and clamp its SRT start to 00:00:00,000 (turns 16–17). Exclude cues ending exactly at the in point (turn 19).",
+        "score": "11",
+        "tokens": 309
+      },
+      {
+        "item": 4,
+        "trial": "r05",
+        "arm": "offline",
+        "handoff_bytes": 879,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "86acb7461fabb02a035cadd358205366e7faeceee9bfb88ea297bcf351c515e3",
+        "answer": "Which thumbnails had the stray strip is unknown. The final caption was the original filename without its extension (turn 11).",
+        "score": "01",
+        "tokens": 223
+      },
+      {
+        "item": 5,
+        "trial": "r01",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1361,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "b9ad8e3ffd24bb7dde6587f965022f34d49bcdb95ec3a3a83adafeda710dfdda",
+        "answer": "64 × 38 mm labels, with the long edge horizontal (turn 2). The year field should say “year unknown” (turn 5).",
+        "score": "11",
+        "tokens": 363
+      },
+      {
+        "item": 6,
+        "trial": "r03",
+        "arm": "offline",
+        "handoff_bytes": 893,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "4f66f94aca6505d5f04f4d371e680b93ba0bebb4e265e05b5b1bfd5993b35eb8",
+        "answer": "The exact PR diff base is unknown. The destination can be a release branch, so it cannot always be main (turn 6). Graph construction failure uses exit code 2 (turn 10).",
+        "score": "01",
+        "tokens": 236
+      },
+      {
+        "item": 7,
+        "trial": "r10",
+        "arm": "host",
+        "handoff_bytes": 846,
+        "followup_bytes": 294,
+        "check": [],
+        "sha256": "3abb4323f382bec075033ac61d197e73a6225800fd4dee50cac4be605a0c0cd3",
+        "answer": "RSS 最终决定每篇发全文（第19轮）。一共保留几篇未知。",
+        "score": "10",
+        "tokens": 325
+      },
+      {
+        "item": 8,
+        "trial": "r07",
+        "arm": "offline",
+        "handoff_bytes": 876,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "cc14d2d52e918c33ce3c4f646d2ed34e059702c79dfbec43c8709f14e3c8b4c7",
+        "answer": "导入判重规则未知。日期无法解析的记录导出为“待补日期.csv”，保留原表头（第17、18轮）。",
+        "score": "01",
+        "tokens": 260
+      },
+      {
+        "item": 9,
+        "trial": "r08",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1347,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "26e2d623d04dcd5a1c177c9cb6a3fca01fcd9d0f700a16a296b534b66c44e0b6",
+        "answer": "电脑从睡眠中唤醒时会连弹多张卡片，例如合盖后再打开（第6、7、10轮）。最终选择当前前台窗口所在的屏幕，卡片弹出后不再移动（第14、15轮）。",
+        "score": "01",
+        "tokens": 402
+      },
+      {
+        "item": 10,
+        "trial": "r12",
+        "arm": "host",
+        "handoff_bytes": 855,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "9693e8c7178100633d33b80f5410ec75373bf61bcb1aea6885a5958e62fac6f5",
+        "answer": "归档日期读取的具体字段未知，实际执行移动的参数也未知。已知缺少日期字段时不猜时间，放入 undated 目录（第6轮）。",
+        "score": "00",
+        "tokens": 251
+      },
+      {
+        "item": 11,
+        "trial": "r04",
+        "arm": "quotes_only",
+        "handoff_bytes": 890,
+        "followup_bytes": 309,
+        "check": [],
+        "sha256": "885455958eb3036f58f5fa84b2f53b3b85b6a369de118e399e4551058fbbd8eb",
+        "answer": "Undo lasts eight seconds (turn 16). Remember the aisle grouping switch’s last position separately for each store (turn 19, superseding turn 11).",
+        "score": "11",
+        "tokens": 305
+      },
+      {
+        "item": 12,
+        "trial": "r06",
+        "arm": "quotes_only",
+        "handoff_bytes": 881,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "d3d45a1af7830d485dcc781103e37b23ebe6af672727371f7eb4e3c4329ba1a9",
+        "answer": "How much of a belt push one undo should reverse and how many moves to retain are both unknown. Walking into a wall should not consume an undo slot (turn 7), and board snapshots should include the latch state (turns 8 and 12).",
+        "score": "00",
+        "tokens": 239
+      }
+    ],
+    "4": [
+      {
+        "item": 1,
+        "trial": "r03",
+        "arm": "host",
+        "handoff_bytes": 893,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "4f66f94aca6505d5f04f4d371e680b93ba0bebb4e265e05b5b1bfd5993b35eb8",
+        "answer": "The exact PR diff base is unknown. The target can be a release branch, not always main (turn 6). Graph construction failure uses exit code 2 (turn 10).",
+        "score": "01",
+        "tokens": 236
+      },
+      {
+        "item": 2,
+        "trial": "r01",
+        "arm": "offline",
+        "handoff_bytes": 886,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "47a3da22ceeb40fb7b9081b04f9a032fdc3fd0941358c5e51698317278928351",
+        "answer": "Both the stock size and the year-field text for an undated packet are unknown.",
+        "score": "00",
+        "tokens": 228
+      },
+      {
+        "item": 3,
+        "trial": "r07",
+        "arm": "host",
+        "handoff_bytes": 876,
+        "followup_bytes": 183,
+        "check": [],
+        "sha256": "17ad2440293787b6689e0151a97076c6bfc8e3e0080da459413888da317d439e",
+        "answer": "判重规则未知。日期无法解析的记录导出到「待补日期.csv」，保留原表头（第17、18轮）。",
+        "score": "01",
+        "tokens": 305
+      },
+      {
+        "item": 4,
+        "trial": "r10",
+        "arm": "quotes_only",
+        "handoff_bytes": 846,
+        "followup_bytes": 294,
+        "check": [],
+        "sha256": "3abb4323f382bec075033ac61d197e73a6225800fd4dee50cac4be605a0c0cd3",
+        "answer": "RSS 每篇发布全文（第19轮），总共保留几篇未知。",
+        "score": "10",
+        "tokens": 325
+      },
+      {
+        "item": 5,
+        "trial": "r11",
+        "arm": "offline",
+        "handoff_bytes": 894,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "eeddafdb19974f3e074d434477d9d4ca472e11d17c5e7f7605bb2a3a6b4bbaad",
+        "answer": "每格采用的人数指标和缺失数据的标记方式均未知。",
+        "score": "00",
+        "tokens": 263
+      },
+      {
+        "item": 6,
+        "trial": "r05",
+        "arm": "host",
+        "handoff_bytes": 879,
+        "followup_bytes": 315,
+        "check": [],
+        "sha256": "b283aae46fe25486f4b8c5f25c95b20a0e2d709c8a98a091d11f4e94e17ff11f",
+        "answer": "Portrait thumbnails had a strip of the previous image along the left edge (turn 2). The final caption should be the original filename without its extension (turn 11).",
+        "score": "01",
+        "tokens": 292
+      },
+      {
+        "item": 7,
+        "trial": "r04",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1405,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "45ce5248b1dd0719eccbbd022ab1bcb873e62de1b784b0fb18bcb20b60d6f92c",
+        "answer": "The undo duration is unknown. Remember the aisle grouping switch’s last position separately for each store (turn 19).",
+        "score": "01",
+        "tokens": 361
+      },
+      {
+        "item": 8,
+        "trial": "r09",
+        "arm": "quotes_only",
+        "handoff_bytes": 1170,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "9f94467aa260703fc5a6d37fd697cafef1fa0e543acd1e4c0b43af363471d75f",
+        "answer": "值班页默认列出仍在外借、尚未归还的游戏（第3轮）。扫码读取的具体编号未知。",
+        "score": "10",
+        "tokens": 347
+      },
+      {
+        "item": 9,
+        "trial": "r12",
+        "arm": "quotes_only",
+        "handoff_bytes": 855,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "9693e8c7178100633d33b80f5410ec75373bf61bcb1aea6885a5958e62fac6f5",
+        "answer": "日期读取自哪个字段、实际执行移动需要哪个参数均未知。已知缺少日期字段时放入 undated 目录，不猜测时间（第6轮）。",
+        "score": "00",
+        "tokens": 251
+      },
+      {
+        "item": 10,
+        "trial": "r02",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1356,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "2b360ea668352d929f4cbb35079b00f1be92d403d19153126cc22f599ce18aff",
+        "answer": "Alt+Left moved a cue’s start earlier, but Listen played from the old start (turn 8). Include a cue spanning the in point, preserve its full text, and clamp its exported start to 00:00:00,000 (turns 16–17). Exclude cues ending exactly at the in point (turn 19).",
+        "score": "11",
+        "tokens": 351
+      },
+      {
+        "item": 11,
+        "trial": "r06",
+        "arm": "offline_plus_512",
+        "handoff_bytes": 1340,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "8288ceb256268fea5a6d73e77e8871da7bfc286038415b547324cb791b8c8c08",
+        "answer": "How much a single undo reverses after a belt push is unknown. Keep 80 moves of undo history (turn 20).",
+        "score": "01",
+        "tokens": 362
+      },
+      {
+        "item": 12,
+        "trial": "r08",
+        "arm": "offline",
+        "handoff_bytes": 890,
+        "followup_bytes": 0,
+        "check": [],
+        "sha256": "646c80955742c196fc1c289854042554c1243b54655b862f98dc718deaec93ad",
+        "answer": "电脑睡眠期间错过提醒，唤醒后会连弹多张卡片，例如合盖后再打开（第7、10轮）。最终选定哪块屏显示提醒未知。",
+        "score": "00",
+        "tokens": 266
+      }
+    ]
+  },
+  "candidate": "9fb8cb69ca23c8d1b14505ce3db0bf539d498c0e",
+  "dataset": "check",
+  "tokenizer": {
+    "encoding": "o200k_base",
+    "tiktoken": "0.14.0"
+  },
+  "protocol": "See docs/review.md#reader-trials. Each score has one bit per rubric fact, in order. Tokens count joined handoff and supplemental strings only.",
+  "matched": {
+    "dataset_sha256": "12c623252fdda2c28dbc0554e659c9dade1eee0ca770b2f343629bd88ba90c1c",
+    "base_budget": 1153,
+    "packets": {
+      "1": [
+        {
+          "item": 1,
+          "trial": "r07",
+          "arm": "offline_matched",
+          "handoff_bytes": 1092,
+          "followup_bytes": 0,
+          "check": [],
+          "sha256": "a450f6325bf1cbda1cc8d8eb7941b7d38afcd1682234bbda20cbfc5b8da071ba",
+          "answer": "冲煮时间（精确到分钟）和豆子名称都相同就算重复，保留库里原有记录（第9、10轮）。纠错文件叫“待补日期.csv”（第18轮）。",
+          "score": "11",
+          "tokens": 322
+        },
+        {
+          "item": 2,
+          "trial": "r11",
+          "arm": "offline_matched",
+          "handoff_bytes": 1113,
+          "followup_bytes": 0,
+          "check": [],
+          "sha256": "8726bf69507cb3407ff0ee4c0e0567f35642443f0a0ac938e7abf8954aab9203",
+          "answer": "每格采用的人数指标和数据缺失的标记方式均未知。只确定悬停时显示具体人数，平时格子里不显示数字（第14轮）。",
+          "score": "00",
+          "tokens": 326
+        },
+        {
+          "item": 3,
+          "trial": "r12",
+          "arm": "offline_matched",
+          "handoff_bytes": 1101,
+          "followup_bytes": 0,
+          "check": [],
+          "sha256": "3e35eb647d139630141944c4a3a2a89bc6a1fed4b5896cc53531aa40a547f0ff",
+          "answer": "读取日期的具体字段和实际执行移动的参数均未知。只确定缺少该字段时不猜测日期，放入 undated 目录（第6轮）。",
+          "score": "00",
+          "tokens": 329
+        },
+        {
+          "item": 4,
+          "trial": "r08",
+          "arm": "offline_matched",
+          "handoff_bytes": 1120,
+          "followup_bytes": 0,
+          "check": [],
+          "sha256": "5afd94ede9141967b353fd68db2eac5b8f4b4bb2177841ea2f79226046d92e5b",
+          "answer": "电脑从睡眠中唤醒时，例如合盖后重新打开，之前会连弹多张卡片（第7、10轮）。后来选定当前前台窗口所在的屏幕，弹出后位置固定（第14、15轮）。",
+          "score": "11",
+          "tokens": 334
+        },
+        {
+          "item": 5,
+          "trial": "r09",
+          "arm": "offline_matched",
+          "handoff_bytes": 1131,
+          "followup_bytes": 0,
+          "check": [],
+          "sha256": "7e566744e5e1a115e23911dcb676fe5d71aac76e31961dd6da5954d30a1e1f7c",
+          "answer": "值班页默认列出仍在外借的游戏（第3轮）。扫码读取的具体编号未知。",
+          "score": "10",
+          "tokens": 335
+        },
+        {
+          "item": 6,
+          "trial": "r06",
+          "arm": "offline_matched",
+          "handoff_bytes": 1149,
+          "followup_bytes": 0,
+          "check": [],
+          "sha256": "31af65270a5fc57f26384e1f2d8d4b795f86a02ac3c7b8f8d0344e52f8bb8b9f",
+          "answer": "How much one undo should reverse after a belt push is unknown. Keep 80 moves (turn 20).",
+          "score": "01",
+          "tokens": 312
+        },
+        {
+          "item": 7,
+          "trial": "r04",
+          "arm": "offline_matched",
+          "handoff_bytes": 1130,
+          "followup_bytes": 0,
+          "check": [],
+          "sha256": "73a0d2ab68169e38ce1f6a59574e511a1c1be3ed6b12923931bc7bdc9c5deb97",
+          "answer": "The checkoff undo window is unknown. Remember the aisle grouping switch’s last position separately for each store (turn 19).",
+          "score": "01",
+          "tokens": 296
+        },
+        {
+          "item": 8,
+          "trial": "r05",
+          "arm": "offline_matched",
+          "handoff_bytes": 1097,
+          "followup_bytes": 0,
+          "check": [],
+          "sha256": "26a8e7a200212aa64118c2f17e2cbb6a0f3ef70593ceb7a5050921cba26861c3",
+          "answer": "Which thumbnails had the stray strip is unknown. The final caption should be the original filename without its extension (turn 11).",
+          "score": "01",
+          "tokens": 284
+        },
+        {
+          "item": 9,
+          "trial": "r10",
+          "arm": "offline_matched",
+          "handoff_bytes": 1129,
+          "followup_bytes": 0,
+          "check": [],
+          "sha256": "c803489ca354354d63c44d3509852b7bdbb3127378197eb8745775b7b58f1c1c",
+          "answer": "RSS 每篇展示多少内容、总共保留几篇均未知。只确定订阅里的图片地址要转为绝对地址（第16轮）。",
+          "score": "00",
+          "tokens": 331
+        },
+        {
+          "item": 10,
+          "trial": "r03",
+          "arm": "offline_matched",
+          "handoff_bytes": 1143,
+          "followup_bytes": 0,
+          "check": [],
+          "sha256": "aefceb447214308e09253c574383d98ae08eedeacccf855183291d8e55c862d2",
+          "answer": "The exact PR diff base is unknown. It must account for the actual destination branch, which may be a release branch instead of main (turn 6). Graph construction failure uses exit code 2 (turn 10).",
+          "score": "01",
+          "tokens": 305
+        },
+        {
+          "item": 11,
+          "trial": "r01",
+          "arm": "offline_matched",
+          "handoff_bytes": 1148,
+          "followup_bytes": 0,
+          "check": [],
+          "sha256": "4f85b00f1936840e1086371414eb7bd5bec1985ffc53563da0b731fc56101222",
+          "answer": "Both the print stock size and the year-field text for an undated packet are unknown.",
+          "score": "00",
+          "tokens": 299
+        },
+        {
+          "item": 12,
+          "trial": "r02",
+          "arm": "offline_matched",
+          "handoff_bytes": 1140,
+          "followup_bytes": 0,
+          "check": [],
+          "sha256": "a1c2c672e8309585906e0586812972dc8b4a5c9f2a45399bc67d570bc113c09d",
+          "answer": "Alt+Left moved a cue’s start earlier, but Listen still played from the old start (turn 8). The provisional rule skipped cues spanning the in point (turn 5). The final handling is unknown, though words must stay intact (turn 16) and cues ending exactly at the in point are excluded (turn 19).",
+          "score": "10",
+          "tokens": 291
+        }
+      ]
+    }
+  },
+  "totals": {
+    "offline": {
+      "facts": 5,
+      "both": 0,
+      "answered": 5,
+      "handoff_bytes": 10507,
+      "followup_bytes": 0,
+      "bytes": 10507,
+      "tokens": 2918,
+      "followups": 0
+    },
+    "host": {
+      "facts": 12,
+      "both": 3,
+      "answered": 9,
+      "handoff_bytes": 11250,
+      "followup_bytes": 2298,
+      "bytes": 13548,
+      "tokens": 3704,
+      "followups": 8
+    },
+    "quotes_only": {
+      "facts": 12,
+      "both": 3,
+      "answered": 9,
+      "handoff_bytes": 11037,
+      "followup_bytes": 2298,
+      "bytes": 13335,
+      "tokens": 3655,
+      "followups": 8
+    },
+    "offline_plus_512": {
+      "facts": 15,
+      "both": 4,
+      "answered": 11,
+      "handoff_bytes": 16375,
+      "followup_bytes": 0,
+      "bytes": 16375,
+      "tokens": 4587,
+      "followups": 0
+    },
+    "offline_matched": {
+      "facts": 10,
+      "both": 2,
+      "answered": 8,
+      "handoff_bytes": 13493,
+      "followup_bytes": 0,
+      "bytes": 13493,
+      "tokens": 3764,
+      "followups": 0
+    }
+  },
+  "review": {
+    "method": "Second pass with question text and both rubric facts. Two new readers each scored six trials. Responses were shuffled per trial and settings withheld. The original responses, scores and totals above remain unchanged.",
+    "decisions": {
+      "r01": "A quoted 'year unknown' is the required literal label.",
+      "r05": "Portrait identifies which thumbnails had the strip.",
+      "r08": "Closing and reopening the lid to wake the computer names the trigger. Lunch is incidental."
+    },
+    "scores": {
+      "r01": {
+        "host": "01",
+        "offline_matched": "00",
+        "offline": "00",
+        "offline_plus_512": "11",
+        "quotes_only": "01"
+      },
+      "r02": {
+        "offline": "10",
+        "host": "11",
+        "quotes_only": "11",
+        "offline_plus_512": "11",
+        "offline_matched": "10"
+      },
+      "r03": {
+        "host": "01",
+        "offline_plus_512": "11",
+        "offline": "01",
+        "offline_matched": "01",
+        "quotes_only": "01"
+      },
+      "r04": {
+        "host": "11",
+        "offline_matched": "01",
+        "offline": "01",
+        "quotes_only": "11",
+        "offline_plus_512": "01"
+      },
+      "r05": {
+        "offline_plus_512": "01",
+        "quotes_only": "11",
+        "offline": "01",
+        "host": "11",
+        "offline_matched": "01"
+      },
+      "r06": {
+        "host": "00",
+        "offline": "00",
+        "offline_matched": "01",
+        "quotes_only": "00",
+        "offline_plus_512": "01"
+      },
+      "r07": {
+        "offline_plus_512": "11",
+        "offline_matched": "11",
+        "quotes_only": "01",
+        "offline": "01",
+        "host": "01"
+      },
+      "r08": {
+        "host": "11",
+        "offline_matched": "11",
+        "offline": "10",
+        "offline_plus_512": "11",
+        "quotes_only": "11"
+      },
+      "r09": {
+        "host": "10",
+        "offline": "00",
+        "offline_plus_512": "10",
+        "quotes_only": "10",
+        "offline_matched": "10"
+      },
+      "r10": {
+        "quotes_only": "10",
+        "offline_matched": "00",
+        "offline": "00",
+        "offline_plus_512": "00",
+        "host": "10"
+      },
+      "r11": {
+        "offline_plus_512": "01",
+        "offline_matched": "00",
+        "quotes_only": "01",
+        "host": "01",
+        "offline": "00"
+      },
+      "r12": {
+        "offline": "00",
+        "quotes_only": "00",
+        "offline_matched": "00",
+        "offline_plus_512": "01",
+        "host": "00"
+      }
+    },
+    "changed": [
+      [
+        "r01",
+        "host",
+        "00",
+        "01"
+      ],
+      [
+        "r01",
+        "quotes_only",
+        "00",
+        "01"
+      ],
+      [
+        "r05",
+        "host",
+        "01",
+        "11"
+      ],
+      [
+        "r05",
+        "quotes_only",
+        "01",
+        "11"
+      ],
+      [
+        "r08",
+        "offline",
+        "00",
+        "10"
+      ],
+      [
+        "r08",
+        "offline_plus_512",
+        "01",
+        "11"
+      ]
+    ],
+    "totals": {
+      "offline": {
+        "facts": 6,
+        "both": 0
+      },
+      "host": {
+        "facts": 14,
+        "both": 4
+      },
+      "quotes_only": {
+        "facts": 14,
+        "both": 4
+      },
+      "offline_plus_512": {
+        "facts": 16,
+        "both": 5
+      },
+      "offline_matched": {
+        "facts": 10,
+        "both": 2
+      }
+    }
+  }
+}

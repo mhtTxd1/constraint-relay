@@ -1,0 +1,98 @@
+{
+  "before_reminder_fit": {
+    "total": {
+      "sessions": 72,
+      "already_in_first": 43,
+      "first_omitted": 29,
+      "comparisons": 116,
+      "covered_without_receipt": 57,
+      "covered_with_receipt": 57,
+      "newly_covered": 0,
+      "lost_coverage": 0,
+      "extra_when_original_present": 0,
+      "displaced_quotes": 0,
+      "missing_guard": 0
+    },
+    "groups": {
+      "ordinary": {
+        "sessions": 24,
+        "already_in_first": 24
+      },
+      "tasks": {
+        "sessions": 24,
+        "first_omitted": 16,
+        "comparisons": 64,
+        "covered_without_receipt": 34,
+        "covered_with_receipt": 34,
+        "newly_covered": 0,
+        "lost_coverage": 0,
+        "extra_when_original_present": 0,
+        "displaced_quotes": 0,
+        "missing_guard": 0,
+        "already_in_first": 8
+      },
+      "telemetry": {
+        "sessions": 24,
+        "first_omitted": 13,
+        "comparisons": 52,
+        "covered_without_receipt": 23,
+        "covered_with_receipt": 23,
+        "newly_covered": 0,
+        "lost_coverage": 0,
+        "extra_when_original_present": 0,
+        "displaced_quotes": 0,
+        "missing_guard": 0,
+        "already_in_first": 11
+      }
+    }
+  },
+  "current": {
+    "total": {
+      "sessions": 72,
+      "already_in_first": 43,
+      "first_omitted": 29,
+      "comparisons": 116,
+      "covered_without_receipt": 57,
+      "covered_with_receipt": 87,
+      "newly_covered": 30,
+      "lost_coverage": 0,
+      "extra_when_original_present": 0,
+      "displaced_quotes": 0,
+      "missing_guard": 0
+    },
+    "groups": {
+      "ordinary": {
+        "sessions": 24,
+        "already_in_first": 24
+      },
+      "tasks": {
+        "sessions": 24,
+        "first_omitted": 16,
+        "comparisons": 64,
+        "covered_without_receipt": 34,
+        "covered_with_receipt": 46,
+        "newly_covered": 12,
+        "lost_coverage": 0,
+        "extra_when_original_present": 0,
+        "displaced_quotes": 0,
+        "missing_guard": 0,
+        "already_in_first": 8
+      },
+      "telemetry": {
+        "sessions": 24,
+        "first_omitted": 13,
+        "comparisons": 52,
+        "covered_without_receipt": 23,
+        "covered_with_receipt": 41,
+        "newly_covered": 18,
+        "lost_coverage": 0,
+        "extra_when_original_present": 0,
+        "displaced_quotes": 0,
+        "missing_guard": 0,
+        "already_in_first": 11
+      }
+    }
+  },
+  "candidate": "bb935518fcecffe217d64a7253ba1b78299ddf58",
+  "baseline": "c9ed1b46556ba855c2fdfe66cedf69bb43a766bc"
+}

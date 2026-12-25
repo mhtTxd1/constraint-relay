@@ -17,6 +17,42 @@ python -B evaluation/paired_hooks.py --repeats 7
 - `explicit_questions.py` compares the earlier lookup at `e8e79f0` with the current prompt hook after omitting a known source. [The last new set](results/questions-0.7-confirmation.json) tests abstention as well as hits. [Topic search](results/topic-0.7.json) checks a different, explicitly requested operation. It often returns leads even when no answer is available.
 - [Hook timings](results/hooks-0.7.json) include process startup on each invocation. The script alternates versions and excludes warm-up. Run on an idle machine.
 
+### What reached the host?
+
+```sh
+python -B evaluation/coverage_stages.py
+python -B evaluation/reassertions.py
+python -B evaluation/assist_cost.py --tokens off
+python -B evaluation/explicit_questions.py --suite all --target assisted
+```
+
+- [Coverage by stage](results/coverage-0.7.json) distinguishes a locally captured turn, an extracted span, an active requirement and its actual inclusion. [Reassertions](results/reassertions-0.7.json) isolate the effect of consulting an earlier handoff receipt. Each repeated message is also present in the control.
+- [Cost](results/assist-0.7.json) replays the same cases in separate ledgers, with and without host assistance and with 512 more bytes for ordinary selection. [Single-detail replay](results/assist-single-0.7.json) reports any fact that already appeared in the compact packet separately. An abstention refers to the output on the later question.
+- All scripts can run without a model. To reproduce token estimates, install `tiktoken==0.14.0` in `.cache/assist-cost/deps` and populate `.cache/assist-cost/encodings` with the public `o200k_base` vocabulary before the offline run. The two setup commands below require network access. No prompts are supplied.
+
+```sh
+python -m pip install --target .cache/assist-cost/deps tiktoken==0.14.0
+python -c "import os,sys; sys.path.insert(0,'.cache/assist-cost/deps'); os.environ['TIKTOKEN_CACHE_DIR']='.cache/assist-cost/encodings'; import tiktoken; tiktoken.get_encoding('o200k_base')"
+python -B evaluation/assist_cost.py --tokens local
+```
+
+### Rebuild the reader packets
+
+```sh
+python -B evaluation/handoff_trials.py --dataset check
+python -B evaluation/handoff_trials.py --dataset check --batch 1
+python -B evaluation/handoff_trials.py --dataset check --matched --batch 1
+python -B evaluation/check_reader_results.py
+```
+
+`check_reader_results.py` rebuilds all 110 inputs for the retest and fresh cases, checks hashes and costs, and verifies the arithmetic for the original scores and second pass. Pass `--tokens` to recount tokens with the local cache. It cannot judge the answers.
+
+Use `--dataset first` for the development set. Without `--batch`, the script emits the assignment and packet hashes. Add `--tokens` for local tokenizer estimates. For the four main batches, give each reader one batch numbered 1–4. The post hoc matched control uses its own reader and one batch. All prompts, quoted messages and questions are fictional.
+
+1. Each reader answers in the question's language, from that item's evidence only. Ask for a concise answer with turn numbers where possible. If a detail is missing, the reader should say so and still answer any supported part. No tools or source files. Keep each reader isolated from the others and the reference answers.
+2. Shuffle answers and conceal settings. Grade the two prewritten facts in their listed order. A bit of 1 means the response supplies the requested fact. Accept accurate paraphrases. A missing fact, a superseded proposal or an incomplete answer gets 0. The original graders saw the facts and answer. A second pass on the fresh set included the question, grouped five shuffled replies per trial and split the trials between two new graders. See `review` in [the fresh results](results/reader-check-0.7.json).
+3. [Initial attempt](results/reader-first-0.7.json) used the pre-lookup implementation at `964e1b2`. [Development retest](results/reader-retest-0.7.json) and the fresh test use `9fb8cb6`. The reader responses and judgments are recorded observations. Rebuilding the inputs verifies their hashes. It does not generate the same responses or scores. [Interpretation and limitations](../docs/review.md#reader-trials) · [中文](../docs/review.zh-CN.md#reader-trials)
+
 ### Optional local Codex checks
 
 Supply a trusted standalone Codex CLI executable. The probes use an isolated home and temporary projects with scripted loopback responses, no user credentials or live model. Review the commands first. The hook probes enable the generated test hook in those disposable projects only.
@@ -25,10 +61,15 @@ Supply a trusted standalone Codex CLI executable. The probes use an isolated hom
 $bin = (Get-Command codex).Source
 python -IB evaluation/codex_recall_smoke.py --codex-bin $bin
 python -IB evaluation/codex_native_lookback.py --codex-bin $bin
+python -IB evaluation/codex_repeat_smoke.py --codex-bin $bin --history short
+python -IB evaluation/codex_repeat_smoke.py --codex-bin $bin --history split
+python -IB evaluation/codex_assist_smoke.py --codex-bin $bin
+python -IB evaluation/codex_question_smoke.py --codex-bin $bin
 python -IB evaluation/codex_mcp_smoke.py --codex-bin $bin
 ```
 
 - The first command seeds Relay before the submit hook. The second sends six turns through Codex app-server, invokes native compaction and checks the next outbound request. [Recorded cases](results/lookback-0.7.json) use split history. On the tested CLI, `--history short` and `--history oversized` are negative controls that fail the setup checks when the host retains the quote or a turn exceeds the capture limit.
+- [Repeat](results/repeat-wire-0.7.json) checks two native compactions. [Assist](results/assist-wire-0.7.json) and [compound question](results/question-wire-0.7.json) compare actual outbound developer messages and request counts with the switch off and on.
 - The last command uses dashboard-generated TOML with hooks off. Optional `--sharing true` and `--sharing false` exercise two client paths. [Results](results/mcp-0.7.json) check the exposed tool set and the returned source. The scripted service chooses the tool. See the [MCP discovery and cache requirements](https://modelcontextprotocol.io/specification/2026-07-28/changelog).
 
 ## 0.6 host checks and 0.7 rerun
@@ -50,7 +91,7 @@ python -IB -X utf8 evaluation/workbuddy_smoke.py --auto
 
 - The DSH probe requires the pinned headless CLI. It checks the actual requests, an automatic compaction, the registered manual command and seeded forks. The Web UI and the hosted chat product are outside this test.
 - The CodeBuddy probe needs a non-root Linux user, Bubblewrap, a merged `/usr`, Node and Python in `/usr/bin`, and unprivileged user namespaces. On Windows it uses WSL Ubuntu. It runs the real CLI with a separate profile in a loopback-only network namespace. The control keeps an independent observer and omits Relay. The simulated provider can omit earlier requirements on purpose. Review the source before running the optional probes.
-- `node tests/browser.cjs` checks the bilingual README demo steps as well as the inspector. With Playwright, Chromium and a Chinese font installed, `node tests/browser.cjs --screenshots` recreates the seven public images and their [manifest](../docs/screenshots.json) in a temporary demonstration session. It never opens an existing ledger.
+- `node tests/browser.cjs` checks the bilingual README demo steps as well as the inspector. With Playwright, Chromium and a Chinese font installed, `node tests/browser.cjs --screenshots` recreates the eight public images and their [manifest](../docs/screenshots.json) in a temporary demonstration session. It never opens an existing ledger.
 
 ## Earlier probes
 

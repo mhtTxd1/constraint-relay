@@ -1,0 +1,343 @@
+{
+  "candidate": "9fb8cb69ca23c8d1b14505ce3db0bf539d498c0e",
+  "short": {
+    "relay": "0.7.0",
+    "history": "short",
+    "budget": 900,
+    "passed": true,
+    "adaptive": {
+      "codex": "0.180.0",
+      "sources": 13,
+      "compactions": 2,
+      "loopback_requests": 15,
+      "first": {
+        "bytes": 863,
+        "selected": [
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "omitted": [
+          3,
+          4
+        ],
+        "repeated": 0,
+        "short_notice": false,
+        "pack_reassertions": 0,
+        "native_target_hits": 1,
+        "user_target_hits": 2,
+        "native_original_messages": 1,
+        "user_original_messages": 1,
+        "native_reassertions": 0,
+        "summary_target_hits": 0,
+        "user_reassertions": 1,
+        "developer_reassertions": 0,
+        "wire_reassertions": 1,
+        "wire_target_hits": 2,
+        "exact_developer_packs": 1,
+        "prompt_bytes": 33,
+        "submit_bytes": 0
+      },
+      "second": {
+        "bytes": 876,
+        "selected": [
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "omitted": [
+          3,
+          4
+        ],
+        "repeated": 1,
+        "short_notice": true,
+        "pack_reassertions": 1,
+        "native_target_hits": 2,
+        "user_target_hits": 2,
+        "native_original_messages": 1,
+        "user_original_messages": 1,
+        "native_reassertions": 1,
+        "summary_target_hits": 0,
+        "user_reassertions": 1,
+        "developer_reassertions": 1,
+        "wire_reassertions": 2,
+        "wire_target_hits": 3,
+        "exact_developer_packs": 1,
+        "prompt_bytes": 17,
+        "submit_bytes": 0
+      }
+    },
+    "classic": {
+      "codex": "0.180.0",
+      "sources": 13,
+      "compactions": 2,
+      "loopback_requests": 15,
+      "first": {
+        "bytes": 863,
+        "selected": [
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "omitted": [
+          3,
+          4
+        ],
+        "repeated": 0,
+        "short_notice": false,
+        "pack_reassertions": 0,
+        "native_target_hits": 1,
+        "user_target_hits": 2,
+        "native_original_messages": 1,
+        "user_original_messages": 1,
+        "native_reassertions": 0,
+        "summary_target_hits": 0,
+        "user_reassertions": 1,
+        "developer_reassertions": 0,
+        "wire_reassertions": 1,
+        "wire_target_hits": 2,
+        "exact_developer_packs": 1,
+        "prompt_bytes": 33,
+        "submit_bytes": 0
+      },
+      "second": {
+        "bytes": 866,
+        "selected": [
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "omitted": [
+          3,
+          4,
+          12
+        ],
+        "repeated": 0,
+        "short_notice": false,
+        "pack_reassertions": 0,
+        "native_target_hits": 2,
+        "user_target_hits": 2,
+        "native_original_messages": 1,
+        "user_original_messages": 1,
+        "native_reassertions": 1,
+        "summary_target_hits": 0,
+        "user_reassertions": 1,
+        "developer_reassertions": 0,
+        "wire_reassertions": 1,
+        "wire_target_hits": 2,
+        "exact_developer_packs": 1,
+        "prompt_bytes": 17,
+        "submit_bytes": 0
+      }
+    },
+    "comparison": {
+      "retained": 9,
+      "displaced": 0,
+      "added": 1,
+      "unique_delivery": false,
+      "detailed_bytes": 919,
+      "notice_saved_bytes": 43,
+      "net_bytes": 10
+    }
+  },
+  "split": {
+    "relay": "0.7.0",
+    "history": "split",
+    "budget": 900,
+    "passed": true,
+    "adaptive": {
+      "codex": "0.180.0",
+      "sources": 18,
+      "compactions": 2,
+      "loopback_requests": 20,
+      "first": {
+        "bytes": 863,
+        "selected": [
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "omitted": [
+          3,
+          4
+        ],
+        "repeated": 0,
+        "short_notice": false,
+        "pack_reassertions": 0,
+        "native_target_hits": 1,
+        "user_target_hits": 2,
+        "native_original_messages": 1,
+        "user_original_messages": 1,
+        "native_reassertions": 0,
+        "summary_target_hits": 0,
+        "user_reassertions": 1,
+        "developer_reassertions": 0,
+        "wire_reassertions": 1,
+        "wire_target_hits": 2,
+        "exact_developer_packs": 1,
+        "prompt_bytes": 33,
+        "submit_bytes": 0
+      },
+      "second": {
+        "bytes": 876,
+        "selected": [
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "omitted": [
+          3,
+          4,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "repeated": 1,
+        "short_notice": true,
+        "pack_reassertions": 1,
+        "native_target_hits": 0,
+        "user_target_hits": 0,
+        "native_original_messages": 0,
+        "user_original_messages": 0,
+        "native_reassertions": 0,
+        "summary_target_hits": 0,
+        "user_reassertions": 0,
+        "developer_reassertions": 1,
+        "wire_reassertions": 1,
+        "wire_target_hits": 1,
+        "exact_developer_packs": 1,
+        "prompt_bytes": 17,
+        "submit_bytes": 0
+      }
+    },
+    "classic": {
+      "codex": "0.180.0",
+      "sources": 18,
+      "compactions": 2,
+      "loopback_requests": 20,
+      "first": {
+        "bytes": 863,
+        "selected": [
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "omitted": [
+          3,
+          4
+        ],
+        "repeated": 0,
+        "short_notice": false,
+        "pack_reassertions": 0,
+        "native_target_hits": 1,
+        "user_target_hits": 2,
+        "native_original_messages": 1,
+        "user_original_messages": 1,
+        "native_reassertions": 0,
+        "summary_target_hits": 0,
+        "user_reassertions": 1,
+        "developer_reassertions": 0,
+        "wire_reassertions": 1,
+        "wire_target_hits": 2,
+        "exact_developer_packs": 1,
+        "prompt_bytes": 33,
+        "submit_bytes": 0
+      },
+      "second": {
+        "bytes": 869,
+        "selected": [
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "omitted": [
+          3,
+          4,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "repeated": 0,
+        "short_notice": false,
+        "pack_reassertions": 0,
+        "native_target_hits": 0,
+        "user_target_hits": 0,
+        "native_original_messages": 0,
+        "user_original_messages": 0,
+        "native_reassertions": 0,
+        "summary_target_hits": 0,
+        "user_reassertions": 0,
+        "developer_reassertions": 0,
+        "wire_reassertions": 0,
+        "wire_target_hits": 0,
+        "exact_developer_packs": 1,
+        "prompt_bytes": 17,
+        "submit_bytes": 0
+      }
+    },
+    "comparison": {
+      "retained": 9,
+      "displaced": 0,
+      "added": 1,
+      "unique_delivery": true,
+      "detailed_bytes": 925,
+      "notice_saved_bytes": 49,
+      "net_bytes": 7
+    }
+  }
+}

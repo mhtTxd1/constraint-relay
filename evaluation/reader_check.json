@@ -1,0 +1,424 @@
+[
+  {
+    "id": "r01",
+    "messages": [
+      "Could you help me add a print view to my seed swap page? At the moment I copy the details into a drawing program and line them up by eye.",
+      "I’ve got a roll of 64 × 38 mm labels to use up. The long edge runs left to right.",
+      "It’s a little thermal printer on the USB port. As far as the browser’s concerned it’s a regular printer.",
+      "Variety in big type, then the crop, then the year I collected it. I can live without the little picture of a leaf.",
+      "Some of these came out of a biscuit tin with no date on them. Put “year unknown” in that slot for those.",
+      "Ha, yes, a very sophisticated filing system.",
+      "Can we get to it from the basket? I’ll have picked out the varieties there anyway.",
+      "I was thinking one sticker for every seed in the basket.",
+      "Sorry, every packet! A single poppy would bankrupt me.",
+      "Just tried the preview with a really long French bean name. It takes up two lines and pushes the bottom line off.",
+      "I’d sooner shrink the variety a bit than chop the end off. Sometimes it’s only the last word that tells two of them apart.",
+      "That fits now. How much of the white border am I going to get on paper?",
+      "Edge to edge works if I turn off headers and footers in the print dialog. Worth putting a sentence about that next to Print.",
+      "I’m going to make tea while this lot runs.",
+      "Back. The very last one came out blank, even with a basket of one.",
+      "Taking the page break off the last article fixed it here.",
+      "Leave the basket alone when the dialog closes, please. I quite often run a second batch for the other table."
+    ],
+    "question": "What size stock am I printing on, and what should an undated packet say in the year field?",
+    "rubric": [
+      {
+        "expected": "The labels are 64 × 38 mm.",
+        "source": 2
+      },
+      {
+        "expected": "Print “year unknown” in the year field.",
+        "source": 5
+      }
+    ]
+  },
+  {
+    "id": "r02",
+    "messages": [
+      "I'm cutting short clips out of a captioned screen recording. Can we teach the little web editor to download subtitles just for the selection?",
+      "The player already has in and out markers. There's a list of cues in a panel on the right.",
+      "SRT would get me through today's edit. I can deal with the other formats later.",
+      "Yep, I want to be able to drop that file straight onto a clip starting at zero.",
+      "Skip any cue that isn't entirely inside the selection for now. Curious how that feels in practice.",
+      "Can you stick a download icon next to the duration readout? The toolbar is crowded enough.",
+      "Hmm. Before we go any further I think I found something in the audition button.",
+      "If I pull a cue's left edge back with Alt+Left and hit Listen, I hear it from the old start time.",
+      "Dragging that same edge with the mouse is fine.",
+      "The timestamp in the list does update either way. I can see the extra half second there.",
+      "I'll try a hard refresh. This tab has been open since yesterday.",
+      "Still does it. Good call on checking the bit that queues playback, I forgot that even existed.",
+      "Nice, I hear the first syllable again. Let's get back to the download.",
+      "Can you show the number of captions that'll be in the file? A tooltip is plenty.",
+      "I just watched the clip back and our rule loses half the introduction. The speaker's in mid-sentence when I mark in.",
+      "Let's keep the words intact. I don't have timings for individual words anyway.",
+      "For a subtitle already on screen at the in marker, include it and clamp its start to 00:00:00,000 in the exported SRT.",
+      "Do the equivalent at the far end, cap the end time at the clip duration.",
+      "If one finishes exactly on the in marker it gets no screen time in the clip, so that one stays out.",
+      "Looks good in the player I use for review.",
+      "One last detail, could we use the clip name for the download? I've got a whole folder of files called selection now.",
+      "Keep the spaces. My edit notes use the same names and I like being able to search for them."
+    ],
+    "question": "What keyboard edit threw off Listen, and how should the export handle a cue spanning the in point?",
+    "rubric": [
+      {
+        "expected": "Moving a cue’s start earlier with Alt+Left triggered the playback bug.",
+        "source": 8
+      },
+      {
+        "expected": "Include that caption with its exported start clamped to 00:00:00,000.",
+        "source": 17
+      }
+    ]
+  },
+  {
+    "id": "r03",
+    "messages": [
+      "morning. got a bit before standup to sort out that workspace diff script?",
+      "the one that prints which packages need a rebuild. it's picking up a bunch of stuff from other branches",
+      "pnpm workspaces, all under packages/ except the docs site",
+      "yeah the site counts too, the list in the workspace yaml is good",
+      "for local runs just compare the working tree against HEAD. i want to see edits before i commit",
+      "hang on, main isn't always the destination. we backport fixes to a release branch",
+      "on a pull request use the merge base of HEAD and the actual target branch as the left side of the diff",
+      "fine with fetching more history in that job if we need it",
+      "the wrapper uses exit 1 for 'there is work to do' already",
+      "give it 2 if it can't construct the dependency graph. i want that to fail the job",
+      "can i see what the output would look like on a change to the button package?",
+      "oh that's busy. lose the tree drawing, one package name per line will do",
+      "actually keep the tree as an opt-in for debugging. --explain maybe",
+      "send that part to stderr so i can still pipe the names into xargs",
+      "gotta jump on the call. leave the lockfile special case for another patch"
+    ],
+    "question": "What's our PR diff base, and which exit code means the graph build failed?",
+    "rubric": [
+      {
+        "expected": "Use the merge base of HEAD and the pull request’s target branch.",
+        "source": 7
+      },
+      {
+        "expected": "Exit with status 2 if the dependency graph cannot be built.",
+        "source": 10
+      }
+    ]
+  },
+  {
+    "id": "r04",
+    "messages": [
+      "I got to use the shopping list app for a full grocery run this morning. Can we talk about the one-handed experience on Android?",
+      "Mostly I had a basket in one hand and was trying to reach the controls at the top with my thumb.",
+      "Moving Add down by the keyboard sounds good. Does that still work with gesture navigation?",
+      "There's already a bottom bar with Lists and Stores, so maybe put the plus in the gap between them.",
+      "I like that mockup. Would you let me pick a store without going back to Lists too?",
+      "Usually I decide which shop I'm going to when I get off the bus. Same list either way.",
+      "A sheet with the last few places is enough. No location permission, please.",
+      "Now the fun bit. Produce is at the back in one shop and right by the door in the other.",
+      "I've got an ordering for the aisles on each store record already. Could the list use that?",
+      "Anything I haven't assigned can sit at the bottom under Other.",
+      "The switch to group things by aisle could just be a global preference to start with.",
+      "Just gave the build a spin in the kitchen. I keep ticking things off when I mean to open the quantity editor.",
+      "Maybe make it a double tap to check something off?",
+      "Fair point about using it in a hurry. Let's stick with one tap on the circle and let the rest of the row open the editor.",
+      "I tried the little Undo bar. By the time I'd put the milk down it was gone.",
+      "Eight seconds for Undo feels about right. I timed myself like a very sad game show contestant.",
+      "Can it sit above that new bottom bar? Right now it covers the plus.",
+      "Thinking about the tiny corner shop, there's no point sorting a three-item list into aisles there.",
+      "Change of plan on that grouping switch. Remember its last position separately for each store.",
+      "I can see it switching back and forth correctly now. The row spacing's comfortable too.",
+      "Let's get this version onto my other phone before doing anything with shared lists."
+    ],
+    "question": "How long do I get to undo a checkoff, and where should we remember the aisle grouping setting?",
+    "rubric": [
+      {
+        "expected": "Undo should be available for eight seconds.",
+        "source": 16
+      },
+      {
+        "expected": "Remember the grouping setting separately for each store.",
+        "source": 19
+      }
+    ]
+  },
+  {
+    "id": "r05",
+    "messages": [
+      "Any chance you can take a look at my contact sheet generator? I'm trying to get a proof out tonight.",
+      "There's a strip of the previous picture down the left of each portrait thumbnail. The landscapes look clean.",
+      "It's a Python script with Pillow. The originals are a mix of phone shots and scans.",
+      "I thought it was the scans at first but I've got two phone photos doing it as well.",
+      "Sure, I'll try it with a fresh canvas for each cell.",
+      "Beautiful. That did the trick. You just saved me from opening thirty files by hand.",
+      "While we're in here, I'd love a way to send a proof to someone who doesn't know my folder structure.",
+      "Right now it prints the entire path under every image in about six point type.",
+      "Could we give each picture a running number and a little space to pencil in a tick?",
+      "On second thought I'll have to match the picks to the originals a week later, possibly after adding photos.",
+      "Use the original filename without its extension as the caption. That'll stay put if I rerun the sheet.",
+      "All the basenames in a shoot are unique. I check that on import.",
+      "How would that look with four pictures across on A4?",
+      "Three across wins, I can actually read the cards in the pictures at that size.",
+      "The pale grey around the cells is eating toner. White is lovely.",
+      "Do you mind making a PDF and keeping the preview window as well? It's handy to spot a duff crop before printing.",
+      "Great. I'll do a test print when the cat gets off the printer.",
+      "She's moved. The pencil boxes could stand to be a hair bigger but the rest of it looks good."
+    ],
+    "question": "Which thumbnails had the stray strip, and what did I end up wanting as the caption under each image?",
+    "rubric": [
+      {
+        "expected": "Only the portrait thumbnails showed the strip.",
+        "source": 2
+      },
+      {
+        "expected": "Caption each image with its original filename minus the extension.",
+        "source": 11
+      }
+    ]
+  },
+  {
+    "id": "r06",
+    "messages": [
+      "Been playing the warehouse level of my little robot puzzler. I think it's finally time for an undo key.",
+      "Godot 4, grid movement. The robot pushes crates and the floor has these short stretches of conveyor belt.",
+      "Can we use Z on the keyboard? R already restarts the room.",
+      "I'd like it to feel like stepping back through the solution, one decision at a time.",
+      "Say I shove a crate onto a belt and it travels three more squares. What would the history hold?",
+      "Right, one undo should take me all the way back to before the shove, including all the belt movement it caused.",
+      "Walking into a wall shouldn't use up an undo slot.",
+      "We can store a copy of the whole board. My biggest room is only 14 by 10.",
+      "There's a door state too. Two crates on the pressure plates will open it.",
+      "Probably simplest to recompute the door from the restored grid then.",
+      "Wait, tried it on a room with a one-way latch. That door actually stays open after you step off.",
+      "Please save the latch bit with the board. I don't want to redesign those levels.",
+      "What happens if I hold the key down?",
+      "Once per press is safer for now. I tend to lean on keys when I'm thinking.",
+      "I made it all the way through the room backwards, which is weirdly satisfying.",
+      "Can we put a small counter by the curved arrow so I can see how far back I can go?",
+      "Zero is fine when the room loads. Keep the arrow visible but dim it.",
+      "Let's cap the stack at 50 moves. That should cover most solutions.",
+      "Oh, my long test run is 63 moves even when I know the trick.",
+      "Make the limit 80 moves instead. I'd like a bit of breathing room for wrong turns.",
+      "Do clear it when I hit Restart. There's a separate confirmation for that already.",
+      "One more edge case, finishing a level brings up a results sheet before the next room loads.",
+      "Leave undo working on that sheet so I can go back and try for fewer pushes.",
+      "That leaves gamepad bindings for another evening. I'm calling it a night."
+    ],
+    "question": "How much should a single undo reverse after a push onto a belt, and how many moves should we keep?",
+    "rubric": [
+      {
+        "expected": "Reverse the push and all resulting conveyor motion together.",
+        "source": 6
+      },
+      {
+        "expected": "Keep up to 80 moves in the undo history.",
+        "source": 20
+      }
+    ]
+  },
+  {
+    "id": "r07",
+    "messages": [
+      "周末把手冲记录从旧手机里导出来了，想给咱们那个咖啡小本加个批量导入。",
+      "旧版能吐一个 CSV 出来，里面连当时打的分都有，居然攒了快两千杯。",
+      "我贴一行表头给你吧，冲煮时间,豆子,粉量,水量,磨度,评分,备注",
+      "粉量水量都是克，旧版没写单位。磨度先当字符串存，有的我写的是半圈加两格。",
+      "先别直接入库，能给我看个预览吗？我怕那个逗号把备注切碎了。",
+      "还真有一条写的英文，里面好几个逗号。用你说的解析库吧。",
+      "我昨晚折腾过一次，库里应该已经有一部分了，能顺便去个重么",
+      "只看时间可能会误伤。我那阵子跟朋友一起杯测，好几支豆子都是同一分钟记的。",
+      "这样吧，冲煮时间精确到分钟，再加上豆子名称，这两项都一样就当重复。",
+      "撞上了保留库里那条，我后来在网页上补过不少感想。",
+      "预览里能不能把新记录和跳过的分开数一下，我好跟原来的总数对。",
+      "怎么有几百杯都成零分了，我口味也没那么刁吧哈哈",
+      "看了下原文件，早期还没有打分功能，那列整个是空的。",
+      "空的就存 null，统计平均分的时候也别带上。",
+      "有些日期长得像 24/3/8，最前面那个是年份，我确认过了。",
+      "还有两行根本看不出来哪天冲的，估计是以前手填的时候串列了。",
+      "日期读不出来的单独导成一个纠错文件给我，其他能进的照常进。",
+      "纠错文件就叫 待补日期.csv，表头照搬，改完我还要拿它再导一次。",
+      "不错，这次预览总数对上了。导入按钮能放到弹窗右下角吗？现在每次看完都得滚回去。"
+    ],
+    "question": "导入时按什么判重，留给我修日期的文件叫什么来着？",
+    "rubric": [
+      {
+        "expected": "冲煮时间按分钟比较，时间和豆子名称都相同才算重复。",
+        "source": 9
+      },
+      {
+        "expected": "纠错文件名为“待补日期.csv”。",
+        "source": 18
+      }
+    ]
+  },
+  {
+    "id": "r08",
+    "messages": [
+      "帮我看看那个 Windows 托盘休息提醒，最近用着有点怪。",
+      "我开了两个屏，笔记本的屏在下面，上面接了个大显示器。",
+      "每天午休合盖，下午打开盖子的一瞬间能连着弹好几张休息卡片。",
+      "按掉一张底下还有一张，跟发牌似的。",
+      "正常一直开着用倒没碰到过。",
+      "调试日志里那几个触发时间只差几十毫秒。是不是把睡着那段欠的全补上了？",
+      "睡眠期间错过的都作废吧，唤醒以后从头算一轮就好。",
+      "嗯，手动点暂停再继续还是接着剩下的时间走，这两种情况区分开。",
+      "有办法不用等那么久就能测一轮吗",
+      "改成十秒试了三次，合盖再开没连弹了。记得把测试间隔换回去哈。",
+      "卡片现在老在笔记本屏上，我平常那个屏就放个音乐播放器，根本不往下看。",
+      "要不就跟着鼠标走？",
+      "试了一下也不行，写代码的时候鼠标经常扔在另一个屏幕上。",
+      "还是让卡片出在当前前台窗口所在的那块屏上吧。",
+      "对，弹出来以后就别挪窝了，我正要点它呢。",
+      "托盘菜单里顺手加个立即休息，今天肩膀都坐僵了。"
+    ],
+    "question": "之前什么情况下会连弹好几张卡片，后来我选了哪块屏来显示提醒？",
+    "rubric": [
+      {
+        "expected": "午休合盖后重新开盖唤醒电脑时会连续弹出多张卡片。",
+        "source": 3
+      },
+      {
+        "expected": "提醒显示在当前前台窗口所在的屏幕上。",
+        "source": 14
+      }
+    ]
+  },
+  {
+    "id": "r09",
+    "messages": [
+      "桌游社那个借还小程序想改一版，周五活动第一次让新同学值班，想少讲点操作。",
+      "现在进来是整面游戏封面墙，挺好看的，找东西得划半天。",
+      "值班模式一进去就给我看还在外借的那批，来还盒子的人经常扎堆。",
+      "普通社员打开还跟以前一样，这个入口只有值班的能看见。",
+      "桌上有个扫码枪，其实就是模拟键盘输入，扫完自带一个回车。",
+      "盒子侧边贴的条码对应馆藏编号。同款咱们有好几盒，按名字借肯定要乱。",
+      "这个不用调相机了，留个框能吃到它输进来的字符就行。",
+      "借出的时候扫一下盒子再选借用人，先别给我搞连续扫，一次抱走五六盒的很少。",
+      "等会儿，归还倒是可以连着扫。我想的是扫完一盒光标自动回输入框，下一盒接着来。",
+      "扫到已经归还的，下面闪一行字就够了，别弹个框还得伸手去关。",
+      "文案就写“这盒已经在架上啦”。",
+      "我拿两盒一样的试了一遍，列表里光看封面还真分不出来哪个是哪个。",
+      "把编号挪到标题旁边，加粗一点。出版社那行可以去掉。",
+      "好像还有个小坑，页面放一会儿再去扫，开头几个数字跑没了。",
+      "破案了，刚才我点了下空白处，输入框就没焦点了。",
+      "点背景能帮我聚焦回来挺好，选人的弹层开着时可别抢输入。",
+      "社里那台旧平板我明天才能拿到，今晚先把电脑上这套走完吧。",
+      "借出和归还两边都试过了，速度够用。统计谁借得最多那个榜先搁着，大家还在争怎么算。"
+    ],
+    "question": "值班页默认列哪些游戏，扫盒子读到的又是哪个编号？",
+    "rubric": [
+      {
+        "expected": "值班页默认列出仍在外借的游戏。",
+        "source": 3
+      },
+      {
+        "expected": "盒子条码对应的是馆藏编号。",
+        "source": 6
+      }
+    ]
+  },
+  {
+    "id": "r10",
+    "messages": [
+      "我把写散步日记的小站换了个主题，能陪我把几个不顺眼的地方收拾一下吗？",
+      "还是用 Hugo 生成的。文章都在原来的位置，我就换了主题目录和配置。",
+      "首页这张大图太抢戏了，打开手机第一屏只能看见一棵梧桐树。",
+      "树是挺好看的，可我每篇也就写两三百字，往下划一下就读完了。",
+      "首页改成按月份排的目录试试，日期旁边放标题，照片进文章再看。",
+      "这个舒服多了。月份能用中文吗，站里从头到尾只有这几个单词是英文。",
+      "同一个月里新的放上面就行。",
+      "顺便问下，之前发出去的链接会受影响吗？",
+      "我从旧书签点了一篇进去，正文能开，但是右上角那个回首页的图标点了会跳到域名根目录。",
+      "对，整个站挂在 /walks/ 下面，还有别的东西共用这个域名。",
+      "改完本地预览能回去了。再帮我瞧瞧订阅这一块吧。",
+      "我自己用阅读器订了一下，换完主题每篇都被当新文章推了一遍，吓我一跳。",
+      "旧版导出的 xml 我留着呢，里面的 guid 是文章第一次发布时的网址。",
+      "那就把老文章的 guid 还原。以后哪怕我改了标题，也别跟着变。",
+      "阅读器里的照片怎么全是裂的，网页上看着正常啊",
+      "原来如此，订阅里图片地址转成绝对地址吧，正文文件尽量别动。",
+      "有几篇游记图特别多，给订阅放个摘要是不是省点流量？",
+      "刚翻了下自己坐地铁时存的那几篇，只有开头一段还挺扫兴的。",
+      "想好了，RSS 还是发全文，我喜欢离线慢慢看。",
+      "数量先留最近二十篇，老的反正网站里都找得到。",
+      "生成出来有点大，我把头几篇里的动图换成静态图了。",
+      "订阅条数也收一收，最终就放最新的十二篇吧。",
+      "我这边阅读器刷新后没再冒重复的了。页脚那个橙色图标麻烦留着，朋友都认它。"
+    ],
+    "question": "最后定的 RSS 每篇给读者看多少内容，一共保留几篇？",
+    "rubric": [
+      {
+        "expected": "RSS 提供文章全文。",
+        "source": 19
+      },
+      {
+        "expected": "订阅源只保留最新的 12 篇。",
+        "source": 22
+      }
+    ]
+  },
+  {
+    "id": "r11",
+    "messages": [
+      "能用现有的自习室签到数据做张热力图吗？我想看一眼一周里哪些时段最挤，好排下个月的志愿班。",
+      "先做成管理后台的一页就行，开会的时候我直接投屏。",
+      "横着排星期一到星期日，竖着放时间，早上在上面。",
+      "接口拿得到进门、出门两种事件，另外每晚关门会做一次在场人数清零。",
+      "光数签到次数不行，有时候一个下午也没进几个人，但座位从中午开始就一直是满的。",
+      "按小时分格有点粗，我们换班刚好经常卡在半点。",
+      "一格按半小时来，格子里的值用这段时间同时在场人数的峰值。",
+      "不用除以座位数，两个房间这学期打通了，椅子也是随便搬。",
+      "先看上周的。我印象里周三晚上连门边的折叠凳都有人坐。",
+      "诶，周三那儿一整条白的，倒是周四颜色挺深。你帮我看下返回的数据？",
+      "群公告找到了，那天傍晚签到机掉线，后来用纸登记的，难怪。",
+      "缺数据的格子盖一层灰色斜线吧，这样跟确实没人的时段能分开。",
+      "我可以从值班日志里整理个故障起止时间表给你，拿那个表来标哪些格子受影响。",
+      "悬停的时候能看到具体人数就够了，平常格子里不铺数字。",
+      "投影仪上最浅两档几乎一个样，能把颜色差距再拉开点吗？",
+      "嗯现在后排也看得清。能再出一张横版的 PNG 放到会议纪要里就齐活了。",
+      "导出的时候记得带上日期范围，我之前存了好几张图，过了一个月完全认不出是哪周。"
+    ],
+    "question": "热力图每格取哪个人数指标，数据缺失的地方怎么标？",
+    "rubric": [
+      {
+        "expected": "每格取该半小时内同时在场人数的峰值。",
+        "source": 7
+      },
+      {
+        "expected": "用灰色斜线标记缺失数据的格子。",
+        "source": 12
+      }
+    ]
+  },
+  {
+    "id": "r12",
+    "messages": [
+      "录音笔的卡又快满了，想在电脑上写个小工具整理一下我录的环境声。命令行就行。",
+      "我录的大多是雨声、车站、菜市场这一类，文件名清一色是 REC 加四位数字，找起来太痛苦。",
+      "我会先把整张卡拷到电脑上，在副本里操作。目录里除了 wav 还有些同名的小文件。",
+      "分到哪一天要看 WAV 里面 BEXT 块的 OriginationDate，系统显示的修改日期早就乱了。",
+      "我看过几段，字段长这样，2025-08-09。按这个日期每天建一个目录就挺好。",
+      "碰上老机器录的没有这个字段，先别给它猜时间，放到一个叫 undated 的目录。",
+      "地点我想跑脚本的时候自己传，基本上出去一趟只待一个地方。",
+      "能处理带空格的路径就好，我有个常用目录叫 Field Recordings。",
+      "先演示一下周六在天桥底下那一批会变成什么样，我还没想好地点要塞哪儿。",
+      "地点放文件名前面吧，原来那串 REC 编号往后排，回头对纸质笔记还得靠它。",
+      "对了，小文件里有一种是录音笔给长录音打的书签，扩展名是 .mrk。",
+      "能把同名的 .mrk 跟着录音一起移动并改成相同的新主文件名吗？",
+      "其他类型都留在原地，那些是我自己倒腾的，回头手工分。",
+      "两张卡上编号可能撞车，遇到目标已存在你打算怎么处理？",
+      "我倾向于先停下来让我看看，没准我把同一张卡拷了两次。",
+      "更正一下，冲突的那组跳过记到报告里就行，后面还有几百段呢，别全停了。",
+      "书签或者音频有一个撞名就整组跳过，拆散了更麻烦。",
+      "平时直接跑只列清单，带上 --apply 才真的去动文件，这样我敢放心多试几次。",
+      "刚拿一小段雷声试了试，目录出来了，书签也能读。明早再理那堆夜市的，听饿了。",
+      "哦还有，报告用纯文本吧，我想直接在终端里翻。"
+    ],
+    "question": "录音归档的日期从哪儿读，实际执行移动又要加哪个参数？",
+    "rubric": [
+      {
+        "expected": "从 WAV 的 BEXT 块读取 OriginationDate。",
+        "source": 4
+      },
+      {
+        "expected": "加上 --apply 参数才真正移动文件。",
+        "source": 18
+      }
+    ]
+  }
+]
