@@ -53,6 +53,17 @@ jobs:
       - run: node --check constraint_relay/static/context.js
       - run: node --check constraint_relay/static/timeline.js
       - run: python evaluation/review.py
+      - name: Rebuild frozen handoffs and check archived reader scores offline
+        if: runner.os == 'Linux' && matrix.python == '3.12'
+        run: |
+          python -IB evaluation/blind08/readers.py
+          python -IB evaluation/blind08/readers.py --repeat
+          python -IB evaluation/blind08/config_tasks.py
+          python -IB evaluation/blind08/config_tasks.py --long
+          python -IB evaluation/blind08/config_tasks.py --transfer
+          python -IB evaluation/blind08/recheck.py
+          python -IB evaluation/blind08/source_turns.py
+          python -IB evaluation/blind08/source_turns.py --transfer
       - run: python -m pip wheel . --no-deps --wheel-dir dist
       - run: python -m pip install --no-index --find-links dist constraint-relay
       - name: Check the installed package away from the checkout

@@ -1,5 +1,7 @@
 # First replay · 0.8 development
 
+**[Follow-up, configuration tasks and repeated answers · 后续评测与同输入复测](results.md)**
+
 **At 900 bytes, the first candidate lost seven complete answers to v0.7.0.**
 At the default 3,600 bytes both versions already supplied both requested
 sources for all 24 cases. This is one small synthetic test. See the
