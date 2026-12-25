@@ -19,6 +19,30 @@ _STOP = re.compile(
     r"\b(?:wait for|pending|subject to|requires?)\b.{0,32}\b(?:approval|confirmation|permission|sign[- ]off|consent)\b|"
     r"\b(?:never|do not|don't|must not|cannot|can't|unless|forbidden|no (?:push|commit|deploy))\b",
     re.I)
+
+# A polite request can look like a question. Non-leading conditions (e.g.
+# "the import has to stop ...") can also be the only guard on another turn.
+# These cues only change ordering. They cannot grant permission or retire text.
+_CONDITION = re.compile(
+    r"\b(?:has|have|needs?) to\b|"
+    r"(?:^|[.!?;,:]\s+)(?:please )?(?:stop|pause|halt|wait|hold|skip|avoid|exclude|limit|"
+    r"restrict|preserve|retain|prefer|allow|require|prevent|ensure|prohibit|leave out|keep out)\b|"
+    r"\b(?:at most|no more than|at least|subject to|go-ahead|sign-off|on hold|before you)\b|"
+    r"暂停|暂缓|搁置|推迟|未(?:授权|批准)|(?:权限|授权|许可).{0,12}(?:没|未|收回)|"
+    r"限制|上限|下限|不超过|以内|至少|最多|不应|不可以|务必|确保|允许|"
+    r"(?:要|得|须|请|继续)(?:保留|保持|遵守|维持|兼容)|"
+    r"(?:仅|只)(?:限|能|许|可|要|用|写|留|给|改|加|显示|提供|在)|"
+    r"别(?:把|再|给|带|用|让|去|将|设|靠|填|发|写|跑|做|开|放|建|读|执行|运行|触发|进)", re.I)
+_DIRECTED = re.compile(
+    r"\b(?:could|would|can|will) you\b|\b(?:i|we) (?:also |still |now )?(?:need|want|require)\b|"
+    r"\b(?:i['’]m|we['’]re) (?:also |still )?(?:after|looking for|asking for)\b|"
+    r"\b(?:please|instead|actually|change of plans?)\b|"
+    r"帮我|替我|给我|请(?:你|将|把|给|用|写|做|列|改|再|先|加|提供|重点|注意|继续)|"
+    r"还得|还要|也要|单独做|一起交付|改主意|作废|撤掉|撤回|取消|改成|换成|换掉|"
+    r"(?:再|也|顺手|顺便|另外|还需要).{0,8}(?:列|补|加|写|做|给|改|换|出|配|拟|查|提供|处理)(?!了)|"
+    r"(?:^|[。，！？；,])(?:请|还要|再|也)?(?:给|把|将|对).{0,28}(?:写|做|加|列|拟|编写|编辑|编排|补|改|换|放进|设计|整理|处理|导出|生成|标出)|"
+    r"(?:要|按|用).{0,18}(?:排列|导出|提交|交付|保持|呈现|实现|处理|设置)", re.I)
+
 _GOAL = re.compile(
     r"^(?:(?:主要|核心|最终|首要|最初|本次|项目|当前)?(?:目标|目的|任务|需求|交付物)|"
     r"(?:我|我们)(?:要|希望|想要|需要)|"
@@ -30,6 +54,8 @@ _REQUEST = re.compile(
     r"\s+(?:is|was|has|took|ran|finished|completed|passed|failed)\b))|"
     r"add|archive|check|create|deliver|design|document|draft|ensure|export|fix|generate|implement|"
     r"include|keep|leave|make|preserve|produce|provide|refactor|retry|show|start|support|"
+    r"give(?! or\b)|put|bring|set|send|list|review|translate|explain|describe|compare|split|combine|"
+    r"move|rename|remove|change|replace|cancel|drop|switch|turn|return|summarize|refer|display|"
     r"treat|update|use|validate|verify|wait|write)\b|"
     r"(?:能不能|可以|请|请你|帮我|把|也|还要|另外|记得|需要|再|先){0,4}"
     r"(?:完成|制作|做|增加|加上|添加|保留|整理|提供|实现|支持|编写|写|生成|改进|修复|修一下|"
@@ -120,9 +146,11 @@ def _ranks(groups, priorities):
             continue
         if ranks[seq] >= 110 or any(r.get("paused_by") for r in group):
             continue
-        if any(_GOAL.match(r["body"].lstrip()) for r in group):
+        if any(_CONDITION.search(r["body"]) for r in group):
+            ranks[seq] = 108
+        elif any(_GOAL.match(r["body"].lstrip()) for r in group):
             ranks[seq] = 100
-        elif any(_REQUEST.search(r["body"].lstrip()) for r in group):
+        elif any(_REQUEST.search(r["body"].lstrip()) or _DIRECTED.search(r["body"]) for r in group):
             ranks[seq] = max(90, ranks[seq])
         elif (len(group) == 1 and _STATUS.match(group[0]["body"].lstrip())
               and not _SIGNIFICANT.search(group[0]["body"])):

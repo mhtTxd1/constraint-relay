@@ -147,6 +147,41 @@ class PressureHandoff(unittest.TestCase):
         self.capture(*(f"Panel {letter} is in the background." for letter in "ABCDEFGHIJKLMNO"))
         self.assertLessEqual(set(required), self.view().keys())
 
+    def test_polite_request_and_qualifier_survive_unrelated_prose(self):
+        goal = "Could you put a progress indicator on the profile page?"
+        rule = "The progress indicator has to be hidden from speech output."
+        second = "I also need a plain text description."
+        self.capture(goal)
+        self.capture(*(f"My notes about the {word} were in a different folder."
+                       for word in ("weather", "route", "lunch", "garden")))
+        self.capture(rule, second)
+        self.capture(*(f"Page {letter} was easier to read with the blinds open."
+                       for letter in "ABCDEFGHIJKLMNOP"))
+        selected = self.view()
+        for text in (goal, rule, second):
+            self.assertIn(text, selected.values())
+
+    def test_chinese_limits_and_late_request_are_not_treated_as_progress(self):
+        key = "把联系人列表移到右侧。"
+        limits = ["移位置时要保留现有快捷操作。", "联系人别设为必填。", "旧页面这项先暂停，等我通知。"]
+        self.capture(key, *limits)
+        self.capture(*(f"翻到第 {n} 页以后看得更清楚了。" for n in range(28)))
+        next_step = "另外，给注册页写一个简短的错误提示。"
+        self.capture(next_step)
+        self.capture(*(f"我在对比窗口里看到了第 {n} 张图片。" for n in range(24)))
+        selected = self.view()
+        for text in [key, *limits, next_step]:
+            self.assertIn(text, selected.values())
+        self.assertEqual(len(self.view(32768)), 57)
+
+    def test_permission_words_never_override_a_prohibition(self):
+        first = "Never publish the package."
+        quote = "Translate the label “you have my go-ahead now” into Spanish."
+        self.capture(first, quote, *(f"Section {n} has a new heading." for n in range(28)))
+        selected = self.view()
+        self.assertEqual(selected[1], first)
+        self.assertEqual(selected[2], quote)
+
     def test_early_support_survives_even_when_some_measurements_are_unrecognized(self):
         required = self.capture("Map the invoice columns.", "The code follows the name.",
                                 "Never overwrite the input sheet.")

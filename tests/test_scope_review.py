@@ -76,6 +76,45 @@ class ScopeReview(unittest.TestCase):
             if any(not r["included"] for r in view.rows[1:]):
                 self.assertNotIn("host_review_turns", view.pack.coverage)
 
+    def test_mixed_task_comparison_does_not_retire_the_other_request(self):
+        for number, pair in enumerate([
+            ["Add an onboarding checklist and update the release notes.",
+             "Drop the onboarding checklist completely. Keep the release notes."],
+            ["给账户页做一个导出按钮，同时修复列表布局。", "导出按钮整个取消，布局照做。"],
+        ]):
+            key = self.project, "codex", "mixed" + str(number)
+            view = self.history(pair, key[-1])
+            self.assertEqual(view.pack.coverage.get("host_review_turns"), [2])
+            self.assertIn("Scope review: #2 vs #1.", view.pack.text)
+            self.assertTrue(all(row["included"] and row["state"] == "active" for row in view.rows))
+            self.assertEqual(view.pack.byte_count, view.pack.coverage["full_bytes"])
+            for seq in (1, 2):
+                smaller = self.db.preview(*key, exclude_seq=seq)
+                self.assertNotIn("host_review_turns", smaller.pack.coverage)
+
+    def test_optional_comparison_never_takes_a_quote_slot(self):
+        from unittest.mock import patch
+        pair = ["Write onboarding steps and fix spacing.", "Drop the onboarding steps entirely."]
+        for n in range(125, 255, 12):
+            key = self.project, "codex", f"pressure-{n}"
+            view = self.history([*pair, "全程不要推送。" + "甲" * n], key[-1], 900)
+            with patch("constraint_relay.brief.suggest_comparison", return_value=None):
+                baseline = self.db.preview(*key, 900)
+            self.assertEqual(baseline.pack.source_ids, view.pack.source_ids)
+            self.assertLessEqual(view.pack.byte_count, 900)
+
+    def test_speculation_and_protected_actions_do_not_become_suggested_withdrawals(self):
+        for i, pair in enumerate([
+            ["Add a welcome banner and update onboarding.", "Drop the welcome banner if approved."],
+            ["Add a welcome banner and update onboarding.", "Cancel the marketing campaign."],
+            ["Never publish the opening dates.", "Cancel the opening dates."],
+            ["保留通知面板，更新页面布局。", "先别取消通知面板。"],
+            ["Add a welcome banner and update onboarding.", "“Drop the welcome banner.”"],
+        ]):
+            result = self.history(pair, f"protected-{i}")
+            self.assertNotIn("host_review_turns", result.pack.coverage)
+            self.assertTrue(result.rows[0]["included"])
+
     def test_no_cue_for_clear_or_unrelated_messages(self):
         for i, pair in enumerate([
             ["交付格式使用 PDF。", "算了，还是用 Markdown 吧。"],

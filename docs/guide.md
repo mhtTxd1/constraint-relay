@@ -152,6 +152,8 @@ Relay can resolve a standalone correction like “Export as PDF.” followed by 
 
 **助手核对范围** marks a comparison for the current model. Relay links some informal format corrections and technical choices from the last eight turns. Spare space can carry up to three cues, each citing up to four earlier turns. All cited turns must fit. Quotes take priority. Relay makes no separate model call and saves no inferred decision. Clarify the target if a change is ambiguous.
 
+For an explicit withdrawal inside a longer request, Relay can also suggest **one comparison between already selected excerpts**. It checks up to 48 selected turns for a shared phrase. Only spare bytes can carry this hint. It cannot pull another quote into the handoff, remove an earlier restriction or grant permission. A match can be wrong, and an old request can still appear alongside its correction.
+
 <a name="privacy"></a>
 ## Storage and deletion
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 
-from .scope_review import host_check, link_choices
+from .scope_review import host_check, link_choices, suggest_comparison
 from .selection import select
 
 HEADER = ("[Constraint Relay: old user excerpts. Current user/host rules win. "
@@ -87,9 +87,16 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None):
         ids = ",".join(str(i) for i in omitted[:4])
         prefix += warning(len(omitted), ids)
     review_turns = []
-    if any(r.get("review_turns") for r in included):
-        free = budget - len(prefix.encode()) - sum(sizes[i] for i in chosen)
-        check, review_turns = host_check(groups, chosen, free)
+    free = budget - len(prefix.encode()) - sum(sizes[i] for i in chosen)
+    linked = any(r.get("review_turns") for r in included)
+    comparison = None
+    if not linked and free >= 36 and len(chosen) >= 2:
+        comparison = suggest_comparison(groups, chosen, rows, by_id)
+    if linked or comparison:
+        check, review_turns = host_check(groups, chosen, free, comparison)
+        if comparison and review_turns:
+            seq, prior = comparison
+            groups[seq][0]["review_turns"] = prior
         prefix += check
         if not omitted:
             full_bytes += len(check.encode())
