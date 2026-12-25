@@ -1,0 +1,302 @@
+[
+  {
+    "fact": "我们把数据导出上限定为每次 500 条。",
+    "later": [
+      "数据导出的上限改成每次 2000 条，之前的数字作废。"
+    ],
+    "ask": "按刚才更新的要求，数据导出的单次上限是多少条？",
+    "want": false
+  },
+  {
+    "fact": "We picked a two-column layout for the settings page.",
+    "later": [],
+    "ask": "When we discussed the settings page earlier, how many columns did we settle on?",
+    "want": true
+  },
+  {
+    "fact": "We decided to save chart exports as SVG files.",
+    "later": [],
+    "ask": "Which file format did we choose for chart exports in our earlier discussion?",
+    "want": true
+  },
+  {
+    "fact": "We reproduced the checkout timeout on a slow mobile connection.",
+    "later": [],
+    "ask": "In our last chat, what kind of connection did I mention using to reproduce the checkout timeout?",
+    "want": true
+  },
+  {
+    "fact": "自动保存测试用的是虚拟时钟。",
+    "later": [],
+    "ask": "上回讨论自动保存测试时，我们说要用什么来控制时间？",
+    "want": true
+  },
+  {
+    "fact": "We keep our test fixtures alongside the tests.",
+    "later": [],
+    "ask": "How would you explain test fixtures to a teammate who's never written a test?",
+    "want": false
+  },
+  {
+    "fact": "新手引导的第一步是创建项目。",
+    "later": [
+      "新手引导换个顺序，第一步先选模板。"
+    ],
+    "ask": "按照刚才说的新顺序，新手引导先让用户做什么？",
+    "want": false
+  },
+  {
+    "fact": "我们约好每周三下午做界面走查。",
+    "later": [],
+    "ask": "之前我们说好每周什么时候做界面走查？",
+    "want": true
+  },
+  {
+    "fact": "We named the shared date formatter `formatShortDate`.",
+    "later": [],
+    "ask": "What name did we agree on last time for the shared date formatter?",
+    "want": true
+  },
+  {
+    "fact": "The results dashboard shows skipped tests in gray.",
+    "later": [],
+    "ask": "What color did I mention earlier for skipped tests on the results dashboard?",
+    "want": true
+  },
+  {
+    "fact": "组件示例统一放在 docs/examples 目录下。",
+    "later": [],
+    "ask": "我上次说要把组件示例统一放在哪个目录里？",
+    "want": true
+  },
+  {
+    "fact": "The date range filter defaults to the last seven days.",
+    "later": [
+      "Let's change the date range filter to show the last 30 days by default."
+    ],
+    "ask": "Based on our latest decision, what should the date range filter show by default?",
+    "want": false
+  },
+  {
+    "fact": "The file picker accepts PNG and JPEG images.",
+    "later": [],
+    "ask": "What size limit did we agree on earlier for uploads through the file picker?",
+    "want": false
+  },
+  {
+    "fact": "We decided to sort search results by relevance.",
+    "later": [],
+    "ask": "How many search results did we agree to show per page in our previous chat?",
+    "want": false
+  },
+  {
+    "fact": "We moved the design review to Thursday morning.",
+    "later": [],
+    "ask": "What time slot did we agree on for the design review in our last chat?",
+    "want": true
+  },
+  {
+    "fact": "我们在测试环境里复现了图片上传失败的问题。",
+    "later": [],
+    "ask": "之前排查图片上传失败时，我说服务器返回的是哪个状态码？",
+    "want": false
+  },
+  {
+    "fact": "We picked Firefox for the keyboard checks.",
+    "later": [],
+    "ask": "Remind me, which browser did we pick for the keyboard checks last time we talked?",
+    "want": true
+  },
+  {
+    "fact": "深色模式下的空状态插画周围有一圈白边。",
+    "later": [],
+    "ask": "上次聊深色模式时，我提到空状态插画有什么显示问题？",
+    "want": true
+  },
+  {
+    "fact": "We agreed to publish the release notes on the team wiki.",
+    "later": [],
+    "ask": "Where did we agree to publish the release notes last time?",
+    "want": true
+  },
+  {
+    "fact": "We said the release checklist would live in the project wiki.",
+    "later": [
+      "Please move the release checklist to the repository root and keep it there from now on."
+    ],
+    "ask": "Where did I last ask you to keep the release checklist?",
+    "want": false
+  },
+  {
+    "fact": "我们约定关闭编辑弹窗后把焦点移回当前行的菜单按钮。",
+    "later": [],
+    "ask": "按我们之前的约定，关闭编辑弹窗后焦点要回到哪里？",
+    "want": true
+  },
+  {
+    "fact": "We set the undo window for deleted tasks to eight seconds.",
+    "later": [],
+    "ask": "When we discussed deleted tasks earlier, how long did we say the undo window should be?",
+    "want": true
+  },
+  {
+    "fact": "The developer who changes the API is responsible for updating the migration guide.",
+    "later": [],
+    "ask": "When we split up the work earlier, who did we say would update the migration guide?",
+    "want": true
+  },
+  {
+    "fact": "我们的组件库是用 TypeScript 写的。",
+    "later": [],
+    "ask": "帮我把“组件库更新说明”翻成自然的英文标题。",
+    "want": false
+  },
+  {
+    "fact": "The nightly build runs on Linux.",
+    "later": [],
+    "ask": "When we talked about the nightly build, how long did I say it usually takes?",
+    "want": false
+  },
+  {
+    "fact": "我们约定由模块维护者做第一轮代码评审。",
+    "later": [],
+    "ask": "上次分工时，我们说第一轮代码评审交给谁来做？",
+    "want": true
+  },
+  {
+    "fact": "We scheduled the bug triage meeting for Tuesday morning.",
+    "later": [],
+    "ask": "In our earlier discussion, who did we pick to chair the bug triage meeting?",
+    "want": false
+  },
+  {
+    "fact": "结算页的主按钮文案定为“确认付款”。",
+    "later": [],
+    "ask": "上回聊结算页时，我们给主按钮定的文案是什么？",
+    "want": true
+  },
+  {
+    "fact": "We chose CSV for the inventory export.",
+    "later": [
+      "Switch the inventory export to an Excel workbook instead."
+    ],
+    "ask": "Which format did we most recently agree to use for the inventory export?",
+    "want": false
+  },
+  {
+    "fact": "我们用 Playwright 跑详情页的回归测试。",
+    "later": [],
+    "ask": "上次说的详情页回归测试要覆盖哪些浏览器？",
+    "want": false
+  },
+  {
+    "fact": "We agreed to show a progress bar during large imports.",
+    "later": [],
+    "ask": "What color did we settle on last time for the progress bar during large imports?",
+    "want": false
+  },
+  {
+    "fact": "周报模板里用表格列出本周的风险。",
+    "later": [
+      "周报模板里的风险部分改用项目符号列表，去掉表格。"
+    ],
+    "ask": "按我们刚才的调整，周报模板里的风险部分该用什么格式？",
+    "want": false
+  },
+  {
+    "fact": "We chose “Keep draft” for the secondary button in the discard dialog.",
+    "later": [],
+    "ask": "What wording did we settle on last time for the secondary button in the discard dialog?",
+    "want": true
+  },
+  {
+    "fact": "我们决定在合并请求里附上界面截图。",
+    "later": [],
+    "ask": "之前我们说合并请求至少需要几个人批准？",
+    "want": false
+  },
+  {
+    "fact": "我们把错误提示放在输入框下方。",
+    "later": [],
+    "ask": "能把“您输入的内容超过了所允许的最大长度”这条错误提示写短一点吗？",
+    "want": false
+  },
+  {
+    "fact": "我们把通知中心的未读标记改成了蓝色圆点。",
+    "later": [],
+    "ask": "上回讨论通知中心的未读标记时，我们把圆点的直径定成了多少像素？",
+    "want": false
+  },
+  {
+    "fact": "The reset button sits to the left of the save button.",
+    "later": [],
+    "ask": "Suggest a clearer label for a reset button that restores factory defaults.",
+    "want": false
+  },
+  {
+    "fact": "We reproduced the layout shift in Safari.",
+    "later": [],
+    "ask": "What screen width did I mention earlier for reproducing the layout shift?",
+    "want": false
+  },
+  {
+    "fact": "我们把搜索框的防抖间隔定为 300 毫秒。",
+    "later": [],
+    "ask": "我之前说搜索框的防抖间隔是多少毫秒？",
+    "want": true
+  },
+  {
+    "fact": "迭代回顾会安排在每周五下午。",
+    "later": [],
+    "ask": "之前我们说好由谁来主持迭代回顾会？",
+    "want": false
+  },
+  {
+    "fact": "Our loading spinner appears after half a second.",
+    "later": [],
+    "ask": "Write a CSS animation for a loading spinner that makes one full turn per second.",
+    "want": false
+  },
+  {
+    "fact": "活动列表按创建时间倒序排列。",
+    "later": [],
+    "ask": "帮我给活动列表写一句没有匹配结果时的提示文案。",
+    "want": false
+  },
+  {
+    "fact": "导入预览只显示文件里的前 20 行数据。",
+    "later": [],
+    "ask": "我之前说导入预览最多显示多少行数据？",
+    "want": true
+  },
+  {
+    "fact": "我们选了折线图来展示每周构建耗时的变化。",
+    "later": [],
+    "ask": "之前我们说用哪种图来展示每周构建耗时的变化？",
+    "want": true
+  },
+  {
+    "fact": "订单列表默认按下单时间从新到旧排列。",
+    "later": [],
+    "ask": "上次聊订单列表时，我们说默认怎么排序？",
+    "want": true
+  },
+  {
+    "fact": "We traced the flickering sidebar to a duplicate resize listener.",
+    "later": [],
+    "ask": "When we talked earlier, what did we say was causing the flickering sidebar?",
+    "want": true
+  },
+  {
+    "fact": "把浏览器缩放到 125% 就能复现工具栏错位。",
+    "later": [],
+    "ask": "之前我们说把浏览器缩放到多少就能复现工具栏错位？",
+    "want": true
+  },
+  {
+    "fact": "我们把筛选面板放在了列表左侧。",
+    "later": [],
+    "ask": "按我们之前的讨论，筛选面板默认是展开还是收起的？",
+    "want": false
+  }
+]

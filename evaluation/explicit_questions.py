@@ -62,15 +62,15 @@ print(json.dumps(main(json.load(sys.stdin.buffer))))
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--suite", choices=["zh", "en", "both", "transfer", "all"], default="both")
+    parser.add_argument("--suite", choices=["zh", "en", "both", "transfer", "confirmation", "all"], default="both")
     parser.add_argument("--target", choices=["current", "lookback0", "both"], default="both")
     args = parser.parse_args()
     report = {}
-    suites = {"both": ("zh", "en"), "all": ("zh", "en", "transfer")}
+    suites = {"both": ("zh", "en"), "all": ("zh", "en", "transfer", "confirmation")}
     for lang in suites.get(args.suite, (args.suite,)):
         raw = (SCRIPT.parent / f"fixtures/questions_{lang}.json").read_bytes().replace(b"\r\n", b"\n")
         cases = json.loads(raw)
-        count = 20 if lang == "transfer" else 16
+        count = {"transfer": 20, "confirmation": 24}.get(lang, 16)
         if len(cases) != 2 * count or sum(c["want"] is True for c in cases) != count:
             raise ValueError(f"Expected {count} recall and {count} abstention cases")
         if not all(set(c) == {"fact", "later", "ask", "want"} and type(c["want"]) is bool

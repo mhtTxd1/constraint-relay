@@ -78,6 +78,11 @@ class LookbackTests(unittest.TestCase):
 
     def test_shared_words_cannot_supply_a_different_property_or_scope(self):
         pairs = (
+            ("The handout needs 40 pages.", "How many copies of the handout did I ask for earlier?"),
+            ("The conference badges came in 20 boxes.", "How many conference badges did I ask for earlier?"),
+            ("The user avatar has a blue border.", "What border size for the user avatar did I want before?"),
+            ("我给开发环境的缓存分了 20 MB。", "生产环境的缓存之前定的多少 MB？"),
+            ("天气卡片高 20 像素。", "天气卡片之前几秒刷新来着？"),
             ("The image cache limit is 200 MB.", "What was the video cache limit we set earlier?"),
             ("The badge label is blue.", "What was the badge label width earlier?"),
             ("The retry queue holds 72 items.", "What was the original retry queue timeout?"),

@@ -36,14 +36,15 @@ _HAN_SEP = re.compile(
     r"我[们俩]?|你们?|咱[们俩]?|那个|这个|一下|有没|到底|具体|最后|"
     r"说好|说过|提过|提到|讨论过|约定|敲定|商量|决定|确定|"
     r"定下[来]?|选[了定]|(?:设|定|配|用|说|挑|选|写|报|填)[为成到的是了过]|"
-    r"多少|多[大久长宽高]|什么|啥|哪|几|来着|的|是|为|把|将|吗|呢|[^\u4e00-\u9fff]+")
+    r"多少|多[大久长宽高]|什么|啥|哪[个边种里]?|几|来着|的|是|为|把|将|吗|呢|[^\u4e00-\u9fff]+")
 _STOP = frozenset((
     "what which where when how many much long big large wide high often this that it again once we i "
-    "you our my your the in of for at as is are was were did do had have has been would can could me "
+    "you our my your the in of for at as on is are was were did do had have has been would can could me "
     "please before previously previous earlier last time back then original originally initial initially "
     "remind remember recall say said settle settled mention mentioned agree agreed decide decided set "
     "pick picked use used choose chose chosen specify specified call called talk talked discuss discussed "
-    "about one value number exact exactly description message give gave according previously per"
+    "about one value number exact exactly description message give gave according per "
+    "want wanted choice went put mine ours ago tell told so if up out by more with from to or"
 ).split())
 
 
@@ -86,50 +87,67 @@ _TENTATIVE = re.compile(
     r"\b(?:tentative|maybe|example|sample|dummy|mock|prototype|undecided|uncertain|"
     r"might|possibly|probably|unsure|provisional|placeholder|draft only|not final)\b|"
     r"暂定|仅供|示例|举例|演示|模拟|可能|没定|待定|未定|不确定|估计|测试用|仅测试|还没决定", re.I)
-_SCOPES = (
-    ("mobile", "desktop", "android", "ios", "windows", "linux", "macos"),
-    ("frontend", "backend"), ("production", "staging", "sandbox", "development"),
-    ("minimum", "maximum"), ("移动端", "桌面端", "安卓", "苹果"),
-    ("前端", "后端"), ("生产环境", "测试环境", "开发环境"), ("上限", "下限"),
-    ("最小", "最大"), ("最低", "最高"),
-)
+_TIME = re.compile(r"多久|多长时间|\bhow long\b", re.I)
+_TIME_UNIT = re.compile(
+    r"超时|间隔|时长|秒|小时|分钟|天|周|个月|\b(?:seconds?|minutes?|hours?|days?|weeks?|months?)\b|"
+    r"\d\s*(?:ms|s|min|h|d)\b", re.I)
+_PARTICLES = re.compile(
+    r"聊过|说过|定了|最后|还记得|有点忘了|是不是|那边|"
+    r"怎么|要显示|一[次个下]|[个了在着还吗呢]|^(?:新建|打开|[跟给按说])")
+_UNIT_ASK = re.compile(r"(?:几|多少)(毫秒|分钟|小时|秒|天|周|页|行|列|次|份|元|字节|像素|位)")
+_PALETTE = re.compile(
+    r"#[0-9a-f]{3,8}\b|\b(?:color|colour|red|green|blue|purple|violet|black|white|gr[ae]y|yellow|"
+    r"orange|pink|gold|amber|teal|cyan|navy|indigo|cream)\b", re.I)
 
 
-# Require evidence for common quantitative and visual properties, even
-# when both messages mention the same object. Synonyms can veto but can
-# never establish a positive match.
-_ATTRIBUTES = (
-    (r"超时|多久|多长时间|间隔|时长|\b(?:how long|timeout|duration|interval|delay|latency)\b",
-     r"超时|间隔|时长|秒|小时|毫秒|分钟|天|周|个月|\b(?:timeout|interval|latency|duration|delay|"
-     r"seconds?|minutes?|hours?|days?|weeks?|months?)\b|\d\s*(?:ms|s|min|h|d)\b"),
-    (r"颜色|色值|\bcolou?r\b",
-     r"颜色|色值|[黑白灰紫青黄红蓝绿橙粉]色?|#[0-9a-f]{3,8}\b|\b(?:colou?r|red|green|blue|purple|"
-     r"violet|black|white|gr[ae]y|yellow|orange|pink|gold|amber|teal|cyan|navy|indigo)\b"),
-    (r"宽度|多宽|\bwidth\b", r"宽|\b(?:width|wide)\b"),
-    (r"高度|多高|\bheight\b", r"高|\b(?:height|tall|high)\b"),
-    (r"端口|\bport\b", r"端口|\bport\b"),
-)
-_ATTRIBUTES = tuple((re.compile(cue, re.I), re.compile(evidence, re.I)) for cue, evidence in _ATTRIBUTES)
+def _supported_word(word, evidence):
+    # Limit inflection handling to a shared stem. Never partially match
+    # identifiers, e.g. 'profile' inside 'profile_backup'.
+    if word in evidence:
+        return True
+    if not re.fullmatch("[a-z]{3,}", word):
+        return False
+    root = re.sub(r"(?:ed|ing|s)$", "", word)
+    return len(root) >= 3 and any(root + suffix in evidence for suffix in ("", "ed", "ing", "s", "d", "es", "ation"))
 
 
 def _supports(question, text):
+    """A topical hit alone cannot answer a question about a different detail.
+
+    Require positive support for the residual terms as well. This deliberately
+    misses some paraphrases. Examples include pages vs copies of a booklet,
+    and two services that share a request timeout.
+    """
     if _TENTATIVE.search(text) or _MEASURE.search(question) and not _QUANTITY.search(text):
         return False
-    if any(cue.search(question) and not evidence.search(text) for cue, evidence in _ATTRIBUTES):
+    if _TIME.search(question) and not _TIME_UNIT.search(text):
         return False
-    q, t = question.casefold(), text.casefold()
-    # "image cache limit" and "video cache limit" share two words.
-    # Reject an unsupported modifier even if the rest of the run matches.
-    for words in _word_groups(q):
-        if len(words) > 2 and any(f"{a} {b}" in t for a, b in zip(words, words[1:])):
-            if any(re.sub(r"(?:ed|ing|s)$", "", w) not in t for w in words):
-                return False
-    for chunk in _HAN_SEP.split(q):
-        head = chunk.lstrip("说给讲在对从用按看")
-        if len(head) >= 5 and head[-3:] in t and head[:2] not in t:
+    q, t = unicodedata.normalize("NFKC", question).casefold(), text.casefold()
+    if any(unit not in t for unit in _UNIT_ASK.findall(q)):
+        return False
+    evidence = set(re.findall(r"[a-z0-9_-]+", t))
+    for word in re.findall(r"[a-z0-9_-]+", q):
+        if word in _STOP or len(word) == 1 and word.isalpha():
+            continue
+        if word in ("count", "amount") and _QUANTITY.search(text):
+            continue
+        if word in ("color", "colour") and _PALETTE.search(t):
+            continue
+        if not _supported_word(word, evidence):
             return False
-    for group in _SCOPES:
-        if any(word in q and word not in t for word in group):
+    for chunk in _HAN_SEP.split(q):
+        for phrase in _PARTICLES.split(chunk):
+            if len(phrase) < 2 or phrase in t:
+                continue
+            # Allow grammatical endings only if the remaining phrase has
+            # direct support in the quote. No approximate identifier matching.
+            if phrase in ("设置", "设计", "约定", "显示"):
+                continue
+            if phrase in ("快捷键", "组合键") and any(m["key"] for m in _TOKEN.finditer(text)):
+                continue
+            stem = re.sub(r"(?:使用|方式|方法|出来|留|隔|里|号|时|后|中)$", "", phrase)
+            if len(stem) >= 2 and stem in t:
+                continue
             return False
     return True
 
