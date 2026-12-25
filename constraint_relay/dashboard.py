@@ -97,7 +97,7 @@ class Workspace:
                 SELECT s.session,t.seq,n.body,instr(lower(n.body),lower(?))
                 FROM sessions s JOIN sources t ON t.session_id=s.id JOIN snippets n ON n.source_id=t.id
                 WHERE s.project=? AND s.agent=? AND instr(lower(n.body), lower(?)) > 0
-                ORDER BY t.created DESC, n.start LIMIT 150""", (query, self.project_id, self.agent, query)):
+                ORDER BY t.created DESC, t.id DESC, n.start LIMIT 150""", (query, self.project_id, self.agent, query)):
                 if SENSITIVE.search(body) or CONTINUE.fullmatch(body.strip()):
                     continue
                 start = max(0, position - 1 - 60)

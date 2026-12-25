@@ -117,6 +117,14 @@ class ProjectSearchTests(unittest.TestCase):
             {"session": "one", "seq": 2, "body": excerpt},
         ]})
 
+    def test_same_clock_tick_is_ordered_newest_first(self):
+        ledger = self.open_ledger()
+        for text in ("Keep alpha.", "Keep beta. Keep gamma."):
+            ledger.record(self.project, "codex", "s", text)
+        ledger.db.execute("UPDATE sources SET created=1")
+        self.assertEqual([r["body"] for r in self.ws.find("keep")["matches"]],
+                         ["Keep beta.", "Keep gamma.", "Keep alpha."])
+
     def test_match_offsets_are_measured_in_the_original_text(self):
         ledger = self.open_ledger()
         ledger.record(self.project, "codex", "example", "İ" * 100 + "needle" + "Z" * 300)
