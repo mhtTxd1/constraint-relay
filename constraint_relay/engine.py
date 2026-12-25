@@ -1,6 +1,7 @@
 from __future__ import annotations
 from .brief import render
 from .continuity import reconcile
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -218,6 +219,21 @@ class Ledger:
 
     def close(self):self.db.close()
 
+    @contextmanager
+    def _writer(self, *, join=False):
+        """Only nested pack/advance calls can borrow an existing transaction."""
+        if join and self.db.in_transaction:
+            yield
+            return
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            yield
+            self.db.execute("COMMIT")
+        except BaseException:
+            if self.db.in_transaction:
+                self.db.execute("ROLLBACK")
+            raise
+
     def session(self,project,agent,session,create=False):
         if not isinstance(session,str) or not session or len(session)>512:raise ValueError('invalid session identity')
         key=project_key(project)
@@ -231,7 +247,7 @@ class Ledger:
         self.db.execute('BEGIN IMMEDIATE')
         try:
             sid=self.session(project,agent,session,True)
-            last=self.db.execute('SELECT id,seq,digest FROM sources WHERE session_id=? ORDER BY seq DESC LIMIT 1',(sid,)).fetchone()
+            last=self.db.execute('SELECT seq FROM sources WHERE session_id=? ORDER BY seq DESC LIMIT 1',(sid,)).fetchone()
             event_key=str(event_id)+':'+digest if event_id else 'turn:'+str((last['seq'] if last else 0)+1)
             old=self.db.execute('SELECT id,seq FROM sources WHERE session_id=? AND event_key=?',(sid,event_key)).fetchone() if event_id else None
             if old:self.db.execute('COMMIT');return int(old['seq'])
@@ -243,12 +259,35 @@ class Ledger:
             self.db.execute('COMMIT');return seq
         except BaseException:self.db.execute('ROLLBACK');raise
 
-    def _history(self, sid, include_turn_only, active_turn_id):
-        sources = [dict(s) for s in self.db.execute(
-            'SELECT id,seq,body,turn_id FROM sources WHERE session_id=? ORDER BY seq', (sid,))]
-        rows = [dict(r) for r in self.db.execute(
-            'SELECT n.*,s.seq FROM snippets n JOIN sources s ON s.id=n.source_id '
-            'WHERE s.session_id=? ORDER BY s.seq,n.start', (sid,))]
+    @staticmethod
+    def _can_replay(sources, turn, watermark):
+        if not sources or sources[-1]["seq"] <= watermark:
+            return False
+        if turn is None:
+            return True  # A manual pack only considers the last source.
+        if not isinstance(turn, str) or not turn or sources[-1]["turn_id"] != turn:
+            return False
+        # Reconciliation matches an ID across the entire history. If the ID was
+        # reused across a turn boundary, it cannot safely identify one turn.
+        previous = next((s["seq"] for s in reversed(sources) if s["turn_id"] != turn), 0)
+        boundary = max(previous, watermark)
+        return not any(s["turn_id"] == turn and s["seq"] <= boundary for s in sources)
+
+    def _history(self, sid, include_turn_only, active_turn_id, *, snapshot=None):
+        def records(sql):
+            # dict(sqlite3.Row) repeats a linear name lookup per column.
+            cursor = self.db.execute(sql, (sid,))
+            cursor.row_factory = None
+            names = tuple(col[0] for col in cursor.description)
+            return [dict(zip(names, row)) for row in cursor]
+
+        fields = "id,seq,body,turn_id" + (",created" if snapshot is not None else "")
+        sources = records(f"SELECT {fields} FROM sources WHERE session_id=? ORDER BY seq")
+        rows = records('SELECT n.*,s.seq FROM snippets n JOIN sources s ON s.id=n.source_id '
+                       'WHERE s.session_id=? ORDER BY s.seq,n.start')
+        if include_turn_only:
+            watermark = self._watermark(sid) if snapshot is None else snapshot[0]
+            include_turn_only = self._can_replay(sources, active_turn_id, watermark)
         return sources, reconcile(sources, rows, include_turn_only, active_turn_id,
                                   package_scope, scope_contains)
 
@@ -296,43 +335,143 @@ class Ledger:
             self.db.execute("ROLLBACK")
             raise
 
-    def advance_turn(self,project,agent,session,active_turn_id):
-        sid=self.session(project,agent,session)
-        if sid is None or not isinstance(active_turn_id,str) or not active_turn_id:return False
-        row=self.db.execute('SELECT turn_id,expired_through_seq FROM turn_leases WHERE session_id=?',(sid,)).fetchone()
-        watermark=int(row['expired_through_seq']) if row else 0
-        expired=self.db.execute('''SELECT MAX(s.seq) FROM turn_only_offers e JOIN sources s ON s.id=e.source_id
-            WHERE s.session_id=? AND (s.turn_id IS NULL OR s.turn_id<>?)''',(sid,active_turn_id)).fetchone()[0]
-        expired_through=max(watermark,int(expired or 0))
-        notify=expired_through>watermark
-        self.db.execute('''INSERT INTO turn_leases(session_id,turn_id,expired_through_seq) VALUES(?,?,?)
-            ON CONFLICT(session_id) DO UPDATE SET turn_id=excluded.turn_id,expired_through_seq=excluded.expired_through_seq''',
-            (sid,active_turn_id,expired_through))
-        return notify
+    def _watermark(self, sid):
+        row = self.db.execute("SELECT expired_through_seq FROM turn_leases WHERE session_id=?",
+                              (sid,)).fetchone()
+        return row[0] if row else 0
 
-    def restore_for_turn(self,project,agent,session,budget,event,active_turn_id=None,exclude_seq=None,only_if_expired=False):
-        """Commit expiry bookkeeping together with the prepared context, or retry later.
+    def _stale_turn(self, sid, turn, submitted_seq=None, *, appended=False):
+        head = self.db.execute("SELECT seq,turn_id FROM sources WHERE session_id=? "
+                               "ORDER BY seq DESC LIMIT 1", (sid,)).fetchone()
+        if submitted_seq is not None:
+            return not head or head[0] != submitted_seq or head[1] != turn
+        if not head:
+            return False
+        if head[1] == turn:
+            return head[0] <= self._watermark(sid)
+        if appended:
+            return True
+        # A newly started transcript turn need not have a captured prompt yet.
+        # A known older turn, however, cannot retire the current turn's offer.
+        return self.db.execute("SELECT 1 FROM sources WHERE session_id=? AND turn_id=? LIMIT 1",
+                               (sid, turn)).fetchone() is not None
 
-        This records prepared output, not an acknowledgement from the host/model.
-        """
-        self.db.execute('BEGIN IMMEDIATE')
+    def _pending_expiry(self, sid, turn, watermark):
+        if not self.db.execute("SELECT 1 FROM turn_only_offers LIMIT 1").fetchone():
+            return None
+        last = self.db.execute("SELECT max(seq) FROM sources WHERE session_id=?", (sid,)).fetchone()[0]
+        if not last or last <= watermark:
+            return None
+        # Probe at most the local unexpired range. Iterate sparse offers first,
+        # or walk the local index backwards when the global table is larger.
+        dense = self.db.execute("SELECT 1 FROM turn_only_offers LIMIT 1 OFFSET ?",
+                                (last - watermark,)).fetchone()
+        tables = ("sources s CROSS JOIN turn_only_offers e" if dense
+                  else "turn_only_offers e CROSS JOIN sources s")
+        return self.db.execute(f"""
+            SELECT max(s.seq) FROM {tables} WHERE s.id=e.source_id
+            AND s.session_id=? AND s.seq>? AND (s.turn_id IS NULL OR s.turn_id<>?)
+            """, (sid, watermark, turn)).fetchone()[0]
+
+    def _expiry_state(self, sid, turn):
+        if sid is None or not turn:
+            return 0, None
+        watermark = self._watermark(sid)
+        return watermark, self._pending_expiry(sid, turn, watermark)
+
+    def _write_expiry(self, sid, turn, through):
+        self.db.execute("""INSERT INTO turn_leases(session_id,turn_id,expired_through_seq) VALUES(?,?,?)
+            ON CONFLICT(session_id) DO UPDATE SET turn_id=excluded.turn_id,
+            expired_through_seq=excluded.expired_through_seq""", (sid, turn, through))
+
+    def _expire(self, sid, turn, submitted_seq=None):
+        _, through = self._expiry_state(sid, turn)
+        if through is None or self._stale_turn(sid, turn, submitted_seq):
+            return False
+        self._write_expiry(sid, turn, through)
+        return True
+
+    def advance_turn(self, project, agent, session, active_turn_id):
+        if not isinstance(active_turn_id, str) or not active_turn_id:
+            return False
+        with self._writer(join=True):
+            return self._expire(self.session(project, agent, session), active_turn_id)
+
+    def _tentative_view(self, key, budget, turn, exclude_seq):
+        version = self.db.execute("PRAGMA data_version").fetchone()[0]
+        self.db.execute("BEGIN")
         try:
-            expired=self.advance_turn(project,agent,session,active_turn_id) if active_turn_id else False
-            result=None if only_if_expired and not expired else self.pack(
-                project,agent,session,budget,event,exclude_seq=exclude_seq,
-                include_turn_only=active_turn_id is not None and not only_if_expired,
-                active_turn_id=active_turn_id,invalidate_prior_turn_only=expired)
-            self.db.execute('COMMIT')
-            return result
-        except BaseException:
-            self.db.execute('ROLLBACK')
-            raise
+            sid = self.session(*key)
+            state = self._expiry_state(sid, turn)
+            sources, rows = self._history(sid, bool(turn), turn, snapshot=state)
+            view = render(sources, rows, budget, safe_json, state[1] is not None, exclude_seq)
+            return version, sid, state, sources, view
+        finally:
+            self.db.execute("ROLLBACK")
+
+    def _history_change(self, sid, sources):
+        # A forget/recreate can reuse both rowids and sequence numbers. Compare
+        # the actual inputs, not just the tail. Snippets are derived from these
+        # immutable sources and rebuilt only when the extractor version changes.
+        meta = self.db.execute("SELECT value FROM extractor_meta WHERE key='version'").fetchone()
+        if not meta or meta[0] != EXTRACTOR_VERSION:
+            raise ValueError("ledger extractor changed during restore")
+        cursor = self.db.execute("SELECT id,seq,body,turn_id,created FROM sources "
+                                 "WHERE session_id=? ORDER BY seq", (sid,))
+        cursor.row_factory = None
+        for source in sources:
+            if cursor.fetchone() != (source["id"], source["seq"], source["body"],
+                                     source["turn_id"], source["created"]):
+                return "replaced"
+        return "appended" if cursor.fetchone() else "unchanged"
+
+    def restore_for_turn(self, project, agent, session, budget, event, active_turn_id=None,
+                         exclude_seq=None, only_if_expired=False):
+        """Commit expiry and prepared output together, without assuming host acknowledgement."""
+        key = project, agent, session
+        turn = active_turn_id if isinstance(active_turn_id, str) and active_turn_id else None
+        if only_if_expired:
+            if not turn:
+                return None
+            # A WAL reader cannot see another compact's uncommitted offer.
+            # Serialize even a negative check with the publication of offers.
+            with self._writer():
+                if not self._expire(self.session(*key), turn, exclude_seq):
+                    return None
+                return self.pack(*key, budget, event, exclude_seq=exclude_seq, include_turn_only=False,
+                                 active_turn_id=turn, invalidate_prior_turn_only=True)
+
+        version, sid, state, sources, view = self._tentative_view(key, budget, turn, exclude_seq)
+        with self._writer():
+            if self.session(*key) != sid:
+                return render([], [], budget, safe_json).pack
+            change = "unchanged"
+            current = state
+            if self.db.execute("PRAGMA data_version").fetchone()[0] != version:
+                change = self._history_change(sid, sources)
+                current = self._expiry_state(sid, turn)
+            if change == "replaced" or (turn and self._stale_turn(sid, turn, appended=change == "appended")):
+                # A stale callback must neither offer nor retire a newer turn's rules.
+                return render([], [], budget, safe_json).pack
+            _, through = current
+            if through is not None:
+                self._write_expiry(sid, turn, through)
+            if change == "unchanged" and current == state:
+                return self._deliver(sid, event, view)
+            del sources, view
+            return self.pack(*key, budget, event, exclude_seq=exclude_seq,
+                             include_turn_only=bool(turn), active_turn_id=turn,
+                             invalidate_prior_turn_only=through is not None)
 
     def pack(self, project, agent, session, budget=DEFAULT_BUDGET, event="manual", exclude_seq=None,
              include_turn_only=True, active_turn_id=None, invalidate_prior_turn_only=False):
-        view = self.preview(project, agent, session, budget, include_turn_only=include_turn_only,
-                            active_turn_id=active_turn_id, exclude_seq=exclude_seq,
-                            expiry=invalidate_prior_turn_only)
+        with self._writer(join=True):
+            sid = self.session(project, agent, session)
+            sources, rows = self._history(sid, include_turn_only, active_turn_id)
+            view = render(sources, rows, budget, safe_json, invalidate_prior_turn_only, exclude_seq)
+            return self._deliver(sid, event, view)
+
+    def _deliver(self, sid, event, view):
         pack = view.pack
         if pack.text:
             pack.coverage["prepared_at"] = time.time()
@@ -341,7 +480,7 @@ class Ledger:
             pack.coverage["spans"] = [[r["seq"], r.get("snippet_start", r["start"]), r["stop"]]
                                       for r in view.rows if r["included"]]
             self.db.execute("INSERT INTO deliveries(session_id,seq,event,bytes,coverage,created) "
-                            "VALUES(?,?,?,?,?,?)", (self.session(project, agent, session), view.revision,
+                            "VALUES(?,?,?,?,?,?)", (sid, view.revision,
                             event, pack.byte_count, safe_json(pack.coverage), pack.coverage["prepared_at"]))
             self.db.executemany("INSERT OR IGNORE INTO turn_only_offers(source_id) VALUES(?)",
                                 [(r["source_id"],) for r in view.rows if r["included"] and r["turn_only"]])
