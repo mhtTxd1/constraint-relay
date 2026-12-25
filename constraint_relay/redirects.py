@@ -11,7 +11,7 @@ import re
 _CUE = re.compile(
     r"\b(?:cancel|cancellation|withdraw|ditch|drop|discard|forget|kill|scrap|remove|"
     r"abandon|undo|reinstate|restore|replace|reverse|cross|throw|take|bring|scratch)\b|"
-    r"砍|取消|撤|划掉|删掉|作废|不用|不要了|放弃|恢复|收回|换掉", re.I)
+    r"\bis off (?:the|our) (?:plan|list)\b|砍|取消|撤|划掉|删掉|作废|不用|不要了|放弃|恢复|收回|换掉", re.I)
 # Treat apostrophes inside words as contractions, not quotation marks.
 _QUOTED = re.compile(r"""["“”‘「」『』《》«»]|(?<![a-z])['’]|['’](?![a-z])""", re.I)
 _UNCERTAIN = re.compile(
@@ -240,7 +240,7 @@ def _standalone(group, source):
 
 # These frames name a single deliverable. Keep the topic of a change of
 # plan as additional evidence, never discard a location in the preamble.
-_Withdrawal = namedtuple("_Withdrawal", "name topic tail", defaults=("", ""))
+_Withdrawal = namedtuple("_Withdrawal", "name topic tail output", defaults=("", "", None))
 _NAME = r"[a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*){0,7}?"
 _PLAN = re.compile(
     r"^(?:change of plans?|i(?:'ve| have)? changed my mind)"
@@ -252,6 +252,11 @@ _RETHINK = re.compile(
 _WITHDRAW = re.compile(
     r"(?:please )?(scratch|drop|scrap|cancel|ditch|discard) (?:the |that |our )?"
     rf"(?:whole |entire )?({_NAME})( entirely| completely| altogether| for good)?")
+_OUTPUT_CHANGE = re.compile(
+    rf"(?:(?:the|that) ({_NAME}) is off (?:the|our) (?:plan|list)|"
+    rf"(?:scratch|drop|scrap|cancel) (?:the|that) ({_NAME}) idea)"
+    r" (?:altogether|entirely|completely|for good)[.!] +"
+    r"((?:write|draft|create|make|give me) (?:an?|one) [a-z].*)")
 _CN_PLAN = re.compile(
     r"([\w-]{2,24})(?:那条|这条|这项|那项)改一?下[，,] *(?:取消([\w-]{2,24})|([\w-]{2,24})取消)"
     r"[，,] *((?:换成|改成|改为|改用).+)")
@@ -296,6 +301,9 @@ _CN_TRANSFORM = re.compile(
 def _clear_change(text):
     """Separate the old name, its topic and any follow-up before matching."""
     text = text.casefold().replace("’", "'")
+    if m := _OUTPUT_CHANGE.fullmatch(text):
+        item = m[1] or re.search(r"\b(?:in its place|instead)(?:[.!]|$)", m[3])
+        return _Withdrawal(m[1] or m[2], tail=m[3], output="item" if item else "format")
     if m := _CN_WHOLE.fullmatch(text) or _CN_RETHINK.fullmatch(text):
         return _Withdrawal(m[1].strip(), tail=m[2] or "")
     if m := _CN_PLAN.fullmatch(text):
@@ -470,18 +478,75 @@ def _described_request(parts, source):
                            and detail.rfind(action[0]) > detail.find(action[1:])))
 
 
+def _separate_output(text, change, seq, groups):
+    """A complete replacement names a different deliverable in a new sentence."""
+    name, tail = change.name, change.tail
+    if (not _clear_scope(text, name, "", "") or _terms(name) & _terms(tail)
+            or _PROTECT.search(tail) or _GUARD.search(tail) or _CUE.search(tail)):
+        return False
+    # An "off the plan" status alone does not establish a replacement.
+    if change.output == "item":
+        request, _, follow_up = tail.rstrip(".!").partition(". ")
+        if not re.fullmatch(r"[\w -]+ (?:in its place|instead)", request):
+            return False
+        if re.search(r"\b(?:one(?!-)|version|replacement|copy)\b", request):
+            return False
+        if follow_up:
+            # A separate status must refer to another live goal. Require
+            # two distinct words so two stems of one word cannot suffice.
+            words = _terms(follow_up) & set(_TERM.findall(follow_up))
+            if not re.fullmatch(r"(?:i|we)\b[\w' -]+", follow_up) or not any(
+                    len(words.intersection(_TERM.findall(r["body"].casefold()))) >= 2
+                    for n in range(max(1, seq - _WINDOW), seq) for r in groups.get(n, ())
+                    if r["state"] == "active" and r["category"] == "goal"
+                    and len(r["body"]) <= 360 and name not in r["body"].casefold()):
+                return False
+        tail = tail.replace("in its place", "instead")
+    # A possessive can describe each new entry in a quantified output,
+    # but cannot borrow details from the thing being withdrawn.
+    if re.search(r"\bits\b", tail.partition(", ")[0]):
+        return False
+    return not re.search(r"\b(?:it|that|this|them|their|those|both|ones|existing|old|original)\b", tail)
+
+
+def _output_request(source, match, change):
+    """Require a single creation request, with the name as its object or format."""
+    before = source[:match.start()]
+    after = source[match.end():].rstrip(".!")
+    if _CUE.search(source) or re.search(
+            r"\b(?:and|plus|fix|issues?|problems?|bugs?|errors?|fail\w*|crash\w*|broken|"
+            r"missing|mandatory|local|wait|hold)\b", source):
+        return False
+    if change.output == "item":
+        if not re.fullmatch(r"(?:please )?(?:write|draft|create) an? (?:(?!non-)[a-z]+(?:-[a-z]+)? )?", before):
+            return False
+        location, _, detail = after.partition(", ")
+        return bool(re.fullmatch(r"(?: (?:for|in) the (?:[a-z-]+ ){0,2}[a-z-]+)?", location)
+                    and (not detail or re.fullmatch(r"(?:starting|ending) with (?:how|where) to [\w -]+", detail)))
+    # In "make the X a Y", a request for a different Y must explicitly
+    # refer to X again. Never treat the format alone as the whole job.
+    owner = re.fullmatch(r"(?:please )?make the (?:[a-z-]+ )?([a-z-]{4,}) an? (?:[a-z-]+ )?", before)
+    return bool(owner and _specific_name(owner[1])
+                and re.fullmatch(r"(?: (?:grouped|sorted|ordered) by [\w -]+)?", after)
+                and re.fullmatch(r"[\w -]+ (?:in|for) the " + re.escape(owner[1])
+                                 + r"(?:, one (?:for each|per) [\w -]+)?[.!]?", change.tail))
+
+
 def _clear_match(change, direct, remaining, seq, groups, sources):
     """Count mixed and paused mentions as competitors, never as targets."""
-    name, topic, tail = change
+    name, topic, tail = change.name, change.topic, change.tail
     text = sources[seq]["body"].strip().casefold()
     if remaining:
         text, tail = text.removesuffix(tail), ""
-    if not _clear_scope(text, name, topic, tail):
+    if change.output:
+        if not _separate_output(text, change, seq, groups):
+            return []
+    elif not _clear_scope(text, name, topic, tail):
         return []
     phrase = _object_pattern(name, topic)
     if not phrase:
         return []
-    description = _description(name) if direct else None
+    description = _description(name) if direct and not change.output else None
     found = []
     for n in range(seq - 1, 0, -1):
         # Only a recent turn can be withdrawn. Once one matches, an older
@@ -515,9 +580,14 @@ def _clear_match(change, direct, remaining, seq, groups, sources):
                 or not _standalone(groups[n], body.removeprefix("另外"))
                 or _GUARD.search(source) or _DOUBT.search(source) or _UNCERTAIN.search(source)):
             return []
-        if match and (phrase.search(source, match.end())
-                      or not _requested_object(source, match, topic, name.isascii(), direct)):
-            return []
+        if match:
+            if phrase.search(source, match.end()):
+                return []
+            if change.output:
+                if not _output_request(source, match, change):
+                    return []
+            elif not _requested_object(source, match, topic, name.isascii(), direct):
+                return []
         found.append(n)
     return found
 

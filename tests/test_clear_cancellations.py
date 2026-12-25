@@ -21,6 +21,86 @@ class ClearCancellations(unittest.TestCase):
         self.assertTrue(rows)
         self.assertEqual([r["body"] for r in rows if r["state"] == "retired"], [])
 
+    def test_complete_output_replacement_keeps_the_new_request_and_its_neighbors(self):
+        for first, replacement in (
+            ("Write a two-page overview for the conference, starting with how to get there.",
+             "The overview is off the list entirely. Draft an invitation in its place."),
+            ("Create a brochure for the museum.",
+             "That brochure is off our plan for good. Write a welcome letter instead."),
+            ("Draft a simple itinerary for the workshop.",
+             "Scratch the itinerary idea entirely. Create a poster instead."),
+            ("Make the monthly digest a compact chart sorted by department.",
+             "Scratch the chart idea entirely. Give me one paragraph per group in the digest."),
+            ("Make the catalog an index grouped by author.",
+             "Drop the index idea completely. Create a timeline for the catalog."),
+        ):
+            with self.subTest(replacement=replacement):
+                rows = replay(first, "Never send anything to customers.", "Write a glossary.",
+                              replacement, "Undo that cancellation.")
+                self.assertEqual([(r["seq"], r.get("cancelled_by")) for r in rows
+                                  if r["state"] == "retired"], [(1, 4)])
+                self.assertTrue(all(r["state"] == "active" for r in rows if r["seq"] != 1))
+                self.assertEqual("".join(r["body"] for r in rows if r["seq"] == 4), replacement)
+
+    def test_parallel_status_needs_independent_evidence(self):
+        goal = "Write an introduction for the workbook."
+        change = ("The introduction is off the list completely. Draft a prologue in its place. "
+                  "We still need the vocabulary section.")
+        self.assert_preserved(goal, change)
+        rows = replay(goal, "Write a vocabulary section.", change)
+        self.assertEqual([r["seq"] for r in rows if r["state"] == "retired"], [1])
+        self.assertTrue(all(r["state"] == "active" for r in rows if r["seq"] != 1))
+
+    def test_explicit_output_change_does_not_consume_a_problem_guard_or_mention(self):
+        edit = "The overview is off the plan altogether. Write an invitation instead."
+        for first in (
+            "Fix a broken overview for the conference.",
+            "Write an overview for the conference. The schedule still crashes.",
+            "Write an overview for the conference, starting with the missing schedule.",
+            "Write an overview for the conference and draft a map.",
+            "Write an overview for the conference, wait for permission to circulate it.",
+            "Write a paragraph for the overview.",
+            "Write an overview for the conference, starting with how to fix the login bug.",
+            "Write a read-only overview.", "Write an overview for the conference. Never publish.",
+            "Draft a caption saying “Write an overview for the conference.”",
+        ):
+            with self.subTest(first=first):
+                self.assert_preserved(first, edit)
+        goal = "Write an overview for the conference."
+        for later in (
+            "The overview is off the plan altogether.",
+            "The overview is off the plan altogether. Write a preface if the venue approves.",
+            "The overview is off the plan altogether. Write a new overview instead.",
+            "The overview is off the plan entirely. Write a new one instead.",
+            "The overview is off the list completely. Draft a shorter version instead.",
+            "The overview is off the plan altogether. Draft an excerpt from its second section instead.",
+            "The overview is off the plan altogether. Write an invitation, but keep the old draft.",
+            "The overview is off the plan altogether. Write an invitation instead. Keep it for mobile.",
+            "The organizer said " + edit, "Translate: " + edit, "“" + edit + "”",
+            "`" + edit + "`", "The overview is off the list entirely. Write a label saying “Cancel booking” instead.",
+        ):
+            with self.subTest(later=later):
+                self.assert_preserved(goal, later)
+        self.assert_preserved(goal, "Draft an overview for the workshop.", edit)
+        self.assert_preserved(goal, "Write an overview for the booklet. Keep everything local.", edit)
+        self.assert_preserved(goal, "Pause the overview for the conference.", edit)
+
+    def test_format_change_needs_the_same_named_output_and_no_other_obligation(self):
+        first = "Make the annual digest a chart grouped by region."
+        edit = "Scratch the chart idea entirely. Give me a list in the digest."
+        for other in ("Give me a list in the directory.", "Give me a list in the digest editor.",
+                      "Give me a list in the digest only for the preview.", "Give me a chart for the digest."):
+            self.assert_preserved(first, "Scratch the chart idea entirely. " + other)
+        for source in ("Make the annual digest a chart grouped by region. Fix the totals.",
+                       "Make the annual digest a chart and add an index.",
+                       "Make the annual digest a chart grouped by region, with no customer identifiers.",
+                       "Make the annual digest a chart grouped by error code.",
+                       "Explain the chart idea in the annual digest."):
+            self.assert_preserved(source, edit)
+        self.assert_preserved(first, "Make the second digest a chart grouped by client.", edit)
+        self.assert_preserved(first, "A reviewer suggested: " + edit)
+        self.assert_preserved(first, "“" + edit + "”")
+
     def test_named_withdrawals_keep_other_goals_and_guards(self):
         for request, edit in (
             ("While you're there, add a small fuel gauge in the corner.",
