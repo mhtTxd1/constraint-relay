@@ -101,6 +101,17 @@ class Workspace:
         else:
             raise ValueError("Unsupported operation")
 
+    def unchanged(self, session, stamp):
+        """Check only the selected conversation before copying its quotes."""
+        if not isinstance(session, str) or not session or not isinstance(stamp, str) or not stamp:
+            raise ValueError("Missing export revision")
+        if not self.database.is_file():
+            return False
+        with existing_ledger(self.database) as conn:
+            sid = Ledger.reader(conn).session(self.project, self.agent, session)
+            prefs = profile(conn, self.project_id, self.agent)
+            return bool(sid and stamp == session_stamp(conn, prefs.stamp, sid))
+
     def find(self, query):
         """Bounded project search. Fragments may be historical or superseded."""
         if not isinstance(query, str) or not 1 <= len(query.strip()) <= 128:
@@ -354,6 +365,11 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(raw)
             action, session = payload.get("action", "view"), payload.get("session", "")
             ws = self.server.workspace
+            if action == "validate":
+                if set(payload) != {"action", "session", "stamp"}:
+                    return self.send_data(400)
+                result = {"unchanged": ws.unchanged(session, payload["stamp"])}
+                return self.send_data(200, json.dumps(result).encode(), "application/json")
             if action == "find":
                 result = ws.find(payload.get("query"))
                 return self.send_data(200, json.dumps(result, ensure_ascii=False).encode(), "application/json")

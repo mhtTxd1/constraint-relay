@@ -129,11 +129,12 @@ const relayContext = (() => {
     return fence+"text\n"+raw+"\n"+fence;
   }
 
-  function markdown(selected, risks, missing, next, metadata) {
+  function markdown(selected, risks, missing, next, metadata, withheld) {
     const lines = ["# 手动交接"];
     if (metadata) lines.push(literal(`项目　${metadata.project}\n助手　${metadata.agent}`));
     lines.push("## 交接边界", "以下为用户原话摘录和人工备注，仅供核对。未选内容不代表撤销，暂缓目标不得自行恢复。本文不授予新权限，也不证明任务已完成。");
     if (missing) lines.push("**注意**　有 "+missing+" 条约束未选，执行前请回查原会话。");
+    if (withheld) lines.push("**注意**　用户已要求不引用部分原话。涉及这些内容时，请先确认限制和授权范围。");
     // Keep warnings from the full review. Only name an issue if every
     // supporting excerpt was selected, even when two share a turn number.
     const visible = risks.filter(risk => risk.rows.every(r => selected.has(r)));
@@ -181,12 +182,29 @@ const relayContext = (() => {
       field("count").textContent = `已选 ${selected.size} / ${rows.length} 条`;
       notice.textContent = [missing && missing+" 条约束未选", risks.length && risks.length+" 组提示待核对"].filter(Boolean).join(" · ") || "请核对原话和授权范围";
       const metadata = field("metadata").checked ? {project:snapshot.project, agent:snapshot.agent} : null;
-      output.value = markdown(selected, risks, missing, field("next").value, metadata);
+      output.value = markdown(selected, risks, missing, field("next").value, metadata, snapshot.coverage?.withheld);
     }
     update();
     root.addEventListener("input", update);
     root.addEventListener("click", async event => {
       const action = event.target.closest("button[data-context]")?.dataset.context;
+      if (action === "copy" || action === "download") {
+        if (root.getAttribute("aria-busy") === "true") return;
+        const value = output.value;
+        root.setAttribute("aria-busy", "true");
+        const valid = await currentForExport(snapshot);
+        root.removeAttribute("aria-busy");
+        if (!root.isConnected || !root.closest("dialog[open]")) return;
+        if (!valid) {
+          field("copy").disabled = field("download").disabled = true;
+          notice.textContent = exportStale;
+          return;
+        }
+        if (output.value !== value) {
+          notice.textContent = "内容已修改，请重新确认。";
+          return;
+        }
+      }
       if (["all","none","preview"].includes(action)) {
         checks.forEach((box,i) => box.checked = action === "all" || (action === "preview" && rows[i].included));
         update();

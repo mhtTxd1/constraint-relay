@@ -493,8 +493,22 @@ function navigate(target){
 function menuList(term=""){
   $("sessionOptions").innerHTML=data.sessions.map((s,i)=>(s.name+" "+s.id).toLowerCase().includes(term.toLowerCase())?`<button class="row" data-do="session:${i}">${icon("MessageSquare")}<span class="truncate">${esc(s.name)}</span><div class="spacer"></div>${data.demo?"":`<small>${esc(s.id.slice(-8))}</small>`}${icon(s===current()?"Check":"ChevronRight")}</button>`:"").join("")||'<div class="empty">没有匹配的会话</div>';
 }
-async function copy(text) {
+const exportStale="会话或偏好可能已变更，请刷新后重新选择原话。";
+async function currentForExport(snapshot){
+  // Keep clipboard text, audit input and drafts inside this tab. Real
+  // sessions can change while polling is paused in a modal or past view.
+  if(snapshot!==data)return false;
+  if(data.demo)return true;
+  const stamp=snapshot.memory?.stamp;
+  if(!snapshot.current||!stamp)return false;
+  try{
+    const response=await post({action:"validate",session:snapshot.current,stamp});
+    return response.ok&&(await response.json()).unchanged===true&&data.current===snapshot.current&&data.memory?.stamp===stamp;
+  }catch{return false;}
+}
+async function copy(text,check=true) {
   if(!text)return toast("没有可复制的内容");
+  if(check&&!await currentForExport(data))return toast(exportStale);
   try {await navigator.clipboard.writeText(text);toast("已复制到剪贴板");}
   catch{modal("手动复制",`<textarea readonly>${esc(text)}</textarea>`);$("dialog").querySelector("textarea").select();}
 }
@@ -963,6 +977,7 @@ document.addEventListener("click", async e=>{
     case "auditNow":auditNow();break;
     case "copyRepair":{
       const repair=$("repair");
+      if(!await currentForExport(data)||!repair?.isConnected){node.textContent="请刷新后重新核对";break;}
       try{await navigator.clipboard.writeText(repair.value);node.textContent="已复制";}
       catch{if(repair.isConnected){repair.select();node.textContent="请手动复制";}}break;
     }
@@ -1034,7 +1049,7 @@ document.addEventListener("click", async e=>{
       break;
     }
     case "raw":raw=!raw;document.querySelector(".preview").outerHTML=preview();break;
-    case "copyId":await copy(data.current);break;
+    case "copyId":await copy(data.current,false);break;
     case "quickCopy":$("dialog").close();if(!data.brief)toast("没有可复制的原话");else await copy(data.brief);break;
     case "copy":await copy(data.brief);break;
     case "copyRow":await copy(data.rows[v].body);break;

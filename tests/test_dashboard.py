@@ -45,6 +45,24 @@ class InspectorTests(unittest.TestCase):
             self.ws.mutate("input", "one", "unsafe")
         self.assertEqual(ledger.db.execute("PRAGMA data_version").fetchone()[0], version)
 
+    def test_export_stamp_is_read_only_scoped_and_detects_withholding_and_removal(self):
+        key = self.project, "codex", "one"
+        self.assertFalse(self.ws.unchanged("one", "old"))
+        self.assertFalse(self.state.exists())
+        ledger = Ledger(self.state)
+        self.addCleanup(ledger.close)
+        ledger.record(*key, "The accent is amber.")
+        first = self.ws.snapshot("one")["memory"]["stamp"]
+        ledger.record(*key[:2], "other", "Another meeting.")
+        self.assertTrue(self.ws.unchanged("one", first))
+        self.assertFalse(self.ws.unchanged("other", first))
+        ledger.record(*key, "Never quote turn 1.")
+        self.assertFalse(self.ws.unchanged("one", first))
+        second = self.ws.snapshot("one")["memory"]["stamp"]
+        self.assertTrue(self.ws.unchanged("one", second))
+        ledger.forget(*key)
+        self.assertFalse(self.ws.unchanged("one", second))
+
     def test_view_key_is_stable_and_scoped_to_a_single_conversation(self):
         ledger = Ledger(self.state)
         self.addCleanup(ledger.close)
