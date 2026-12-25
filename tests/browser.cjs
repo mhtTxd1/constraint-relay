@@ -140,6 +140,14 @@ async function memoryJourney(browser) {
   await action("preferences",".overviewTop").press("Space");
   assert.ok((await dialog.innerText()).includes(initial.saved_bytes+" 字节"));
   assert.equal(await action("memoryMode:adaptive").getAttribute("aria-pressed"),"true");
+  await action("compareMemory").click();
+  await dialog.locator(".trialQuote").first().waitFor();
+  assert.equal(await dialog.locator(".trialQuote").count(),4);
+  assert.ok((await dialog.innerText()).includes("少用 "+initial.saved_bytes+" 字节"));
+  assert.match(await dialog.innerText(),/只有经典带入/);
+  await dialog.locator(".trialQuote").first().click();
+  assert.match(await dialog.innerText(),/茶还温着/);
+  await action("preferences","dialog").click();
   await action("seeType:deferred","dialog").click();
   assert.deepEqual(await page.locator("#results .turnNo").allTextContents(),["03","04","05","07"]);
   assert.match(await page.locator("#reader").innerText(),/重复出现的背景信息/);
@@ -181,6 +189,11 @@ async function memoryJourney(browser) {
   assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
   await action("preferences","dialog").click();
   assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await action("compareMemory").click();
+  await dialog.locator(".trial").waitFor();
+  assert.equal(await dialog.locator(".trialQuote").count(),0);
+  assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await action("preferences","dialog").click();
   await edit(action("memoryMode:classic"),{op:"mode",value:"classic"});
   assert.deepEqual(await page.evaluate(()=>[data.memory.mode,data.memory.votes,data.memory.learned]),["classic",2,0]);
   await action("confirmMemoryReset").click();
@@ -216,7 +229,8 @@ async function connectionJourney(browser) {
     requests.push(body);
     if(body.action!=="connection")return route.fulfill({status:403});
     const args=body.checkpoints?["--allow-checkpoints"]:[];
-    return route.fulfill({json:{config:{mcpServers:{relay:{command:"sample",args}}}}});
+    return route.fulfill({json:{config:{mcpServers:{relay:{command:"sample",args}}},
+      toml:'[mcp_servers.constraint-relay]\ncommand = "sample"\nargs = '+JSON.stringify(args)}});
   });
   const action=name=>page.locator('[data-do="'+name+'"]');
   await page.goto(demo.href);
@@ -233,9 +247,17 @@ async function connectionJourney(browser) {
   const check=page.locator("#checkpoints"),session=await page.evaluate(()=>data.current);
   assert.equal(await check.isChecked(),false);
   assert.match(await page.locator("dialog").innerText(),/请勿上传或分享/);
+  const format=page.locator("#connectionFormat");
+  assert.equal(await format.inputValue(),"toml");
+  assert.match(await page.locator("#formatHelp").innerText(),/\.codex\/config\.toml/);
+  await action("copyConnection").click();
+  await page.locator(".connection [role=status]").filter({hasText:"已复制"}).waitFor();
+  assert.match(await page.evaluate(()=>window.copied),/^\[mcp_servers\.constraint-relay\]/);
+  await format.selectOption("json");
+  assert.match(await page.locator("#formatHelp").innerText(),/mcpServers/);
   for(const checkpoints of [false,true]){
     await check.setChecked(checkpoints);
-    assert.equal(requests.length,Number(checkpoints));
+    assert.equal(requests.length,1+Number(checkpoints));
     await action("copyConnection").click();
     await page.locator(".connection [role=status]").filter({hasText:"已复制"}).waitFor();
     assert.deepEqual(requests.at(-1),{action:"connection",session,checkpoints});
@@ -245,7 +267,7 @@ async function connectionJourney(browser) {
   await action("settings").click();
   await action("connection").click();
   assert.equal(await check.isChecked(),false);
-  assert.equal(requests.length,2);
+  assert.equal(requests.length,3);
   assert.deepEqual(errors,[]);
   await page.close();
 }

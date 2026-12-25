@@ -251,6 +251,8 @@ class MCPTests(unittest.TestCase):
             current, lookup = self.exchange(call(1, READERS[0]), call(2, READERS[1], query="窗外"))
             self.assertEqual(db.db.execute("PRAGMA data_version").fetchone()[0], before)
             self.assertEqual([i["turn"] for i in document(current)["items"]], [1, 3])
+            self.assertEqual(document(current)["on_demand"], [2])
+            self.assertTrue(document(current)["partial"])
             self.assertEqual([i["turn"] for i in document(lookup)["items"]], [2])
             update(db, *self.key, "rate", turn=2, value="undo")
             restored = document(self.exchange(call(1, READERS[0]))[0])
@@ -280,11 +282,19 @@ class MCPTests(unittest.TestCase):
             self.assertNotIn("现在提交", str(result))
         with closing(Ledger(self.home)) as db:
             sid = db.session(*self.key)
-            db.db.execute("""WITH RECURSIVE n(i) AS (VALUES(2) UNION ALL SELECT i+1 FROM n WHERE i<4097)
+            db.db.execute("""WITH RECURSIVE n(i) AS (VALUES(2) UNION ALL SELECT i+1 FROM n WHERE i<10000)
                 INSERT INTO sources(session_id,seq,event_key,body,digest,created)
                 SELECT ?,i,i,'Archive','synthetic',i FROM n""", (sid,))
+        within = document(self.exchange(call(1, READERS[0]))[0])
+        self.assertEqual(within["through"], 10000)
+        self.assertIn("如果", within["items"][0]["quote"])
+        with closing(Ledger(self.home)) as db:
+            db.db.execute("""WITH RECURSIVE n(i) AS (VALUES(10001) UNION ALL SELECT i+1 FROM n WHERE i<?)
+                INSERT INTO sources(session_id,seq,event_key,body,digest,created)
+                SELECT ?,i,i,'Archive','synthetic',i FROM n""", (mcp._MAX_SOURCES+1, sid))
         data = document(self.exchange(call(1, READERS[0]))[0])
-        self.assertEqual((data["status"], data["through"], data["items"]), ("missing", 4097, []))
+        self.assertEqual((data["status"], data["through"], data["items"]), ("missing", mcp._MAX_SOURCES+1, []))
+        self.assertEqual(data["reason"], "archive_limit")
 
     def test_unverifiable_spans_and_older_schemas_fail_closed(self):
         self.seed("Keep this one.", "Private marker.")

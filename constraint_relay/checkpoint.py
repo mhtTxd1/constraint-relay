@@ -1,19 +1,19 @@
 """Manual, session-local agent reports. No hook, delivery or instruction writes."""
 from __future__ import annotations
 
-from contextlib import closing, contextmanager, ExitStack
+from contextlib import ExitStack
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
-import sqlite3
 import stat
 import threading
 import time
 import unicodedata
 
 from .continuity import SENSITIVE
+from .storage import existing_ledger
 from .engine import EXTRACTOR_VERSION, TURN_ONLY, Ledger, project_key, redact
 
 
@@ -169,43 +169,6 @@ def _scope(project, home, agent, session):
         raise ValueError("invalid checkpoint scope") from None
 
 
-def _stamp(path):
-    info = path.stat()
-    return info.st_ino, info.st_size, info.st_mtime_ns
-
-
-@contextmanager
-def _connection(path, *, write=False):
-    # mode=ro alone can create -shm and -wal on a closed WAL database. Only
-    # use immutable for a quiet file, and discard the snapshot if it changed.
-    try:
-        mode = "rw" if write else "ro"
-        before = None
-        if not write:
-            wal, shm, journal = (Path(str(path) + suffix) for suffix in ("-wal", "-shm", "-journal"))
-            before = _stamp(path)
-            live = wal.is_file()
-            if live != shm.is_file() or journal.exists():
-                raise ValueError("checkpoint ledger is busy")
-            if live:
-                before = None
-            else:
-                mode += "&immutable=1"
-        with closing(sqlite3.connect(path.as_uri() + "?mode=" + mode, uri=True,
-                                     timeout=2, isolation_level=None)) as db:
-            db.row_factory = sqlite3.Row
-            db.execute("PRAGMA foreign_keys=ON")
-            db.execute("PRAGMA trusted_schema=OFF")
-            db.execute("PRAGMA temp_store=MEMORY")
-            db.execute("BEGIN")
-            yield db
-            if before and (wal.exists() or journal.exists() or _stamp(path) != before):
-                raise ValueError("checkpoint ledger changed during read")
-            db.commit()
-    except (OSError, sqlite3.Error, UnicodeError):
-        raise ValueError("checkpoint ledger unavailable or incompatible") from None
-
-
 def _has(db, name):
     return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone()
 
@@ -277,7 +240,7 @@ def save(project, home, agent, session, through, items):
     project, path, key = _scope(project, home, agent, session)
     if not path.is_file():
         raise ValueError("no matching session")
-    with _connection(path, write=True) as db:
+    with existing_ledger(path, write=True) as db:
         version = db.execute("PRAGMA data_version").fetchone()[0]
         sid = _session(db, key)
         if sid is None:
@@ -315,7 +278,7 @@ def read(project, home, agent, session):
     empty = dict(found=False, latest=0, items=[])
     if not path.is_file():
         return empty
-    with _connection(path) as db:
+    with existing_ledger(path) as db:
         sid = _session(db, key)
         current = empty["latest"] = _latest(db, sid)
         if sid is None or not _has_checkpoints(db):
@@ -349,7 +312,7 @@ def clear(project, home, agent, session):
     _, path, key = _scope(project, home, agent, session)
     if not path.is_file():
         return {"cleared": False}
-    with _connection(path, write=True) as db:
+    with existing_ledger(path, write=True) as db:
         sid = _session(db, key)
         if sid is None or not _has_checkpoints(db):
             return {"cleared": False}

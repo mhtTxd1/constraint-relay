@@ -14,6 +14,7 @@ import re
 import secrets
 import unicodedata
 
+from .streams import stream_pool, work
 from .selection import _DIRECTED, _REQUEST, _SIGNIFICANT, _ranks, _serial_reports
 
 
@@ -240,6 +241,9 @@ _SMALL_TALK = re.compile(
     r"(?:i(?: am|'m|’m) back|hi|hello|ok(?:ay)?|thanks?|back|我回来了|我来了|知道了|收到|谢谢|好的?)[.。,，!！ ]*", re.I)
 # A standalone description of the user's surroundings or their own reading
 # activity. Prefer extra context to treating a new request as an aside.
+_PERSONAL = re.compile(
+    r"^(?:(?:i|we)\s+(?:just|am|was|were|have|had|saw|got|[a-z]{2,20}ed)\b|"
+    r"(?:刚才|刚刚|我|这边|现在|这会儿|今天|刚|眼下|手边).{0,32}(?:了|着|过|看到|看见|在))", re.I)
 _INCIDENTAL = re.compile(
     r"(?:\b(?:i|we)(?:['’]ve| (?:just|am|was|have|had|were))? "
     r"(?:scrolled|skimmed|glanced|flipped|switched (?:tabs?|windows?)|reread|"
@@ -278,16 +282,21 @@ def _topics(text):
 
 
 def _incidental(text, reading):
-    if not text or _GUARD.search(text) or _CLAIM.search(text) or _SIGNIFICANT.search(text):
+    if not text or work(text) or _GUARD.search(text) or _CLAIM.search(text) or _SIGNIFICANT.search(text):
         return False
     content = _payload(text)
-    if _DIRECTED.search(content) or _REQUEST.search(content) or _ANCHOR.search(content):
+    if work(content) or _DIRECTED.search(content) or _REQUEST.search(content) or _ANCHOR.search(content):
         return False
     if reading and _STATUS_DETAIL.search(content):
         return True
     if any(c.isdigit() for c in content):
         return False
-    return bool(_SMALL_TALK.fullmatch(content) or _INCIDENTAL.search(content))
+    if _SMALL_TALK.fullmatch(content):
+        return True
+    # A noun such as "notebook" is not evidence by itself. Look for an
+    # observation made in the first person or a clearly marked aside.
+    return bool(_INCIDENTAL.search(content) and
+                (_payload(text) != text or _PERSONAL.match(content)))
 
 
 def _nearby(turns, distance=7):
@@ -329,6 +338,7 @@ def personalize(groups, by_id, priorities, prefs, under_pressure):
     observations = []
     examples = defaultdict(list)
     pending = set()
+    candidates = []
     newest = max(groups)
     first = min(groups)
     boosted = set()
@@ -337,12 +347,7 @@ def personalize(groups, by_id, priorities, prefs, under_pressure):
     readings = _serial_reports(groups, ranks)
     # Explicit tasks are anchors. Reconsider background if active work names it.
     # The index is transient, never stored or shared across sessions.
-    topics = {}
-    for n, group in groups.items():
-        if ranks[n] >= 80 or n == newest and not _form(group[0]["body"]):
-            for row in group:
-                for token in _topics(row["body"]):
-                    topics[token] = n
+    topics = None
     for seq, group in groups.items():
         row = group[0]
         vote = prefs.votes.get(row["source_id"])
@@ -362,10 +367,12 @@ def personalize(groups, by_id, priorities, prefs, under_pressure):
         if _AUTHORITY.search(text):
             continue
         row["can_rate"] = True
-        form = _form(text)
-        match = prefs.learned.get(form)
+        if under_pressure and ranks[seq] < 80 and not vote:
+            candidates.append(seq)
         reading = seq in readings
         reducible = (ranks[seq] < 80 and len(text) <= 260 and _incidental(text, reading))
+        form = _form(text) if reducible or prefs.learned else ""
+        match = prefs.learned.get(form)
         if reducible:
             row["can_reduce"] = True
         if match == "less" and (not reducible or seq in (first, newest)):
@@ -378,6 +385,13 @@ def personalize(groups, by_id, priorities, prefs, under_pressure):
                 examples[form].append(seq)
         choice = vote or match
         if reducible and not vote and choice != "more":
+            if topics is None:
+                topics = {}
+                for n, batch in groups.items():
+                    if ranks[n] >= 80 or n == newest and not _form(batch[0]["body"]):
+                        for part in batch:
+                            for token in _topics(part["body"]):
+                                topics[token] = n
             anchor = max((topics.get(t, 0) for t in _topics(text) if topics.get(t) != seq), default=0)
             if anchor:
                 row["relevant_to_turn"] = anchor
@@ -395,6 +409,13 @@ def personalize(groups, by_id, priorities, prefs, under_pressure):
             continue
         if reducible and choice == "less":
             pending.add(seq)
+    if under_pressure and (candidates or any(v < 80 for v in ranks.values())):
+        pool = stream_pool(groups, ranks, candidates, _topics)
+        for seq in pool - boosted:
+            groups[seq][0]["memory_stream"] = True
+            # Use a low rank in the existing budgeted selector. Every turn
+            # is still eligible at full budget; nothing is retired or rewritten.
+            readings.add(seq)
     auto = _nearby(observations)
     for turns in examples.values():
         if len(turns) >= 3:

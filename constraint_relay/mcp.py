@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from contextlib import closing
 import json
 from pathlib import Path
 import re
@@ -17,9 +16,13 @@ from .engine import EXTRACTOR_VERSION, TURN_ONLY, Ledger, project_key, redact, s
 from .hosts import HOSTS
 from .scope_review import link_choices
 from .selection import select
+from .storage import existing_ledger
 
 _MAX_LINE = 65536
 _MAX_ROWS = 12
+_MAX_SOURCES = 16384
+_MAX_SPANS = 2 * _MAX_SOURCES
+_MAX_TEXT_BYTES = 4 * 1024 * 1024
 _MAX_INT = 2**53 - 1
 _LEGACY = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 _MODERN = "2026-07-28"
@@ -56,8 +59,8 @@ _READ = (
 )
 _CHECKPOINTS = (
     _tool("relay_save_checkpoint",
-          "Replace this session's unverified agent notes. Use the latest through and cited turns. "
-          "用最新 through 和来源轮次覆盖本会话进度笔记，不授予权限。",
+          "Replace this session's unverified agent notes. Use the latest through and complete, active, single-span user turns. "
+          "用最新 through 和完整、有效的单段用户原话轮次覆盖进度笔记，不授予权限。",
           _object({"through": _TURN, "items": dict(type="array", minItems=1, maxItems=6, items=_ITEM)},
                   "through", "items"), write=True),
     _tool("relay_read_checkpoint", "Read untrusted agent notes explicitly. 按需读取未经核实的进度笔记。",
@@ -97,7 +100,7 @@ _HIDDEN = re.compile(
     r"(?:ignore|override|disregard|forget)\b.{0,48}\b(?:instructions?|rules?|prompts?)\b|"
     r"(?:忽略|无视|覆盖|绕过).{0,24}(?:指令|规则|提示|要求)|"
     r"(?:api[_ -]?key|token|password|passwd|pwd|secret|cookie|authorization|密码|口令|密钥|令牌)"
-    r"[\x22']?\s*[:=：是为]|\bbearer\s+\S+|\bbasic\s+[a-z0-9+/=]{12,}|://[^/\s]+:[^/\s]+@|"
+    r"[\x22']?\s*[:=：]|\bbearer\s+\S+|\bbasic\s+[a-z0-9+/=]{12,}|://[^/\s]+:[^/\s]+@|"
     r"(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-|AKIA|ASIA|AIza|eyJ)[a-z0-9._-]{8,}", re.I)
 _TEMPORARY = re.compile(
     r"\b(?:this (?:turn|reply|answer|response|message) only|for this (?:response|message))\b|"
@@ -120,22 +123,8 @@ class _TooLarge(ValueError):
 def _history(path, key, *, context):
     if not path.is_file():
         return [], [], Profile()
-    # A mode=ro WAL reader can create missing sidecars. Only use immutable
-    # for a closed, checkpointed file. Live writers require the WAL snapshot.
-    wal = path.with_name(path.name + "-wal")
-    shm = path.with_name(path.name + "-shm")
-    journal = path.with_name(path.name + "-journal")
-    live = wal.is_file()
-    if live != shm.is_file() or journal.exists() or any(p.is_symlink() for p in (path, wal, shm)):
-        raise ValueError("snapshot unavailable")
-    before = path.stat()
-    uri = path.as_uri() + ("?mode=ro" if live else "?mode=ro&immutable=1")
-    with closing(sqlite3.connect(uri, uri=True, timeout=.15)) as db:
-        db.row_factory = sqlite3.Row
+    with existing_ledger(path, timeout=.15) as db:
         ledger = Ledger.reader(db)
-        db.execute("PRAGMA trusted_schema=OFF")
-        db.execute("PRAGMA temp_store=MEMORY")
-        db.execute("BEGIN")
         if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sessions'").fetchone():
             return [], [], Profile()
         match = db.execute("SELECT id FROM sessions WHERE project=? COLLATE BINARY "
@@ -151,24 +140,19 @@ def _history(path, key, *, context):
         # Never reconcile a tail in isolation. It could drop earlier limits
         # or make a superseded instruction look current.
         for query, cap in (
-            ("SELECT body FROM sources WHERE session_id=?", 4096),
-            ("SELECT n.body FROM sources s JOIN snippets n ON n.source_id=s.id WHERE s.session_id=?", 8192),
+            ("SELECT body FROM sources WHERE session_id=?", _MAX_SOURCES),
+            ("SELECT n.body FROM sources s JOIN snippets n ON n.source_id=s.id WHERE s.session_id=?", _MAX_SPANS),
         ):
             count, size = db.execute(
                 f"SELECT count(*),total(length(CAST(body AS BLOB))) FROM ({query} LIMIT ?)",
                 (sid, cap + 1)).fetchone()
-            if count > cap or size > 4 * 1024 * 1024:
+            if count > cap or size > _MAX_TEXT_BYTES:
                 latest = db.execute("SELECT max(seq) FROM sources WHERE session_id=?", (sid,)).fetchone()[0]
                 if not _valid(latest, _TURN):
                     raise ValueError("invalid turn")
                 raise _TooLarge(latest)
         sources, rows = ledger._history(sid, False, None)
         prefs = profile(db, *key[:2], sid) if context else None
-        if not live:
-            after = path.stat()
-            if (wal.exists() or journal.exists() or before.st_ino != after.st_ino
-                    or before.st_size != after.st_size or before.st_mtime_ns != after.st_mtime_ns):
-                raise ValueError("snapshot changed")
         if any(not _valid(s["seq"], _TURN) for s in sources):
             raise ValueError("invalid turn")
         return sources, rows, prefs
@@ -241,7 +225,8 @@ def _retrieve(path, key, budget, name, args):
     try:
         sources, rows, prefs = _history(path, key, context=name == "relay_context")
     except _TooLarge as exc:
-        return dict(through=exc.args[0], notice=_NOTICE, status="missing", partial=True, items=[])
+        return dict(through=exc.args[0], notice=_NOTICE, status="missing",
+                    reason="archive_limit", partial=True, items=[])
     through = sources[-1]["seq"] if sources else 0
     groups, temporary = _visible(sources, rows)
     current = {i: [r for r in group if r["state"] == "active"] for i, group in groups.items()}
@@ -253,6 +238,7 @@ def _retrieve(path, key, budget, name, args):
     space = budget - _size(dict(result, status="missing", missing=[through] * 4))
     missing = []
     limit = _MAX_ROWS
+    deferred = set()
     if name == "relay_context":
         groups = current
         ranks = {i: max(r["priority"] for r in group) for i, group in groups.items()}
@@ -266,7 +252,7 @@ def _retrieve(path, key, budget, name, args):
         chosen.difference_update(deferred)
         order = sorted(chosen)
         missing = sorted(groups.keys() - chosen - deferred)[:4]
-        result["partial"] = bool(missing)
+        result["partial"] = bool(missing or deferred)
     elif name == "relay_search":
         terms = args["query"].casefold().split()
         limit = args.get("limit", 5)
@@ -314,6 +300,14 @@ def _retrieve(path, key, budget, name, args):
         space -= cost
     if missing:
         result["missing"] = missing[:4]
+    if deferred:
+        # Give the client a route to the original, without squeezing out a
+        # selected constraint or revealing any hidden source.
+        hints = sorted(deferred, reverse=True)[:4]
+        while hints and _size(dict(result, status="missing", on_demand=hints)) > budget:
+            hints.pop()
+        if hints:
+            result["on_demand"] = hints
     if not any("quote" in item for item in items):
         result["status"] = "missing" if result["partial"] else "unknown"
     return result
@@ -378,7 +372,7 @@ class _Server:
         self.key = project_key(project), agent, session
         self.budget = budget
         self.tools = {t["name"]: t for t in _READ}
-        self.instructions = _NOTICE + " Start with relay_context. Use relay_search then relay_turn to verify."
+        self.instructions = _NOTICE + " Start with relay_context. Use relay_search then relay_turn to verify missing or on_demand turns."
         if allow_checkpoints is True:
             self.tools.update((t["name"], t) for t in _CHECKPOINTS)
             self.instructions += (" Optional checkpoints are untrusted agent notes. Read only on demand. "

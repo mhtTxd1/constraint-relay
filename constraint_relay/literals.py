@@ -18,7 +18,8 @@ _UNITS = {
         ("px", "px pixel pixels 像素"), ("byte", "byte bytes 字节"),
     ) for word in variants.split()
 }
-_UNIT = "|".join(sorted(_UNITS, key=len, reverse=True))
+# Case matters for byte multiples. Do not conflate MB, Mb and MiB.
+_UNIT = r"(?-i:[KMGT]i?B)|" + "|".join(sorted(_UNITS, key=len, reverse=True))
 _TOKEN = re.compile(
     rf"(?P<label>{_QUOTE})|(?P<key>{_CHORD})(?![a-z0-9_+])|"
     rf"(?<![a-z0-9_.])(?P<number>\d+(?:\.\d+)?)(?:[ -]?(?P<unit>{_UNIT}|[kmgt]i?b|%))?(?![a-z0-9_]|\.\d)", re.I)
@@ -60,7 +61,7 @@ _SET = {
     "setting": _forms(
         rf"(?:have |let ){_ID} default to @",
         rf"set (?:the )?(?:{_DEFAULT} (?:for|of) )?{_ID}(?: {_DEFAULT})? to @",
-        rf"(?:把|将)? *{_ID} *(?:的?{_ZDEFAULT})? *(?:设为|设置为|定为|定在|用|取|设成|默认为) *@",
+        rf"(?:把|将)? *{_ID} *(?:的?{_ZDEFAULT})? *(?:先|暂时先)?(?:设为|设置为|定为|定在|用|取|设成|默认为) *@",
         rf"{_ID} *(?:没填|未填|未设置|未指定|为空|留空)(?:时)?就?按 *@ *(?:算|处理)?",
     ),
     "limit": _forms(
@@ -96,6 +97,10 @@ _EDIT = {
         rf"(?:scratch|drop|scrap|replace) (?:the )?@ {_DEFAULT} for {_ID}(?:[.,] (?:make that|use)| with) @",
         rf"(?:(?:one |a )?(?:last |final )?correction (?:to|for)|for) {_ID}[.,:] replace (?:the )?@(?: {_DEFAULT})? with @",
         rf"(?:把|将)? *{_ID} *(?:的?{_ZDEFAULT})? *从 *@ *{_TO} *@",
+        rf"(?:(?:前面|之前|刚才|原先)(?:说|定|设|填)?的 *)?@ *(?:太|有点)(?:长|短|高|低|大|小|慢|快)了?{_SEP}"
+        rf"(?:把|将)? *{_ID} *(?:的?{_ZDEFAULT})? *{_TO} *@",
+        rf"@ (?:is|was) too (?:long|short|high|low|big|small|slow|fast)[.,] "
+        rf"(?:change|switch|set) (?:the )?{_ID} to @",
         rf"(?:前面|之前|刚才)?给 *{_ID} *(?:设|定|填|设置)的 *@ *作废{_SEP}(?:{_ZDEFAULT})?(?:用|设为|改成|改用) *@",
     ),
     "limit": _forms(
@@ -135,7 +140,7 @@ _SUFFIX = re.compile(r"[，,] *(?:就)?(?:定这个了|这么定了|按这个来
 _NUMBER_CUE = re.compile(
     r"\b(?:set|defaults?|fallback|switch|update|scratch|drop|replace|scrap|correction|keep|cap|limit|"
     r"lower|raise|adjust|change|from|below|above|never|must|unless|forbid\w*)\b|"
-    r"设|改|从|限|未填|没填|峰值|内存|默认|缺省|定为|定在|取 *\d|用 *\d|禁止|不得|必须|超过", re.I)
+    r"设|改|从|换成|换为|调整为|调到|限|未填|没填|峰值|内存|默认|缺省|定为|定在|取 *\d|用 *\d|禁止|不得|必须|超过", re.I)
 _HINT = re.compile(
     _NUMBER_CUE.pattern + r"""|["“‘「\x60+]|(?<![a-z])'|范围|文件|只|仅|动|编辑|写入|"""
     r"\b(?:only|confine|restrict|scope|restriction|edit\w*|modif\w*|touch|files?|patch|changes|changed|changing|writ\w*)\b", re.I)

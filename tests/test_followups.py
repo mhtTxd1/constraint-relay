@@ -155,3 +155,31 @@ class Followups(unittest.TestCase):
         ):
             with self.subTest(tail=tail):
                 self.assertFalse(any(r["state"] == "retired" for r in self.view(first, *tail).rows))
+
+class SettingAmendments(unittest.TestCase):
+    def test_feedback_on_measurement_needs_the_named_setting_and_the_old_value(self):
+        from contextlib import closing
+
+        with TemporaryDirectory() as folder, closing(Ledger(Path(folder))) as db:
+            cases = [
+                ("默认间隔先取 12 秒。", "之前设的 12 秒太短了，默认间隔调整为 18 秒。", True),
+                ("默认间隔先取 12 秒。", "之前设的 12 秒太短了，刷新时间改为 18 秒。", False),
+                ("默认间隔先取 12 秒。", "之前设的 12 毫秒太短了，默认间隔改为 18 秒。", False),
+                ("缓存设为 8 MB。", "8 MB 太小，缓存调整为 12 MB。", True),
+                ("缓存设为 8 MB。", "如果 8 MB 太小，缓存调整为 12 MB。", False),
+                ("缓存设为 8 MB。", "8 Mb 太小，缓存调整为 12 MB。", False),
+                ("缓存设为 8 MiB。", "8 MB 太小，缓存调整为 12 MB。", False),
+                ("Set timeout to 100 ms.", "100 ms is too slow. Change timeout to 70 ms.", True),
+                ("Set timeout to 100 ms.", "100 ms is too slow. Change delay to 70 ms.", False),
+                ("Set timeout to 100 ms.", "200 ms is too slow. Change timeout to 70 ms.", False),
+                ("Set timeout to 100 ms.", "If 100 ms is too slow, change timeout to 70 ms.", False),
+            ]
+            for n, (before, after, changed) in enumerate(cases):
+                key = folder, "codex", str(n)
+                with self.subTest(after=after):
+                    for prompt in (before, "Never push.", after):
+                        db.record(*key, prompt)
+                    view = db.preview(*key)
+                    self.assertEqual(before not in view.pack.text, changed)
+                    self.assertIn("Never push.", view.pack.text)
+                    self.assertEqual(db.recall(*key, turn=1)["sources"][0]["body"], before)

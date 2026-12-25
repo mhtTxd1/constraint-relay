@@ -4,6 +4,8 @@ from __future__ import annotations
 import re
 from collections import Counter
 
+from .amendments import link_amendments
+from .completions import link_completed
 from .corrections import link_spellings
 from .holds import HoldState, hold_transition
 from .literals import literal_pairs
@@ -252,6 +254,8 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
             if r["seq"] in edits and r["category"] == "goal":
                 r["category"] = "change"
     redirects(rows, by_seq)
+    link_amendments(rows, by_seq, counts)
+    link_completed(rows, by_seq, counts)
     active = [r for r in rows if r["state"] == "active"]
     _conflicts(active, by_seq, counts)
     for r in active:

@@ -14,10 +14,11 @@ from urllib.parse import urlsplit
 import webbrowser
 
 from . import __version__
-from .engine import Ledger, project_key
+from .engine import Ledger, project_key, redact
 from .adaptive import ChangedMemory, profile, session_stamp, update as update_memory
 from .continuity import SENSITIVE, CONTINUE
 from .hooks import handle
+from .storage import existing_ledger
 
 STATIC = Path(__file__).with_name("static")
 FILES = {"/coast-night.webp": ("coast-night.webp", "image/webp"),
@@ -62,7 +63,7 @@ class Workspace:
         self.budget, self.demo = budget, demo
         self.project_id = project_key(self.project)
         self.manage_memory = bool(demo or manage_memory)
-        self.db_uri = (self.home / "ledger.sqlite3").resolve().as_uri() + "?mode=ro"
+        self.database = (self.home / "ledger.sqlite3").resolve()
         self.titles = {}
         if demo:
             for i, (title, prompts, marks) in enumerate(SAMPLES, 1):
@@ -106,13 +107,14 @@ class Workspace:
             return {"matches": []}
         query = query.strip()
         results = []
-        with closing(sqlite3.connect(self.db_uri, uri=True)) as conn:
-            for session, seq, body, position in conn.execute("""
-                SELECT s.session,t.seq,n.body,instr(lower(n.body),lower(?))
+        with existing_ledger(self.database) as conn:
+            for session, seq, body, original, position in conn.execute("""
+                SELECT s.session,t.seq,n.body,t.body,instr(lower(n.body),lower(?))
                 FROM sessions s JOIN sources t ON t.session_id=s.id JOIN snippets n ON n.source_id=t.id
                 WHERE s.project=? AND s.agent=? AND instr(lower(n.body), lower(?)) > 0
                 ORDER BY t.created DESC, t.id DESC, n.start LIMIT 150""", (query, self.project_id, self.agent, query)):
-                if SENSITIVE.search(body) or CONTINUE.fullmatch(body.strip()):
+                if (redact(original) != original or redact(body) != body
+                        or SENSITIVE.search(body) or CONTINUE.fullmatch(body.strip())):
                     continue
                 start = max(0, position - 1 - 60)
                 text = ("…" if start else "") + body[start:start+210] + ("…" if len(body)>start+210 else "")
@@ -126,7 +128,7 @@ class Workspace:
         if (self.demo or type(checkpoints) is not bool or not session or not isinstance(session, str)
                 or not (self.home / "ledger.sqlite3").is_file()):
             raise ValueError("Choose a saved session")
-        with closing(sqlite3.connect(self.db_uri, uri=True)) as conn:
+        with existing_ledger(self.database) as conn:
             if Ledger.reader(conn).session(self.project, self.agent, session) is None:
                 raise ValueError("Unknown session")
         args = [] if getattr(sys, "frozen", False) else [
@@ -135,9 +137,15 @@ class Workspace:
                  "--project", str(self.project), "--session=" + session, "--budget", str(self.budget)]
         if checkpoints:
             args.append("--allow-checkpoints")
-        if any(ord(c) < 32 for arg in args for c in arg):
+        if not all(arg.isprintable() for arg in [sys.executable, *args]):
             raise ValueError("Invalid launch parameters")
-        return {"config": {"mcpServers": {"constraint-relay": {"command": sys.executable, "args": args}}}}
+        recipe = {"command": sys.executable, "args": args}
+        # JSON strings of printable characters are also TOML basic strings.
+        # Emit Unicode directly to avoid surrogate pairs in TOML escapes.
+        toml = ("[mcp_servers.constraint-relay]\n"
+                f"command = {json.dumps(sys.executable, ensure_ascii=False)}\n"
+                f"args = {json.dumps(args, ensure_ascii=False)}\n")
+        return {"config": {"mcpServers": {"constraint-relay": recipe}}, "toml": toml}
 
     def preferences(self, payload):
         if not self.manage_memory:
@@ -160,9 +168,7 @@ class Workspace:
         if not path.is_file():
             return result
         # No schema migration, directory creation, receipt, or lease mutation.
-        with closing(sqlite3.connect(self.db_uri, uri=True)) as conn:
-            conn.row_factory = sqlite3.Row
-            conn.execute("BEGIN")
+        with existing_ledger(self.database) as conn:
             # Look up just the last user event and delivery in each session.
             # Sources are append-only. Deletions remove their entire session.
             pending = ("EXISTS(SELECT 1 FROM compression_pending cp WHERE cp.session_id=s.id)"
@@ -206,7 +212,7 @@ class Workspace:
             keys = ("seq", "body", "category", "state", "included", "paused_by", "replaced_by",
                     "turn_only", "scope", "repeated", "subject", "conflict_with_turn", "hard_stop", "closed_by_user", "reported_done",
                     "review_turns", "restored_by", "prior_cancellation", "cancelled_by", "reversed_by", "restores",
-                    "corrects_turn", "recovered_from_turn", "relevant_to_turn", "memory_vote", "memory_match", "memory_auto", "deferred", "can_rate", "can_reduce")
+                    "corrects_turn", "recovered_from_turn", "relevant_to_turn", "memory_stream", "memory_vote", "memory_match", "memory_auto", "deferred", "can_rate", "can_reduce")
             rows, by_span = [], {}
             for r in view.rows:
                 if r["state"] in ("filtered", "continuation"):
@@ -281,6 +287,13 @@ class Handler(BaseHTTPRequestHandler):
             if action == "find":
                 result = ws.find(payload.get("query"))
                 return self.send_data(200, json.dumps(result, ensure_ascii=False).encode(), "application/json")
+            if action == "compare-memory":
+                from .comparison import compare
+                if not isinstance(payload.get("stamp"), str) or not payload["stamp"]:
+                    return self.send_data(400)
+                result = compare(ws.project, ws.home, ws.agent, session, payload.get("budget"),
+                                 stamp=payload["stamp"])
+                return self.send_data(200, json.dumps(result).encode(), "application/json")
             if action == "connection":
                 result = ws.connection(session, payload.get("checkpoints", False))
                 return self.send_data(200, json.dumps(result, ensure_ascii=False).encode(), "application/json")

@@ -10,17 +10,16 @@ from pathlib import Path
 from .engine import Ledger, DEFAULT_BUDGET, storage_home
 from .hooks import hook_main
 from .hosts import HOSTS, PACKAGED, PROJECT_CONFIGS
-from .installer import apply, plan, bundle
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Recover user goals after coding-agent compaction")
+    parser = argparse.ArgumentParser(allow_abbrev=False, description="Recover user goals after coding-agent compaction")
     parser.add_argument("--home", type=Path, default=None)
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name in ("hook", "recall", "status", "forget", "pack", "page", "install", "uninstall",
-                 "dashboard", "bundle", "doctor", "setup", "prepare", "preferences", "checkpoint", "mcp"):
-        p = sub.add_parser(name)
-        scoped = name in ("recall", "status", "forget", "pack", "page", "checkpoint", "mcp")
+                 "dashboard", "bundle", "doctor", "setup", "prepare", "preferences", "compare", "checkpoint", "mcp"):
+        p = sub.add_parser(name, allow_abbrev=False)
+        scoped = name in ("recall", "status", "forget", "pack", "page", "compare", "checkpoint", "mcp")
         if name != "bundle":
             agents = PACKAGED if name == "prepare" else PROJECT_CONFIGS if name in ("install", "uninstall") else HOSTS
             p.add_argument("--agent", choices=agents, default=None if name == "prepare" else "codex",
@@ -99,23 +98,23 @@ def main():
                 output = checkpoint.save(*key, data["through"], data["items"])
             else:
                 output = (checkpoint.clear if args.clear else checkpoint.read)(*key)
+        elif args.cmd == "compare":
+            from .comparison import compare
+            output = compare(args.project, home, args.agent, args.session, args.budget)
         elif args.cmd == "preferences":
-            from .adaptive import Profile, update
+            from .adaptive import update
             if args.rate and (not args.session or not args.turn):
                 raise ValueError("Specify --session and --turn to rate an excerpt")
             if not args.rate and (args.session is not None or args.turn is not None):
                 raise ValueError("--session and --turn require --rate")
             op = "mode" if args.mode else "rate" if args.rate else "reset" if args.reset else None
-            path = (home / "ledger.sqlite3").resolve()
             if op:
                 with closing(Ledger(home)) as ledger:
                     output = update(ledger, args.project, args.agent, args.session, op,
                                     value=args.mode or args.rate, turn=args.turn)
-            elif path.is_file():
-                with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
-                    output = Ledger.reader(db).preferences(args.project, args.agent).summary()
             else:
-                output = Profile().summary()
+                with Ledger.inspect(home) as ledger:
+                    output = ledger.preferences(args.project, args.agent).summary()
         elif args.cmd == "doctor":
             from .diagnostics import check
             output = check(args.project, home, args.agent, args.budget)
@@ -123,8 +122,10 @@ def main():
             from .integrations import prepare
             output = prepare(args.project, home, args.agent, args.budget)
         elif args.cmd == "bundle":
+            from .installer import bundle
             output = bundle(args.output, args.project, home, args.budget)
         elif args.cmd in ("install", "uninstall"):
+            from .installer import apply, plan
             params = (args.project, args.agent, home, args.budget, args.cmd == "uninstall")
             if args.dry_run:
                 target, data, changed = plan(*params)
@@ -133,7 +134,8 @@ def main():
                 output = apply(*params)
         else:
             key = (args.project, args.agent, args.session)
-            with closing(Ledger(home)) as ledger:
+            access = closing(Ledger(home)) if args.cmd == "forget" else Ledger.inspect(home)
+            with access as ledger:
                 if args.cmd == "recall":
                     output = ledger.recall(*key, args.query, args.limit, args.turn)
                 elif args.cmd == "status":

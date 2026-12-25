@@ -148,8 +148,12 @@ class MemoryActions(unittest.TestCase):
         stdin = "".join(json.dumps(dict(jsonrpc="2.0", **msg)) + "\n" for msg in messages)
         for options in ({}, {"checkpoints": True}):
             with self.subTest(options=options):
-                config = self.post("connection", **options)["config"]
-                recipe = config["mcpServers"]["constraint-relay"]
+                exported = self.post("connection", **options)
+                recipe = exported["config"]["mcpServers"]["constraint-relay"]
+                if sys.version_info >= (3, 11):
+                    import tomllib
+                    parsed = tomllib.loads(exported["toml"])
+                    self.assertEqual(parsed["mcp_servers"]["constraint-relay"], recipe)
                 result = self.execute([recipe["command"], *recipe["args"]], stdin)
                 replies = [json.loads(line) for line in result.stdout.splitlines()]
                 self.assertEqual([r["id"] for r in replies], [1, 2, 3])
@@ -202,3 +206,49 @@ class MemoryActions(unittest.TestCase):
             with self.subTest(options=options):
                 self.preferences(*options, status=2)
         self.assertEqual(self.preferences(), DEFAULT)
+
+    def test_compare_is_local_read_only_and_cli_matches_the_dashboard(self):
+        self.dashboard()
+        with closing(Ledger(self.home)) as db:
+            for text in ("随记｜窗外在下雨。", "随记｜我在靠窗的位置。", "请加上比例尺。"):
+                db.record(*self.key, text)
+        before = {f.name: f.read_bytes() for f in self.home.iterdir() if f.is_file()}
+        stamp = self.post()["memory"]["stamp"]
+        result = self.post("compare-memory", stamp=stamp, budget=1600)
+        self.assertEqual(result["classic"]["unique"], [2, 4, 5])
+        self.assertLess(result["adaptive"]["bytes"], result["classic"]["bytes"])
+        self.assertEqual(result["adaptive"]["deferred"], 3)
+        self.assertEqual(result["adaptive"]["omitted"], 0)
+        self.post("compare-memory", stamp=stamp, budget=899, status=400)
+        self.post("compare-memory", stamp="stale", budget=1600, status=409)
+        self.post("compare-memory", session="other-agent", stamp=stamp, budget=1600, status=400)
+        command = [sys.executable, "-I", "-B", str(RUNNER), "--home", str(self.home),
+                   "compare", "--agent", "claude", "--project", str(self.project),
+                   f"--session={SESSION}", "--budget", "1600"]
+        self.assertEqual(json.loads(self.execute(command).stdout), result)
+        self.assertEqual(self.preferences(), DEFAULT)
+        after = {f.name: f.read_bytes() for f in self.home.iterdir() if f.is_file()}
+        self.assertEqual(before, after)
+
+    def test_abbreviations_cannot_enable_writes_or_clear_notes(self):
+        for tool, flag in [("mcp", "--allow"), ("checkpoint", "--c"), ("preferences", "--r")]:
+            command = [sys.executable, "-I", "-B", str(RUNNER), "--home", str(self.home),
+                       tool, "--agent", "claude", "--project", str(self.project)]
+            if tool != "preferences":
+                command.append(f"--session={SESSION}")
+            result = self.execute(command + [flag], status=2)
+            self.assertIn("unrecognized arguments", result.stderr)
+        self.assertFalse(self.home.exists())
+
+    def test_read_commands_do_not_create_a_home_or_migrate_existing_sources(self):
+        for populated in (False, True):
+            if populated:
+                self.seed()
+            before = {f.name: f.read_bytes() for f in self.home.glob("*") if f.is_file()}
+            for command in ("recall", "status", "page", "pack"):
+                result = self.execute([sys.executable, "-I", "-B", str(RUNNER), "--home", str(self.home),
+                                       command, "--agent", "claude", "--project", str(self.project),
+                                       f"--session={SESSION}"])
+                self.assertIsInstance(json.loads(result.stdout), dict)
+            self.assertEqual(self.home.exists(), populated)
+            self.assertEqual(before, {f.name: f.read_bytes() for f in self.home.glob("*") if f.is_file()})

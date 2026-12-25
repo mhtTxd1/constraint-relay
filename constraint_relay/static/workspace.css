@@ -364,3 +364,24 @@ dialog:has(.audit){width:min(94vw,625px)}
  .turnMemory .ratings button{min-height:39px}
  .foldPanel .chart{margin-inline:-8px}
 }
+
+/* A paired local preview. Keep it independent of the live handoff. */
+.trialAction{margin-bottom:16px}
+.trialAction button,.trial>button{font-size:13px}
+.trialHead{display:flex;align-items:baseline;gap:5px 12px;flex-wrap:wrap}
+.trialHead strong{font-size:23px;letter-spacing:-.03em;font-weight:630;font-variant-numeric:tabular-nums}
+.trialHead span,.trialBars .memoryLine{color:var(--secondary);font-size:13px}
+.trialBars{margin:20px 0 24px}
+.trialLine{margin:15px 0;font-variant-numeric:tabular-nums}
+.trialTrack{height:7px;border-radius:8px;overflow:hidden;background:var(--line);margin:8px 0}
+.trialTrack b{display:block;height:100%;border-radius:inherit;background:var(--muted)}
+.adaptive .trialTrack b{background:var(--brand)}
+.trialRows{margin:22px 0 18px}
+.trialRows .memoryLine{padding:0 0 8px;border-bottom:1px solid var(--line)}
+.trialQuote{width:100%;display:grid;grid-template-columns:26px minmax(0,1fr) 16px;text-align:left;align-items:center;gap:9px;padding:10px 5px;min-height:42px;font-size:14px;font-weight:400;line-height:1.6}
+.trialQuote span:first-child,.trialQuote svg{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.trialQuote:hover{background:var(--wash)}
+.trialQuote+.trialQuote{border-top:1px solid var(--line);border-radius:0}
+
+.connection select{max-width:100%;min-width:0;flex:1;font:inherit;color:var(--fg);background:var(--panel);padding:8px 10px;border:1px solid var(--border);border-radius:9px}
+.connection #formatHelp{font-size:13px;color:var(--secondary);overflow-wrap:anywhere}

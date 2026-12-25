@@ -226,7 +226,7 @@ def select(groups, priorities, sizes, space, *, evidence=None):
         for seq in boosted:
             # A preferred aside may beat other prose, never a distinct
             # recognized task, condition, correction or prohibition.
-            floor = 104 if ranks[seq] >= 90 else 89
+            floor = 104 if ranks[seq] >= 90 else 79
             ranks[seq] = max(floor, ranks[seq])
             samples.discard(seq)
     chosen = set()

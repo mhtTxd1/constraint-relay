@@ -427,6 +427,7 @@ function preferences(){
     <div class="memoryLine"><h3>当前会话</h3>${recallLink()||"<span>0 轮按需回查</span>"}</div>
     <p>自动识别出重复背景 ${esc(m.automatic)} 轮，匹配个人模板的有 ${esc(m.learned)} 轮。${m.repeated?`另有 ${esc(m.repeated)} 个目标因省略后再次提出而提高优先级。`:""}${m.deferred?
       `按需回查的原话序列化后共 ${esc(m.saved_bytes.toLocaleString("zh-CN"))} 字节，实际用量见交接预览。`:""}</p>
+    <div class="trialAction">${button("compareMemory","对比两种交接","ArrowUpRight","border",memoryStale?"disabled":"")}</div>
     <div class="memoryLine"><h3>本机学习</h3><span>${esc(data.project)} · ${hostName()}</span></div>
     <p>已反馈 ${esc(m.votes)} 轮，形成 ${esc(m.patterns)} 个个人模板。对两条不同原话给出一致反馈后，才会沿用共同的开头或标签。出现相反反馈时暂停套用。自动判断只在本会话生效。</p>
     <p>偏好仅保存在本机，限同一项目和助手的会话使用。${data.demo?"关闭演示服务后清除。":"带入的原话仍可能交给模型。"}</p>
@@ -434,6 +435,58 @@ function preferences(){
       canEditMemory()&&m.votes?`<div class="memoryEdit">${button("confirmMemoryReset","清除反馈","RotateCcw","border")}</div>`:""}
     ${memoryStatus()}</section>`);
   ($("dialog").querySelector('[aria-pressed="true"]')||$("dialog").querySelector('[data-do="close"]')).focus({preventScroll:true});
+}
+async function compareMemory(node){
+  const currentView=data, m=data.memory, dialog=$("dialog");
+  if(busy||!current()||!m?.stamp||memoryStale||!dialog.open)return;
+  const status=dialog.querySelector(".memoryStatus");
+  node.disabled=busy=true;
+  try{
+    const response=await post({action:"compare-memory",session:data.current,stamp:m.stamp,budget:data.budget});
+    if(!dialog.open||!node.isConnected||data!==currentView)return;
+    if(response.status===409){
+      status.innerHTML="会话已更新。"+button("refreshMemory","刷新会话","RefreshCw","link");
+      return;
+    }
+    if(!response.ok)throw Error();
+    const pair=await response.json();
+    if(!dialog.open||!node.isConnected||data!==currentView)return;
+    const number=n=>esc(n.toLocaleString("zh-CN"));
+    const diff=pair.adaptive.bytes-pair.classic.bytes;
+    const delta=diff===0?"两种模式占用相同":(diff<0?"少用 ":"多用 ")+number(Math.abs(diff))+" 字节";
+    const changed=pair.adaptive.unique_count+pair.classic.unique_count;
+    function size(mode){
+      const r=pair[mode], width=Math.min(100,Math.max(0,r.bytes/pair.budget*100));
+      return `<div class="trialLine ${mode}"><div class="memoryLine"><h3>${modeNames[mode]} · ${number(r.turns)} 轮</h3>
+        <span>${number(r.bytes)} B</span></div>
+        <div class="trialTrack" aria-hidden="true"><b style="width:${width}%"></b></div></div>`;
+    }
+    function only(mode){
+      const part=pair[mode];
+      if(!part.unique_count)return "";
+      const list=part.unique.map(n=>{
+        const rows=data.rows.filter(r=>r.seq===n&&r.state==="active");
+        if(!rows.length)return "";
+        return `<button class="trialQuote" data-do="row:${rows[0].index}" title="核对第 ${n} 轮原话">
+          <span>${String(n).padStart(2,"0")}</span><span class="truncate">${esc(rows.map(r=>r.body).join(" "))}</span>${icon("ChevronRight",15)}</button>`;
+      }).join("");
+      return `<div class="trialRows"><div class="memoryLine"><h3>只有${modeNames[mode]}带入</h3><span>${number(part.unique_count)} 轮</span></div>
+        ${list}${part.unique_count>part.unique.length?"<p>仅列出前 16 轮。</p>":""}</div>`;
+    }
+    modal("对比两种交接",`<section class="memoryBox trial">
+      <div class="trialHead"><strong>${delta}</strong><span>自适应与经典模式相比</span></div>
+      <div class="trialBars">${size("adaptive")}${size("classic")}
+        <div class="memoryLine"><span>截至第 ${number(pair.through)} 轮</span><span>相同预算 · ${number(pair.budget)} B</span></div>
+      </div>
+      ${changed?only("adaptive")+only("classic"):"<p>这次带入的原话相同。</p>"}
+      <p>仅在本机预览，未修改偏好和交接记录。字节数只反映占用，点开原话可核对取舍。</p>
+      ${button("preferences","返回交接偏好","SlidersHorizontal","border")}</section>`);
+    dialog.querySelector('[data-do="preferences"]').focus({preventScroll:true});
+  }catch{
+    if(dialog.open&&status.isConnected)status.textContent="无法完成试算，请刷新会话后重试。";
+  }finally{
+    busy=node.disabled=false;
+  }
 }
 function confirmMemoryReset(){
   if(!canEditMemory()||!data.memory.votes)return;
@@ -451,6 +504,7 @@ function turnMemory(item){
   if(item.recovered_from_turn)notes.push(`第 ${esc(item.recovered_from_turn)} 轮曾被省略，本轮重申后提高了优先级`);
   if(item.relevant_to_turn)notes.push(`与第 ${esc(item.relevant_to_turn)} 轮提到的内容有关，保留在候选中`);
   if(item.memory_auto)notes.push("重复出现的背景信息");
+  else if(item.memory_stream&&!item.included)notes.push("同一时段有多条相似记录，在当前预算下靠后选择");
   if(item.memory_match)notes.push(`匹配「${esc(voteNames[item.memory_match])}」模板`);
   const editable=canEditMemory()&&item.can_rate===true;
   if(item.memory_vote&&!editable)notes.push(`已设为「${esc(voteNames[item.memory_vote])}」`);
@@ -539,11 +593,22 @@ function connection(){
   if(data.demo||!current())return;
   modal("连接 Agent",`<section class="connection">
     <h3>${esc(data.project)} · ${hostName()}</h3>
-    <p>默认只允许 Agent 读取当前会话的脱敏记忆。请将配置合并到支持 MCP stdio 且接受 <code>mcpServers</code> 的客户端。复制不会安装或启动服务。</p>
+    <p>默认只读所选会话，切换会话不会改变已复制的配置。复制不会安装或启动服务。</p>
+    <label>配置格式<select id="connectionFormat" autocomplete="off">
+      <option value="toml"${data.agent==="codex"?" selected":""}>Codex · config.toml</option>
+      <option value="json"${data.agent!=="codex"?" selected":""}>通用 · mcpServers JSON</option>
+    </select></label>
+    <p id="formatHelp"></p>
     <label><input id="checkpoints" type="checkbox" autocomplete="off">另允许 Agent 读取和改写本会话的本地进度笔记</label>
     <p class="connectionWarning">配置含完整项目路径、会话 ID 和本机程序路径。请勿上传或分享。</p>
     ${button("copyConnection","复制 MCP 配置","Copy","primary")}
     <div role="status"></div><div class="manualConfig"></div></section>`);
+  explainConnection();
+}
+function explainConnection(){
+  $("formatHelp").textContent=$("connectionFormat").value==="toml"?
+    "添加到受信任项目的 .codex/config.toml。若已有同名配置，请替换对应段落，避免重复。":
+    "合并到支持 MCP stdio 和 mcpServers 的客户端设置中。";
 }
 async function copyConnection(node){
   const panel=node.closest(".connection");
@@ -551,15 +616,17 @@ async function copyConnection(node){
   const check=$("checkpoints"),status=panel.querySelector('[role="status"]');
   const manual=panel.querySelector(".manualConfig"),session=data.current;
   manual.replaceChildren();
-  check.disabled=node.disabled=true;
+  const format=$("connectionFormat");
+  format.disabled=check.disabled=node.disabled=true;
   status.textContent="正在读取本机配置…";
   try{
     const response=await post({action:"connection",session,checkpoints:check.checked});
     if(!response.ok)throw Error();
-    const {config}=await response.json();
+    const {config,toml}=await response.json();
     if(!config?.mcpServers)throw Error();
     if(!panel.isConnected||!$("dialog").open||session!==data.current)return;
-    const text=JSON.stringify(config,null,2);
+    const text=format.value==="toml"?toml:JSON.stringify(config,null,2);
+    if(!text||typeof text!=="string")throw Error();
     try{
       await navigator.clipboard.writeText(text);
       status.textContent=check.checked?"已复制，包含进度笔记读写权限。":"已复制，只读当前会话。";
@@ -572,7 +639,7 @@ async function copyConnection(node){
   }catch{
     status.textContent="无法读取配置，请刷新会话后重试。";
   }finally{
-    check.disabled=node.disabled=false;
+    format.disabled=check.disabled=node.disabled=false;
   }
 }
 let findTimer, findSeq=0, hits=[];
@@ -695,6 +762,7 @@ document.addEventListener("click", async e=>{
     case "menu": document.body.classList.toggle(matchMedia("(max-width: 900px)").matches?"opened":"collapsed"); break;
     case "refresh": await load("view",data.current);break;
     case "preferences":preferences();break;
+    case "compareMemory":await compareMemory(node);break;
     case "connection":connection();break;
     case "copyConnection":await copyConnection(node);break;
     case "rate":await saveMemory(node,"rate",v);break;
@@ -762,7 +830,8 @@ document.addEventListener("click", async e=>{
   }
 });
 document.addEventListener("input",e=>{
-  if(e.target.id==="checkpoints"){
+  if(e.target.id==="checkpoints"||e.target.id==="connectionFormat"){
+    explainConnection();
     $("dialog").querySelector(".manualConfig").replaceChildren();
     $("dialog").querySelector('[role="status"]').textContent="";
   }

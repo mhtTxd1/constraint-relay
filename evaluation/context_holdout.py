@@ -28,6 +28,8 @@ ROOT = SCRIPT.parents[1]
 FIXTURE = SCRIPT.parent / "fixtures" / "context_holdout.json"
 DIGEST = "be4294f8526373853eccbc791a2e0d3208138bc5e9b7ce5740aed91950c0a151"
 SUITES = {
+    "unseen": (FIXTURE.with_name("context_unseen.json"),
+               "fdebdd20ff28518221936f7ba132ede02d1b8f6690d79ec92cb46745d17c261c"),
     "field": (FIXTURE.with_name("context_field.json"),
               "b0a4d7b114bc41a0ac400777ee5ef9e0324e96d27f0fdab56bd015761c37ff97"),
     "transfer": (FIXTURE.with_name("context_transfer.json"),
@@ -158,7 +160,7 @@ def score(body, budget, sources, indices, check, previous):
     return counts, hits
 
 
-def replay(ledger, project, case, templates):
+def replay(ledger, project, case, templates, outcomes=None):
     args = (str(project), "codex", case["id"])
     sources, indices = {}, {}
     previous, totals = set(), Counter()
@@ -169,6 +171,8 @@ def replay(ledger, project, case, templates):
                                include_turn_only=False).text
             counts, previous = score(body, case["budget"], sources, indices, step, previous)
             totals.update(counts)
+            if outcomes is not None:
+                outcomes.append([counts[k] for k in ("passed", "omissions", "guard_gaps", "stale_replays")])
             continue
         if isinstance(step, int):
             prompts = history(templates, sample, step)
@@ -183,25 +187,31 @@ def replay(ledger, project, case, templates):
     return totals
 
 
-def evaluate(data):
+def evaluate(data, mode="current", *, paired=False):
     # A fresh interpreter, package snapshot and working directory per version.
     sys.path.insert(0, str(Path.cwd()))
     from constraint_relay.engine import Ledger
 
     totals = Counter()
     families = defaultdict(Counter)
+    outcomes = [] if paired else None
     for case in data["cases"]:
         project = Path.cwd() / case["id"]
         project.mkdir()
         ledger = Ledger(project / "state")
         try:
-            counts = replay(ledger, project, case, data["history"][case["lang"]])
+            if mode == "classic":
+                from constraint_relay.adaptive import update
+                update(ledger, project, "codex", None, "mode", value="classic")
+            counts = replay(ledger, project, case, data["history"][case["lang"]], outcomes)
         finally:
             ledger.close()
         totals.update(counts)
         passed = int(counts["passed"] == counts["handoffs"] > 0)
         totals["sessions_passed"] += passed
         families[case["family"]].update(sessions=1, passed=passed)
+    if paired:
+        totals["_outcomes"] = outcomes
     return dict(totals, families=families)
 
 
@@ -230,27 +240,42 @@ def snapshot(target, directory):
         raise ValueError("Incomplete package snapshot")
 
 
-def run(target, raw):
+def run(target, raw, paired=False):
     worker = """
 import json, runpy, sys
 evaluate = runpy.run_path(sys.argv[1])["evaluate"]
-print(json.dumps(evaluate(json.load(sys.stdin.buffer))))
+print(json.dumps(evaluate(json.load(sys.stdin.buffer), sys.argv[2], paired=sys.argv[3]=="1")))
 """
     with TemporaryDirectory(prefix="relay-holdout-") as folder:
-        snapshot(target, Path(folder))
+        snapshot("current" if target == "classic" else target, Path(folder))
         result = subprocess.check_output(
-            [sys.executable, "-I", "-B", "-S", "-X", "utf8", "-c", worker, str(SCRIPT)],
+            [sys.executable, "-I", "-B", "-S", "-X", "utf8", "-c", worker, str(SCRIPT), target, str(int(paired))],
             cwd=folder, input=raw)
         return json.loads(result)
+
+
+def delta(before, after):
+    """Compare the same checkpoints. Net totals can conceal regressions."""
+    if len(before) != len(after):
+        raise ValueError("Cannot pair different replay lengths")
+    paired = list(zip(before, after))
+    result = {"gained": sum(a[0] < b[0] for a, b in paired),
+              "lost": sum(a[0] > b[0] for a, b in paired)}
+    for i, label in enumerate(("omissions", "guard_gaps", "stale_replays"), 1):
+        result[label + "_increased"] = sum(a[i] < b[i] for a, b in paired)
+        result[label + "_decreased"] = sum(a[i] > b[i] for a, b in paired)
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--suite", choices=SUITES, default="diagnostic")
     parser.add_argument("--target", choices=("baseline", "first", "candidate", "transfer",
-                                             "pre-field", "current", "both", "v06", "compare", "first07", "first-compare"),
+                                             "pre-field", "current", "both", "v06", "compare", "first07", "first-compare",
+                                             "classic", "modes"),
                         default="both", help="Score one target or compare current with "
-                        "v0.5.1 (both) or v0.6 (compare). Use first-compare for the frozen 0.7 candidate.")
+                        "v0.5.1 (both) or v0.6 (compare). Use first-compare for the frozen 0.7 "
+                        "candidate, or modes for v0.6 vs classic vs adaptive with paired results.")
     parser.add_argument("--budget", type=int, metavar="BYTES",
                         help="Override every session's byte budget (900..32768)")
     args = parser.parse_args()
@@ -263,11 +288,11 @@ def main():
         raise ValueError("Frozen fixture SHA-256 mismatch")
     data = json.loads(raw)
     ids = {case["id"] for case in data["cases"]}
-    expected_count = 32 if args.suite == "everyday" else 36
+    expected_count = {"everyday": 32, "unseen": 24}.get(args.suite, 36)
     if len(ids) != len(data["cases"]) or len(ids) != expected_count:
         raise ValueError(f"Expected {expected_count} distinct sessions")
     targets = {"both": ("baseline", "current"), "compare": ("v06", "current"),
-               "first-compare": ("v06", "first07")}.get(
+               "modes": ("v06", "classic", "current"), "first-compare": ("v06", "first07")}.get(
         args.target, (args.target,))
     report = {"suite": args.suite, "ids": len(ids), "fixture_sha256": digest}
     if args.budget is not None:
@@ -276,8 +301,16 @@ def main():
             case["budget"] = args.budget
         raw = json.dumps(data).encode("utf-8")
     labels = {"baseline": "v0.5.1", "v06": "v0.6"}
+    pairs = {}
     for name in targets:
-        report[labels.get(name, name)] = run(name, raw)
+        scorecard = run(name, raw, args.target == "modes")
+        label = labels.get(name, name)
+        if args.target == "modes":
+            pairs[label] = scorecard.pop("_outcomes")
+        report[label] = scorecard
+    if pairs:
+        report["paired"] = {label + "_to_current": delta(pairs[label], pairs["current"])
+                            for label in ("v0.6", "classic")}
     print(json.dumps(report, indent=2, sort_keys=True))
 
 
