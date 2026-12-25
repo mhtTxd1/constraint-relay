@@ -87,7 +87,8 @@ def decode(body, sources, authored=None):
             continue
         # Under pressure a complete reassertion may use the space normally
         # occupied by example IDs. This exact notice contains no citations.
-        if line == "Partial. Check rules.":
+        if line in ("Partial. Check rules.",
+                    "[User withheld prior text. Check affected limits before acting.]"):
             continue
         if re.fullmatch(r"\[Verify #\d+(?:,#\d+){0,4} against later edits\. Keep limits\. Never infer approval\.\]", line):
             links.update(map(int, re.findall(r"#(\d+)", line)))
