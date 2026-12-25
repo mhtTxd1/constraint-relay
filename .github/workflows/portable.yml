@@ -51,18 +51,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > notes.md <<'NOTES'
-          **Context history** · Revisit a compaction, compare two handoffs and trace an excerpt back to its source. Ctrl+K finds quotes and common actions. Settings lets you hide the day or night illustration.
+          ## Keep the latest request
+          An updated demo shows the original instruction, a later correction and the handoff after compaction. Open only the sections you need. Use Ctrl+K to find the exact turn or export selected quotes as Markdown.
 
-          **会话交接** · 点选压缩节点回看当时的原话，任选两次交接对比。Ctrl+K 查原话或切换会话，面板设置里可隐藏日夜插画。
+          ## 把最后改过的要求交回助手
+          新版总览默认收起原话、变化和轨迹。你可以在演示里修改一次交付格式并模拟压缩，再核对哪些要求仍然有效。按 Ctrl+K 查原话，或选几条导出 Markdown。
 
-          **Windows x64** · Extract the complete ZIP and open `ConstraintRelay.exe`. Keep the folder in place. Choose a project and agent, enable project hooks, then review them in your host. The portable app is unsigned.
+          | Download / 下载 | How to use it / 用法 |
+          | --- | --- |
+          | `*-windows-x64.zip` | Extract the whole folder and open `ConstraintRelay.exe`. Keep the folder in place. Unsigned. 完整解压后运行，保留整个目录。程序未签名。 |
+          | `*-workbuddy-skill.zip` | **WorkBuddy Desktop** → Skills → Upload skill. Manual handoff only. 桌面端在技能页面直接上传此 ZIP，手动交接，不安装后台钩子。 |
+          | Source / 源码 | macOS / Linux · `bash Launch.command` · Windows · `Launch.cmd` · Python 3.10+ with Tk. |
+          | `*.whl` | Python 3.10+ · Install the local wheel with pip, then run `constraint-relay setup`. 用 pip 安装本地文件后即可启动。 |
 
-          **Windows x64 中文** · 完整解压 ZIP 后运行 `ConstraintRelay.exe`，请保留整个目录。选择项目和助手，启用项目钩子，再到宿主中审阅。便携版未签名。
+          **Agent setup** · Codex, Claude Code, Gemini CLI and WorkBuddy Code CLI use project hooks. For DeepSeek Harness prepare a local patch. Doubao PC uses a personal plugin for capture only. Review plugin files before uploading. Support outside Codex is experimental.
 
-          **macOS / Linux** · Run `bash Launch.command` from the source archive with Python 3.10+ and Tk. 从源码包目录运行该命令，需 Python 3.10+ 和 Tk。
+          **接入方式** · Codex、Claude Code、Gemini CLI 和 WorkBuddy Code CLI 可启用项目钩子。DeepSeek Harness 生成本地补丁。豆包 PC 个人插件只记录输入，需手动复制交接。上传前审阅文件，只上传 `plugin/` 子目录。Codex 以外的接入仍在测试中。
 
-          Prompts are saved locally without encryption. Redaction is incomplete. Claude Code and Gemini CLI support is experimental.
-          提示词在本机明文保存，自动脱敏可能遗漏。Claude Code 和 Gemini CLI 为实验性支持。
+          **Privacy / 隐私** · Prompts are stored locally without separate encryption. Redaction can miss secrets. Excerpts can reach the selected model and remain in host history. 新输入在本机明文保存，脱敏可能遗漏。交接片段可能发送给配置的模型，并留在宿主历史中。
           NOTES
           printf '\n[English guide](https://github.com/%s/blob/%s/docs/guide.md) · [中文指南](https://github.com/%s/blob/%s/docs/guide.zh-CN.md)\n' "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" >> notes.md
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "Constraint Relay $GITHUB_REF_NAME" --notes-file notes.md *.zip *.sha256 *.whl

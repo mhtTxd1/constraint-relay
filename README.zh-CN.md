@@ -63,12 +63,12 @@ python -m constraint_relay dashboard --demo
 按需把 `python` 换成 `python3`。按 Ctrl+C 退出。Windows 也可在解压源码后双击 `Launch-Demo.cmd`。
 
 1. 打开 **交接变化 → 与上次交接相比**，查看新增的两条要求和移出的 PDF 要求。
-2. 点 **模拟输入**，输入“把 Markdown 改成 HTML。”，再点 **加入对话**。
-3. 点 **模拟压缩**，在 **交接记录** 检查 HTML 和“全程不要修改源代码”是否都还在。
+2. 点 **模拟输入**，选择现成的“把 Markdown 改成 HTML。”，再点 **加入对话**。
+3. 点 **模拟压缩**，打开 **交接记录 → 第 13 轮**。在原话清单里，检查 HTML 和“全程不要修改源代码”是否都还在。
 
 ### 安装到自己的项目
 
-上图为 0.6.0 源码预览。新版便携包发布前，请用源码体验图中的界面。
+截图与指南对应 0.6.0。请选同版本的便携包，或直接使用源码。
 
 | 平台 | 打开启动器 |
 | :--- | :--- |
@@ -88,10 +88,14 @@ python -m constraint_relay dashboard --demo
 | 助手 | 何时交接 | 设置 |
 | :--- | :--- | :--- |
 | Codex | 同一会话压缩或恢复时 | [项目钩子](docs/guide.zh-CN.md#hosts)或[原生插件](docs/guide.zh-CN.md#native)，二选一 |
-| Claude Code | 压缩或恢复时，实验性 | [项目钩子](docs/guide.zh-CN.md#hosts) |
-| Gemini CLI | 恢复时，或压缩标记后的下一条消息，实验性 | [项目钩子](docs/guide.zh-CN.md#hosts) |
+| Claude Code | 压缩或恢复时 | [项目钩子](docs/guide.zh-CN.md#hosts) |
+| Gemini CLI | 恢复时，或压缩标记后的下一条消息 | [项目钩子](docs/guide.zh-CN.md#hosts) |
+| DeepSeek Harness | 本地主会话恢复或压缩成功后的下一个有效步骤 | [生成 DSH 本地补丁](docs/guide.zh-CN.md#deepseek) |
+| 豆包 PC 个人插件 | 记录新输入，恢复时在面板复制交接。网页聊天不适用 | [准备个人插件](docs/guide.zh-CN.md#doubao) |
+| WorkBuddy 桌面端 | 按需整理或接续你提供的 Markdown，没有后台记录 | [导入技能 ZIP](docs/guide.zh-CN.md#workbuddy) |
+| WorkBuddy Code CLI | 同一项目压缩或恢复时，在 CodeBuddy Code 上验证 | [启用 Code CLI 钩子](docs/guide.zh-CN.md#workbuddy) |
 
-启动器支持中英文，浏览器面板目前为中文。默认不弹窗。只有明确禁令被预算挤掉、要求直接冲突等情况，总览才显示提醒。
+除 Codex 外的接入仍在测试中。[查看各助手的验证范围](docs/review.zh-CN.md)。启动器支持中英文，浏览器面板目前为中文。默认不弹窗。只有明确禁令被预算挤掉、要求直接冲突等情况，总览才显示提醒。
 
 ## 需要的时候再打开面板
 
@@ -126,12 +130,19 @@ python -m constraint_relay dashboard --demo
 
 ## 效果与边界
 
-Windows 上的隔离测试已用真实 Codex CLI 接通本地固定回复服务，确认选中的原话进入了请求。原生请求有时已经保留这些内容。**这能验证交接是否送达，不能证明模型的幻觉率下降。** Relay 无法找回安装前的对话、强制禁止操作或替你验证任务完成。
+我们让真实的 CodeBuddy Code 2.191.6 连接本机测试服务。先发三条限制，压缩后再发第四条消息，检查这次请求里还能找回几条原话。
+
+| 测试场景 | 未启用 | 启用 Relay |
+| :--- | ---: | ---: |
+| 自动压缩，测试摘要故意省略三条要求 | 0 / 3 | **3 / 3** |
+| 手动压缩，原文已由宿主保留 | 3 / 3 | 3 / 3 |
+
+每种配置只跑了一次。**这能验证原话是否送达，不能证明幻觉率下降。** 如果原生摘要已经够用，额外交接可能只是重复。Relay 无法找回安装前的对话、强制禁止操作或替你验证任务完成。
 
 [评测数据与复现](docs/review.zh-CN.md) · [与同类工具对比](docs/comparison.zh-CN.md) · [常见问题](docs/guide.zh-CN.md#troubleshooting) · [断开与升级](docs/guide.zh-CN.md#remove)
 
 ## 参与开发
 
-完整克隆仓库后运行 `python -m unittest discover -s tests -v`。浏览器测试需要 Node.js、Playwright 和 Chromium。安装步骤见 [CI](.github/workflows/ci.yml)。欢迎用脱敏后的最小对话[报告问题](https://github.com/mhtTxd1/constraint-relay/issues)，注明助手、预期保留的要求和实际交接结果。请勿粘贴真实聊天记录或本机面板地址。
+完整克隆仓库后运行 `python -m unittest discover -s tests -v`。浏览器测试需要 Node.js、Playwright 和 Chromium。安装步骤见 [CI](.github/workflows/ci.yml)。在有中文字体的环境运行 `node tests/browser.cjs --screenshots` 可从临时演示重新生成这六张截图。欢迎用脱敏后的最小对话[报告问题](https://github.com/mhtTxd1/constraint-relay/issues)，注明助手、预期保留的要求和实际交接结果。请勿粘贴真实聊天记录或本机面板地址。
 
 [历史实验](evaluation/RESULTS.md) · [Lucide 图标许可](constraint_relay/static/LUCIDE-LICENSE.txt)

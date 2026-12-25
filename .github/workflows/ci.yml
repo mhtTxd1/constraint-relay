@@ -51,6 +51,9 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           constraint-relay doctor --agent codex --project .
+          constraint-relay --home relay-test prepare --agent deepseek --project .
+          constraint-relay --home relay-test prepare --agent doubao --project .
+          constraint-relay --home relay-test prepare --agent workbuddy --project .
           python -c "from constraint_relay.dashboard import STATIC, FILES; assert all((STATIC / n).is_file() for n, _ in FILES.values())"
 
   browser:

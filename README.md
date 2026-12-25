@@ -63,12 +63,12 @@ python -m constraint_relay dashboard --demo
 Use `python3` if needed. Press Ctrl+C to stop. On Windows you can also double-click `Launch-Demo.cmd` in the source folder.
 
 1. Open **交接变化 → 与上次交接相比** (compare handoffs). Look for two additions and the retired PDF request.
-2. Click **模拟输入** (simulate a message), enter “把 Markdown 改成 HTML。” and click **加入对话** (submit).
-3. Click **模拟压缩** (simulate compaction). In **交接记录** (history), check that both HTML and the restriction on source changes survived.
+2. Click **模拟输入** (simulate a message), choose the “把 Markdown 改成 HTML。” preset and click **加入对话** (submit).
+3. Click **模拟压缩** (simulate compaction). Open **交接记录 → 第 13 轮** (history → turn 13). In the source list, look for both HTML and the restriction on source changes.
 
 ### Install for a real project
 
-Screenshots show the 0.6.0 source preview. Use the source download for this interface until the next portable release.
+The screenshots and guide cover 0.6.0. Use the matching portable build or run from source.
 
 | Platform | Open the launcher |
 | :--- | :--- |
@@ -88,10 +88,14 @@ For **Codex**, select the directory where you normally start Codex, choose **Ena
 | Agent | When instructions return | Setup |
 | :--- | :--- | :--- |
 | Codex | On compaction or resume in the same session | Choose [project hooks](docs/guide.md#hosts) or the [native plugin](docs/guide.md#native) |
-| Claude Code | On compaction or resume, experimental | [Project hooks](docs/guide.md#hosts) |
-| Gemini CLI | On resume or the first prompt after a compression marker, experimental | [Project hooks](docs/guide.md#hosts) |
+| Claude Code | On compaction or resume | [Project hooks](docs/guide.md#hosts) |
+| Gemini CLI | On resume or the first prompt after a compression marker | [Project hooks](docs/guide.md#hosts) |
+| DeepSeek Harness | Next active step after a local session resumes or compacts successfully | [Generate a DSH patch](docs/guide.md#deepseek) |
+| Doubao PC personal plugin | Captures new prompts. Copy a handoff manually to resume. Web chat is unsupported. | [Prepare a personal plugin](docs/guide.md#doubao) |
+| WorkBuddy Desktop | Create or resume from Markdown on demand. No background capture. | [Import the skill ZIP](docs/guide.md#workbuddy) |
+| WorkBuddy Code CLI | On compaction or resume in the bound project, tested with CodeBuddy Code | [Enable Code CLI hooks](docs/guide.md#workbuddy) |
 
-The launcher supports English and Chinese. The browser dashboard is currently in Chinese. No pop-ups after compaction. The overview flags high-priority issues such as a direct conflict or a prohibition dropped for lack of space.
+Integrations outside Codex are experimental. [See what was tested](docs/review.md). The launcher supports English and Chinese. The browser dashboard is currently in Chinese. No pop-ups after compaction. The overview flags high-priority issues such as a direct conflict or a prohibition dropped for lack of space.
 
 ## Open the dashboard when you need it
 
@@ -126,12 +130,19 @@ Choose **导出交接**, select sources and optionally write the next step. Revi
 
 ## Evidence and limits
 
-An isolated Windows test with the real Codex CLI and a scripted local provider confirmed that selected excerpts reached the request. The native request sometimes already contained them. **Delivery alone cannot establish a reduction in hallucinations.** Relay cannot recover pre-install chats, enforce restrictions or verify that work was completed.
+We connected the real CodeBuddy Code 2.191.6 CLI to a scripted local provider. We sent three restrictions, compacted the session and sent a fourth prompt. How many originals were present verbatim in that next user request?
+
+| Test condition | Without Relay | With Relay |
+| :--- | ---: | ---: |
+| Automatic compaction, test summary deliberately omitted all three | 0 / 3 | **3 / 3** |
+| Manual compaction, originals already retained by the host | 3 / 3 | 3 / 3 |
+
+One run per configuration. **Delivery alone cannot establish a reduction in hallucinations.** If the host already retains enough context, a handoff may repeat it. Relay cannot recover pre-install chats, enforce restrictions or verify task completion.
 
 [Results and reproduction](docs/review.md) · [Compare tools](docs/comparison.md) · [Troubleshooting](docs/guide.md#troubleshooting) · [Remove or upgrade](docs/guide.md#remove)
 
 ## Contributing
 
-Run `python -m unittest discover -s tests -v` in a full clone. Browser tests use Node.js, Playwright and Chromium. See [CI](.github/workflows/ci.yml) for setup. To [report a problem](https://github.com/mhtTxd1/constraint-relay/issues), include the agent, a minimal sanitized conversation, what should have survived and what actually came back. Please omit private chats and dashboard URLs.
+Run `python -m unittest discover -s tests -v` in a full clone. Browser tests use Node.js, Playwright and Chromium. See [CI](.github/workflows/ci.yml) for setup. Run `node tests/browser.cjs --screenshots` on a system with Chinese fonts to refresh all six images from a fresh demo. To [report a problem](https://github.com/mhtTxd1/constraint-relay/issues), include the agent, a minimal sanitized conversation, what should have survived and what actually came back. Please omit private chats and dashboard URLs.
 
 [Earlier experiments](evaluation/RESULTS.md) · [Lucide icon license](constraint_relay/static/LUCIDE-LICENSE.txt)

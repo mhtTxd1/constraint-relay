@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -13,13 +14,14 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from constraint_relay import __version__
+from constraint_relay.integrations import skill_zip
 
 
 def verify(exe):
     with tempfile.TemporaryDirectory(prefix="relay 中文 smoke ") as folder:
         project = Path(folder).resolve()
         cmd = [str(exe), "--home", str(project / "state")]
-        for agent in ("codex", "claude", "gemini"):
+        for agent in ("codex", "claude", "gemini", "workbuddy"):
             def run(action):
                 out = subprocess.check_output(cmd + [action, "--agent", agent, "--project", "."],
                                               cwd=project, timeout=20)
@@ -49,6 +51,53 @@ def verify(exe):
             if run("doctor")["project_hooks"] != "absent":
                 raise RuntimeError("Removal failed")
             print("Verified portable commands:", agent)
+        verify_adapters(cmd, project)
+
+
+def write_digest(path):
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    # Standard two-space sha256sum file. Publish only the filename, never local paths.
+    path.with_name(path.name + ".sha256").write_bytes(f"{digest}  {path.name}\n".encode("ascii"))
+    print(path.name, digest)
+
+
+def verify_adapters(cmd, project):
+    """Exercise each packaged entry from a path containing spaces and non-ASCII."""
+    def prepare(agent):
+        args = [*cmd, "prepare", "--agent", agent, "--project", "."]
+        result = json.loads(subprocess.check_output(args, cwd=project, timeout=20))
+        return Path(result["entry"])
+
+    skill = prepare("workbuddy")
+    if skill.read_bytes() != skill_zip():
+        raise RuntimeError("Desktop skill differs from the standalone ZIP")
+
+    patch = prepare("deepseek")
+    commands = json.loads((patch.parent / "relay.json").read_text("utf-8"))["commands"]
+    if not patch.is_file() or not (patch.parent / "index.js").is_file():
+        raise RuntimeError("Missing DSH entry files")
+
+    def fire(event, **fields):
+        raw = dict(cwd=str(project), session_id="frozen", hook_event_name=event, **fields)
+        return subprocess.check_output(commands[event], cwd=project, input=json.dumps(raw).encode(), timeout=10)
+
+    fire("UserPromptSubmit", prompt="Keep the lighthouse.")
+    if b"Keep the lighthouse." not in fire("SessionStart", source="compact"):
+        raise RuntimeError("Packaged DSH invocation failed")
+
+    plugin = prepare("doubao")
+    hooks = json.loads((plugin / "com.doubao/hooks/hooks.json").read_text("utf-8"))["hooks"]
+    dispatch = hooks["UserPromptSubmit"][0]["hooks"][0]["commandWindows"]
+    env = dict(os.environ, PLUGIN_ROOT=str(plugin), CONSTRAINT_RELAY_HOME=str(project / "state"))
+    event = dict(cwd=str(project), session_id="personal", prompt="Never send this report.",
+                 agent_type="main_agent", agent_id="owner", hook_event_name="UserPromptSubmit")
+    output = subprocess.check_output(dispatch, cwd=project, shell=True, env=env,
+                                     input=json.dumps(event).encode(), timeout=10)
+    args = [*cmd, "pack", "--agent", "doubao", "--project", ".", "--session", "personal"]
+    packet = json.loads(subprocess.check_output(args, cwd=project, timeout=10))
+    if output or event["prompt"] not in packet["text"]:
+        raise RuntimeError("Doubao must capture locally without automatic context output")
+    print("Verified DSH commands, Doubao dispatch and WorkBuddy desktop skill")
 
 
 def build():
@@ -76,7 +125,7 @@ def build():
                      "docs/checks.png", "docs/handoff.png", "docs/overview-light.png", "docs/overview-dark.png",
                      "docs/comparison.md", "docs/comparison.zh-CN.md", "constraint_relay/static/icon.svg",
                      "constraint_relay/static/LUCIDE-LICENSE.txt"):
-            (package / name).parent.mkdir(exist_ok=True)
+            (package / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, package / name)
         for name in ("LICENSE.txt", "tcl/tcl8.6/license.terms", "tcl/tk8.6/license.terms"):
             source = Path(sys.base_prefix) / name
@@ -87,9 +136,10 @@ def build():
             for file in sorted(package.rglob("*")):
                 if file.is_file():
                     output.write(file, file.relative_to(base))
-        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-        archive.with_suffix(".zip.sha256").write_text(f"{digest}  {archive.name}\n", encoding="ascii")
-        print(archive.name, digest)
+        write_digest(archive)
+        skill = dist / f"ConstraintRelay-{__version__}-workbuddy-skill.zip"
+        skill.write_bytes(skill_zip())
+        write_digest(skill)
 
 
 if __name__ == "__main__":
