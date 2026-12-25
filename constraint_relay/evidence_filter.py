@@ -2,6 +2,8 @@
 import re
 import unicodedata
 
+from .wording import SHARING_GRANT
+
 
 _GRANT = re.compile(
     r"\b(?:allow(?:s|ed|ing)?|permit(?:s|ted|ting)?|grant(?:s|ed|ing)?|permissions?|"
@@ -9,7 +11,8 @@ _GRANT = re.compile(
     r"sign(?:ed)?[ -]off|greenlit|ship it|go live|"
     r"green[ -]light(?:ed| to)|(?:have|got|give|gave) (?:the|my) green light|"
     r"my (?:ok|blessing)|good to go|no need to ask|do it now|you (?:can|may) (?:begin|do it))\b|"
-    r"授权|同意|允许|批准|许可|准许|准予|获准|准了|放行|审批|免审|(?:不用|无需|不必)(?:再次?)?询?问", re.I)
+    r"授权|同意|允许|批准|许可|准许|准予|获准|准了|放行|审批|免审|(?:不用|无需|不必)(?:再次?)?询?问|"
+    + SHARING_GRANT, re.I)
 _ACTION = re.compile(
     r"\b(?:deploy(?:s|ed|ing|ments?)|publishing|releasing|take it live|"
     r"(?:can|may|to) ship|ship (?:this|now|the|to)|shipping is (?:ok|fine)|"

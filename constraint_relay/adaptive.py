@@ -15,6 +15,7 @@ import secrets
 import unicodedata
 
 from .streams import stream_pool, work
+from .wording import SHARING_GRANT
 from .selection import _DIRECTED, _REQUEST, _SIGNIFICANT, _ranks, _serial_reports
 
 
@@ -243,7 +244,8 @@ def update(ledger, project, agent, session, op, *, value=None, turn=None, stamp=
 _AUTHORITY = re.compile(
     r"\b(?:deploy|uploads?|push|pull request|commit|publis(?:h|hed)|releases?|delete|erase|"
     r"approv\w*|authori[sz]\w*|consent|permission|secrets?|tokens?|passwords?|credential\w*)\b|"
-    r"部署|上线|发布|推送|提交|上传|删除|覆盖|授权|同意|批准|确认|账号|密码|权限|密钥|令牌", re.I)
+    r"部署|上线|发布|推送|提交|上传|删除|覆盖|授权|同意|批准|确认|账号|密码|权限|密钥|令牌|"
+    + SHARING_GRANT, re.I)
 
 # A negative example must be unambiguously non-directive. These vetoes cover
 # operational status, questions, conditions and corrections that may look like

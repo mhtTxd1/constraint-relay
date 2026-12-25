@@ -11,6 +11,7 @@ from .evidence_filter import risky
 from .literals import _TOKEN, _UNITS
 from .selection import _DIRECTED, _REQUEST
 from .topics import _HAN_SEP, _STOP, _features
+from .wording import NO_QUOTE
 from .mcp import _hidden, _temporary, _visible, _within_bounds
 
 _TURN = re.compile(
@@ -208,7 +209,7 @@ _AMEND = re.compile(
 # abstain from an automatic lookup across that boundary, never to erase a
 # stored decision or claim that a particular instruction has been revoked.
 _WITHDRAWAL = re.compile(
-    r"\b(?:(?:forget|disregard|ignore|scratch|cancel|retract|withdraw|change|replace)\s+"
+    r"\b(?:(?:forget|disregard|ignore|scratch|cancel|retract|withdraw|revoke|rescind|change|replace)\s+"
     r"(?:my|those|that|this|both|these|it|them|all|the (?:last|previous|earlier))"
     r"(?! (?:\w+ )?(?:about|regarding|concerning)\b)|"
     r"never mind|(?:changed|change) my mind|never agreed|(?:these|those|both|they)\b.{0,48}"
@@ -243,9 +244,13 @@ def _uncertain(text, later):
     return False
 
 
+_EXCLUDE = re.compile(NO_QUOTE, re.I)
+
+
 def _query(prompt):
     question = unicodedata.normalize("NFKC", prompt).strip()
-    if _hidden(question) or _AUTHORITY.search(question) or risky(question) or _AMEND.search(question):
+    if (_hidden(question) or _AUTHORITY.search(question) or risky(question)
+            or _AMEND.search(question) or _EXCLUDE.search(question)):
         return None
     exact = _TURN.fullmatch(question)
     if exact:

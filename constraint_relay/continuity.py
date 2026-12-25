@@ -12,7 +12,7 @@ from .literals import literal_pairs
 from .progress import completion_target
 from .redirects import redirects
 from .revisions import ChoiceIndex, format_revision, is_format
-from .wording import AVOID, limit_text
+from .wording import AVOID, DENIAL, NO_QUOTE, limit_text
 
 CONTINUE = re.compile(r"(?i)(?:继续(?:吧|一下)?|接着来|continue|go on|keep going)[。.!！]*")
 REVOKE = re.compile(
@@ -30,7 +30,7 @@ BOUNDARY = re.compile(
     r"\b(?:withdraw|revoke|rescind|withhold)\b.{0,40}\b(?:consent|permission|approval|authority)\b|"
     r"\b(?:leave|keep)\b.{0,80}\b(?:untouched|alone|unchanged|as it is|as they are|intact|local)\b|"
     r"\b(?:never|must|mustn['’]t|only|do not|don['’]t|until|without|unless|always|offline|if|no push|no deploy)\b|"
-    + AVOID + r"(?:改|碰)"
+    + AVOID + r"(?:改|碰)|" + DENIAL + "|" + NO_QUOTE
 )
 CHANGE = re.compile(
     r"(?i)^(?:原任务|(?:把|将)\s*.+?(?:改为|改成|替换为|换成)|(?:取消|撤销|改用|改成|改为|更正|已确认|把.{1,48}?(?:换成|改成|改为|替换为))|"

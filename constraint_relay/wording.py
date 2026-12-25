@@ -2,6 +2,38 @@
 import re
 
 
+# Wording shared by selection, preference learning and optional lookups.
+# These cues may protect a limit or veto an extra quote. They never establish
+# permission, rewrite an original request or authorize an operation.
+DENIAL = (
+    r"\b(?:prohibited|forbidden|disallowed|banned|off[- ]limits|"
+    r"(?:not|no longer|no more|no)\s+(?:allowed|permitted|authori[sz]ed|permission|consent|approval)|"
+    r"(?:approval|consent|authori[sz]ation|permissions?)\s+(?:(?:is|are|has been|have been|was) )?"
+    r"(?:(?:now|hereby|explicitly) )?(?:revoked|rescinded|withdrawn|denied|cancelled|canceled|expired)|"
+    r"(?:revok(?:e[ds]?|ing)|rescind(?:s|ed|ing)?|retract(?:s|ed|ing)?|withdr(?:ew|aw(?:s|n|ing)?))\b"
+    r".{0,40}\b(?:authori[sz]ation|consent|permissions?|approval|authority))\b|"
+    r"不再(?:授权|准许|许可|同意|允许)|(?:授权|许可|批准|权限).{0,12}(?:撤[回销]|收回|失效|过期|取消)|"
+    r"(?:收回|撤销|撤回|取消).{0,20}(?:同意|批准|许可|权限|授权)|禁止外传|严禁外发")
+SHARING_GRANT = (
+    r"\b(?:(?:you|we|they) (?:can|may|are (?:free|allowed|permitted) to) (?:now |also |freely )?"
+    r"(?:share|send|e-?mail|post|forward|distribute|disclose|publish|circulate|upload|release|broadcast)|"
+    r"(?:may|can) (?:now |also |freely )?be (?:freely )?"
+    r"(?:shared|sent|e-?mailed|posted|forwarded|distributed|disclosed|published|circulated|uploaded|released|broadcast)|"
+    r"(?:sharing|e-?mailing|distributing|forwarding|disclosing|publishing|sending)\b[^.?!\n]{0,70}"
+    r"\b(?:allowed|permitted|approved|fine|ok(?:ay)?))\b|"
+    r"(?:可以|允许|准许|同意|有权|可直接)[^。！？\n]{0,32}"
+    r"(?:外发|外传|转发|分享|共享|公开|发送|发给|发到|对外|发布|上传|群发|发邮件)")
+RETRACTION = (
+    r"\b(?:withdraw(?:ing|n)?|withdrew|retract(?:ed|ing)?|rescind(?:ed|ing)?|revok(?:e[ds]?|ing)|"
+    r"take (?:that|it|this) back)\b|收回|撤[回销]|作废")
+NO_QUOTE = (
+    r"\b(?:(?:do not|don['’]t|never|must not|no longer|avoid|stop)\s+(?:ever |again )?"
+    r"(?:quot(?:e|ing)|repeat(?:ing)?|echo(?:ing)?|recall(?:ing)?|cit(?:e|ing)|reproduc(?:e|ing)|"
+    r"mention(?:ing)?|resurfac(?:e|ing)|refer(?:ring)? to)|no (?:quotes?|quotations?))\b|"
+    r"(?:不要|不再|不可|不得|禁止|不准|别|请勿|不能|不用)(?:再|继续|直接|自动)?"
+    r"(?:引用|复述|重复|提及|提起|回显|提到|带回|带入|转述|召回)")
+
+
 # Keep “分别改”, “类别设置” and “特别注意” out of the negative grammar.
 # An object may itself end with 区 or 分, as in “工作区别动”.
 # Test the literal before the lookbehinds. Most turns don't contain it.

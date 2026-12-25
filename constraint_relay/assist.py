@@ -11,7 +11,7 @@ import re
 from .adaptive import _AUTHORITY, _INCIDENTAL, _PERSONAL, _STATUS_DETAIL, _topics
 from .evidence_filter import risky
 from .selection import _DIRECTED, _GOAL, _REQUEST, _STATUS, _STOP, _ranks
-from .wording import limit_text
+from .wording import RETRACTION, limit_text
 
 EXTRA = 512
 MAX_TURNS = 3
@@ -40,7 +40,8 @@ _DEFINES = re.compile(r"\b(?:means?|stands? for|denotes?|represents?|refers? to|
                       r"units? (?:is|are)|measured in)\b|代表|指的是|是指|表示|定义为|单位[为是]|算作|视为|按.{1,20}算", re.I)
 _REVISED = re.compile(
     r"\b(?:skip|remove|dropped|abandon(?:ed)?|completed|finished|done|postpone|pause|hold off|disregard|forget|"
-    r"on second thought|changed my mind)\b|去掉|做完|完成了|已完成|延期|暂停|暂缓|先不|不用|换个|不再", re.I)
+    r"on second thought|changed my mind)\b|去掉|做完|完成了|已完成|延期|暂停|暂缓|先不|不用|换个|不再|"
+    + RETRACTION, re.I)
 _PREVIOUS = re.compile(
     r"\b(?:this|that|it|these|those|the previous|the last)\b|上[一面]|前[一面]|刚才|[这那][个条项句次]", re.I)
 _RISK = re.compile(
