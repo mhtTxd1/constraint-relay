@@ -47,9 +47,13 @@ def mark(project_id, agent, session, event, event_id=None):
     return hashlib.sha256(json.dumps(identity, separators=(",", ":")).encode()).digest()
 
 
+def seen(db, fingerprint):
+    return db.execute("SELECT 1 FROM hook_marks WHERE mark=? LIMIT 1", (fingerprint,)).fetchone() is not None
+
+
 def accept(db, sid, fingerprint):
     """Serialize with the corresponding handoff/clear in one write transaction."""
-    if db.execute("SELECT 1 FROM hook_marks WHERE mark=? LIMIT 1", (fingerprint,)).fetchone():
+    if seen(db, fingerprint):
         return False
     db.execute("INSERT INTO hook_marks(session_id,mark) VALUES(?,?)", (sid, fingerprint))
     return True
@@ -78,6 +82,28 @@ def boundary(end, raw):
     except (TypeError, AttributeError, ValueError, RecursionError):
         pass
     return None
+
+
+def may_recall_turn(ledger, key, capture, turn):
+    """Only reject impossible exact lookups. Recall rechecks any possible match."""
+    from .adaptive import receipt_turns
+    if not 0 < turn < capture.seq:
+        return False
+    db = ledger.db
+    db.execute("BEGIN")
+    try:
+        sid = ledger.session(*key)
+        if not is_current(db, sid, capture):
+            return False
+        receipt = latest(db, sid)
+        if not receipt:
+            return False
+        _, end, _, raw = receipt
+        prepared = receipt_turns(end, raw)
+        through = boundary(end, raw) if prepared is not None else None
+        return through is not None and turn <= through and turn not in prepared
+    finally:
+        db.execute("ROLLBACK")
 
 
 def unchanged(ledger, key, capture, receipt, prefs, sources, version):

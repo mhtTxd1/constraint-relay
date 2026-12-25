@@ -27,7 +27,13 @@ def _look_back(ledger, project, agent, session, capture, prompt, budget):
         return None
     past = _PAST.search(prompt)
     if past:
-        from .lookback import recall
+        from unicodedata import normalize
+        from .lookback import _TURN, recall
+        exact = _TURN.fullmatch(normalize("NFKC", prompt).strip())
+        if exact:
+            from .callbacks import may_recall_turn
+            if not may_recall_turn(ledger, (project, agent, session), capture, int(exact[1] or exact[2])):
+                return None
         quote = recall(ledger, project, agent, session, capture, prompt, budget)
         if quote:
             return quote

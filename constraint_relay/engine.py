@@ -273,6 +273,20 @@ class Ledger:
         source_columns={row['name'] for row in self.db.execute('PRAGMA table_info(sources)')}
         if 'turn_id' not in source_columns:
             self.db.execute('ALTER TABLE sources ADD COLUMN turn_id TEXT')
+        # Old writers still insert a single source ID. Index those inserts too,
+        # and backfill existing offers once under the same initialization lock.
+        if not self.db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='turn_offer_index'").fetchone():
+            self.db.execute("""CREATE TABLE turn_offer_index(
+                source_id INTEGER PRIMARY KEY REFERENCES turn_only_offers(source_id) ON DELETE CASCADE,
+                session_id INTEGER NOT NULL, seq INTEGER NOT NULL)""")
+            self.db.execute("CREATE INDEX offers_by_session ON turn_offer_index(session_id,seq)")
+            self.db.execute("""CREATE TRIGGER index_turn_offer AFTER INSERT ON turn_only_offers BEGIN
+                INSERT INTO turn_offer_index SELECT id,session_id,seq FROM sources WHERE id=NEW.source_id;
+                END""")
+            self.db.execute("""INSERT INTO turn_offer_index
+                SELECT s.id,s.session_id,s.seq FROM turn_only_offers e CROSS JOIN sources s
+                WHERE s.id=e.source_id""")
         # A parser upgrade must also correct old stored typed hints. The raw
         # source and its identity are preserved; only derived spans are rebuilt.
         version = self.db.execute("SELECT value FROM extractor_meta WHERE key='version'").fetchone()
@@ -548,21 +562,12 @@ class Ledger:
                                (sid, turn)).fetchone() is not None
 
     def _pending_expiry(self, sid, turn, watermark):
-        if not self.db.execute("SELECT 1 FROM turn_only_offers LIMIT 1").fetchone():
-            return None
-        last = self.db.execute("SELECT max(seq) FROM sources WHERE session_id=?", (sid,)).fetchone()[0]
-        if not last or last <= watermark:
-            return None
-        # Probe at most the local unexpired range. Iterate sparse offers first,
-        # or walk the local index backwards when the global table is larger.
-        dense = self.db.execute("SELECT 1 FROM turn_only_offers LIMIT 1 OFFSET ?",
-                                (last - watermark,)).fetchone()
-        tables = ("sources s CROSS JOIN turn_only_offers e" if dense
-                  else "turn_only_offers e CROSS JOIN sources s")
-        return self.db.execute(f"""
-            SELECT max(s.seq) FROM {tables} WHERE s.id=e.source_id
-            AND s.session_id=? AND s.seq>? AND (s.turn_id IS NULL OR s.turn_id<>?)
-            """, (sid, watermark, turn)).fetchone()[0]
+        row = self.db.execute("""
+            SELECT e.seq FROM turn_offer_index e CROSS JOIN sources s
+            WHERE e.session_id=? AND e.seq>? AND s.id=e.source_id AND s.session_id=e.session_id
+              AND (s.turn_id IS NULL OR s.turn_id<>?)
+            ORDER BY e.seq DESC LIMIT 1""", (sid, watermark, turn)).fetchone()
+        return row[0] if row else None
 
     def _expiry_state(self, sid, turn):
         if sid is None or not turn:
@@ -645,6 +650,13 @@ class Ledger:
                 return self.pack(*key, budget, event, exclude_seq=exclude_seq, include_turn_only=False,
                                  active_turn_id=turn, invalidate_prior_turn_only=True)
 
+        fingerprint = None
+        if event in ("compact", "resume") and event_id:
+            from .callbacks import accept, mark, seen
+            fingerprint = mark(project_key(project), agent, session, event, event_id)
+            if seen(self.db, fingerprint):
+                return render([], [], budget, safe_json).pack
+
         version, sid, state, sources, view = self._tentative_view(key, budget, turn, exclude_seq, event)
         with self._writer():
             if self.session(*key) != sid:
@@ -662,10 +674,10 @@ class Ledger:
             if change == "replaced" or (turn and self._stale_turn(sid, turn, appended=change == "appended")):
                 # A stale callback must neither offer nor retire a newer turn's rules.
                 return render([], [], budget, safe_json).pack
-            if event in ("compact", "resume") and event_id:
-                from .callbacks import accept, mark
+            if fingerprint is not None:
+                # Another callback may have committed while we prepared the view.
                 target = sid if sid is not None else self.session(*key, create=True)
-                if not accept(self.db, target, mark(project_key(project), agent, session, event, event_id)):
+                if not accept(self.db, target, fingerprint):
                     return render([], [], budget, safe_json).pack
             _, through = current
             if through is not None:
