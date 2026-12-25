@@ -31,11 +31,14 @@ class Profile:
     learned: dict = field(default_factory=dict)
     windows: tuple = ()
     assist: str = "off"
+    quotes: str = "standard"
 
     def summary(self):
         result = dict(mode=self.mode, votes=len(self.votes), patterns=len(self.learned))
         if self.assist == "host":
             result["assist"] = self.assist
+        if self.quotes == "compact":
+            result["quotes"] = self.quotes
         return result
 
 
@@ -118,10 +121,11 @@ def _recoveries(windows, groups):
 
 
 def profile(db, project_id, agent, sid=None):
-    # Older read-only ledgers may lack all preferences or just host assist.
+    # Older read-only ledgers may lack some or all preference tables.
     scope = project_id, agent
     tables = {row[0] for row in db.execute("""
-        SELECT name FROM sqlite_master WHERE type='table' AND name IN ('memory_modes','memory_assist')""")}
+        SELECT name FROM sqlite_master WHERE type='table'
+        AND name IN ('memory_modes','memory_assist','memory_quotes')""")}
     if "memory_modes" not in tables:
         return Profile(stamp=_digest((scope, None, [], ())))
     config = db.execute("SELECT mode, revision FROM memory_modes WHERE project=? AND agent=?", scope).fetchone()
@@ -129,6 +133,10 @@ def profile(db, project_id, agent, sid=None):
     if "memory_assist" in tables and db.execute(
             "SELECT 1 FROM memory_assist WHERE project=? AND agent=?", scope).fetchone():
         assist = "host"
+    quotes = "standard"
+    if "memory_quotes" in tables and db.execute(
+            "SELECT 1 FROM memory_quotes WHERE project=? AND agent=?", scope).fetchone():
+        quotes = "compact"
     votes = []
     counts = defaultdict(lambda: defaultdict(set))
     direct = {}
@@ -148,8 +156,11 @@ def profile(db, project_id, agent, sid=None):
                if len(tally) == 1 and len(next(iter(tally.values()))) >= 2}
     mode = config[0] if config else "adaptive"
     windows = _handoff_windows(db, sid) if mode == "adaptive" else ()
-    return Profile(mode, _digest((scope, tuple(config) if config else None, votes, windows)),
-                   direct, learned, windows, assist=assist)
+    # Preserve the previous stamp for standard-format ledgers.
+    revision = (scope, tuple(config) if config else None, votes, windows)
+    if quotes == "compact":
+        revision += (quotes,)
+    return Profile(mode, _digest(revision), direct, learned, windows, assist=assist, quotes=quotes)
 
 
 def session_stamp(db, profile_stamp, sid):
@@ -211,6 +222,15 @@ def update(ledger, project, agent, session, op, *, value=None, turn=None, stamp=
                 db.execute("INSERT INTO memory_assist(project,agent) VALUES (?,?) ON CONFLICT DO NOTHING", scope)
             else:
                 db.execute("DELETE FROM memory_assist WHERE project=? AND agent=?", scope)
+        elif op == "quotes" and value in ("standard", "compact") and turn is None:
+            if value == "compact":
+                # Create the optional table only on explicit opt-in, in the
+                # same transaction as the preference and its revision.
+                db.execute("""CREATE TABLE IF NOT EXISTS memory_quotes(
+                    project TEXT NOT NULL, agent TEXT NOT NULL, PRIMARY KEY(project,agent)) WITHOUT ROWID""")
+                db.execute("INSERT INTO memory_quotes(project,agent) VALUES (?,?) ON CONFLICT DO NOTHING", scope)
+            elif before.quotes == "compact":
+                db.execute("DELETE FROM memory_quotes WHERE project=? AND agent=?", scope)
         elif op == "reset" and value is None and turn is None:
             db.execute("DELETE FROM memory_votes WHERE project=? AND agent=?", scope)
         elif op == "rate" and value in ("more", "less", "undo") and type(turn) is int and 0 < turn < 2**63:
@@ -234,7 +254,7 @@ def update(ledger, project, agent, session, op, *, value=None, turn=None, stamp=
                            (source_id, *scope, value, _form(body.strip())))
         else:
             raise ValueError("Invalid memory action")
-        # All preferences share one revision, including assist changes in either mode.
+        # All preferences share one revision in either mode.
         db.execute("""INSERT INTO memory_modes(project,agent,mode,revision) VALUES (?,?,?,?)
                       ON CONFLICT(project,agent) DO UPDATE SET mode=excluded.mode,revision=excluded.revision""",
                    (*scope, mode, secrets.token_hex(12)))

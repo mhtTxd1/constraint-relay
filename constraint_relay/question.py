@@ -293,9 +293,11 @@ def _inline(db, draft, query, prompt, budget):
             or not _within_bounds(db, draft.sid)):
         return None
     detail = pack.coverage["assist"]
-    # Both blocks and their joining newline share one allowance.
+    # Both blocks and their joining newline share one allowance. Quote
+    # formatting must never expand the set of eligible follow-up answers.
+    used = pack.coverage.get("projection", {}).get("before_bytes", pack.byte_count)
     remaining = min(detail["limit"] - detail["added_bytes"],
-                    min(32768, budget + EXTRA) - pack.byte_count) - 1
+                    min(32768, budget + EXTRA) - used) - 1
     if remaining < len(_HEADER.encode()) + 26:
         return None
     prepared = {r["seq"] for r in draft.view.rows if r["included"]}

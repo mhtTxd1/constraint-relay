@@ -220,5 +220,14 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=
         coverage["requested_turn"] = recalled
     if review_turns:
         coverage["host_review_turns"] = review_turns
+    if prefs.quotes == "compact":
+        # Formatting comes last. Never spend saved bytes on additional
+        # history or reduce what is charged to the host review allowance.
+        from .projection import project
+        before = size
+        text = project(text)
+        size = len(text.encode())
+        coverage["projection"] = dict(before_bytes=before, saved_bytes=before - size,
+                                      format="compact" if size < before else "standard")
     pack = Pack(text, coverage, sorted({r["source_id"] for r in included}), size)
     return View(rows, pack, sources[-1]["seq"] if sources else 0, prefs.stamp)

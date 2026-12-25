@@ -83,6 +83,8 @@ def main():
             choices.add_argument("--mode", choices=("adaptive", "classic"))
             choices.add_argument("--assist", choices=("host", "off"),
                                  help="Set host assistance for this project and agent (off by default)")
+            choices.add_argument("--quotes", choices=("standard", "compact"),
+                                 help="Set the handoff quote format for this project and agent (standard by default)")
             choices.add_argument("--reset", action="store_true", help="Clear project and agent feedback only")
             choices.add_argument("--rate", choices=("more", "less", "undo"))
             p.add_argument("--session")
@@ -153,7 +155,7 @@ def main():
                 raise ValueError("--session and --turn require --rate")
             if args.assist:
                 validate_assist(args.agent, args.assist)
-            op = next((name for name in ("mode", "assist", "rate", "reset") if getattr(args, name)), None)
+            op = next((name for name in ("mode", "assist", "quotes", "rate", "reset") if getattr(args, name)), None)
             if op:
                 with closing(Ledger(home)) as ledger:
                     output = update(ledger, args.project, args.agent, args.session, op,

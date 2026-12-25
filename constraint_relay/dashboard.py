@@ -225,6 +225,10 @@ class Workspace:
                 name = self.titles.get(r["session"], "会话 " + r["session"][:12])
                 result["sessions"].append(dict(id=r["session"], name=name, updated=r["updated"], turns=r["seq"]))
             if not items:
+                # The CLI may opt in before the first prompt. Without a
+                # session there is no stamp for a dashboard edit.
+                if prefs.quotes == "compact":
+                    result["memory"] = dict(prefs.summary(), editable=False, stamp="")
                 return result
             if self.demo:
                 result["sessions"].sort(key=lambda s: s["id"])
@@ -244,6 +248,8 @@ class Workspace:
                                     spans=c.get("spans"), budget=c.get("budget")))
                 if "assist" in c:
                     records[-1]["assist"] = c["assist"]
+                if "projection" in c:
+                    records[-1]["projection"] = c["projection"]
                 if type(c.get("requested_turn")) is int and 0 < c["requested_turn"] < d["seq"]:
                     records[-1]["requestedTurn"] = c["requested_turn"]
                 if d["id"] in questions:
