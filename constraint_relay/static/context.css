@@ -66,9 +66,10 @@ dialog:has(.ctx-compose) {width:min(94vw,940px);max-height:90vh}
 .ctx-list {max-height:30vh;border:1px solid var(--border);border-radius:10px}
 .ctx-list label {justify-content:flex-start;align-items:flex-start;gap:10px}
 .ctx-list label:has(:checked) {background:color-mix(in srgb,var(--picked) 39%,var(--panel))}
-.ctx-list input {flex:none;accent-color:var(--brand);width:16px;height:16px;margin:2px 0}
+.ctx-list input,.ctx-meta input {flex:none;accent-color:var(--brand);width:16px;height:16px;margin:2px 0}
 .ctx-next {display:block;margin-top:14px;font-weight:600}
 .ctx-next textarea {display:block;margin-top:6px;min-height:84px;font-weight:400}
+.ctx-meta {display:flex;align-items:center;gap:8px;margin-top:6px;min-height:32px;width:fit-content;color:var(--secondary);cursor:pointer}
 .ctx-output {display:flex;flex-direction:column}
 .ctx-output textarea {
   flex:1;

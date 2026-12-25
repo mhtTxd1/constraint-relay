@@ -69,7 +69,8 @@ async function hostJourney(browser, agent) {
   await action("fold:all").click();
   await action("compose").click();
   const markdown=await page.locator('[data-context="output"]').inputValue();
-  assert.ok(markdown.includes("全程不要修改源代码")&&!markdown.includes("example-1"));
+  assert.match(markdown,/全程不要修改源代码/);
+  assert.doesNotMatch(markdown,/example-1|atlas-web|交付格式|助手　/);
   await action("close").click();
   for(const width of [320,390,1024]){
     await page.setViewportSize({width,height:750});
@@ -677,8 +678,99 @@ async function auditJourney(browser) {
   await page.close();
 }
 
+async function exportJourney(browser) {
+  const page=await browser.newPage({viewport:{width:1280,height:800},acceptDownloads:true,reducedMotion:"reduce"});
+  page.setDefaultTimeout(8000);
+  const errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  await page.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async text=>{window.copied=text;}}}));
+  await page.goto(demo.href);
+  const open=page.locator('[data-do="compose"]');
+  const dialog=page.locator("dialog[open]");
+  const field=name=>dialog.locator('[data-context="'+name+'"]');
+  const source=text=>dialog.locator(".ctx-list label").filter({hasText:text}).locator("input");
+  const metadata=dialog.getByRole("checkbox",{name:"附上项目名和助手"});
+  const output=field("output");
+  await open.waitFor();
+  const original=await page.evaluate(()=>data.brief);
+  assert.match(original,/交付格式/,"the preview must actually contain the prior subject");
+  page.on("request",r=>{if(new URL(r.url()).pathname==="/api")errors.push("export contacted the API");});
+  await open.click();
+  const initial=await output.inputValue();
+  assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  assert.equal(await metadata.isChecked(),false);
+  assert.match(initial,/把 PDF 改成 Markdown。/);
+  assert.doesNotMatch(initial,/atlas-web|codex|example-1|交付格式|轮次　/);
+  await field("none").click();
+  await source("把 PDF 改成 Markdown。").check();
+  const one=await output.inputValue();
+  assert.match(one,/### 第 10 轮[\s\S]*把 PDF 改成 Markdown。[\s\S]*第 4 轮/);
+  assert.match(one,/条约束未选/);
+  assert.doesNotMatch(one,/交付格式|修改源代码|atlas-web|codex|example-1/);
+  await field("copy").click();
+  assert.equal(await page.evaluate(()=>window.copied),one);
+  await metadata.press("Space");
+  const withMeta=await output.inputValue();
+  assert.match(withMeta,/项目　atlas-web\n助手　codex/);
+  assert.doesNotMatch(withMeta,/交付格式|修改源代码|example-1|轮次　/);
+  const [download]=await Promise.all([page.waitForEvent("download"),field("download").click()]);
+  assert.equal(download.suggestedFilename(),"handoff.md");
+  assert.equal(await readFile(await download.path(),"utf8"),withMeta);
+  await download.delete();
+  await metadata.uncheck();
+  assert.equal(await output.inputValue(),one);
+  await field("next").fill("仅本次编辑。\n```\n# 人工补充");
+  assert.ok((await output.inputValue()).endsWith("````text\n仅本次编辑。\n```\n# 人工补充\n````\n"));
+  assert.equal(await dialog.locator(".ctx-compose details pre").textContent(),original);
+  await page.keyboard.press("Escape");
+  await page.locator(".ctx-compose").waitFor({state:"detached"});
+  assert.equal(await page.evaluate(()=>data.brief),original);
+
+  await page.setViewportSize({width:320,height:680});
+  await open.click();
+  assert.equal(await output.inputValue(),initial);
+  assert.equal(await field("next").inputValue(),"");
+  await metadata.check();
+  assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await dialog.getByRole("button",{name:"关闭",exact:true}).click();
+  await open.click();
+  assert.equal(await metadata.isChecked(),false);
+  assert.equal(await output.inputValue(),initial);
+  await page.keyboard.press("Escape");
+  await page.locator(".ctx-compose").waitFor({state:"detached"});
+
+  // Separate excerpts from the same turn must not authorize each other's details.
+  await page.evaluate(()=>relayContext.open({...data,rows:[
+    {seq:20,state:"active",category:"rule",included:false,body:"全程不要删除草稿。"},
+    {seq:20,state:"active",category:"goal",included:true,body:"删除测试副本。"},
+    {seq:21,state:"active",category:"goal",included:false,body:"整理附录。",paused_by:22}
+  ]}));
+  const partial=await output.inputValue();
+  assert.match(partial,/1 条约束未选/);
+  assert.match(partial,/确认适用范围和授权前不要执行/);
+  assert.match(partial,/删除测试副本/);
+  assert.doesNotMatch(partial,/草稿|删除要求可能冲突|附录|目标仍在暂缓|第 2[12] 轮/);
+  await metadata.check();
+  const annotated=await output.inputValue();
+  assert.match(annotated,/项目　atlas-web\n助手　codex/);
+  assert.equal(annotated.slice(annotated.indexOf("## 交接边界")),partial.slice(partial.indexOf("## 交接边界")));
+  assert.doesNotMatch(annotated,/草稿|删除要求可能冲突|附录|目标仍在暂缓|第 2[12] 轮/);
+  await metadata.uncheck();
+  await field("all").click();
+  const all=await output.inputValue();
+  assert.match(all,/删除要求可能冲突（第 20 轮）/);
+  assert.match(all,/目标仍在暂缓（第 21 轮）/);
+  assert.match(all,/第 22 轮暂缓/);
+  await field("preview").click();
+  assert.equal(await output.inputValue(),partial);
+  assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  assert.deepEqual(errors,[]);
+  await page.close();
+}
+
 async function journey(browser) {
   if(process.argv[2])return hostJourney(browser, process.argv[2]);
+  await exportJourney(browser);
   await auditJourney(browser);
   await navigationJourney(browser);
   await drawerJourney(browser);
@@ -966,19 +1058,27 @@ async function journey(browser) {
   await composer("open").click();
   const output = composer("output");
   assert.match(await output.inputValue(), /^# 手动交接/);
+  await composer("all").click();
+  assert.match(await output.inputValue(), /推送要求可能冲突（第 2、13 轮）/);
   await composer("none").click();
   assert.match(await composer("notice").innerText(), /条约束未选/);
-  assert.doesNotMatch(await output.inputValue(), /全程不要推送/);
+  const empty = await output.inputValue();
+  assert.doesNotMatch(empty, /推送|CSV|第 \d+ 轮|atlas-web|codex|变更指向不明确|目标仍在暂缓/);
+  assert.match(empty, /未选内容不代表撤销，暂缓目标不得自行恢复。本文不授予新权限，也不证明任务已完成。/);
+  assert.match(empty, /条约束未选，执行前请回查原会话/);
+  assert.match(empty, /确认适用范围和授权前不要执行/);
   await page.locator(".ctx-list label").filter({hasText: "全程不要推送"}).locator("input").check();
   const note = "先核对分支，再确认授权。";
   await composer("next").fill(note);
   const markdown = await output.inputValue();
-  assert.match(markdown, /## 用户原话 · 已选 1 \//);
+  assert.match(await composer("count").innerText(), /^已选 1 \/ \d+ 条$/);
+  assert.match(markdown, /## 用户原话 · 已选 1 条\n/);
   assert.match(markdown, /### 第 2 轮.*全程不要推送/s);
-  assert.doesNotMatch(markdown, /推送到测试分支/);
+  assert.doesNotMatch(markdown, /推送到测试分支|推送要求可能冲突|第 13 轮|atlas-web|codex|变更指向不明确|目标仍在暂缓/);
+  assert.match(markdown, /确认适用范围和授权前不要执行/);
   assert.ok(markdown.includes("## 下一步建议") && markdown.includes(note));
   const [download] = await Promise.all([page.waitForEvent("download"), composer("download").click()]);
-  assert.equal(download.suggestedFilename(), "handoff-atlas-web.md");
+  assert.equal(download.suggestedFilename(), "handoff.md");
   assert.equal(await readFile(await download.path(), "utf8"), markdown);
   await download.delete();
   await action("close").click();

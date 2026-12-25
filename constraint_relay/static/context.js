@@ -65,9 +65,9 @@ const relayContext = (() => {
 
   const control = (action, text, style="border") =>
     `<button type="button" class="${style}" data-context="${action}">${text}</button>`;
-  function status(r) {
+  function status(r, preview = true) {
     return [categories.get(r.category) || "片段", r.paused_by && "第 "+Number(r.paused_by)+" 轮暂缓",
-      r.turn_only && "仅限指定轮次", r.included ? "预览已选" : "预览未选"].filter(Boolean).join(" · ");
+      r.turn_only && "仅限指定轮次", preview && (r.included ? "预览已选" : "预览未选")].filter(Boolean).join(" · ");
   }
 
   function page(snapshot) {
@@ -129,18 +129,23 @@ const relayContext = (() => {
     return fence+"text\n"+raw+"\n"+fence;
   }
 
-  function markdown(snapshot, rows, selected, risks, next) {
-    const lines = ["# 手动交接", literal(`项目　${snapshot.project}\n助手　${snapshot.agent}\n轮次　${snapshot.turns}`),
-      "## 交接边界", "以下为用户原话摘录和人工备注，仅供核对。未选内容不代表撤销，暂缓目标不得自行恢复。本文不授予新权限，也不证明任务已完成。"];
-    const missing = rows.filter(r => restricted(r) && !selected.has(r));
-    if (missing.length) lines.push("**注意**　有 "+missing.length+" 条约束未选，执行前请回查原会话。");
-    if (risks.length) lines.push("## 原预览待核对", risks.map(r =>
+  function markdown(selected, risks, missing, next, metadata) {
+    const lines = ["# 手动交接"];
+    if (metadata) lines.push(literal(`项目　${metadata.project}\n助手　${metadata.agent}`));
+    lines.push("## 交接边界", "以下为用户原话摘录和人工备注，仅供核对。未选内容不代表撤销，暂缓目标不得自行恢复。本文不授予新权限，也不证明任务已完成。");
+    if (missing) lines.push("**注意**　有 "+missing+" 条约束未选，执行前请回查原会话。");
+    // Keep warnings from the full review. Only name an issue if every
+    // supporting excerpt was selected, even when two share a turn number.
+    const visible = risks.filter(risk => risk.rows.every(r => selected.has(r)));
+    if (visible.length < risks.length)
+      lines.push("**请先核对**　部分提示涉及未选原话。请回查原会话，保留限制，确认适用范围和授权前不要执行相关操作。");
+    if (visible.length) lines.push("## 原预览待核对", visible.map(r =>
       "- "+r.title+"（第 "+[...new Set(r.rows.map(item => Number(item.seq)))].join("、")+" 轮）"+r.hint).join("\n"));
-    lines.push("## 用户原话 · 已选 "+selected.size+" / "+rows.length+" 条");
+    lines.push("## 用户原话 · 已选 "+selected.size+" 条");
     for (const r of selected) {
-      lines.push(`### 第 ${Number(r.seq)} 轮 · ${status(r)}`, literal(r.body));
+      lines.push(`### 第 ${Number(r.seq)} 轮 · ${status(r, false)}`, literal(r.body));
       if (r.scope && r.scope !== "project") lines.push("适用范围", literal(r.scope));
-      if (r.subject) lines.push("原目标线索（第 "+Number(r.subject.turn)+" 轮，仅供定位）", literal(r.subject.quote));
+      if (r.subject) lines.push("原目标见第 "+Number(r.subject.turn)+" 轮，请回查原文确认范围。");
     }
     if (next.trim()) lines.push("## 下一步建议（人工补充，待确认）", literal(next.trim()));
     return lines.join("\n\n")+"\n";
@@ -149,15 +154,16 @@ const relayContext = (() => {
   function open(snapshot) {
     const rows = sources(snapshot), risks = issues(snapshot);
     modal("手动交接 · Markdown", `<div class="ctx-compose">
-      <p>默认勾选当前预览中的有效原话。仅在本页编辑，关闭即丢弃。分享前请核对敏感信息。</p>
+      <p>默认按预览勾选。取消不改写原文，关闭即丢弃编辑。分享前请核对敏感信息。</p>
       <div class="ctx-layout"><div>
         <div class="ctx-bar"><strong>选择来源</strong>${control("preview","按预览","link")}${control("all","全部有效","link")}${control("none","清空","link")}</div>
         <div class="ctx-list">${rows.map((r,i) => `<label>
           <input type="checkbox" data-context="source" value="${i}" ${r.included?"checked":""}>
           <span><small>第 ${esc(r.seq)} 轮 · ${esc(status(r))}</small>${esc(r.body)}
-          ${r.subject?`<small>原目标线索 · ${esc(r.subject.quote)}</small>`:""}</span></label>`).join("") || "暂无有效原话"}</div>
+          ${r.subject?`<small>原目标线索 · ${esc(r.subject.quote)}（仅导出轮次）</small>`:""}</span></label>`).join("") || "暂无有效原话"}</div>
         <label class="ctx-next">下一步建议 <small>可选 · 人工补充</small>
           <textarea data-context="next" autocomplete="off" placeholder="例如，先确认需要替换的导出格式。"></textarea></label>
+        <label class="ctx-meta"><input type="checkbox" data-context="metadata" autocomplete="off">附上项目名和助手</label>
       </div><div class="ctx-output">
         <div class="ctx-bar"><strong>交接预览</strong><small data-context="count"></small></div>
         <textarea readonly aria-label="Markdown 交接预览" data-context="output" spellcheck="false"></textarea>
@@ -174,7 +180,8 @@ const relayContext = (() => {
       const missing = rows.filter(r => restricted(r) && !selected.has(r)).length;
       field("count").textContent = `已选 ${selected.size} / ${rows.length} 条`;
       notice.textContent = [missing && missing+" 条约束未选", risks.length && risks.length+" 组提示待核对"].filter(Boolean).join(" · ") || "请核对原话和授权范围";
-      output.value = markdown(snapshot, rows, selected, risks, field("next").value);
+      const metadata = field("metadata").checked ? {project:snapshot.project, agent:snapshot.agent} : null;
+      output.value = markdown(selected, risks, missing, field("next").value, metadata);
     }
     update();
     root.addEventListener("input", update);
@@ -192,9 +199,8 @@ const relayContext = (() => {
           notice.textContent = "已选中预览，请手动复制";
         }
       } else if (action === "download") {
-        const name = String(snapshot.project).replace(/[^a-zA-Z0-9_\u4e00-\u9fff-]+/g,"-").slice(0,60);
         const link = document.createElement("a");
-        link.download = "handoff-"+(name || "project")+".md";
+        link.download = "handoff.md";
         link.href = URL.createObjectURL(new Blob([output.value], {type:"text/markdown;charset=utf-8"}));
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
