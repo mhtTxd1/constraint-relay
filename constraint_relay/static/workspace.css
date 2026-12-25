@@ -114,8 +114,13 @@
 .capacity{margin:0 var(--inset);display:flex;align-items:center;gap:9px;justify-content:space-between;flex-wrap:wrap;border-block:1px solid var(--line);padding:16px 0;font-size:12.5px}
 .capacity b{font:600 12.5px var(--mono);color:var(--secondary)}
 .capacity small{color:var(--muted);font-size:12px;font-weight:400}
-.capacity>div{width:100%;border-radius:4px;background:var(--line);height:5px;overflow:hidden}
-.capacity div span{display:block;height:100%;border-radius:5px;background:var(--action)}
+.capacity>div{display:flex;width:100%;border-radius:4px;background:var(--line);height:5px;overflow:hidden}
+.capacity div span{background:var(--action)}
+.capacity div i{background:var(--note);border-left:1px solid var(--panel)}
+.budgetParts{flex:1 0 100%;display:flex;gap:5px 17px;flex-wrap:wrap;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:12px;color:var(--secondary)}
+.budgetParts span{display:flex;align-items:center;gap:6px}
+.budgetParts span:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--action)}
+.budgetParts span+span:before{background:var(--note)}
 .capacity button{padding:3px 6px;color:var(--secondary);gap:6px;margin-left:-5px}
 .capacity button:hover,.capacity button:focus-visible{background:var(--wash);color:var(--brand)}
 .trail{display:flex;align-items:center;min-height:50px;padding:9px var(--inset)}
@@ -301,12 +306,24 @@ dialog:has(.audit){width:min(94vw,625px)}
 .memoryLine .memoryLink,.memoryLine .recallLink{margin-right:-6px}
 .memoryBox p{margin:5px 0 12px;font-size:13px;line-height:1.75;color:var(--secondary)}
 .preferences .memoryLine:not(:first-child){border-top:1px solid var(--line);padding-top:13px}
-.preferences .memoryEdit [aria-pressed]{min-width:6.6em;padding-inline:6px}
+.preferences p:empty{display:none}
+.preferences .memoryEdit[role=group]{display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,190px);padding:3px;gap:2px;background:color-mix(in srgb,var(--nav) 72%,var(--panel));box-shadow:inset 0 1px 2px #13253f0b;border-radius:11px}
+.preferences .memoryEdit [aria-pressed]{min-width:0;padding-inline:4px;background:transparent;border-color:transparent;color:var(--secondary);font-weight:500}
+.preferences .memoryEdit [aria-pressed=true]{color:var(--brand);background:var(--raised);font-weight:600;box-shadow:0 1px 4px #14264118,0 0 0 .5px #2336580a,inset 0 1px var(--glint)}
+:root[data-theme=dark] .preferences .memoryEdit [aria-pressed=true]{background:var(--picked)}
+.preferences .memoryEdit [aria-pressed=false]:hover{background:color-mix(in srgb,var(--raised) 44%,transparent);color:var(--fg)}
 .preferences #assistHelp{margin-bottom:8px}
-.assistUsage{margin-bottom:13px;padding:9px 12px;border-radius:9px;background:var(--wash);color:var(--secondary);font-size:13px;line-height:1.7}
+.preferences .trialAction{margin-top:6px}
+.assistUsage{margin-bottom:15px;padding:10px 13px;border-radius:11px;background:var(--wash);color:var(--secondary);font-size:13px;line-height:1.7}
 .assistUsage>div{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;margin-bottom:3px;color:var(--fg)}
-.assistDetail{display:block;color:var(--fg);overflow-wrap:anywhere}
+.assistDetail{display:block;overflow-wrap:anywhere}
 .assistUsage strong{color:var(--brand);font-variant-numeric:tabular-nums}
+.assistUsage summary{display:flex;align-items:center;gap:4px;width:fit-content;margin:3px 0 -2px -4px;cursor:pointer;min-height:26px;color:var(--brand);list-style:none;font-size:12.5px}
+.assistUsage summary::-webkit-details-marker{display:none}
+.assistUsage summary svg{transition:transform .15s}
+.assistUsage details[open] svg{transform:rotate(90deg)}
+.assistUsage details p{font-size:12.5px;margin:4px 0}
+@media(forced-colors:active){.preferences .memoryEdit [aria-pressed=true]{outline:1px solid Highlight}}
 .preferences .memoryGuide{margin:14px 0 0;padding:10px 13px;background:var(--wash);border-radius:9px}
 .memoryGuide svg{vertical-align:-2px;color:var(--brand)}
 .memoryGuide code{font:12px var(--mono);color:var(--fg)}

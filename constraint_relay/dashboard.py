@@ -244,6 +244,8 @@ class Workspace:
                                     spans=c.get("spans"), budget=c.get("budget")))
                 if "assist" in c:
                     records[-1]["assist"] = c["assist"]
+                if type(c.get("requested_turn")) is int and 0 < c["requested_turn"] < d["seq"]:
+                    records[-1]["requestedTurn"] = c["requested_turn"]
                 if d["id"] in questions:
                     records[-1]["followup"] = questions[d["id"]]
             keys = ("seq", "body", "category", "state", "included", "paused_by", "replaced_by",

@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from constraint_relay import lookback
 from constraint_relay.adaptive import update
+from constraint_relay.dashboard import Workspace
 from constraint_relay.engine import Ledger
 from constraint_relay.hooks import handle
 
@@ -73,6 +74,15 @@ class InlineLookback(unittest.TestCase):
         base = self.start()
         with patch.object(lookback, "inline_turn", side_effect=AssertionError("irrelevant lookup")):
             self.assertEqual(self.check("Draft the glossary for our guide."), base)
+
+    def test_read_only_history_identifies_the_extra_turn_without_copying_its_text(self):
+        self.start()
+        self.check(ASK, 1)
+        view = Workspace(self.project, self.ledger.home, "gemini", 900)
+        record, = view.snapshot(self.key[2])["history"]
+        self.assertEqual(record["requestedTurn"], 1)
+        self.assertNotIn(FACT, str(record))
+        self.assertNotIn(ASK, str(record))
 
     def test_no_override_on_ambiguity_permissions_corrections_or_insufficient_space(self):
         for fact, ask, later in (

@@ -252,6 +252,7 @@ function pastPreview(){
     <div class="readout">${changes(atReceipt)}</div>
     <div class="detailLink">${button("compare:"+atReceipt,"完整对比","ArrowRight","link")}</div>
     <div class="historyNotes">${f.selected} 条原话 · ${f.size.toLocaleString()} B · 省略 ${f.omitted} 条</div>
+    ${f.requestedTurn?`<div class="historyNotes">按这轮追问，随交接补回了第 ${esc(f.requestedTurn)} 轮原话</div>`:""}
     ${f.assist?.added_bytes?`<div class="historyNotes">交接中含 ${esc(f.assist.added_bytes)} B 额外核对</div>`:""}
     ${f.followup?`<div class="historyNotes">第 ${esc(f.followup.question)} 轮另补 ${esc(f.followup.turns.map(n=>"#"+n).join("、"))} · ${esc(f.followup.bytes)} B</div>`:""}
     <p class="historyDisclaimer">${full?"记录仅说明插件当时生成了哪些片段，无法确认助手是否采纳。":"这次只保留了统计，无法核对原话。"}</p></section>`;

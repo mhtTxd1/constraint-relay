@@ -48,7 +48,7 @@ async function hostJourney(browser, agent) {
     assert.match(await page.locator("#repair").inputValue(),/把 PDF 改成 Markdown/);
     await action("close").click();
     await action("preferences").click();
-    assert.match(await page.locator("dialog").innerText(),/额外核对\s*纯离线[\s\S]*仅记录输入/);
+    assert.match(await page.locator("dialog").innerText(),/额外核对\s*不支持[\s\S]*仅记录输入/);
     assert.equal(await action("memoryAssist:host").count(),0);
     await action("close").click();
     await action("quickCopy").click();
@@ -238,10 +238,16 @@ async function memoryJourney(browser) {
 
   // Extra review is independent of selection mode. A quiet preview adds nothing.
   const assist=dialog.getByRole("group",{name:"额外核对"});
-  const offline=assist.getByRole("button",{name:"纯离线"});
+  const offline=assist.getByRole("button",{name:"关闭",exact:true});
   const host=assist.getByRole("button",{name:"当前助手"});
   assert.equal(await offline.getAttribute("aria-pressed"),"true");
-  assert.match(await dialog.innerText(),/512 个 UTF-8 字节[\s\S]*32768 字节[\s\S]*费用/);
+  assert.match(await dialog.innerText(),/仍可能发给模型/);
+  assert.equal(await dialog.locator(".assistUsage details").evaluate(d=>d.open),false);
+  const rules=dialog.locator(".assistUsage summary");
+  await rules.press("Enter");
+  assert.match(await dialog.innerText(),/512 个 UTF-8 字节[\s\S]*32768 字节[\s\S]*900 字节[\s\S]*费用/);
+  assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await rules.press("Enter");
   await offline.press("Space");
   await edit(host,{op:"assist",value:"host"});
   assert.deepEqual(await page.evaluate(()=>[data.memory.mode,data.memory.assist,data.coverage.assist.added_bytes]),["classic","host",0]);
@@ -269,6 +275,9 @@ async function memoryJourney(browser) {
   assert.ok(coverage.assist.added_bytes>0&&coverage.assist.added_bytes<=512);
   assert.equal(await page.locator(".capacity small").innerText(),"/ "+coverage.budget.toLocaleString("en-US")+" B");
   assert.ok(await page.locator(".capacity div span").evaluate(el=>el.offsetWidth<=el.parentElement.clientWidth));
+  const parts=await page.locator(".capacity .budgetParts span").allTextContents();
+  assert.deepEqual(parts,["基础 "+(size-coverage.assist.added_bytes)+" / 900 B",
+    "额外核对 "+coverage.assist.added_bytes+" / "+coverage.assist.limit+" B"]);
   await action("openBudget").click();
   assert.equal(await page.locator("#range").inputValue(),"900");
   await page.keyboard.press("Escape");
@@ -280,6 +289,7 @@ async function memoryJourney(browser) {
   await edit(offline,{op:"assist",value:"off"});
   assert.equal(await dialog.locator(".assistDetail").count(),0);
   assert.equal(await page.evaluate(()=>data.size),size-coverage.assist.added_bytes);
+  assert.equal(await page.locator(".capacity .budgetParts").count(),0);
   assert.equal(await page.evaluate(()=>data.memory.mode),"adaptive");
   assert.equal(await dialog.locator(".assistUsage strong").innerText(),"0 字节");
   await page.reload();
