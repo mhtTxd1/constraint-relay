@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .engine import Ledger, DEFAULT_BUDGET, storage_home
 from .hooks import hook_main
+from .hosts import HOSTS, PACKAGED, PROJECT_CONFIGS
 from .installer import apply, plan, bundle
 
 
@@ -17,11 +18,12 @@ def main():
     parser.add_argument("--home", type=Path, default=None)
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name in ("hook", "recall", "status", "forget", "pack", "page", "install", "uninstall",
-                 "dashboard", "bundle", "doctor", "setup"):
+                 "dashboard", "bundle", "doctor", "setup", "prepare"):
         p = sub.add_parser(name)
         scoped = name in ("recall", "status", "forget", "pack", "page")
         if name != "bundle":
-            p.add_argument("--agent", choices=("codex", "claude", "gemini"), default="codex",
+            agents = PACKAGED if name == "prepare" else PROJECT_CONFIGS if name in ("install", "uninstall") else HOSTS
+            p.add_argument("--agent", choices=agents, default=None if name == "prepare" else "codex",
                            required=name not in ("dashboard", "setup"))
         if name != "hook":
             p.add_argument("--project", type=Path, default=None if name == "setup" else Path.cwd(), required=scoped)
@@ -65,6 +67,9 @@ def main():
         if args.cmd == "doctor":
             from .diagnostics import check
             output = check(args.project, home, args.agent, args.budget)
+        elif args.cmd == "prepare":
+            from .integrations import prepare
+            output = prepare(args.project, home, args.agent, args.budget)
         elif args.cmd == "bundle":
             output = bundle(args.output, args.project, home, args.budget)
         elif args.cmd in ("install", "uninstall"):

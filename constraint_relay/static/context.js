@@ -130,7 +130,7 @@ const relayContext = (() => {
   }
 
   function markdown(snapshot, rows, selected, risks, next) {
-    const lines = ["# 手动交接", literal(`项目　${snapshot.project}\n助手　${snapshot.agent}\n会话　${snapshot.current}\n轮次　${snapshot.turns}`),
+    const lines = ["# 手动交接", literal(`项目　${snapshot.project}\n助手　${snapshot.agent}\n轮次　${snapshot.turns}`),
       "## 交接边界", "以下为用户原话摘录和人工备注，仅供核对。未选内容不代表撤销，暂缓目标不得自行恢复。本文不授予新权限，也不证明任务已完成。"];
     const missing = rows.filter(r => restricted(r) && !selected.has(r));
     if (missing.length) lines.push("**注意**　有 "+missing.length+" 条约束未选，执行前请回查原会话。");
@@ -162,7 +162,7 @@ const relayContext = (() => {
         <div class="ctx-bar"><strong>交接预览</strong><small data-context="count"></small></div>
         <textarea readonly aria-label="Markdown 交接预览" data-context="output" spellcheck="false"></textarea>
       </div></div>
-      <details><summary>查看自动交接原文（不随勾选变化）</summary><pre>${esc(snapshot.brief)}</pre></details>
+      <details><summary>查看默认交接原文（不随勾选变化）</summary><pre>${esc(snapshot.brief)}</pre></details>
       <div class="ctx-bar"><span role="status" data-context="notice"></span>${control("download","下载 .md")}${control("copy","复制 Markdown","primary")}</div>
     </div>`);
     const root = document.querySelector(".ctx-compose");

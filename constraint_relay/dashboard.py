@@ -70,7 +70,7 @@ class Workspace:
             db.forget(self.project, self.agent, session)
         for n, prompt in enumerate(prompts, 1):
             self.mutate("input", session, prompt)
-            if n in marks:
+            if n in marks and self.agent != "doubao":
                 self.mutate("compact", session)
 
     def mutate(self, action, session, prompt=""):
@@ -80,7 +80,7 @@ class Workspace:
         if action == "input" and isinstance(prompt, str) and 0 < len(prompt.strip()) <= 4096:
             handle(self.agent, "BeforeAgent" if self.agent == "gemini" else "UserPromptSubmit",
                    dict(data, prompt=prompt.strip(), turn_id=secrets.token_hex(12)), self.home, self.budget)
-        elif action == "compact":
+        elif action == "compact" and self.agent != "doubao":
             if self.agent == "gemini":
                 handle(self.agent, "PreCompress", dict(data, trigger="manual"), self.home, self.budget)
             else:

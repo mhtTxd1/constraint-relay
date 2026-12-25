@@ -8,24 +8,29 @@ import subprocess
 import sys
 import tempfile
 
+from .hosts import EVENTS, PROJECT_CONFIGS
+
 MARKER='constraint-relay-v1'
-EVENTS={'codex':('SessionStart','UserPromptSubmit'),
-        'claude':('SessionStart','UserPromptSubmit'),
-        'gemini':('SessionStart','BeforeAgent','PreCompress')}
 
 
 def config_path(project, agent):
-    return Path(project) / {"codex": ".codex/hooks.json", "claude": ".claude/settings.local.json",
-                            "gemini": ".gemini/settings.json"}[agent]
+    if agent not in PROJECT_CONFIGS:
+        raise ValueError("This host uses a separate plugin. Use prepare --agent " + agent)
+    return Path(project) / PROJECT_CONFIGS[agent]
 
 
-def command(agent,event,home,budget,only_project=None):
+def hook_argv(agent,event,home,budget,only_project=None):
     launcher = Path(__file__).resolve().with_name("runner.py")
     args = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, "-I", str(launcher)]
     args += ['--home',str(Path(home).resolve()),'hook','--agent',agent,'--event',event,'--budget',str(budget),'--managed-hook',MARKER]
     if only_project:
         from .engine import project_key
         args += ["--only-project", project_key(only_project)]
+    return args
+
+
+def command(agent,event,home,budget,only_project=None):
+    args = hook_argv(agent,event,home,budget,only_project)
     if os.name == "nt":
         # A host may pass the command through cmd.exe. Refuse paths with
         # expansion / control characters that list2cmdline alone won't quote.
@@ -58,7 +63,8 @@ def plan(project,agent,home,budget=3600,remove=False):
         preserved=[x for x in existing if not ours(x)]
         if not remove:
             matcher='resume|compact' if event=='SessionStart' else ''
-            handler={'type':'command','command':command(agent,event,home,budget),'timeout':3}
+            scope = project if agent == "workbuddy" else None
+            handler={'type':'command','command':command(agent,event,home,budget,scope),'timeout':3}
             if agent=='codex':handler['additionalContextLimit']=5000
             if agent=='gemini':
                 matcher = ''

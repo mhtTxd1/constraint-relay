@@ -3,7 +3,9 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
 const icon = (name, size=17) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
 const brand = '<img src="/icon.svg" width="30" height="30" alt="">';
-const hostName=()=>({codex:"Codex",claude:"Claude Code",gemini:"Gemini CLI"})[data.agent];
+const hostName=()=>({codex:"Codex",claude:"Claude Code",gemini:"Gemini CLI",
+  deepseek:"DeepSeek Harness",doubao:"豆包 PC",workbuddy:"WorkBuddy Code"})[data.agent];
+const manualResume=()=>data.agent==="doubao";
 const types = {goal:["任务目标","Target"], rule:["约束条件","ShieldCheck"], change:["要求变更","ArrowRightLeft"],note:["对话备注","TextQuote"]};
 const pages = {overview:["会话总览","LayoutDashboard"], list:["记忆清单","Layers"], review:["上下文体检","ScanLine"], history:["交接记录","History"]};
 const kinds = /* event names */ {compact:"压缩交接", resume:"恢复会话", SessionStart:"历史交接"};
@@ -98,7 +100,7 @@ function frame(){
   $("rail").innerHTML=`
     <div class="brand">${brand}<b>Constraint Relay</b></div>
     <button class="projectSearch" data-do="findAll">${icon("Search",16)}搜索项目原话 <kbd>${/Mac/.test(navigator.platform)?"⌘ K":"Ctrl K"}</kbd></button>
-    <nav aria-label="工作区">${Object.entries(pages).map(([id,[name,s]])=>button("page:"+id,name,s,id===page?"selected":"",id===page?'aria-current="page"':"")).join("")}${button("audit","核对摘要","TextQuote")}</nav>
+    <nav aria-label="工作区">${Object.entries(pages).filter(([id])=>id!=="history"||!manualResume()).map(([id,[name,s]])=>button("page:"+id,name,s,id===page?"selected":"",id===page?'aria-current="page"':"")).join("")}${button("audit","核对摘要","TextQuote")}</nav>
     <section class="recent"><div class="caps">最近会话${data.sessions.length>16?button("sessionMenu",`全部 ${data.sessions.length}`,"ChevronRight","link"):tool("sessionMenu","搜索会话","Search")}</div>
       <div class="sessions">${recent.map(s=>`<button data-do="session:${data.sessions.indexOf(s)}" class="${s===current()?"chosen":""}" title="${esc(s.name)}" ${s===current()?'aria-current="true"':""}><span class="truncate">${esc(s.name)}</span></button>`).join("") || '<span class="muted">暂时没有会话</span>'}</div>
     </section>
@@ -180,7 +182,7 @@ function render() {
     <div class="actions">${button("setup","查看接入步骤","PlugZap","primary")}</div></div>
     <section class="gettingStarted"><h2>从一条真实要求开始</h2>
     <p>在这个项目启用钩子后，给 ${hostName()} 发一条消息，新记录会自动出现在这里。</p>
-    <p>下次压缩或恢复会话时，可以回看哪些原话随交接带入。已有会话不会自动导入。</p>
+    <p>${manualResume()?"需要接续时，复制交接文本到豆包。":"下次压缩或恢复会话时，可以回看哪些原话随交接带入。"}已有会话不会自动导入。</p>
     ${button("refresh","检查新记录","RefreshCw","border")}</section>`;
     return;
   }
@@ -188,9 +190,11 @@ function render() {
   const title=overview?current().name:pages[page][0];
   $("main").innerHTML=`<div class="heading"><div class="headingText">
     ${overview?"":chapterMark(page)}<h1${overview?' class="sessionLabel"':""}>${esc(title)}</h1>
-    <div class="meta">${overview?"":`<span class="sessionLabel">${esc(current().name)}</span><s></s>`}${icon("SquareTerminal",15)}${hostName()}<s></s>${data.turns} 轮对话<s></s>${data.history.filter(e=>e.event==="compact").length} 次压缩</div></div>
+    <div class="meta">${overview?"":`<span class="sessionLabel">${esc(current().name)}</span><s></s>`}${icon("SquareTerminal",15)}${hostName()}<s></s>${data.turns} 轮对话<s></s>${manualResume()?"手动接续":data.history.filter(e=>e.event==="compact").length+" 次压缩"}</div></div>
     <div class="actions">${past()?button("time:"+data.history.length,"返回当前预览","ArrowLeft","primary"):
-      (data.demo?button("input","模拟输入","Plus","border")+button("compact","模拟压缩","ChevronsDownUp","border"):"")+button("compose","导出交接","ArrowUpRight","primary",page==="review"?'data-context="open"':"")}</div></div>`+
+      (data.demo?button("input","模拟输入","Plus","border"):"")+
+      (manualResume()?button("quickCopy","复制交接","Copy","border",data.brief?"":"disabled"):data.demo?button("compact","模拟压缩","ChevronsDownUp","border"):"")+
+      button("compose","导出交接","ArrowUpRight","primary",page==="review"?'data-context="open"':"")}</div></div>`+
     (data.pending&&!past()?'<p class="pending">Gemini CLI 已请求压缩，等待下一条用户消息。</p>':"")+
     (page==="review"?reviewPage():overview?overviewPage():page==="list"?listPage():historyPage());
   if(page==="list")updateReader();
@@ -253,7 +257,7 @@ function memory(){
   if(filter==="source")filters.source="来源轮次";
   if(list && data.coverage.omitted)filters.missing="未带入";
   const counter=`<span class="counter">${rows?.length??selectedReceipt().selected}</span>`;
-  const head=`<div class="cardhead"><h2>${list?"会话原话":past()?"当时带入的原话":"带入的原话"}</h2>${counter}<div class="spacer"></div>${list||past()?"":button("page:list","查看全部", "ArrowUpRight","link")}</div>`;
+  const head=`<div class="cardhead"><h2>${list?"会话原话":past()?"当时带入的原话":manualResume()?"可交接的原话":"带入的原话"}</h2>${counter}<div class="spacer"></div>${list||past()?"":button("page:list","查看全部", "ArrowUpRight","link")}</div>`;
   return `<section class="card memories">
     ${inlinePanel()?"":head}
     <div class="filters">${Object.entries(filters).map(([k,v])=>button("filter:"+k,v,null,k===filter?"picked":"",`aria-pressed="${filter===k}"`)).join("")}
@@ -346,12 +350,13 @@ function changes(index=data.history.length){
 }
 function preview(){
   const previous=data.history.at(-1);
-  const title=raw?"交接原文":!inlinePanel()?"交接变化":previous?.indexes?`自第 ${previous.turn} 轮交接以来`:"下次交接";
+  const original=raw||manualResume();
+  const title=manualResume()?"复制到豆包后接续":raw?"交接原文":!inlinePanel()?"交接变化":previous?.indexes?`自第 ${previous.turn} 轮交接以来`:"下次交接";
   return `<section class="card preview">
     <div class="cardhead"><h2>${title}</h2>${tool("previewHelp","预览说明","CircleHelp","tiny")}
-      <div class="spacer"></div>${tool("raw",raw?"查看变化":"查看交接原文",raw?"AlignLeft":"Code2",raw?"pressed":"")}${tool("copy","复制交接原文","Copy")}</div>
-    <div class="readout">${raw?`<pre>${esc(data.brief)}</pre>`:changes()}</div>
-    ${!raw&&data.history.length?`<div class="detailLink">${changeButton()}</div>`:""}
+      <div class="spacer"></div>${manualResume()?"":tool("raw",raw?"查看变化":"查看交接原文",raw?"AlignLeft":"Code2",raw?"pressed":"")}${tool("copy","复制交接原文","Copy")}</div>
+    <div class="readout">${original?`<pre>${esc(data.brief)}</pre>`:changes()}</div>
+    ${!original&&data.history.length?`<div class="detailLink">${changeButton()}</div>`:""}
     <div class="capacity"><button data-do="openBudget" title="试算交接预算">${icon("SlidersHorizontal",14)} ${data.budget===data.defaultBudget?"交接预算":"试算预算"}</button><b>${data.size.toLocaleString("en-US")} <small>/ ${data.budget.toLocaleString("en-US")} B</small></b>
       <div><span style="width:${100*data.size/data.budget}%"></span></div></div>
     ${data.coverage.omitted?`<button class="warning" data-do="type:missing">${icon("ListFilter",14)}${data.coverage.omitted} 条未带入，查看原话 ${icon("ChevronRight",13)}</button>`:""}
@@ -415,7 +420,7 @@ function quickChoices(){
   const shortcuts=current()?[
     ["search","搜索当前会话","Search","/"],
     ["page:review","检查哪些要求会带入","ScanLine",""],
-    ["page:history","对比两次交接","History",""],
+    manualResume()?["quickCopy","复制交接到剪贴板","Copy",""]:["page:history","对比两次交接","History",""],
     ["audit","用原话核对摘要","TextQuote",""],
     ["compose","导出 Markdown 交接","ArrowUpRight",""]
   ]:[["setup","查看接入步骤","PlugZap",""]];
@@ -456,12 +461,19 @@ async function visitHit(i){
   navigate("list");filter="source";query=String(h.seq);render();
 }
 function guides(action){
-  const setup=`python -m pip install .\nconstraint-relay install --agent ${data.agent} --project .`;
+  const pack=["deepseek","doubao","workbuddy"].includes(data.agent);
+  const setup=`python -m pip install .\nconstraint-relay ${pack?"prepare":"install"} --agent ${data.agent} --project .`;
+  const steps={
+    deepseek:"选择 DeepSeek Harness，生成本地插件。在所选目录运行配置助手给出的 dsh web --patch 命令。插件内含本机路径，请保留在本机。",
+    doubao:"选择豆包后准备个人插件。豆包 PC 端的 dbx 上传会把插件代码发送到平台。请先审阅，只上传 plugin/ 子目录，父目录留在本机。切换到相同的工作目录，提交新消息后回到这里查看。",
+    workbuddy:"桌面版选择「生成桌面技能」，到 WorkBuddy 的「技能 → 上传技能」导入 ZIP。它按需读写指定的交接内容。使用 WorkBuddy Code CLI 时可另行启用项目钩子，本面板展示 CLI 记录。"
+  };
   if(action==="setup") modal("接入我的项目",`
     <h3>打开配置助手</h3><p>Windows 解压后打开 ConstraintRelay.exe，源码版可运行 Launch.cmd。macOS 或 Linux 在项目包中运行 bash Launch.command。</p>
-    <p>选择项目文件夹和使用的助手，核对配置文件路径，再启用项目钩子。已启用 Codex 原生插件时请勿重复接入。</p>
-    <h3>喜欢命令行？</h3><p>在插件源码目录安装后，切换到目标项目执行第二行。</p><pre>${setup}</pre>
-    <p>在宿主中审阅钩子。启用后会在本机保存新输入，脱敏可能不完整。交接片段将发给宿主所用的模型。</p>`);
+    <p>${steps[data.agent]||"选择项目文件夹和使用的助手，核对配置文件路径，再启用项目钩子。已启用 Codex 原生插件时请勿重复接入。"}</p>
+    <h3>喜欢命令行？</h3><p>在源码目录执行第一行，再到目标项目执行第二行。${pack?"生成后按输出说明在宿主里加载。":""}</p><pre>${esc(setup)}</pre>
+    ${data.agent==="workbuddy"?"<p>WorkBuddy Code CLI 自动交接</p><pre>constraint-relay install --agent workbuddy --project .</pre>":""}
+    <p>请在宿主内核对授权。启用记录后，新的输入会保存在本机，脱敏可能不完整。${manualResume()?"复制后请在发送前核对敏感信息。":"交接片段会交给宿主使用的模型。"}</p>`);
   if(action==="settings") modal("面板设置",`
     <h3>外观</h3><div class="appearance">${button("theme","切换浅色 / 深色","Sun","border")}
     ${button("cover",document.documentElement.dataset.cover==="off"?"显示封面插画":"隐藏封面插画","PanelsTopLeft","border")}</div>
@@ -469,12 +481,13 @@ function guides(action){
     ${current()?`<h3>会话 ID</h3><pre>${esc(data.current)}</pre>${button("copyId","复制会话 ID","Copy","border")}`:""}<p>面板仅读取本机数据，不向外部请求资源。${data.demo?"重置只会清除当前示例会话里新加入的消息。":"可通过命令行的 forget 操作移除指定会话。"}</p>
     ${data.demo?button("confirmReset","重置当前示例","RotateCcw","border")+" "+button("confirmStop","关闭演示服务","X","border"):""}`);
   if(action==="help") modal("使用指南",`<h3>压缩后仍能接着做</h3>
-    <p>插件在本地记录用户提出的目标、限制与修订。当宿主压缩或恢复会话时，它会自动交回经过筛选的原话。普通对话无需额外操作。</p>
-    <h3>哪些内容会被带回？</h3><p>在总览中点开「带入的原话」「交接变化」或「交接轨迹」，也可以展开全部。在当前标签页内，每段会话会记住你的选择。点击原话查看来源，在记忆清单中查看失效项。按 / 搜索当前会话，按 Ctrl K 或 ⌘ K 搜索同一项目与助手的其他会话。交接预览使用当前会话重建，不包含未知轮次的临时指令。插件无法确认代码是否完成或测试是否通过。</p>
+    <p>插件在本地记录用户提出的目标、限制与修订。${manualResume()?"豆包 PC 个人插件只记录输入。需要时点「复制交接」粘贴给豆包，或导出 Markdown 后交给技能接续。":"压缩或恢复会话时，插件会尝试交回经过筛选的原话。"}</p>
+    <h3>怎样查看交接？</h3><p>在总览中点开${manualResume()?"「可交接的原话」或「交接文本」":"「带入的原话」「交接变化」或「交接轨迹」"}，也可以展开全部。在当前标签页内，每段会话会记住你的选择。点击原话查看来源，在记忆清单中查看失效项。按 / 搜索当前会话，按 Ctrl K 或 ⌘ K 搜索同一项目与助手的其他会话。交接预览使用当前会话重建，不包含未知轮次的临时指令。插件无法确认代码是否完成或测试是否通过。</p>
     ${data.agent==="gemini"?"<p>Gemini CLI 压缩后会在下一次用户输入时尝试交接。</p>":""}
-    ${data.demo?`<h3>试一试</h3><p>点击「模拟输入」，添加一条新约束，再点击「模拟压缩」。此处只模拟钩子，不会调用模型或改动你的项目。</p>`:""}
+    ${data.agent==="deepseek"?"<p>DeepSeek Harness 会在恢复或压缩成功后的下一次可处理步骤尝试交接。分支会话不会触发新交接，但可能从父会话继承已有的原话。</p>":""}
+    ${data.demo?`<h3>试一试</h3><p>点击「模拟输入」，添加一条新约束，再点击「${manualResume()?"复制交接":"模拟压缩"}」。此处只模拟钩子，不会调用模型或改动你的项目。</p>`:""}
     ${button("setup","查看接入步骤","PlugZap","primary")}`);
-  if(action==="previewHelp") modal("交接预览",`<p>将下一次交接预览与上次记录对比。减号表示没有带入，点击原话查看原因。点击代码图标可查看实际生成的文本。复制按钮始终复制原文。</p>
+  if(action==="previewHelp") modal("交接预览",manualResume()?"<p>这里只生成文本。点「复制交接」后，核对内容再粘贴到豆包。需要挑选原话时用「导出交接」。</p>":`<p>将下一次交接预览与上次记录对比。减号表示没有带入，点击原话查看原因。点击代码图标可查看实际生成的文本。复制按钮始终复制原文。</p>
     <p>用量按 UTF-8 字节计算。预览没有活动轮次信息，会排除仅限单轮的规则。打开面板不会触发交接。</p>`);
   if(action==="chartHelp") modal("回看一次交接",`<p>点选一次压缩或恢复，查看当时带入的原话。使用左右键切换，按 Esc 回到当前预览。</p>
     <p>每个点代表一段原话。实线表示连续带入，虚线表示新加入或不再带入。悬停原话可高亮对应轨迹，点击曲线可以查看原话。首次交接前，起点按来源轮次排列。颜色使用今天的分类，曲线只用于区分路线。</p>
@@ -545,6 +558,7 @@ document.addEventListener("click", async e=>{
     }
     case "raw":raw=!raw;document.querySelector(".preview").outerHTML=preview();break;
     case "copyId":await copy(data.current);break;
+    case "quickCopy":$("dialog").close();if(!data.brief)toast("没有可复制的原话");else await copy(data.brief);break;
     case "copy":await copy(data.brief);break;
     case "copyRow":await copy(data.rows[v].body);break;
     case "theme":

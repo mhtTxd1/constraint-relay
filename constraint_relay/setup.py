@@ -1,19 +1,45 @@
 """Native project setup. Importing this module never creates a Tk interpreter."""
 from contextlib import ExitStack
+import os
 from pathlib import Path
+import shlex
+import subprocess
 import sys
 import tempfile
 import threading
 import webbrowser
 
 from . import __version__, dashboard, diagnostics, installer
+from .hosts import HOSTS, PACKAGED, PROJECT_CONFIGS
+from .integrations import destination, prepare
 
 
 PAPER, INK, MUTED = "#fcfbf9", "#202734", "#57657c"
 BLUE, HOVER, WASH = "#1869d7", "#1157bb", "#e6f0ff"
 LINE, TINT, DISABLED = "#dce2eb", "#f2f5f9", "#79869a"
 SUCCESS, ERROR = "#107356", "#af3838"
-HOSTS = {"codex": "Codex", "claude": "Claude Code", "gemini": "Gemini CLI"}
+
+
+def _open_folder(directory):
+    """Pass a single absolute directory to the platform file manager."""
+    if sys.platform == "win32":
+        os.startfile(str(directory))
+    else:
+        opener = "open" if sys.platform == "darwin" else "xdg-open"
+        process = subprocess.Popen([opener, str(directory)])
+        # xdg-open may stay alive with the file manager. Never block Tk on it.
+        threading.Thread(target=process.wait, daemon=True).start()
+
+
+def _dsh_command(entry):
+    """For display and explicit copying only. The launcher never runs DSH."""
+    if sys.platform == "win32":
+        # PowerShell treats typographic single quotes as delimiters too.
+        quotes = str.maketrans({q: q * 2 for q in "'‘’‚‛"})
+        argument = "'" + entry.translate(quotes) + "'"
+    else:
+        argument = shlex.quote(entry)
+    return "dsh web --patch " + argument
 
 
 def _lighthouse(tk, root, size):
@@ -96,11 +122,48 @@ class Launcher:
         return en if self.english else zh
 
     def review(self):
+        if self.agent == "deepseek":
+            return self.tr("用 dsh web --patch 加载 local.patch.yml，然后在 DSH 中启用插件。请勿分享本地目录。",
+                           "Use dsh web --patch to load local.patch.yml. "
+                           "Enable the plugin in DSH and keep the folder private.")
+        if self.agent == "doubao":
+            return self.tr("在豆包 PC 端用 dbx 仅加载 plugin/。上级目录含私有启动器，切勿上传。"
+                           "本地桥接程序仅记录本项目的 UserPromptSubmit，恢复时请手动导出或复制。",
+                           "In Doubao PC, use dbx to load only plugin/. Keep the parent folder and launcher private. "
+                           "The local bridge captures only UserPromptSubmit for this project. "
+                           "Export or copy to resume.")
+        if self.agent == "workbuddy":
+            return self.tr("桌面端请在「技能 > 上传技能」导入 ZIP。上下文需手动导入和导出，桌面技能不使用钩子。",
+                           "In WorkBuddy Desktop, import the ZIP via Skills > Upload skill. "
+                           "Import and export context manually. The desktop skill uses no hooks.")
         if self.agent == "gemini":
             return self.tr("请在 Gemini CLI 中手动审核钩子。PreCompress 后要等到下一条提示词才会恢复上下文。",
                            "Review hooks manually in Gemini CLI. Context returns on the next prompt after PreCompress.")
         name = HOSTS[self.agent]
         return self.tr(f"请在 {name} 中用 /hooks 手动审核。", f"Review /hooks in {name}.")
+
+    def action_labels(self):
+        t = self.tr
+        inspect = t("只读查看项目", "Inspect project · read only")
+        check = t("自检", "Self-test")
+        if self.agent in PACKAGED:
+            build = {
+                "deepseek": t("生成本地插件", "Build local plugin"),
+                "doubao": t("准备个人插件", "Prepare personal plugin"),
+                "workbuddy": t("生成桌面技能", "Build desktop skill"),
+            }[self.agent]
+            folder = t("打开 plugin/", "Open plugin/") if self.agent == "doubao" else t("打开文件夹", "Open folder")
+            actions = [("prepare", build), ("open", folder)]
+            if self.agent == "workbuddy":
+                return actions + [
+                    ("inspect", inspect),
+                    ("enable", t("启用 Code CLI 钩子", "Enable Code CLI hooks")),
+                    ("check", t("Code CLI 自检", "Test Code CLI")),
+                    ("remove", t("断开 Code CLI", "Disconnect Code CLI")),
+                ]
+            return actions + [("check", check), ("inspect", inspect)]
+        return [("enable", t("启用项目钩子", "Enable project hooks")), ("check", check),
+                ("inspect", inspect), ("remove", t("断开连接", "Disconnect"))]
 
     def switch(self):
         self.english = not self.english
@@ -115,21 +178,60 @@ class Launcher:
         self.host_buttons[agent].focus_set()
         return "break"
 
+    def move_host(self, key):
+        agents = list(HOSTS)
+        stride = self.host_columns if self.host_columns < len(agents) else 1
+        index = agents.index(self.agent)
+        delta = {"Left": -1, "Right": 1, "Up": -stride, "Down": stride,
+                 "Home": -index, "End": len(agents) - 1 - index}
+        return self.select(agents[(index + delta[key]) % len(agents)])
+
+    def package_folder(self):
+        folder = destination(self.project, self.home, self.agent)
+        # The Doubao parent contains the private, machine-specific capture launcher.
+        return folder / "plugin" if self.agent == "doubao" else folder
+
     def refresh_host(self):
         t = self.tr
         for agent, button in self.host_buttons.items():
             chosen = agent == self.agent
-            button.configure(text=("✓  " if chosen else "") + HOSTS[agent], takefocus=chosen,
+            button.configure(text=("✓  " if chosen else "") + self.host_names[agent], takefocus=chosen,
                              font=(self.family, 10, "bold" if chosen else "normal"),
                              fg=BLUE if chosen else MUTED, highlightbackground=WASH if chosen else "white")
         self.controls["host"] = self.host_buttons[self.agent]
-        target = installer.config_path(self.project or Path("."), self.agent)
-        self.config_label.configure(text=t("配置文件    ", "Config    ") + str(target))
-        self.review_label.configure(text=t("已启用 Relay 原生插件时，请勿重复安装。",
-                                           "Skip installation if the native Relay plugin is active. ") + self.review())
-        self.status.configure(text=t("仅在启用或确认断开时修改配置。启用后会自动检查。",
-                                     "Only enabling or confirming disconnect changes configuration. "
-                                     "Enabling also runs a self-test."), fg=MUTED)
+        guidance = self.review()
+        if self.agent in PACKAGED:
+            target = (str(self.package_folder()) if self.project else
+                      t("选择项目后显示", "Choose a project to see the destination"))
+            config = (t("导入目录    ", "Import folder    ") if self.agent == "doubao" else
+                      t("输出目录    ", "Output folder    ")) + target
+            if self.agent == "workbuddy":
+                config += "\nCode CLI    " + str(installer.config_path(self.project or Path("."), self.agent))
+                hint = t("Code CLI 钩子记录提示词，在压缩或恢复会话时还原上下文。自检仅检查 Code CLI。",
+                         "Code CLI hooks capture prompts and restore context on compact or resume. "
+                         "The self-test checks Code CLI only.")
+            else:
+                hint = t("仅生成本地文件。请在助手中启用或停用插件。",
+                         "This only prepares local files. Enable or disable the plugin in the host.")
+        else:
+            config = t("配置文件    ", "Config    ") + str(installer.config_path(self.project or Path("."), self.agent))
+            guidance = t("已启用 Relay 原生插件时，请勿重复安装。",
+                         "Skip installation if the native Relay plugin is active. ") + guidance
+            hint = t("仅在启用或确认断开时修改配置。启用后会自动检查。",
+                     "Only enabling or confirming disconnect changes configuration. Enabling runs a self-test.")
+        self.config_label.configure(text=config)
+        self.review_label.configure(text=guidance)
+        self.clear_copy()
+        self.status.configure(text=hint, fg=MUTED)
+
+        # Replace just the action buttons. Keep the project entry and radio group intact.
+        for key in self.action_keys:
+            self.controls.pop(key).destroy()
+        self.action_keys = []
+        for key, text in self.action_labels():
+            self.button(self.actions, key, text, lambda k=key: self.act(k),
+                        primary=not self.action_keys, enabled=self.ready, quiet=key in ("inspect", "remove"))
+            self.action_keys.append(key)
 
     def browse(self):
         from tkinter import filedialog
@@ -143,10 +245,13 @@ class Launcher:
 
     def confirm(self):
         from tkinter import messagebox
+        cli = self.agent == "workbuddy"
         return messagebox.askyesno(
-            self.tr("断开项目连接", "Disconnect project"),
-            self.tr("移除以下文件中的 Relay 钩子？已保存的提示词会保留。",
-                    "Remove Relay hooks from this file? Saved prompts will remain.")
+            self.tr("断开 Code CLI", "Disconnect Code CLI") if cli else self.tr("断开项目连接", "Disconnect project"),
+            (self.tr("移除以下文件中的 Code CLI 钩子？桌面技能和已保存的提示词会保留。",
+                     "Remove Code CLI hooks from this file? The desktop skill and saved prompts will remain.")
+             if cli else self.tr("移除以下文件中的 Relay 钩子？已保存的提示词会保留。",
+                                 "Remove Relay hooks from this file? Saved prompts will remain."))
             + f"\n\n{installer.config_path(self.project, self.agent)}",
             parent=self.root, default=messagebox.NO, icon="warning")
 
@@ -162,40 +267,119 @@ class Launcher:
                 raise RuntimeError(t("无法打开默认浏览器。", "Could not open the default browser."))
             return t("已打开本机私密链接。请勿分享，关闭启动器即停止服务。",
                      "Private local link opened. Keep it private. Closing the launcher stops the server.")
+        if action == "prepare" and self.agent in PACKAGED:
+            return self.prepared_message(prepare(*params))
+        if action == "open" and self.agent in PACKAGED:
+            directory = self.package_folder()
+            if not directory.is_dir():
+                raise ValueError(t("请先生成本地文件，再打开文件夹。", "Build the local files before opening the folder."))
+            if directory.resolve() != directory:
+                raise ValueError(t("目录已重定向，请检查路径。", "The folder is redirected. Check its location."))
+            _open_folder(directory)
+            return t("正在打开文件夹    ", "Opening folder    ") + str(directory)
+        if action in ("enable", "remove") and self.agent not in PROJECT_CONFIGS:
+            raise ValueError(t("请在助手中启用或停用插件。", "Enable or disable the plugin in the host."))
         if action == "remove":
             if not self.confirm():
                 return t("已取消，配置未更改。", "Cancelled. Configuration unchanged.")
             result = installer.apply(self.project, self.agent, self.home, self.budget, remove=True)
+            if self.agent == "workbuddy":
+                return (t("已移除 Code CLI 钩子，保留了桌面技能和本地记录。",
+                          "Code CLI hooks removed. Desktop skill and local records retained.")
+                        if result["changed"] else t("没有需要移除的 Code CLI 钩子。", "No Code CLI hooks to remove."))
             return (t("已移除项目钩子，保留了本地记录。", "Project hooks removed. Local records retained.")
                     if result["changed"] else t("没有需要移除的钩子。", "No hooks to remove."))
         if action == "enable":
             installer.apply(self.project, self.agent, self.home, self.budget)
         elif action != "check":
             raise ValueError(action)
+        return self.check(action == "enable")
+
+    def prepared_message(self, result):
+        t = self.tr
+        status = (t("已生成本地文件。", "Local files built. ") if result["changed"] else
+                  t("本地文件已是最新。", "Local files are up to date. "))
+        self.copy_value = result["entry"]
+        if self.agent == "deepseek":
+            self.copy_value = _dsh_command(result["entry"])
+            terminal = "PowerShell" if sys.platform == "win32" else t("终端", "your terminal")
+            step = t(f"在 {terminal} 中运行以下命令，然后在 DSH 中启用插件。",
+                     f"Run this in {terminal}, then enable the plugin in DSH.")
+        elif self.agent == "doubao":
+            step = t("豆包 PC 端用 dbx 仅加载此 plugin/ 文件夹，切勿上传上级目录。",
+                     "Load only this plugin/ folder via dbx in Doubao PC. Keep the parent folder private.")
+        else:
+            step = t("在 WorkBuddy 桌面端通过「技能 > 上传技能」导入此 ZIP。",
+                     "Import this ZIP in WorkBuddy Desktop via Skills > Upload skill.")
+        return status + step + "\n" + self.copy_value
+
+    def check(self, applied):
+        t = self.tr
         try:
-            report = diagnostics.check(*params)
+            report = diagnostics.check(self.project, self.home, self.agent, self.budget)
         except Exception as exc:
-            if action == "enable":
+            if applied:
                 raise RuntimeError(t("配置已应用，但自检失败。", "Configuration applied. Check failed.")
                                    + f" {exc}") from exc
             raise
-        status = {
-            "match": t("配置匹配。请在项目目录重启助手。",
-                       "Hooks match. Restart the agent in this folder. ") + self.review(),
-            "different": t("配置不同，请检查路径和预算。", "Hooks differ. Check paths and budget."),
-            "absent": t("尚未安装项目钩子。", "No project hooks installed."),
-        }[report["project_hooks"]]
+        hooks = report["project_hooks"]
+        if self.agent not in PROJECT_CONFIGS:
+            status = {
+                "prepared": t("本地插件文件已就绪。请在助手中确认启用状态。",
+                              "Local plugin files are ready. Check activation in the host."),
+                "different": t("本地文件、版本或预算不同。重新生成前请检查现有文件和预算。",
+                               "Local files, version or budget differ. Review the package and budget before rebuilding."),
+                "absent": t("未找到本地插件文件，请先生成。", "No local plugin files found. Prepare them first."),
+            }[hooks]
+        elif self.agent == "workbuddy":
+            status = {
+                "match": t("Code CLI 钩子配置匹配。请在项目目录重启 WorkBuddy Code CLI。",
+                           "Code CLI hooks match. Restart WorkBuddy Code CLI in this folder."),
+                "different": t("Code CLI 配置不同，请检查路径和预算。", "Code CLI hooks differ. Check paths and budget."),
+                "absent": t("尚未安装 Code CLI 钩子。", "No Code CLI hooks installed."),
+            }[hooks]
+        else:
+            status = {
+                "match": t("配置匹配。请在项目目录重启助手。",
+                           "Hooks match. Restart the agent in this folder. ") + self.review(),
+                "different": t("配置不同，请检查路径和预算。", "Hooks differ. Check paths and budget."),
+                "absent": t("尚未安装项目钩子。", "No project hooks installed."),
+            }[hooks]
         counts = t("已存储 {sessions} 个会话，{handoffs} 次交接。",
                    "Stored sessions: {sessions}    Handoffs: {handoffs}").format(**report)
         return t("隔离自检通过。", "Isolated test passed. ") + status + "\n" + counts
 
+    def clear_copy(self):
+        if "copy" in self.controls:
+            self.controls.pop("copy").destroy()
+            del self.inline[self.status]
+        self.copy_value = None
+
+    def copy_output(self):
+        try:
+            self.root.clipboard_clear()
+            self.root.clipboard_append(self.copy_value)
+        except Exception as exc:
+            self.status.configure(text=str(exc), fg=ERROR)
+        else:
+            self.controls["copy"].configure(text=self.tr("已复制", "Copied"))
+            self.reflow(self.layout_width)
+
     def act(self, action):
+        self.clear_copy()
         try:
             message = self.perform(action)
         except Exception as exc:
             self.status.configure(text=str(exc), fg=ERROR)
         else:
             self.status.configure(text=message, fg=SUCCESS)
+            if self.copy_value:
+                text = (self.tr("复制命令", "Copy command") if self.agent == "deepseek" else
+                        self.tr("复制路径", "Copy path"))
+                copy = self.button(self.status.master, "copy", text, self.copy_output, side="right")
+                copy.pack_configure(before=self.status)
+                self.inline[self.status] = copy, "right"
+        self.reflow(self.layout_width)
         self.root.after_idle(self.reveal, self.status)
 
     def reveal(self, widget):
@@ -216,7 +400,7 @@ class Launcher:
         self.platform = root.tk.call("tk", "windowingsystem")
         self.scale = root.winfo_fpixels("72p") / 96
         self.logo = _lighthouse(tk, root, min(80, self.px(32)))
-        width = min(self.px(680), int(root.winfo_screenwidth() * .9))
+        width = min(self.px(720), int(root.winfo_screenwidth() * .9))
         height = int(root.winfo_screenheight() * .85)
         root.minsize(min(360, width), min(230, height))
         root.grid_rowconfigure(0, weight=1)
@@ -267,8 +451,9 @@ class Launcher:
         available = max(1, width - 2 * margin)
         # Reserve room for Tk's platform-specific button insets at high DPI.
         button_wrap = max(1, available - max(64, self.px(48)))
-        gap = self.px(10)
+        gap = self.px(8)
         limits = {}
+        path_insets = 2 * self.px(10) + 2 + self.px(4) + int(self.folder_hint.winfo_reqwidth())
         compact = available < self.px(205)
         self.brand.configure(font=(self.family, 10 if compact else 13, "bold"))
         for item, (control, side) in self.inline.items():
@@ -277,7 +462,7 @@ class Launcher:
             # Leave room for the path itself after padding, focus ring and shortcut.
             minimum = self.px(190) if item is self.brand else 0
             if item is self.path.master:
-                minimum = max(154, self.px(188)) + 2 * self.px(10) + self.px(4) + int(self.folder_hint.winfo_reqwidth())
+                minimum = max(154, self.px(188)) + path_insets
             stacked = space < max(available / 2, minimum)
             left = side == "left"
             pad = (0, gap) if left else (gap, 0)
@@ -287,8 +472,15 @@ class Launcher:
                 control.pack_configure(side=side, padx=pad, pady=0)
                 limits[item] = space
         if not self.project:
-            self.path_text.set(self.tr("助手工作目录", "Agent folder") if available < self.px(260) else
-                               self.tr("选择你平时启动助手的文件夹", "Your agent’s working folder"))
+            room = limits.get(self.path.master, available) - path_insets - 4
+            hints = (self.tr("选择你平时启动助手的文件夹", "Your agent’s working folder"),
+                     self.tr("助手工作目录", "Agent folder"), self.tr("目录", "Folder"))
+            for hint in hints:
+                if int(self.root.tk.call("font", "measure", self.path["font"], hint)) <= room:
+                    break
+            else:
+                hint = "…"
+            self.path_text.set(hint)
         for item in self.labels:
             space = limits.get(item, available)
             if item is self.brand:
@@ -297,24 +489,77 @@ class Launcher:
                 space -= 2 * self.px(14)
             item.configure(wraplength=max(1, space))
         hosts, actions = self.button_rows
-        for row in (hosts, actions):
+        for row in self.button_rows:
             for button in row.winfo_children():
                 button.configure(wraplength=button_wrap)
-        # Equal-width segments need room for the check mark on any of the three agents.
-        minimum = max(self.px(132), *(int(b.winfo_reqwidth()) for b in self.host_buttons.values()))
-        stacked = (minimum + 1) * len(HOSTS) + 2 > available
+        # Measure every *selected* name once, so picking a longer one never moves the grid.
+        self.host_columns = next((n for n in (6, 3, 2) if (self.host_width + 1) * n + 1 <= available), 1)
+        for col in range(len(HOSTS)):
+            active = col < self.host_columns
+            hosts.grid_columnconfigure(col, weight=1 if active else 0, uniform="agents" if active else "")
         for i, choice in enumerate(self.host_buttons.values()):
-            divider = (1, 0) if i else 0
-            choice.grid(row=i if stacked else 0, column=0 if stacked else i, sticky="ew",
-                        columnspan=len(HOSTS) if stacked else 1,
-                        padx=0 if stacked else divider, pady=divider if stacked else 0)
-        buttons = actions.winfo_children()
-        stacked = sum(b.winfo_reqwidth() + gap for b in buttons) > available
-        for i, button in enumerate(buttons):
-            side = "right" if button is self.controls["remove"] else "left"
-            button.pack_configure(side="top" if stacked else side,
-                                  padx=0 if stacked or not i else (gap, 0),
-                                  pady=(self.px(5), 0) if stacked and i else 0)
+            row, col = divmod(i, self.host_columns)
+            choice.grid(row=row, column=col, sticky="nsew",
+                        padx=(1 if col else 0, 0), pady=(1 if row else 0, 0))
+
+        def fits(rows):
+            widths = (max(int(b.winfo_reqwidth()) for b in column) for column in zip(*rows))
+            return sum(widths) + gap * (len(rows[0]) - 1) <= available
+
+        buttons = [self.controls[key] for key in self.action_keys]
+        # Keep desktop and Code CLI actions on separate lines at every width.
+        if self.agent == "workbuddy":
+            rows = [buttons[:3], buttons[3:]]
+            if not fits(rows):
+                pairs = [buttons[1:3], buttons[4:]]
+                rows = [[buttons[0]], pairs[0], [buttons[3]], pairs[1]] if fits(pairs) else [[b] for b in buttons]
+        else:
+            rows = [buttons]
+            if not fits(rows):
+                rows = [buttons[:2], buttons[2:]]
+                if not fits(rows):
+                    rows = [[b] for b in buttons]
+        columns = max(map(len, rows))
+        for col in range(4):
+            actions.grid_columnconfigure(col, weight=2 if col == 0 else int(col < columns))
+        for i, row in enumerate(rows):
+            for j, button in enumerate(row):
+                button.grid(row=i, column=j, columnspan=columns if len(row) == 1 else 1, sticky="ew",
+                            padx=(gap if j else 0, 0), pady=(self.px(5) if i else 0, 0))
+
+    @staticmethod
+    def activate(event):
+        event.widget.invoke()
+        return "break"
+
+    def button(self, parent, key, text, command, primary=False, enabled=True, quiet=False, side=None):
+        import tkinter as tk
+        px, family = self.px, self.family
+        primary = primary and enabled
+        bg, fg = (PAPER, MUTED) if quiet else ("#e9eef5" if enabled else TINT, INK)
+        hover_bg, hover_fg = WASH, HOVER
+        if primary:
+            bg, fg, hover_bg, hover_fg = BLUE, "white", HOVER, "white"
+        elif key == "remove":
+            hover_bg, hover_fg = "#fff0ee", ERROR
+        item = tk.Button(parent, text=text, command=command, bg=bg, fg=fg,
+                         activebackground=hover_bg, activeforeground=hover_fg,
+                         disabledforeground=DISABLED, highlightthickness=1,
+                         highlightbackground=bg if primary or quiet else LINE,
+                         highlightcolor=HOVER, relief="flat", bd=0, takefocus=enabled,
+                         padx=px(6 if quiet else 12), pady=px(6), cursor="hand2" if enabled else "",
+                         font=(family, 10, "bold" if primary else "normal"),
+                         state="normal" if enabled else "disabled")
+        if side:
+            item.pack(side=side, fill="x")
+        self.controls[key] = item
+        if enabled and self.platform == "win32":
+            # Windows Tk only applies active colors while the button is pressed.
+            item.bind("<Enter>", lambda e: item.configure(bg=hover_bg, fg=hover_fg))
+            item.bind("<Leave>", lambda e: item.configure(bg=bg, fg=fg))
+        item.bind("<Return>", self.activate)
+        item.bind("<KP_Enter>", self.activate)
+        return item
 
     def render(self):
         import tkinter as tk
@@ -344,7 +589,7 @@ class Launcher:
             return frame
 
         def rule():
-            tk.Frame(body, bg=LINE, height=1).pack(fill="x", pady=px(14))
+            tk.Frame(body, bg=LINE, height=1).pack(fill="x", pady=px(10))
 
         def label(parent, text, size=10, color=INK, weight="normal"):
             item = tk.Label(parent, text=text, font=(family, size, weight), fg=color,
@@ -353,52 +598,19 @@ class Launcher:
             self.labels.append(item)
             return item
 
-        def activate(event):
-            event.widget.invoke()
-            return "break"
-
-        def button(parent, key, text, command, primary=False, enabled=True, quiet=False, side="left"):
-            primary = primary and enabled
-            bg, fg = (PAPER, MUTED) if quiet else ("#e9eef5" if enabled else TINT, INK)
-            hover_bg, hover_fg = WASH, HOVER
-            if primary:
-                bg, fg, hover_bg, hover_fg = BLUE, "white", HOVER, "white"
-            elif key == "remove":
-                hover_bg, hover_fg = "#fff0ee", ERROR
-            item = tk.Button(parent, text=text, command=command, bg=bg, fg=fg,
-                             activebackground=hover_bg, activeforeground=hover_fg,
-                             disabledforeground=DISABLED, highlightthickness=1,
-                             highlightbackground=bg if primary or quiet else LINE,
-                             highlightcolor=HOVER, relief="flat", bd=0, takefocus=enabled,
-                             padx=px(6 if quiet else 12), pady=px(6), cursor="hand2" if enabled else "",
-                             font=(family, 10, "bold" if primary else "normal"),
-                             state="normal" if enabled else "disabled")
-            item.pack(side=side, fill="x")
-            self.controls[key] = item
-            if enabled and self.platform == "win32":
-                # Windows Tk only applies active colors while the button is pressed.
-                item.bind("<Enter>", lambda e: item.configure(bg=hover_bg, fg=hover_fg))
-                item.bind("<Leave>", lambda e: item.configure(bg=bg, fg=fg))
-            item.bind("<Return>", activate)
-            item.bind("<KP_Enter>", activate)
-            return item
-
         header = row()
-        language = button(header, "language", t("English", "中文"), self.switch, quiet=True, side="right")
+        language = self.button(header, "language", t("English", "中文"), self.switch, quiet=True, side="right")
         self.brand = label(header, "  Constraint Relay", 13, INK, "bold")
         self.brand.configure(image=self.logo, compound="left")
         self.inline[self.brand] = language, "right"
+        label(row(2), t("在本机保留项目目标和约束，供后续会话使用。",
+                        "Keep project goals and constraints on this device for future sessions."), color=MUTED)
         rule()
-        label(row(), t("接入你的项目", "Connect your project"), 18, INK, "bold")
-        label(row(4), t("会话压缩或恢复时，让编程助手找回你的目标和约束。",
-                        "Restore your goals and constraints when a session resumes or gets compacted."),
-              color=MUTED)
-
-        ready = bool(self.project and self.project.is_dir())
-        label(row(20), t("项目文件夹", "Project folder"), weight="bold")
-        folder = row(7)
-        browse = button(folder, "browse", t("选择文件夹…", "Browse…"), self.browse,
-                        primary=not ready, side="right")
+        self.ready = ready = bool(self.project and self.project.is_dir())
+        label(row(), t("项目文件夹", "Project folder"), weight="bold")
+        folder = row(5)
+        browse = self.button(folder, "browse", t("选择文件夹…", "Browse…"), self.browse,
+                             primary=not ready, side="right")
         field = tk.Frame(folder, bg="white", padx=px(10), highlightthickness=1, highlightbackground=LINE)
         field.pack(fill="both", expand=True)
         self.inline[field] = browse, "right"
@@ -422,57 +634,51 @@ class Launcher:
         else:
             path.configure(cursor="hand2")
             path.bind("<Button-1>", lambda e: self.browse() or "break")
-        label(row(18), t("编程助手", "Coding agent"), weight="bold")
-        hosts = row(7, LINE)
+        label(row(12), t("选择助手", "Choose an agent"), weight="bold")
+        hosts = row(5, LINE)
         hosts.configure(padx=1, pady=1)
         self.host_choice = tk.StringVar(master=body, value=self.agent)
         self.host_buttons = {}
-        agents = list(HOSTS)
-        for i, (agent, name) in enumerate(HOSTS.items()):
-            choice = tk.Radiobutton(hosts, text=name, variable=self.host_choice, value=agent,
+        self.host_names = dict(HOSTS, doubao=t("豆包", HOSTS["doubao"]))
+        for agent, name in self.host_names.items():
+            choice = tk.Radiobutton(hosts, text="✓  " + name, variable=self.host_choice, value=agent,
                                     command=lambda a=agent: self.select(a),
                                     indicatoron=False, relief="flat", offrelief="flat", bd=0,
                                     bg="white", selectcolor=WASH, activebackground=WASH, activeforeground=HOVER,
                                     highlightcolor=HOVER, highlightthickness=1, cursor="hand2",
-                                    padx=px(10), pady=px(7))
-            hosts.grid_columnconfigure(i, weight=1, uniform="agents")
-            choice.bind("<Return>", activate)
-            choice.bind("<KP_Enter>", activate)
-            for key, delta in (("Left", -1), ("Up", -1), ("Right", 1), ("Down", 1)):
-                adjacent = agents[(i + delta) % len(agents)]
-                choice.bind(f"<{key}>", lambda e, a=adjacent: self.select(a))
+                                    font=(family, 10, "bold"), padx=px(8), pady=px(6))
+            choice.bind("<Return>", self.activate)
+            choice.bind("<KP_Enter>", self.activate)
+            for key in ("Left", "Up", "Right", "Down", "Home", "End"):
+                choice.bind(f"<{key}>", lambda e, k=key: self.move_host(k))
             self.host_buttons[agent] = choice
+        self.host_width = max(int(b.winfo_reqwidth()) for b in self.host_buttons.values())
 
-        self.details = row(12, TINT)
-        self.details.configure(padx=px(14), pady=px(10))
+        self.details = row(10, TINT)
+        self.details.configure(padx=px(14), pady=px(8))
         self.config_label = label(self.details, "", 9, MUTED)
         storage = label(self.details, t("本地记录    ", "Storage    ") + str(self.home / "ledger.sqlite3"), 9, MUTED)
         storage.pack_configure(pady=(px(4), 0))
-        label(row(12), t("提示词以明文保存在本机，部分内容会发送给模型。脱敏可能遗漏，请勿输入密钥。",
-                         "Prompts are stored locally without encryption. Excerpts go to your model. "
+        label(row(8), t("提示词以明文保存在本机，部分内容可能发送给模型。脱敏可能遗漏，请勿输入密钥。",
+                         "Prompts are stored locally without encryption. Excerpts may go to your model. "
                          "Redaction can miss secrets."), 9, MUTED)
-        self.review_label = label(row(4), "", 9, MUTED)
-        actions = row(18)
-        button(actions, "enable", t("启用项目钩子", "Enable project hooks"), lambda: self.act("enable"), True, ready)
-        button(actions, "check", t("自检", "Self-test"), lambda: self.act("check"), enabled=ready)
-        button(actions, "inspect", t("只读查看项目", "Inspect project · read only"),
-               lambda: self.act("inspect"), enabled=ready, quiet=True)
-        button(actions, "remove", t("断开连接", "Disconnect"), lambda: self.act("remove"),
-               enabled=ready, quiet=True)
+        self.review_label = label(row(5), "", 10)
+        self.actions = row(10)
+        self.action_keys = []
         self.status = label(row(9), "", 9, MUTED)
         rule()
         demo = row()
-        preview = button(demo, "demo", t("体验临时演示", "Try disposable demo") + f"   {shortcut}D",
-                         lambda: self.act("demo"))
+        preview = self.button(demo, "demo", t("体验临时演示", "Try disposable demo") + f"   {shortcut}D",
+                              lambda: self.act("demo"), side="left")
         hint = label(demo, t("仅使用本机示例，不调用模型，不修改配置。",
                              "Local examples only. No model calls or configuration changes."), 9, MUTED)
         self.inline[hint] = preview, "left"
         self.refresh_host()
-        self.button_rows = [hosts, actions]
+        self.button_rows = [hosts, self.actions]
         self.reflow(width)
         if initial:
             self.root.update_idletasks()
-            height = min(self.body.winfo_reqheight(), int(self.canvas.cget("height")))
+            height = min(max(self.body.winfo_reqheight(), px(570)), int(self.canvas.cget("height")))
             self.canvas.configure(height=height)
             # Keep the window steady when a longer message needs a scrollbar.
             self.root.geometry(f"{width}x{height}")
@@ -518,9 +724,11 @@ def run(args, home):
         root = _tk_root()
     except _TkUnavailable as exc:
         command = f'"{Path(sys.executable).name}"' if getattr(sys, "frozen", False) else "python -m constraint_relay"
+        prepare_hint = (f' To prepare local files, run {command} prepare --agent {args.agent} --project "PROJECT_PATH".'
+                        if args.agent in PACKAGED else "")
         print(f"Setup requires tkinter and a graphical desktop ({exc}). "
               f"{exc.advice} For a terminal self-test, run "
-              f'{command} doctor --agent {args.agent} --project "PROJECT_PATH"', file=sys.stderr)
+              f'{command} doctor --agent {args.agent} --project "PROJECT_PATH".{prepare_hint}', file=sys.stderr)
         return 1
     launcher = Launcher(root, args, home)
     try:

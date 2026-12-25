@@ -1,10 +1,11 @@
 from __future__ import annotations
 import json
+import os
 from pathlib import Path
 import sys
 from .engine import Ledger, DEFAULT_BUDGET
 
-from .installer import EVENTS
+from .hosts import EVENTS
 
 
 def active_codex_turn(transcript_path):
@@ -48,7 +49,18 @@ def handle(agent,event,payload,home=None,budget=DEFAULT_BUDGET):
     if event == "SessionStart" and payload.get("source") not in (
             ("resume", "clear", "startup") if agent == "gemini" else ("resume", "compact")):
         return {}
-    if payload.get('agent_id') or payload.get('agent_type'):return {}
+    if payload.get("hook_event_name",event) != event:return {}
+    if agent == "doubao":
+        # The PC personal plugin sends agent_id even for a primary submission.
+        # It supports recording, never context injection or blocking here.
+        kind = payload.get("agent_type")
+        if kind not in (None,"main_agent") or (not kind and payload.get("agent_id")):return {}
+    elif agent == "workbuddy":
+        # Code CLI sometimes adds "cli" on later main-agent turns.
+        if (payload.get("agent_id") or payload.get("agent_type") not in (None, "cli")
+                or payload.get("is_internal_continuation")):
+            return {}
+    elif payload.get('agent_id') or payload.get('agent_type'):return {}
     ledger=Ledger(home)
     try:
         if agent == "gemini":
@@ -67,7 +79,10 @@ def handle(agent,event,payload,home=None,budget=DEFAULT_BUDGET):
             prompt=payload.get('prompt')
             if not isinstance(prompt,str):return {}
             turn_id=payload.get('turn_id')
-            seq=ledger.record(project,agent,session,prompt,turn_id or payload.get('event_id'),turn_id=turn_id)
+            identifier=turn_id or payload.get('event_id')
+            if agent=="workbuddy" and not identifier:
+                identifier=payload.get("generation_id")
+            seq=ledger.record(project,agent,session,prompt,identifier,turn_id=turn_id)
             if agent=='codex':
                 pack=ledger.restore_for_turn(project,agent,session,budget,event,active_turn_id=turn_id,
                                              exclude_seq=seq,only_if_expired=True)
@@ -87,7 +102,20 @@ def hook_main(agent,event,home=None,budget=DEFAULT_BUDGET,only_project=None):
         payload = json.loads(raw.decode("utf-8"))
         if only_project:
             from .engine import project_key
-            if not payload.get("cwd") or project_key(payload["cwd"]) != only_project:
+            if not isinstance(payload, dict):
+                return 0
+            if agent == "workbuddy" and event == "SessionStart" and "cwd" not in payload:
+                # Code CLI 2.191.6 omits cwd on resume/compact. Accept only
+                # when the host, the hook process and our installation agree.
+                directory = os.environ.get("CODEBUDDY_PROJECT_DIR", "")
+                if (not Path(directory).is_absolute() or project_key(directory) != only_project
+                        or project_key(Path.cwd()) != only_project):
+                    return 0
+                payload["cwd"] = directory
+            cwd = payload.get("cwd")
+            # A missing or relative path must not silently resolve against the
+            # launcher's own working directory and pass an exact-project check.
+            if not isinstance(cwd, str) or not Path(cwd).is_absolute() or project_key(cwd) != only_project:
                 return 0
         output=handle(agent,event,payload,home,budget)
         if output:sys.stdout.buffer.write((json.dumps(output,ensure_ascii=False,separators=(',',':'))+'\n').encode('utf-8'))

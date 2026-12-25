@@ -99,7 +99,7 @@ let opened=new Set();
 const panels={memory:()=>memory(),changes:()=>preview(),trace:()=>timeline()};
 const inlinePanel=()=>page==="overview"&&!past()&&!opened.has("all");
 const overviewKey=()=>"relayOverview:"+data.viewKey;
-const allOpen=()=>opened.has("all")||Object.keys(panels).every(id=>opened.has(id));
+const allOpen=()=>opened.has("all")||Object.keys(panels).every(id=>opened.has(id)||(id==="trace"&&manualResume()));
 function restoreOverview(){
   wideChart=false;
   const saved=data.viewKey&&sessionStorage.getItem(overviewKey());
@@ -133,14 +133,14 @@ function overviewFolds(){
     </section>`;
   }
   return `<div class="overview folds${wideChart?" expanded":""}">
-    ${fold("memory","list","带入的原话",data.coverage.selected+" 条")}
-    ${fold("changes","changes","交接变化",changeCount)}
-    ${fold("trace","history","交接轨迹",data.history.length+" 次")}
+    ${fold("memory","list",manualResume()?"可交接的原话":"带入的原话",data.coverage.selected+" 条")}
+    ${manualResume()?fold("changes","changes","交接文本",data.size.toLocaleString("en-US")+" B"):fold("changes","changes","交接变化",changeCount)}
+    ${manualResume()?"":fold("trace","history","交接轨迹",data.history.length+" 次")}
   </div>`;
 }
 function overviewGrid(){
   return `<div class="columns overview${wideChart?" expanded":""}">${memory()}
-     <aside class="inspector">${timeline()}${past()?pastPreview():preview()}</aside></div>`;
+     <aside class="inspector">${manualResume()?"":timeline()}${past()?pastPreview():preview()}</aside></div>`;
 }
 
 // Only mount a section when requested. Keep selections and scroll position

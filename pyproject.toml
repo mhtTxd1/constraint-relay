@@ -17,4 +17,4 @@ constraint-relay = "constraint_relay.cli:main"
 packages = ["constraint_relay"]
 
 [tool.setuptools.package-data]
-constraint_relay = ["static/*"]
+constraint_relay = ["static/*", "adapters/*.mjs", "adapters/constraint-relay/SKILL.md"]

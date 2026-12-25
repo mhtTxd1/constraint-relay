@@ -73,8 +73,42 @@ async function hostJourney(browser, agent) {
   assert.deepEqual(errors,[]);
 }
 
+async function readmeJourney(browser) {
+  // Follow the same three actions as the bilingual quick start. Only sample data is used.
+  const page = await browser.newPage({viewport: {width: 1280, height: 760}});
+  page.setDefaultTimeout(8000);
+  const action = key => page.locator('[data-do="' + key + '"]');
+  await page.goto(demo.href);
+  await action("fold:changes").click();
+  await action("compare:3").last().click();
+  const diff = await page.locator("dialog[open]").innerText();
+  assert.match(diff, /新带入\s*2[\s\S]*把 PDF 改成 Markdown/);
+  assert.match(diff, /本次未带入\s*1[\s\S]*交付格式使用 PDF/);
+  await action("close").click();
+  await action("input").click();
+  await page.locator(".suggest button").filter({hasText: "把 Markdown 改成 HTML。"}).click();
+  await page.locator("#write [type=submit]").click();
+  await page.locator(".meta").filter({hasText: "13 轮对话"}).waitFor();
+  await action("compact").click();
+  await page.locator(".meta").filter({hasText: "4 次压缩"}).waitFor();
+  await action("page:history").click();
+  await action("record:3").click();
+  await page.locator(".retrospective").filter({hasText: "第 13 轮"}).waitFor();
+  const receipt = await page.locator("#results").innerText();
+  assert.match(receipt, /全程不要修改源代码/);
+  assert.match(receipt, /把 Markdown 改成 HTML/);
+  assert.doesNotMatch(receipt, /交付格式使用 PDF/);
+  await page.keyboard.press("Escape");
+  await action("settings").click();
+  await action("confirmReset").click();
+  await action("reset").click();
+  await page.locator(".meta").filter({hasText: "12 轮对话"}).waitFor();
+  await page.close();
+}
+
 async function journey(browser) {
   if(process.argv[2])return hostJourney(browser, process.argv[2]);
+  await readmeJourney(browser);
   const page = await browser.newPage({viewport: {width: 1440, height: 960}, acceptDownloads: true});
   page.setDefaultTimeout(10000);
   const errors = [];

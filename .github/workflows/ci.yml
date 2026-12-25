@@ -66,4 +66,8 @@ jobs:
       - run: npm install --no-save --ignore-scripts playwright@1.62.1
       - run: npx --no-install playwright install --with-deps chromium
       - run: node tests/audit.cjs
+      - run: node --test tests/deepseek.mjs
       - run: node tests/browser.cjs
+      - run: node tests/browser.cjs deepseek
+      - run: node tests/browser.cjs doubao
+      - run: node tests/browser.cjs workbuddy
