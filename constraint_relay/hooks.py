@@ -17,7 +17,7 @@ _PAST = re.compile(
     r"recall|remind me|remember|agreed|settled|decided|mentioned|discussed|talked|turn\s*#?\s*\d+|"
     r"did (?:we|i) (?:say|pick|mention|agree|choose|set|decide|settle))\b", re.I)
 _ASK = re.compile(
-    r"几|多[少大久长宽高]|什么|啥|哪|谁|来着|记得|提醒|回忆|还是|要不要|"
+    r"几|多[少大久长宽高远]|什么|啥|哪|谁|来着|记得|提醒|回忆|还是|要不要|"
     r"\b(?:what|which|where|when|who|how|recall|remind|remember)\b", re.I)
 
 

@@ -131,6 +131,73 @@ class EvidenceTest(unittest.TestCase):
         self.prepare(quotes)
         self.assertEqual(self.ask("How long was the image delay, and what did the thumbnail label say?"), quotes)
 
+    def test_two_short_questions_share_one_lookup(self):
+        conditions = [
+            (EN, "What’s the request timeout? And what's the retry limit?"),
+            (EN, "What was the request timeout? Also what was the retry limit?"),
+            (ZH, "请求超时是几秒？咱们重试次数定为多少？"),
+            (ZH, "请求超时多少秒?还有,重试次数选了几次?"),
+            (["旧版图纸的文本编码为 UTF-16。", "差异报告的标题是「修订记录」。"],
+             "旧版图纸当时用什么编码？差异报告的标题叫什么？"),
+        ]
+        for facts, query in conditions:
+            with self.subTest(query=query):
+                self.prepare(facts)
+                self.assertEqual(self.ask(query), facts)
+                self.assertFalse(self.ask(query))
+
+    def test_question_mark_must_not_launder_a_second_intent(self):
+        for facts, first, alternatives in (
+            (EN, "What was the request timeout? ", (
+                "Rewrite the retry limit.", "Where should we set the retry limit?",
+                "And what retry limit would you recommend?", "How would you compare the retry limits?",
+                "Never quote the retry limit.", "Set the retry limit to what it was?",
+                "And what's the retry limit? Change it now.", "And what if the retry limit is zero?",
+                "What is the retry limit and update it now?", "‘What is the retry limit?’",
+                "Which retry limit is better?", "? What is the retry limit?")),
+            (ZH, "请求超时是几秒？", (
+                "还有，别再引用重试次数。", "重试次数该设成多少比较好？", "把重试次数改成几次？",
+                "重试次数是多少？接着改一下。", "重试次数是什么？然后更新一下好不好？",
+                "把「重试次数是多少」翻译一下？", "请求超时和重试次数有什么差异？")),
+        ):
+            for tail in alternatives:
+                with self.subTest(tail=tail):
+                    self.prepare(facts)
+                    with patch.object(question, "_select", side_effect=AssertionError):
+                        self.assertFalse(self.ask(first + tail))
+                    self.assertNotIn("last_assisted_question", self.db.status(*self.key))
+
+        # An intervening edit can invalidate the prior fact even though
+        # the question budget remains unused. Advice alone should not.
+        self.prepare(EN)
+        self.assertFalse(self.ask("What was the request timeout? What retry limit would you recommend?"))
+        self.assertEqual(self.ask(ASK), EN)
+        self.prepare(ZH)
+        self.assertFalse(self.ask("请求超时是几秒？把重试次数改成几次？"))
+        self.assertFalse(self.ask(CN))
+
+    def test_multipart_properties_and_plurals(self):
+        facts = ["The warning counter restarts automatically.", "The background readings expire after 45 minutes.",
+                 "The inlet speed is 3 m/s.", "The inlet speed chart is on the right."]
+        self.prepare(facts)
+        self.assertEqual(self.ask("How long do we retain a background reading? What was the inlet speed?"),
+                         facts[1:3])
+        self.prepare(["The archive preview has a left margin.", "The device tray is on the table."])
+        self.assertFalse(self.ask("What was the archive preview caption? And which device ID did we use?"))
+
+    def test_a_prepared_answer_does_not_invite_weaker_mentions(self):
+        facts = ["The first basket looks fine.",
+                 "The picker dialog uses dark text.", "Give each new basket 6 starter items.",
+                 "The picker dialog label should read Browse."]
+        self.prepare(facts)
+        sid = self.db.session(*self.key)
+        sources, rows = self.db._history(sid, False, None)
+        prefs = self.db.preferences(self.project, "codex", sid)
+        prompt = "How many starter items go into a basket? What is the picker dialog label?"
+        for included, missing in (([3], [4]), ([4], [3]), ([3, 4], [])):
+            output = question._select(prompt, sources, rows, len(sources), included, prefs, 512)
+            self.assertEqual(output[1] if output else [], missing)
+
     def test_example_or_uncertain_value_is_not_a_user_decision(self):
         for facts, query in (
             (["The request timeout might be 17 seconds.", "Maybe the retry limit is 4."], ASK),
