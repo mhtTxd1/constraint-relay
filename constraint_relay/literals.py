@@ -1,6 +1,7 @@
 """Whole-turn replacements with explicit literal evidence, local to one replay."""
 from __future__ import annotations
 
+from functools import lru_cache
 from itertools import groupby
 import re
 
@@ -42,7 +43,13 @@ _SEP = r"[，,。] *"
 
 
 def _forms(*forms):
-    return re.compile("|".join(f"(?:{form})" for form in forms), re.I)
+    return "|".join(f"(?:{form})" for form in forms)
+
+
+@lru_cache(maxsize=10)
+def _pattern(kind, edit):
+    # Five fixed families. Never cache message text or a user-supplied key.
+    return re.compile((_EDIT if edit else _SET)[kind], re.I)
 
 
 # Every match consumes the whole source, including both sentences of a
@@ -190,10 +197,10 @@ def _parse(shape, values):
     shape = re.sub(r"^(?:please |请 *)", "", shape, flags=re.I)
     for kind in (("limit", "setting") if family == "number" else (family,)):
         edit = len(values) == 2
-        match = None if edit else _SET[kind].fullmatch(shape)
+        match = None if edit else _pattern(kind, False).fullmatch(shape)
         if not match and (edit or kind == "file"):
             edit = True
-            match = _EDIT[kind].fullmatch(_SUFFIX.sub("", _PREFIX.sub("", shape)))
+            match = _pattern(kind, True).fullmatch(_SUFFIX.sub("", _PREFIX.sub("", shape)))
         if match:
             names = [s for s in match.groups() if s]
             if any(_UNSAFE.search(s) for s in names):

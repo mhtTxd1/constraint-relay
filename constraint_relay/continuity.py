@@ -10,9 +10,8 @@ from .corrections import link_spellings
 from .holds import HoldState, hold_transition
 from .literals import literal_pairs
 from .progress import completion_target
-from .redirects import redirects
 from .revisions import ChoiceIndex, format_revision, is_format
-from .wording import AVOID, DENIAL, NO_QUOTE, PREVIOUS_WITHDRAWAL, limit_text
+from .wording import AVOID, DENIAL, NO_QUOTE, PREVIOUS_WITHDRAWAL, REDIRECT_CUE, limit_text
 
 CONTINUE = re.compile(r"(?i)(?:继续(?:吧|一下)?|接着来|continue|go on|keep going)[。.!！]*")
 REVOKE = re.compile(
@@ -263,7 +262,9 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
                 r.update(state="retired", replaced_by=changes[r["seq"]], repeated=False)
             if r["seq"] in edits and r["category"] == "goal":
                 r["category"] = "change"
-    redirects(rows, by_seq, counts, holds.controls)
+    if any(REDIRECT_CUE.search(s["body"]) for s in by_seq.values() if len(s["body"]) <= 360):
+        from .redirects import redirects
+        redirects(rows, by_seq, counts, holds.controls)
     link_amendments(rows, by_seq, counts)
     link_completed(rows, by_seq, counts)
     active = [r for r in rows if r["state"] == "active"]

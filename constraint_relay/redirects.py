@@ -9,13 +9,8 @@ import re
 from .evidence_filter import risky
 from .holds import HoldState, _command, hold_transition
 from .progress import _task, _title, completion_subject
+from .wording import REDIRECT_CUE as _CUE
 
-# First isolate the withdrawn part of a request. Never match words in the
-# *new* task against earlier instructions (e.g. "ditch A and put B there").
-_CUE = re.compile(
-    r"\b(?:cancel|cancellation|withdraw|ditch|drop|discard|forget|kill|scrap|remove|"
-    r"abandon|undo|reinstate|restore|replace|reverse|cross|throw|take|bring|scratch)\b|"
-    r"\bis off (?:the|our) (?:plan|list)\b|砍|取消|撤|划掉|删掉|作废|不用|不要了|放弃|恢复|收回|换掉", re.I)
 # Treat apostrophes inside words as contractions, not quotation marks.
 _QUOTED = re.compile(r"""["“”‘「」『』《》«»]|(?<![a-z])['’]|['’](?![a-z])""", re.I)
 _UNCERTAIN = re.compile(
@@ -65,6 +60,8 @@ _WINDOW = 128
 
 def _intent(text):
     """Require either a direct control or an explicit correction plus new scope."""
+    # Only the withdrawn part identifies earlier work. A replacement
+    # such as "ditch A and put B there" can introduce a different task.
     if len(text) > 360 or not _CUE.search(text) or _QUOTED.search(text):
         return None
     text = text.casefold().strip()
@@ -1137,8 +1134,6 @@ def _retry_target(row):
 
 def redirects(rows, sources, counts=None, controls=None):
     """Link a high-confidence change or undo without editing source text."""
-    if not any(_CUE.search(s["body"]) for s in sources.values() if len(s["body"]) <= 360):
-        return
     if counts is None:
         counts = Counter(row["seq"] for row in rows)
     controls = controls or {}

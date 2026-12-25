@@ -2,6 +2,14 @@
 import re
 
 
+# Shared with the replay pass so a conversation without a withdrawal cue
+# need not load all the target-matching patterns in a short-lived hook.
+REDIRECT_CUE = re.compile(
+    r"\b(?:cancel|cancellation|withdraw|ditch|drop|discard|forget|kill|scrap|remove|"
+    r"abandon|undo|reinstate|restore|replace|reverse|cross|throw|take|bring|scratch)\b|"
+    r"\bis off (?:the|our) (?:plan|list)\b|砍|取消|撤|划掉|删掉|作废|不用|不要了|放弃|恢复|收回|换掉", re.I)
+
+
 # Wording shared by selection, preference learning and optional lookups.
 # These cues may protect a limit or veto an extra quote. They never establish
 # permission, rewrite an original request or authorize an operation.

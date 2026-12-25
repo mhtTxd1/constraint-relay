@@ -4,7 +4,6 @@ from __future__ import annotations
 import re
 
 from .progress import _UNSAFE, _ZH_ADD, _task, _title, completion_subject, match_completion
-from .redirects import _GUARD, _UNCERTAIN, _requested_object, _specific_name, _standalone
 
 
 _LIMIT = 180
@@ -70,6 +69,7 @@ def _report(text):
         name, verb = m[1] or m[3] or m[6], m[2] or m[4] or m[5]
     else:
         return None
+    from .redirects import _GUARD, _UNCERTAIN, _specific_name
     anchor = _MODIFIER.sub("", name)
     specific = _specific_name(anchor) if anchor.isascii() else len(anchor) >= 3
     if (not specific or len(name) > _MAX_NAME or _UNSAFE.search(name) or _VAGUE.search(name)
@@ -96,7 +96,8 @@ def _intact(group, source):
 
 
 def _matches(body, name, action, closed):
-    """Require the named object, not a noun elsewhere in the request."""
+    """Require the named object within the requested action."""
+    from .redirects import _GUARD, _UNCERTAIN, _requested_object
     text = body.casefold().rstrip("。.!！")
     if _GUARD.search(text) or _UNCERTAIN.search(text) or _CONDITION.search(text):
         return False
@@ -178,6 +179,7 @@ def link_completed(rows, by_seq, counts):
                if counts.get(seq) in (1, 2) and (report := _report(source["body"]))}
     if not reports:
         return
+    from .redirects import _standalone
     resolved = {r["replaced_by"] for r in rows if r.get("replaced_by")}
     resolved.update(n for r in rows for n in r.get("review_turns", ()))
     # Exact completions run first. Index only the still-unresolved names.
