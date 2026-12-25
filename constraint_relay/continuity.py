@@ -263,7 +263,7 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
                 r.update(state="retired", replaced_by=changes[r["seq"]], repeated=False)
             if r["seq"] in edits and r["category"] == "goal":
                 r["category"] = "change"
-    redirects(rows, by_seq)
+    redirects(rows, by_seq, counts)
     link_amendments(rows, by_seq, counts)
     link_completed(rows, by_seq, counts)
     active = [r for r in rows if r["state"] == "active"]

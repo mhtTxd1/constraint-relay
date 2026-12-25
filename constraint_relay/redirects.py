@@ -3,8 +3,11 @@
 These are derived links. A match never updates the original ledger, and
 undo can only follow a link to an ordinary, non-operational deliverable.
 """
-from collections import defaultdict, deque, namedtuple
+from collections import Counter, defaultdict, deque, namedtuple
 import re
+
+from .holds import HoldState, _command
+from .progress import _task
 
 # First isolate the withdrawn part of a request. Never match words in the
 # *new* task against earlier instructions (e.g. "ditch A and put B there").
@@ -556,6 +559,10 @@ def _clear_match(change, direct, remaining, seq, groups, sources):
         if n not in groups or not any(r["state"] == "active" or (r.get("replaced_by") or 0) >= seq
                                       for r in groups[n]):
             continue
+        if len(groups[n]) == 1 and any(_covers(name, sources[i]["body"], False)
+                                      for i in groups[n][0].get("restores", ())):
+            # The undo and the request it reinstated are one candidate.
+            continue
         body = sources[n]["body"].strip()
         source = body.casefold().replace("’", "'")
         if not name.isascii():
@@ -596,6 +603,107 @@ def _retire(group, turn, key):
     for row in group:
         row.update(state="retired", replaced_by=turn, repeated=False)
         row[key] = turn
+
+
+def _reactivate(row):
+    for field in ("cancelled_by", "replaced_by", "repeated"):
+        row.pop(field, None)
+    row["state"] = "active"
+
+
+def _repeat_command(text, intent):
+    """Isolate an exact cancellation, possibly followed by a distinct task."""
+    core = text.casefold().rstrip("。.!！")
+    if intent:
+        if intent[0] != "drop" or intent[2]:
+            return None
+        if cut := _CUT.search(core):
+            tail = core[cut.start():].lstrip("。.!！；;，, ").removeprefix("and ")
+            if (_DOUBT.search(tail) or _PARTIAL.search(tail)
+                    or not re.match(r"(?:now |instead )?(?:add|create|make|build|write|put|use|start|fix|show)\b|"
+                                    r"(?:改为|改做|改成|换成|添加|新增|增加|开发|实现|写|做|加)", tail)
+                    or re.search(r"\b(?:it|its|them|their|that|this|those|same|one|ones|existing)\b|"
+                                 r"它|这个|那个|原来|原先|同一个", tail)
+                    or _terms(intent[1]) & _terms(tail)):
+                return None
+            core = core[:cut.start()]
+    if len(core) > 160 or re.search(r" (?:for now|yet)$|^请?(?:暂时|先)", core):
+        return None
+    core = core.removesuffix(" again").removeprefix("再次")
+    command = _command(core)
+    if not command and intent and _DROP.fullmatch(core):
+        # The extended redirect grammar also accepts e.g. "ditch A and add B".
+        return re.sub(r"^(?:the |a |an |our )", "", intent[1]), core
+    if not command or command[0] != "cancel" or not isinstance(command[1], str):
+        return None
+    return command[1], core
+
+
+def _competing_request(old, name, seq, groups):
+    # A mixed or located request is evidence against a unique name even
+    # though the exact matcher would never withdraw it as a whole.
+    name = name.split(":")[-1]
+    phrase = re.compile(r"(?<![\w-])" + re.escape(name) + r"(?![\w-])" if name.isascii() else re.escape(name))
+    for n, group in groups.items():
+        if n >= seq:
+            break
+        if n != old["seq"] and any((r["state"] == "active" or (r.get("replaced_by") or 0) >= seq)
+                                   and (r["category"] == "goal" or _ACTION.match(r["body"]))
+                                   and phrase.search(r["body"].casefold())
+                                   for r in group):
+            return True
+    return False
+
+
+def _retire_undo(group, turn, groups):
+    # An unrelated request may precede or follow the actual undo.
+    marker = next(r for r in group if r.get("restores"))
+    if any(groups[n][0]["state"] == "active" and groups[n][0].get("restored_by") == marker["seq"]
+           for n in marker["restores"]):
+        return
+    _retire([marker], turn, "reversed_by")
+    # "Undo that cancellation. Restore the original X." can occupy two spans.
+    if len(group) > 1 and marker is group[0] and not _UNDO_NAME.search(marker["body"]):
+        second = group[1]["body"]
+        name = _UNDO_NAME.search(second)
+        if name and _RESTORE.match(second) and any(
+                _covers((name[1] or name[2]).casefold(), groups[n][0]["body"], False)
+                for n in marker["restores"]):
+            _retire(group[1:2], turn, "reversed_by")
+
+
+def _keep_followups(rows, groups, affected, counts):
+    """Preserve an independent imperative joined to a reversed control."""
+    added = False
+    for n in affected:
+        group = groups[n]
+        row = group[0]
+        if not row.get("reversed_by"):
+            continue
+        text = row["body"]
+        if len(group) > 1 and _repeat_command(text, None) and _ACTION.match(group[1]["body"]):
+            for other in group[1:]:
+                if other.get("reversed_by") == row["reversed_by"]:
+                    other.pop("reversed_by")
+                    _reactivate(other)
+            continue
+        cut = re.search(r" and |[，,；;] *(?:and )?", text, re.I)
+        if not cut:
+            continue
+        head, tail = text[:cut.start()], text[cut.end():]
+        if (not (_repeat_command(head, None) or _RESTORE.match(head))
+                or not _ACTION.match(tail) or not _task(tail.casefold().rstrip("。.!！"))
+                or _terms(head) & _terms(tail) or _PROTECT.search(tail) or _GUARD.search(tail)):
+            continue
+        # Keep the retired whole quote so old receipts still resolve. The new
+        # excerpt has its own exact source offsets and no stored snippet ID.
+        group.insert(1, dict(seq=n, source_id=row["source_id"], start=row["start"] + cut.end(),
+                             stop=row["stop"], body=tail, kind=row["kind"], slot=None, value=None,
+                             turn_only=False, scope=row["scope"], category="change", state="active"))
+        counts[n] += 1
+        added = True
+    if added:
+        rows[:] = [row for group in groups.values() for row in group]
 
 
 # A replacement can identify a setting by both its owner and its previous
@@ -702,10 +810,37 @@ def _undo_target(text, links, groups, sources, seq):
     return undo
 
 
-def redirects(rows, sources):
+def redirects(rows, sources, counts=None):
     """Link a high-confidence change or undo without editing source text."""
     if not any(_CUE.search(s["body"]) for s in sources.values() if len(s["body"]) <= 360):
         return
+    if counts is None:
+        counts = Counter(row["seq"] for row in rows)
+    # A short cancellation can claim the goal before a preceding compound
+    # change and its undo are replayed. Give up that exact claim only when
+    # replay on copies confirms a second cancellation of this very goal.
+    pending = {}
+    next_undo = None
+    for i in range(len(rows) - 1, -1, -1):
+        row = rows[i]
+        n, end = row["seq"], row.get("cancelled_by")
+        if (end and next_undo and next_undo < end and next_undo - n <= _WINDOW
+                and end - n >= 3 and _standalone([{**row, "state": "active"}], row["body"])):
+            pending[i] = (n, end)
+        if len(row["body"]) <= 360 and _RESTORE.search(row["body"]):
+            next_undo = n
+    if pending:
+        trial = [r.copy() for r in rows]
+        for i in pending:
+            _reactivate(trial[i])
+        confirmed = _replay(trial, sources, counts.copy())
+        for i, claim in pending.items():
+            if claim in confirmed:
+                _reactivate(rows[i])
+    _replay(rows, sources, counts)
+
+
+def _replay(rows, sources, counts):
     groups = defaultdict(list)
     for r in rows:
         groups[r["seq"]].append(r)
@@ -716,6 +851,9 @@ def redirects(rows, sources):
     links = {}
     named_only = set()
     cancelled = defaultdict(list)
+    restored = HoldState()
+    affected = set()
+    confirmed = set()
     for r in rows:
         if r.get("cancelled_by"):
             cancelled[r["cancelled_by"]].append(r)
@@ -726,14 +864,37 @@ def redirects(rows, sources):
             and not r.get("paused_by") and not r.get("review_turns") for r in group
         ):
             continue
+        cue = _CUE.search(text)
+        intent = _intent(text) if cue else None
+        command = _repeat_command(text, intent) if restored.targets and cue else None
+        repeat = restored.target(command[0], "cancel", command[1]) if command else None
+        if repeat and repeat.get("closed_by_user"):
+            # Completion still owns the goal. A later cancellation cannot
+            # make that closure reversible or leave an orphaned undo.
+            _retire_undo(groups[repeat["restored_by"]], repeat["closed_by_user"], groups)
+            restored.update(repeat, sources, counts)
+            repeat = None
         if seq in resolved:
             if len(cancelled[seq]) == 1:
                 old = cancelled[seq][0]
+                if repeat:
+                    # The first pass saw only the newer namesake. With both
+                    # requests live, neither is safe to cancel.
+                    _reactivate(old)
+                    if _standalone(groups[old["seq"]], old["body"]):
+                        history.append((old["seq"], old["body"]))
+                    continue
                 if _standalone([{**old, "state": "active"}], old["body"]):
                     links[seq] = (old["body"], [old["seq"]])
             continue
-        clear = intent = direct = remaining = None
-        if _CUE.search(text):
+        clear = direct = remaining = None
+        if repeat:
+            if _competing_request(repeat, command[0], seq, groups):
+                continue
+            # Keep the exact title for a future named undo. With short
+            # Chinese titles the request verb is not part of the name.
+            intent = ("drop", command[0].split(":")[-1], False)
+        elif cue:
             selection = _selection_request(text)
             if selection:
                 old = _selection_target(selection, seq, groups, sources)
@@ -742,7 +903,6 @@ def redirects(rows, sources):
                     # A bare undo cannot erase the replacement and its siblings.
                     group[0]["category"] = "change"
                 continue
-            intent = _intent(text)
             clear = _clear_change(text)
             if clear:
                 if intent and intent[0] == "drop":
@@ -769,18 +929,30 @@ def redirects(rows, sources):
                 continue
             del links[undo]
             _retire(groups[undo], seq, "reversed_by")
+            # A named restoration only reverses the matching cancellation.
+            # A separate new task must survive even before the next edit.
+            if _UNDO_NAME.search(text) and _repeat_command(sources[undo]["body"], _intent(sources[undo]["body"])):
+                affected.add(undo)
+            marker = next((r for r in group if _RESTORE.search(r["body"])), group[0])
             for n in earlier:
                 for old in groups[n]:
-                    for field in ("cancelled_by", "replaced_by", "repeated"):
-                        old.pop(field, None)
-                    old.update(state="active", restored_by=seq, prior_cancellation=undo)
-                group[0].setdefault("restores", []).append(n)
+                    _reactivate(old)
+                    old.update(restored_by=seq, prior_cancellation=undo)
+                    restored.update(old, sources, counts)
+                marker.setdefault("restores", []).append(n)
                 if not any(i == n for i, _ in history):
                     history.append((n, sources[n]["body"]))
         else:
-            options = ((n, body) for n, body in history if groups[n][0]["state"] == "active")
-            earlier = (_clear_match(clear, direct, remaining, seq, groups, sources) if clear
-                       else _match(target, options, together))
+            if repeat:
+                earlier = [repeat["seq"]]
+            elif clear:
+                earlier = _clear_match(clear, direct, remaining, seq, groups, sources)
+            else:
+                options = ((n, body) for n, body in history if groups[n][0]["state"] == "active")
+                earlier = _match(target, options, together)
+                # A loose overlap is insufficient to override a valid undo.
+                if kind == "drop" and any(groups[n][0].get("restored_by") for n in earlier):
+                    continue
             if not earlier:
                 continue
             if kind == "done":
@@ -791,6 +963,11 @@ def redirects(rows, sources):
             else:
                 for n in earlier:
                     _retire(groups[n], seq, "cancelled_by")
+                    if undo := groups[n][0].get("restored_by"):
+                        confirmed.add((n, seq))
+                        affected.update((groups[n][0]["prior_cancellation"], undo, seq))
+                        _retire_undo(groups[undo], seq, groups)
+                        restored.update(groups[n][0], sources, counts)
                 # Reversing a scope reduction requires naming the excluded
                 # deliverable. An independent follow-up never becomes an undo link.
                 if remaining:
@@ -807,3 +984,6 @@ def redirects(rows, sources):
         for r in group:
             if r["category"] == "goal":
                 r["category"] = "change"
+    if affected:
+        _keep_followups(rows, groups, affected, counts)
+    return confirmed
