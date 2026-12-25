@@ -1,0 +1,64 @@
+name: Windows portable
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Check tag against package
+        if: startsWith(github.ref, 'refs/tags/')
+        run: python -c "import os, constraint_relay as p; assert os.environ['GITHUB_REF_NAME'] == 'v' + p.__version__"
+      - run: python -m unittest discover -s tests -q
+      - run: python -m pip install pyinstaller==6.22.3
+      - run: python packaging/portable.py
+      - run: python -m pip wheel . --no-deps --wheel-dir dist
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: portable
+          path: |
+            dist/*.zip
+            dist/*.sha256
+            dist/*.whl
+          if-no-files-found: error
+  release:
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: portable
+      - run: sha256sum -c *.sha256
+      - name: Publish the verified tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'NOTES'
+          **Windows x64** · Extract the complete ZIP and open `ConstraintRelay.exe`. Keep the folder in place. Choose a project and agent, enable project hooks, then review them in your host. The portable app is unsigned.
+
+          **Windows x64 中文** · 完整解压 ZIP 后运行 `ConstraintRelay.exe`，请保留整个目录。选择项目和助手，启用项目钩子，再到宿主中审阅。便携版未签名。
+
+          **macOS / Linux** · Run `bash Launch.command` from the source archive with Python 3.10+ and Tk. 从源码包目录运行该命令，需 Python 3.10+ 和 Tk。
+
+          Prompts are saved locally without encryption. Redaction is incomplete. Claude Code and Gemini CLI support is experimental.
+          提示词在本机明文保存，自动脱敏可能遗漏。Claude Code 和 Gemini CLI 为实验性支持。
+          NOTES
+          printf '\n[English guide](https://github.com/%s/blob/%s/docs/guide.md) · [中文指南](https://github.com/%s/blob/%s/docs/guide.zh-CN.md)\n' "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" >> notes.md
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "Constraint Relay $GITHUB_REF_NAME" --notes-file notes.md *.zip *.sha256 *.whl

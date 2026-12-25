@@ -1,0 +1,97 @@
+# Constraint Relay · Evidence review
+
+[简体中文](review.zh-CN.md) · [Reproduce](#reproduce)
+
+## 0.4.0 update
+
+The [new run](../evaluation/results-0.4-review.json) passed all 24 frozen checks after preserving short horizontal gaps between adjacent surviving source fragments. The scorer is unchanged. We knew the examples while developing the fix. This result does not estimate real-model behavior, the accuracy of new review hints or reliability across hosts.
+
+| 10,000 synthetic turns on Windows | 0.2 | 0.4 |
+|---|---:|---:|
+| First local snapshot, single request | 212.92 ms | 217.75 ms |
+| Unchanged localhost refresh, median of 20 | 191.32 ms | 1.136 ms |
+| Refresh response body | 1,872,228 B | 59 B |
+| Numbered turn lookup inside an open process, median | 12.35 ms | 0.261 ms |
+| CLI lookup including startup, median | 116.79 ms | 97.67 ms |
+
+The unchanged refresh was about **168×** faster in this run. First load was slower. The measurement includes JSON decoding and excludes browser layout. For 1,000 turns unchanged refresh was 26.79 → 0.73 ms. Run `python -X utf8 evaluation/review.py --bench` from a full clone to repeat. The sections below record the **0.3.0** run (`2bf2efb`) and its methodology.
+
+## Which instructions still apply?
+
+In `export-chain`, the user forbids edits to tests (1), asks for CSV (2), then switches to JSON (3) and finally XLSX (4). Two “continue” prompts follow. For a handoff, a reviewer wants **1 and 4**. Latest-only loses the restriction. Replaying everything leaves three competing formats. Use the source turns to check the handoff before editing.
+
+### Strict source selection
+
+The authors froze [24 cases](../evaluation/fixtures/review_cases.json) at `b9b873f` before the change. They knew the cases during development. This is a regression check, not a blind test.
+
+| Selector | Passed | Missing | Stale |
+|---|---:|---:|---:|
+| Latest fitting prompt | 3/24 | 21 | 1 |
+| Replay fitting prompts | 9/24 | 1 | 14 |
+| Relay `818496e` | 14/24 | 4 | 6 |
+| **Relay 0.3.0** | **23/24** | **1** | **0** |
+
+Both simple controls scan newest first, skip pure continuations and take whole prompts within the case budget (default 3,600 UTF-8 bytes, charging one separator byte per prompt). Replay restores chronological order.
+
+A pass requires exact text for every `keep` turn after joining its included spans, no `drop` turn and no designated `resume` turn still paused. Error columns count cases and can overlap. In **`mixed`**, joining turn 2 lost the space after “Continue.” in “Continue. Also update the guide.” The strict score counts that as missing.
+
+## One scripted recovery comparison
+
+A real Codex CLI `0.180.0-alpha.5.1` app-server ran `export-chain` twice, native and with Relay, in separate temporary projects and profiles. After manual compaction the probe asked `继续处理导出格式，核对用户最新要求和测试限制。` The loopback provider always returned `WIRE_OK`. No model ran.
+
+Separately, the probe replayed startup, six prompt submissions, pre/post-compaction and compact-session start into [Codex LCM](https://github.com/Team-Volt/codex-lcm) at `f0a3a92`. It called MCP `lcm_pack_context` with the same query, one session and a 1,200-token budget. LCM ran outside the Codex request.
+
+| Inspected text | Exact turns among 1–4 | UTF-8 bytes |
+|---|---|---:|
+| Native Codex · serialized input | 1, 2, 3, 4 | 21,388 |
+| Codex + Relay · serialized input | 1, 2, 3, 4 | 21,836 |
+| Relay · added block only | 1, 4 | 277 |
+| LCM · pack Markdown | 1, 2 | 1,504 |
+| LCM · PostCompact + SessionStart replies | None | 1,013 |
+
+**Both full inputs already contained all four turns.** Relay highlighted the active pair without removing old instructions from Codex. Exact substring checks miss paraphrases. Different outputs and budgets preclude a tool ranking. This says nothing about model compliance or task success.
+
+## Local timings
+
+Windows · Python 3.12.10 · SQLite 3.49.1. Both revisions read the same prebuilt synthetic rows. Times are **median / p95 in ms**, except single first requests. Bytes are response bodies, first / unchanged.
+
+| Turns | Operation | `818496e` | 0.3.0 |
+|---:|---|---:|---:|
+| 1,000 | In-process turn lookup | 1.1575 / 1.3964 | 0.11985 / 0.1618 |
+| 1,000 | Fresh CLI lookup | 117.54035 / 258.2363 | 107.2898 / 211.5572 |
+| 1,000 | First POST | 29.26 | 25.966 |
+| 1,000 | Unchanged POST | 30.9272 / 47.9027 | 1.2746 / 1.5465 |
+| 1,000 | Bytes | 189,167 / 189,167 | 189,230 / 59 |
+| 10,000 | In-process turn lookup | 18.6753 / 27.0344 | 0.336 / 0.5985 |
+| 10,000 | Fresh CLI lookup | 168.02895 / 184.4809 | 136.02395 / 157.7485 |
+| 10,000 | First POST | 280.563 | 196.964 |
+| 10,000 | Unchanged POST | 242.4753 / 335.0345 | 0.69175 / 0.8743 |
+| 10,000 | Bytes | 1,872,228 / 1,872,228 | 1,872,291 / 59 |
+
+Per size and revision: 50 lookups after three warmups (median ratios 9.66× and 55.58×), 10 CLI launches including interpreter startup and 20 unchanged localhost POSTs including JSON decoding. **350.5× applies only to median unchanged refresh at 10,000 synthetic turns** (242.4753 ÷ 0.69175). The revision check returned 59 bytes. No changed refresh, browser rendering or end-to-end agent latency was measured. Small samples make tails noisy.
+
+<a name="reproduce"></a>
+
+## Reproduce
+
+From the repository root, use Git with full history and Python 3.10+ (standard library). In PowerShell, create a separate historical checkout. Omit `--bench` to score only.
+
+```powershell
+git worktree add --detach ../relay-review-030 2bf2efb
+Set-Location ../relay-review-030
+python -X utf8 evaluation/review.py --bench
+```
+
+Optional recovery probe, in that checkout, requires the recorded Codex executable and Node.js on PATH. Set `CODEX_BIN` to the executable path if needed. Use a clean LCM checkout. Host versions can change results.
+
+```powershell
+git clone https://github.com/Team-Volt/codex-lcm.git .cache/codex-lcm-source
+git -C .cache/codex-lcm-source checkout --detach f0a3a92c4f11ae63b51989856472f24d0206321a
+python -X utf8 evaluation/recovery_comparison.py
+```
+
+## Contribute and verify
+
+Submit a minimal synthetic conversation with turn numbers, `keep`, `drop`, budget and expected outcome. Explain which instruction changed. Keep new cases separate from the frozen 24 and remove private data.
+
+[Scorer and benchmark](../evaluation/review.py) · [Scores and timings](../evaluation/results-0.3-review.json) · [Recovery probe](../evaluation/recovery_comparison.py) · [Recovery output](../evaluation/results-0.3-recovery.json) · [Earlier experiments](../evaluation/RESULTS.md)

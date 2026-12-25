@@ -16,14 +16,14 @@ def main():
     parser.add_argument("--home", type=Path, default=None)
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name in ("hook", "recall", "status", "forget", "pack", "page", "install", "uninstall",
-                 "dashboard", "bundle", "doctor"):
+                 "dashboard", "bundle", "doctor", "setup"):
         p = sub.add_parser(name)
         scoped = name in ("recall", "status", "forget", "pack", "page")
         if name != "bundle":
-            p.add_argument("--agent", choices=("codex", "claude"), default="codex",
-                           required=name != "dashboard")
+            p.add_argument("--agent", choices=("codex", "claude", "gemini"), default="codex",
+                           required=name not in ("dashboard", "setup"))
         if name != "hook":
-            p.add_argument("--project", type=Path, default=Path.cwd(), required=scoped)
+            p.add_argument("--project", type=Path, default=None if name == "setup" else Path.cwd(), required=scoped)
         if scoped:
             p.add_argument("--session", required=True)
         if name not in ("recall", "status", "forget"):
@@ -54,6 +54,9 @@ def main():
     if not 900 <= getattr(args, "budget", DEFAULT_BUDGET) <= 32768:
         parser.error("budget must be 900..32768 bytes")
     home = args.home or storage_home()
+    if args.cmd == "setup":
+        from .setup import run
+        return run(args, home)
     if args.cmd == "dashboard":
         from .dashboard import run
         return run(args, home)

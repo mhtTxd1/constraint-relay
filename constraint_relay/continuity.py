@@ -4,6 +4,8 @@ from __future__ import annotations
 import re
 from collections import Counter
 
+from .progress import completion_target
+
 CONTINUE = re.compile(r"(?i)(?:继续(?:吧|一下)?|接着来|continue|go on|keep going)[。.!！]*")
 REVOKE = re.compile(
     r"(?i)^(?:cancel|revoke|remove) (?:the )?(npm|pnpm|yarn|bun) requirement"
@@ -134,7 +136,13 @@ def _transitions(active, row):
     closed = CLOSED.match(text)
     if closed:
         topic = re.sub(r"(问题|任务)$", "", closed[1]) or closed[1]
-        matches = _unique(goals, lambda r: topic in r["body"])
+        matches = _unique(goals, lambda r: re.fullmatch(
+            r"(?:请)?(?:分析|优化|整理|设计|开发|实现|编写|撰写|制作|创建|完成|构建)?" +
+            re.escape(topic) + r"[。！]?", r["body"]) and not r.get("paused_by")
+            and not re.search(r"验证|审批|权限|测试|检查|部署|发布|推送|提交|和|与|以及", topic))
+        if matches:
+            row["reported_done"] = matches[0]["seq"]
+            matches[0]["closed_by_user"] = row["seq"]
         if "回到" in text:
             prior = _unique(previous, lambda r: r["category"] == "change" and
                             "暂停" in r["body"] and topic in r["body"])
@@ -149,6 +157,36 @@ def _transitions(active, row):
         for r in _unique(goals, lambda r: pause[1] in r["body"]):
             r["paused_by"] = row["seq"]
     return []
+
+
+# Only unqualified, literal prohibitions paired with narrow imperatives are
+# strong enough for automatic annotation. Other possible conflicts stay in
+# the optional review. This does not authorize or intercept an operation.
+STOP = re.compile(r"(?i)^(?:(?:全程|整个项目|绝对)?(?:请勿|禁止|不要|不得|不准)(推送|部署|提交|发布)"
+                  r"|(?:never|do not|don't|no) (?:git )?(push|deploy|commit|publish))[。.!！]?$")
+DIRECT = re.compile(r"(?i)^(?:(?:请|立即|现在|直接)?(推送|部署|提交|发布)(?:到[\w./-]{1,50})?"
+                    r"|(?:please |now )?(?:git )?(push|deploy|commit|publish)(?: to [\w./-]{1,50})?)[。.!！]?$")
+HARD_STOP = re.compile(r"(?i)^(?:(?:全程|整个项目|绝对)?(?:请勿|禁止|不要|不得|不准)|(?:never|do not|don't)\s)")
+VERBS = dict(zip(("推送", "部署", "提交", "发布"), ("push", "deploy", "commit", "publish")))
+
+
+def _conflicts(rows, sources, counts):
+    prohibitions = {}
+    for row in rows:
+        body = row["body"].strip()
+        if (row.get("paused_by") or row["turn_only"] or counts[row["seq"]] != 1
+                or sources[row["seq"]]["body"].strip() != body or QUESTION.search(body)):
+            continue
+        if row["category"] == "rule" and HARD_STOP.match(body):
+            row["hard_stop"] = True
+        match = STOP.fullmatch(body)
+        if match:
+            prohibitions[VERBS[match[1]] if match[1] else match[2].lower()] = row["seq"]
+            row["hard_stop"] = True
+        elif prohibitions and (match := DIRECT.fullmatch(body)):
+            verb = VERBS[match[1]] if match[1] else match[2].lower()
+            if verb in prohibitions:
+                row["conflict_with_turn"] = prohibitions[verb]
 
 
 def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, scope_contains):
@@ -177,7 +215,14 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
             r["state"] = "expired"
             continue
 
-        if r["slot"]:
+        completed = None
+        if not r["slot"] and not r["turn_only"] and counts[seq] == 1 and by_seq[seq]["body"].strip() == r["body"]:
+            completed = completion_target(r["body"], active)
+        if completed is not None:
+            old = [completed]
+            r.update(category="change", reported_done=completed["seq"])
+            completed["closed_by_user"] = seq
+        elif r["slot"]:
             old = [v for (slot, scope), v in slots.items()
                    if slot == r["slot"] and scope_contains(r["scope"], scope)]
         else:
@@ -208,9 +253,24 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
             slots[r["slot"], r["scope"]] = r
         active.append(r)
 
+    _conflicts(active, by_seq, counts)
     for r in active:
         critical = r["category"] == "rule" or BOUNDARY.search(r["body"])
         r["priority"] = (120 if critical else 110 if r["category"] == "change"
                          else 45 if "paused_by" in r else 15 if r["category"] == "note"
                          else 80 if r["kind"] == "requirement" else 60)
+    # Classify trimmed clauses, then include the original horizontal separator
+    # between adjacent surviving excerpts. Never bridge a removed clause, a
+    # newline or filtered text. Preserve the stable snippet key for receipts.
+    for i in range(1, len(rows)):
+        prior, row = rows[i - 1], rows[i]
+        gap = row["start"] - prior["stop"]
+        if (row["seq"] != prior["seq"] or not 0 < gap <= 8
+                or row["state"] != "active" or prior["state"] != "active"):
+            continue
+        separator = by_seq[row["seq"]]["body"][prior["stop"]:row["start"]]
+        if not separator.strip(" \t"):
+            row["snippet_start"] = row["start"]
+            row["start"] = prior["stop"]
+            row["body"] = separator + row["body"]
     return rows

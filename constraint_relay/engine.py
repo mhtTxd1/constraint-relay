@@ -155,6 +155,8 @@ class Ledger:
         CREATE TABLE IF NOT EXISTS deliveries(
           id INTEGER PRIMARY KEY,session_id INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
           seq INTEGER,event TEXT NOT NULL,bytes INTEGER NOT NULL,coverage TEXT NOT NULL,created REAL NOT NULL);
+        CREATE TABLE IF NOT EXISTS compression_pending(
+          session_id INTEGER PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE);
         CREATE TABLE IF NOT EXISTS turn_leases(
           session_id INTEGER PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE,turn_id TEXT NOT NULL,expired_through_seq INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE IF NOT EXISTS turn_only_offers(
@@ -250,6 +252,32 @@ class Ledger:
             if owner:
                 self.db.execute("ROLLBACK")
 
+    def gemini_event(self, project, session, event, budget, seq=None):
+        """PreCompress is advisory. Consume its marker once, on a later prompt."""
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            sid = self.session(project, "gemini", session)
+            pack = None
+            if event == "PreCompress":
+                if sid is not None:
+                    self.db.execute("INSERT OR IGNORE INTO compression_pending VALUES(?)", (sid,))
+            else:
+                pending = self.db.execute("DELETE FROM compression_pending WHERE session_id=?", (sid,))
+                if event == "clear" and sid is not None:
+                    # Some hosts reuse their session id on clear. Archive the
+                    # previous scope, keeping it inspectable but out of new packs.
+                    self.db.execute("UPDATE sessions SET session=? WHERE id=?",
+                                    (f"archived-{sid}-{time.time_ns()}", sid))
+                if event == "resume" or (event == "BeforeAgent" and pending.rowcount):
+                    pack = self.pack(project, "gemini", session, budget,
+                                     "resume" if event == "resume" else "compact",
+                                     exclude_seq=seq, include_turn_only=False)
+            self.db.execute("COMMIT")
+            return pack
+        except BaseException:
+            self.db.execute("ROLLBACK")
+            raise
+
     def advance_turn(self,project,agent,session,active_turn_id):
         sid=self.session(project,agent,session)
         if sid is None or not isinstance(active_turn_id,str) or not active_turn_id:return False
@@ -292,7 +320,7 @@ class Ledger:
             pack.coverage["prepared_at"] = time.time()
             # Store offsets, never a second copy of the prompt. The dashboard
             # joins them back to the exact immutable source span for this session.
-            pack.coverage["spans"] = [[r["seq"], r["start"], r["stop"]]
+            pack.coverage["spans"] = [[r["seq"], r.get("snippet_start", r["start"]), r["stop"]]
                                       for r in view.rows if r["included"]]
             self.db.execute("INSERT INTO deliveries(session_id,seq,event,bytes,coverage,created) "
                             "VALUES(?,?,?,?,?,?)", (self.session(project, agent, session), view.revision,

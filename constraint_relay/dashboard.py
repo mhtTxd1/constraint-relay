@@ -13,21 +13,31 @@ from urllib.parse import urlsplit
 import webbrowser
 
 from .engine import Ledger, project_key
+from .continuity import SENSITIVE, CONTINUE
 from .hooks import handle
 
 STATIC = Path(__file__).with_name("static")
-FILES = {"/icon.svg": ("icon.svg", "image/svg+xml"), "/": ("index.html", "text/html"), "/ui.css": ("ui.css", "text/css"),
+FILES = {"/audit.js": ("audit.js", "text/javascript"), "/glass.css": ("glass.css", "text/css"),
+         "/context.js": ("context.js", "text/javascript"), "/context.css": ("context.css", "text/css"),
+         "/icon.svg": ("icon.svg", "image/svg+xml"), "/": ("index.html", "text/html"), "/ui.css": ("ui.css", "text/css"),
          "/ui.js": ("ui.js", "text/javascript"), "/icons.js": ("icons.js", "text/javascript")}
 SAMPLES = [
-    ("订单导出与筛选优化", [
-        "为订单列表增加批量导出功能。", "全程不要修改数据库结构。", "支持按日期和订单状态筛选。",
-        "导出格式使用 CSV。", "把默认排序改为最新订单优先。", "整个项目不要引入新依赖。", "导出时保留当前筛选条件。",
-        "继续", "导出文件必须兼容中文文件名。", "把 CSV 改成 XLSX。", "继续", "补充空结果和大数据量的测试。"
+    ("编写双语使用指南", [
+        "帮我把这个项目的 README 写一下。", "全程不要修改源代码。", "中文英文各一版吧。", "交付格式使用 PDF。",
+        "加个复制下来就能跑的例子。", "所有示例必须可以离线运行。", "Windows 和 Mac 的安装步骤分开写。",
+        "继续", "不要在示例中暴露真实密钥。", "把 PDF 改成 Markdown。", "继续", "最后再写一下怎么卸载，装不上怎么办。"
     ], (3, 6, 9)),
     ("登录页深色模式", ["给登录页添加深色模式。", "仅登录页使用大号字体。", "继续",
                    "整个项目不要更换图标库。", "同步系统主题。", "继续"], (2, 5)),
     ("重构支付回调", ["重构支付回调处理流程。", "全程保持接口向后兼容。", "补充重复通知的回归测试。",
                 "不要访问生产环境。", "继续"], (3,)),
+    ("前端发布前检查", [
+        "核对发布检查清单。", "全程不要推送。", "生成 CSV 报表。", "存档也要输出 CSV。", "把 CSV 改为 JSON。",
+        "暂时记录登录超时问题。", "登录先暂停，先完成文档。", "同步版本号与升级指南。", "补齐接口的使用示例。",
+        "核对用户手册里的安装路径。", "浏览器兼容性问题需要单独记下。", "复核导出空状态的提示文案。",
+        "推送到测试分支。", "对照历史版本检查变更日志，列出影响现有用户的差异。"], (3, 8, 12)),
+    ("已完成的任务不再重做", ["编写安装说明。", "开发登录页。", "不要变更数据结构。", "安装说明已经写好了，不用再做。",
+                   "登录页已经做完了。", "补充键盘导航示例。", "继续"], (3, 5)),
     ("接口文档整理", ["整理接口文档。", "Use npm in web/.", "Use pnpm in web/.",
                 "补充鉴权错误的例子。", "用中文回复。"], (2, 4)),
 ]
@@ -62,14 +72,40 @@ class Workspace:
             raise ValueError("Invalid demo session")
         data = {"cwd": str(self.project), "session_id": session}
         if action == "input" and isinstance(prompt, str) and 0 < len(prompt.strip()) <= 4096:
-            handle(self.agent, "UserPromptSubmit",
+            handle(self.agent, "BeforeAgent" if self.agent == "gemini" else "UserPromptSubmit",
                    dict(data, prompt=prompt.strip(), turn_id=secrets.token_hex(12)), self.home, self.budget)
         elif action == "compact":
-            handle(self.agent, "SessionStart", dict(data, source="compact"), self.home, self.budget)
+            if self.agent == "gemini":
+                handle(self.agent, "PreCompress", dict(data, trigger="manual"), self.home, self.budget)
+            else:
+                handle(self.agent, "SessionStart", dict(data, source="compact"), self.home, self.budget)
         elif action == "reset":
             self.reset(session)
         else:
             raise ValueError("Unsupported operation")
+
+    def find(self, query):
+        """Bounded project search. Fragments may be historical or superseded."""
+        if not isinstance(query, str) or not 1 <= len(query.strip()) <= 128:
+            raise ValueError("Invalid search term")
+        if not (self.home / "ledger.sqlite3").is_file():
+            return {"matches": []}
+        query = query.strip()
+        results = []
+        with closing(sqlite3.connect(self.db_uri, uri=True)) as conn:
+            for session, seq, body, position in conn.execute("""
+                SELECT s.session,t.seq,n.body,instr(lower(n.body),lower(?))
+                FROM sessions s JOIN sources t ON t.session_id=s.id JOIN snippets n ON n.source_id=t.id
+                WHERE s.project=? AND s.agent=? AND instr(lower(n.body), lower(?)) > 0
+                ORDER BY t.created DESC, n.start LIMIT 150""", (query, self.project_id, self.agent, query)):
+                if SENSITIVE.search(body) or CONTINUE.fullmatch(body.strip()):
+                    continue
+                start = max(0, position - 1 - 60)
+                text = ("…" if start else "") + body[start:start+210] + ("…" if len(body)>start+210 else "")
+                results.append(dict(session=session, seq=seq, body=text))
+                if len(results) == 40:
+                    break
+        return {"matches": results}
 
     def snapshot(self, session="", revision=None, budget=None):
         budget = self.budget if budget is None else budget
@@ -86,8 +122,12 @@ class Workspace:
             conn.execute("BEGIN")
             # Look up just the last user event and delivery in each session.
             # Sources are append-only. Deletions remove their entire session.
-            items = conn.execute("""SELECT s.id, s.session, t.created AS updated, t.seq, t.digest,
-                (SELECT d.id FROM deliveries d WHERE d.session_id=s.id ORDER BY d.id DESC LIMIT 1) AS event
+            pending = ("EXISTS(SELECT 1 FROM compression_pending cp WHERE cp.session_id=s.id)"
+                       if conn.execute("SELECT 1 FROM sqlite_master WHERE name='compression_pending'").fetchone()
+                       else "0")
+            items = conn.execute(f"""SELECT s.id, s.session, t.created AS updated, t.seq, t.digest,
+                (SELECT d.id FROM deliveries d WHERE d.session_id=s.id ORDER BY d.id DESC LIMIT 1) AS event,
+                {pending} AS pending
                 FROM sessions s JOIN sources t ON t.id=(
                     SELECT id FROM sources WHERE session_id=s.id ORDER BY seq DESC LIMIT 1)
                 WHERE s.project=? AND s.agent=? ORDER BY updated DESC,s.id DESC""",
@@ -119,12 +159,12 @@ class Workspace:
                                     selected=c["selected"], omitted=c["omitted"], time=d["created"],
                                     spans=c.get("spans"), budget=c.get("budget")))
             keys = ("seq", "body", "category", "state", "included", "paused_by", "replaced_by",
-                    "turn_only", "scope", "repeated", "subject")
+                    "turn_only", "scope", "repeated", "subject", "conflict_with_turn", "hard_stop", "closed_by_user", "reported_done")
             rows, by_span = [], {}
             for r in view.rows:
                 if r["state"] in ("filtered", "continuation"):
                     continue
-                by_span[(r["seq"], r["start"], r["stop"])] = len(rows)
+                by_span[(r["seq"], r.get("snippet_start", r["start"]), r["stop"])] = len(rows)
                 rows.append({k: r[k] for k in keys if k in r})
             for record in records:
                 spans = record.pop("spans")
@@ -133,6 +173,7 @@ class Workspace:
                 if spans is not None and all(tuple(pos) in by_span for pos in spans):
                     record["indexes"] = [by_span[tuple(pos)] for pos in spans]
             result.update(current=session, rows=rows, turns=view.revision, history=records,
+                          pending=bool(next(r["pending"] for r in items if r["id"] == sid)),
                           brief=view.pack.text, size=view.pack.byte_count, coverage=view.pack.coverage)
         return result
 
@@ -182,6 +223,9 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(raw)
             action, session = payload.get("action", "view"), payload.get("session", "")
             ws = self.server.workspace
+            if action == "find":
+                result = ws.find(payload.get("query"))
+                return self.send_data(200, json.dumps(result, ensure_ascii=False).encode(), "application/json")
             if action != "view":
                 if not ws.demo:
                     return self.send_data(403)

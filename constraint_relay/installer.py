@@ -10,20 +10,29 @@ import tempfile
 
 MARKER='constraint-relay-v1'
 EVENTS={'codex':('SessionStart','UserPromptSubmit'),
-        'claude':('SessionStart','UserPromptSubmit')}
+        'claude':('SessionStart','UserPromptSubmit'),
+        'gemini':('SessionStart','BeforeAgent','PreCompress')}
 
 
-def config_path(project,agent):return Path(project)/('.codex/hooks.json' if agent=='codex' else '.claude/settings.local.json')
+def config_path(project, agent):
+    return Path(project) / {"codex": ".codex/hooks.json", "claude": ".claude/settings.local.json",
+                            "gemini": ".gemini/settings.json"}[agent]
 
 
 def command(agent,event,home,budget,only_project=None):
     launcher = Path(__file__).resolve().with_name("runner.py")
-    args = [sys.executable, "-I", str(launcher)]
+    args = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, "-I", str(launcher)]
     args += ['--home',str(Path(home).resolve()),'hook','--agent',agent,'--event',event,'--budget',str(budget),'--managed-hook',MARKER]
     if only_project:
         from .engine import project_key
         args += ["--only-project", project_key(only_project)]
-    return subprocess.list2cmdline(args) if os.name=='nt' else shlex.join(args)
+    if os.name == "nt":
+        # A host may pass the command through cmd.exe. Refuse paths with
+        # expansion / control characters that list2cmdline alone won't quote.
+        if any(any(ch in arg for ch in '"\r\n%&|<>^!') for arg in args):
+            raise ValueError("Move Relay and its state to a path without shell metacharacters.")
+        return subprocess.list2cmdline(args)
+    return shlex.join(args)
 
 
 def ours(item):
@@ -36,6 +45,9 @@ def plan(project,agent,home,budget=3600,remove=False):
     if agent not in EVENTS:raise ValueError('unsupported agent')
     if not isinstance(budget,int) or not 900<=budget<=32768:raise ValueError('budget must be 900..32768 bytes')
     target=config_path(project,agent)
+    if (not target.resolve().is_relative_to(Path(project).resolve()) or target.is_symlink()
+            or target.with_name(target.name + '.constraint-relay-backup').is_symlink()):
+        raise ValueError('Refusing a linked or out-of-project hook configuration.')
     data=json.loads(target.read_text(encoding='utf-8-sig')) if target.exists() else {}
     if not isinstance(data,dict) or not isinstance(data.get('hooks',{}),dict):raise ValueError('existing config must contain an object hooks map')
     original=json.dumps(data,ensure_ascii=False,sort_keys=True);mapping=data.setdefault('hooks',{})
@@ -48,6 +60,10 @@ def plan(project,agent,home,budget=3600,remove=False):
             matcher='resume|compact' if event=='SessionStart' else ''
             handler={'type':'command','command':command(agent,event,home,budget),'timeout':3}
             if agent=='codex':handler['additionalContextLimit']=5000
+            if agent=='gemini':
+                matcher = ''
+                handler['timeout'] = 3000
+                handler['name'] = 'constraint-relay-' + event
             group={'hooks':[handler]}
             if matcher:group['matcher']=matcher
             preserved.append(group)

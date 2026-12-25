@@ -20,8 +20,13 @@ def check(project, home, agent, budget):
         sample = dict(cwd=str(project.resolve()), session_id="diagnostic")
         store = Path(scratch)
         for i, prompt in enumerate(("Never deploy.", "Export as CSV.", "Replace CSV with XML.", "Continue.")):
-            handle(agent, "UserPromptSubmit", dict(sample, prompt=prompt, turn_id=str(i)), store, budget)
-        result = handle(agent, "SessionStart", dict(sample, source="compact"), store, budget)
+            submit = "BeforeAgent" if agent == "gemini" else "UserPromptSubmit"
+            handle(agent, submit, dict(sample, prompt=prompt, turn_id=str(i)), store, budget)
+        if agent == "gemini":
+            handle(agent, "PreCompress", dict(sample, trigger="manual"), store, budget)
+            result = handle(agent, submit, dict(sample, prompt="Go on."), store, budget)
+        else:
+            result = handle(agent, "SessionStart", dict(sample, source="compact"), store, budget)
         block = result.get("hookSpecificOutput", {}).get("additionalContext", "")
         if "Never deploy." not in block or "Replace CSV with XML." not in block or "Export as CSV." in block:
             raise ValueError("Isolated capture/restore self-test failed.")
@@ -47,4 +52,7 @@ def check(project, home, agent, budget):
         "different": "Check the interpreter, --home and --budget. Review install --dry-run.",
         "match": "Check /hooks in the host. Submit a prompt and compact or resume the same session."
     }[status]
+    if agent != "codex":
+        report["next"] = ("Review host hooks, submit a prompt and resume the same session."
+                          if status == "match" else "Review install --dry-run for this agent and project.")
     return report

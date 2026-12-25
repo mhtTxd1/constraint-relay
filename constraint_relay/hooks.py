@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 from .engine import Ledger, DEFAULT_BUDGET
 
-SUPPORTED={'SessionStart','UserPromptSubmit'}
+from .installer import EVENTS
 
 
 def active_codex_turn(transcript_path):
@@ -41,14 +41,28 @@ def active_codex_turn(transcript_path):
 
 
 def handle(agent,event,payload,home=None,budget=DEFAULT_BUDGET):
-    if agent not in ('codex','claude') or event not in SUPPORTED:return {}
+    if event not in EVENTS.get(agent, ()):return {}
     if not isinstance(payload,dict):return {}
     session=payload.get('session_id');project=payload.get('cwd')
     if not isinstance(session,str) or not isinstance(project,str) or not session or not project:return {}
-    if event=='SessionStart' and payload.get('source') not in ('resume','compact'):return {}
+    if event == "SessionStart" and payload.get("source") not in (
+            ("resume", "clear", "startup") if agent == "gemini" else ("resume", "compact")):
+        return {}
     if payload.get('agent_id') or payload.get('agent_type'):return {}
     ledger=Ledger(home)
     try:
+        if agent == "gemini":
+            seq = None
+            lifecycle = payload["source"] if event == "SessionStart" else event
+            if event == "BeforeAgent":
+                prompt = payload.get("prompt")
+                if not isinstance(prompt, str):
+                    return {}
+                seq = ledger.record(project, agent, session, prompt, payload.get("event_id") or payload.get("timestamp"))
+            pack = ledger.gemini_event(project, session, lifecycle, budget, seq)
+            if pack and pack.text:
+                return {"hookSpecificOutput": {"additionalContext": pack.text}}
+            return {}
         if event=='UserPromptSubmit':
             prompt=payload.get('prompt')
             if not isinstance(prompt,str):return {}

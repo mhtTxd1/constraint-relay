@@ -34,6 +34,10 @@ def entry(r, *, compact=False):
         item["assignment"] = {r["slot"]: r["value"]}
     if r["slot"] == "package_manager" and r["scope"] != "project":
         item["applies_to"] = r["scope"]
+    if "reported_done" in r:
+        item["user_reports_done_turn"] = r["reported_done"]
+    if "conflict_with_turn" in r:
+        item["possible_conflict_with_turn"] = r["conflict_with_turn"]
     if "subject" in r:
         item["subject"] = r["subject"]
     if r["turn_only"]:
@@ -60,7 +64,8 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None):
     sizes = {seq: 1 + len(line.encode()) for seq, line in lines.items()}
     space = budget - len(prefix.encode())
     chosen = set()
-    partial = sum(sizes.values()) > space
+    full_bytes = len(prefix.encode()) + sum(sizes.values()) if groups or expiry else 0
+    partial = full_bytes > budget
     def warning(count, ids):
         return f"\nPartial coverage: {count} omitted turns (e.g. {ids}). Check constraints."
 
@@ -92,6 +97,7 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None):
     assert size <= budget
     coverage = {
         "status": "partial" if omitted else "selected-source-covered" if text else "empty",
+        "full_bytes": full_bytes,
         "selected": len(included), "eligible": sum(map(len, groups.values())),
         "omitted": sum(len(groups[i]) for i in omitted), "omitted_required": omitted_required,
         "omitted_turns": omitted[:16], "budget": budget, "source_turns": len(sources),
