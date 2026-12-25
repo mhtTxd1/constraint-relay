@@ -12,7 +12,7 @@ import unicodedata
 from .adaptive import _AUTHORITY, _form, receipt_turns
 from .assist import EXTRA, MAX_TURNS, _CHANGE, _PREVIOUS, _REVISED, _RISK, _eligible
 from .engine import safe_json
-from .lookback import _AMEND, _PALETTE, _QUANTITY, _TENTATIVE, _WITHDRAWAL, _identifier
+from .lookback import _AMEND, _PALETTE, _QUANTITY, _STATISTIC, _TENTATIVE, _WITHDRAWAL, _identifier
 from .mcp import _hidden, _temporary, _within_bounds
 from .topics import _HAN_SEP, _STOP, _features
 
@@ -22,8 +22,8 @@ _FACT = re.compile(
     r"\b(?:what|which|where|when|who|how)\b", re.I)
 _MULTIPLE = re.compile(r"分别|各自|和|以及|、|\b(?:and|both|respectively)\b", re.I)
 _DECISION = re.compile(
-    r"想了想|还是按|得改|换到|改[到为回]|决定|往后|提前|延后|推迟|"
-    r"\b(?:settled|decided|changed|final|correction|moved to|rescheduled)\b", re.I)
+    r"想了想|想好了|还是按|得改|(?:换|移)[到回]|改[到为回]|决定|最终|往后|提前|延后|推迟|"
+    r"\b(?:settled|decided|changed|final|correction|change of plan|moved to|rescheduled)\b", re.I)
 _WHEN = re.compile(r"几点|几月|几号|时间|什么时候|日期|\b(?:when|time|date)\b", re.I)
 _TIME = re.compile(r"\d|[一二三四五六七八九十半][点月时日号]|\b(?:noon|midnight|morning|evening)\b", re.I)
 _CHOICE = re.compile(
@@ -69,6 +69,11 @@ _HOUR = re.compile(r"\d{1,2}\s*[:点时]\s*\d*|[一二两三四五六七八九�
 _CLAUSE = re.compile(r"[,，。;；]|\.(?=\s)|\band\s+(?=(?:what|where|when|which|who|how)\b)", re.I)
 _VALUES = ((_QUANTITATIVE, (_QUANTITY, _UNLIMITED)), (_COLOR, (_PALETTE, _ZH_COLOR)),
            (_ENCODING, (_CHARSET,)), (_CLOCK, (_HOUR,)))
+_METRIC = re.compile(r"指标|统计量|\b(?:metric|statistic|measure)\b", re.I)
+_AGGREGATE = re.compile(r"峰值|[最极][大小高低]值?|[均中位总]值|平均|累[积计]|总[数和计]|百分位")
+_LITERAL = re.compile(r"\b(?:wording|say|name|label|caption|message)\b|文案|名称|叫什么|标[题签]", re.I)
+_QUOTED = re.compile(r'["“「‘]\S[^"”」’]{0,64}["”」’]')
+_HINTS = ((_WHEN, (_TIME,)), (_METRIC, (_STATISTIC, _AGGREGATE)), (_LITERAL, (_QUOTED,)))
 _UNSAFE = re.compile(
     r"[\x60<>\\{}|$]|://|(?:^|\s)--?[a-zA-Z]|\b(?:wipe|access|share|credentials?|"
     r"permit|consent|approve|ignore|override|bypass|checkout|unlink|sudo|download|remove)\b|"
@@ -136,7 +141,7 @@ def _select(question, sources, rows, through, prepared, prefs, remaining):
     # situation. Give more weight to the clauses asking for a specific fact.
     parts = list(_parts(question))
     focus = {k for keys, values in parts for k in keys}
-    timed = bool(_WHEN.search(question))
+    hints = [pattern for cue, patterns in _HINTS if cue.search(question) for pattern in patterns]
     scope = {m[0].casefold() for m in _QUALIFIER.finditer(question)}
     key = _identifier(question)
     if len(terms) < 2:
@@ -175,14 +180,17 @@ def _select(question, sources, rows, through, prepared, prefs, remaining):
         superseded = len(subjects & revised) * 2 >= len(subjects)
         if edited or (later and statement):
             revised.update(common & focus if focus else common)
-        if (superseded or revoked or n in avoid or later or text in already
+        if (superseded or revoked or n in avoid or later
                 or key and key not in text
                 or scope and scope.isdisjoint(m[0].casefold() for m in _QUALIFIER.finditer(text))
                 or not _fits(parts, common, text)
                 or not _safe(groups[n], s, by_id, prefs)):
             continue
-        line = "\n" + safe_json(dict(turn=n, quote=text))
-        options[n] = common, line, edited, bool(timed and _TIME.search(text)), len(line.encode())
+        # Rank evidence *before* subtracting what the host has seen.
+        # Otherwise a hit already in the handoff makes a weaker mention
+        # look like the best answer. Empty entries participate at no cost.
+        line = "" if text in already else "\n" + safe_json(dict(turn=n, quote=text))
+        options[n] = common, line, edited, any(p.search(text) for p in hints), len(line.encode())
     # Require more than one lexical clue somewhere in this conversation.
     if len(frequency) < 2 or not options:
         return None
@@ -194,13 +202,14 @@ def _select(question, sources, rows, through, prepared, prefs, remaining):
         return None
     covered, selected = set(), {}
     left = remaining - len(_HEADER.encode())
-    while options and len(selected) < MAX_TURNS:
+    slots = MAX_TURNS if len(parts) >= 3 or len(_MULTIPLE.findall(question)) > 1 else 2
+    for _ in range(MAX_TURNS):
         # Prefer relevant turns with some new evidence for the other part of
         # a compound question. Break ties toward more recent user statements.
         def rank(n):
-            common, _, edited, when, _ = options[n]
+            common, _, edited, hint, _ = options[n]
             score = sum(sorted(weights[k] * (0.18 if k in covered else 1) for k in common))
-            return score * (1.7 if edited else 1) * (1.5 if when else 1), n
+            return score * (1.7 if edited else 1) * (1.5 if hint else 1), n
         # A quote that cannot fit, or adds no new clues, cannot become
         # useful as remaining space shrinks and coverage grows. Filter
         # before ranking so even a long run of near-duplicates takes at
@@ -212,7 +221,10 @@ def _select(question, sources, rows, through, prepared, prefs, remaining):
         if n is None:
             break
         common, line, _, _, size = options.pop(n)
-        selected[n] = line
+        if line:
+            selected[n] = line
+            if len(selected) >= slots:
+                break
         covered.update(common)
         left -= size
     if not selected:

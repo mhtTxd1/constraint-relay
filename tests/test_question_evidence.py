@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from constraint_relay import question
 from constraint_relay.adaptive import update
 from constraint_relay.engine import Ledger
 from constraint_relay.hooks import handle
@@ -54,6 +55,39 @@ class EvidenceTest(unittest.TestCase):
             self.assertEqual(self.ask("Keep going."), [])
             self.assertEqual(self.ask(query), facts)
             self.assertEqual(self.ask(query), [])
+
+    def test_rank_including_handoff_so_second_best_mentions_stay_local(self):
+        # Isolate which available turns are in the handoff from the
+        # budget planner. Earlier chatter is not the fallback answer.
+        facts = ["The warning banner appeared again.", "The toolbar icon looks odd in print.",
+                 "The warning banner color is orange.", "The toolbar icon color is blue."]
+        self.prepare(facts)
+        sid = self.db.session(*self.key)
+        sources, rows = self.db._history(sid, False, None)
+        prefs = self.db.preferences(self.project, "codex", sid)
+        prompt = "What color was the warning banner, and what color was the toolbar icon?"
+        for prepared, missing in (([], [3, 4]), ([3], [4]), ([4], [3]), ([3, 4], [])):
+            with self.subTest(prepared=prepared):
+                value = question._select(prompt, sources, rows, len(sources), prepared, prefs, 512)
+                self.assertEqual(value[1] if value else [], missing)
+
+    def test_related_prose_with_no_value_is_not_a_fallback_for_prepared_facts(self):
+        facts = ["The warning banner is already visible.", "The toolbar icon is on the right.",
+                 "The warning banner label says Toast.", "The toolbar icon label says View."]
+        self.prepare(facts)
+        sid = self.db.session(*self.key)
+        sources, rows = self.db._history(sid, False, None)
+        prefs = self.db.preferences(self.project, "codex", sid)
+        prompt = "What was the warning banner label, and what was the toolbar icon label?"
+        self.assertIsNone(question._select(prompt, sources, rows, len(sources), [3, 4], prefs, 512))
+
+    def test_variant_revised_after_a_relevant_quote(self):
+        facts = ["The activity list uses a global grouping setting.",
+                 "Change of plan on the grouping setting. Store the local preference per board.",
+                 "The activity cutoff is Friday."]
+        self.prepare(facts)
+        self.assertEqual(self.ask("What grouping setting did we settle on, and when is the activity cutoff?"),
+                         facts[1:])
 
     def test_generic_questions_templates_and_new_work_leave_allowance_intact(self):
         cases = [
