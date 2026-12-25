@@ -219,7 +219,7 @@ def _bundle(seq, groups, chosen, sizes, space):
     return needed
 
 
-def select(groups, priorities, sizes, space, *, evidence=None):
+def select(groups, priorities, sizes, space, *, evidence=None, sources=None):
     if evidence is None:
         ranks = _ranks(groups, priorities)
         samples = _serial_reports(groups, ranks)
@@ -232,7 +232,11 @@ def select(groups, priorities, sizes, space, *, evidence=None):
             preserved = _choose(groups, sizes, space, ranks.copy(), samples.copy(), boosted - automatic) - pool
             return _choose(groups, sizes, space, local_ranks if pool else ranks,
                            samples | pool, boosted, preserved)
-        return _choose(groups, sizes, space, ranks, samples, boosted)
+        chosen = _choose(groups, sizes, space, ranks, samples, boosted)
+        if not boosted and sources and len(groups) >= 8:
+            from .focus import balance
+            return balance(groups, sources, priorities, ranks, sizes, space, chosen)
+        return chosen
     return _choose(groups, sizes, space, ranks, samples, ())
 
 

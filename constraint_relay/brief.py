@@ -111,7 +111,9 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=
     if partial:
         digits = len(str(max(groups)))
         space -= len(_warning(len(groups), ",".join(["9" * digits] * 4)).encode())
-    chosen = select(groups, priorities, sizes, space, evidence=evidence) if partial else set(groups)
+    chosen = select(groups, priorities, sizes, space, evidence=evidence, sources=by_id) if partial else set(groups)
+    if partial:
+        memory["prioritized"] = sum(bool(groups[n][0].get("memory_focus")) for n in chosen)
     # Do not refill background slots with older background. In particular,
     # filtering a series before ranking could make its earlier parts look unique.
     omitted = sorted(groups.keys() - chosen)
