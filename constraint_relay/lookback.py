@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from .adaptive import _AUTHORITY, _form, receipt_turns
+from .adaptive import _AUTHORITY, _form, _rating_field, receipt_turns
 from .callbacks import bind, boundary, is_current, latest, unchanged
 from .engine import safe_json
 from .evidence_filter import risky
@@ -234,12 +234,58 @@ def _units(text):
             yield "storage" if re.fullmatch(r"[kmgt]i?b|bytes?|字节", unit) else _UNITS.get(unit, unit)
 
 
-def _uncertain(text, later):
+def _withheld_turns(rows):
+    # Both lookups quote complete turns. A single affected span is enough.
+    return {r["seq"] for r in rows if r.get("withheld") or r.get("withheld_dependency")}
+
+
+_DETAIL_WORD = re.compile(r"[a-z][a-z0-9_-]*(?:\.[a-z0-9_-]+)*")
+_DETAIL_STOP = _STOP | {"now", "old", "new"}
+_DETAIL_ALIASES = {"colour": "color", "hue": "color", "tint": "color"}
+
+
+def _detail_words(folded):
+    # These forms are equivalent only for vetoing a stale result. Never
+    # expand the user's search or use a property value to name a subject.
+    words = {_DETAIL_ALIASES.get(word, word) for word in _DETAIL_WORD.findall(folded)
+             if len(word) >= 2 and word not in _DETAIL_STOP}
+    for chunk in _HAN_SEP.split(folded.replace("的", "").replace("配色", "颜色")):
+        words.update(chunk[i:i+2] for i in range(len(chunk) - 1))
+    return frozenset(words)
+
+
+def _detail(text):
+    """Use the whole named field when known, otherwise compare lexical evidence."""
+    folded = unicodedata.normalize("NFKC", text).casefold()
+    key = _rating_field(folded)[0] if len(folded) <= 512 else None
+    field = _detail_words(" ".join(key)) if key and isinstance(key[1], str) else None
+    return field, _detail_words(folded)
+
+
+def _same_detail(older, hidden):
+    field, clues = older
+    newer, terms = hidden
+    if field and newer:
+        # A shorter reference may omit a qualifier. Two distinct names
+        # sharing a property ("badge color", "icon color") are independent.
+        return field <= newer or newer <= field
+    if newer and newer <= clues:
+        return True
+    clues = field or clues
+    return bool(clues) and len(clues & terms) * 2 >= len(clues)
+
+
+def _uncertain(text, later, withheld):
     units = set(_units(text))
+    detail = _detail(text) if withheld else None
     for s in later:
         body = s["body"]
         if (_AMEND.search(body) or _WITHDRAWAL.search(body)
                 or units and (len(body) > 8192 or units.intersection(_units(body)))):
+            return True
+        # A turn number bypasses the normal competing-anchor check. A
+        # subsequent hidden answer can contradict it even without edit cues.
+        if s["seq"] in withheld and (len(body) > 8192 or _same_detail(detail, _detail(body))):
             return True
     return False
 
@@ -280,11 +326,18 @@ def _match(query, prompt, seq, sources, rows, prefs, through, prepared):
         # to return an approximate identifier or a second declaration.
         anchor = re.compile(re.escape(query), re.I) if isinstance(query, str) else query
         matches = [s for s in sources[:-1] if anchor.search(unicodedata.normalize("NFKC", s["body"]))]
-    if len(matches) != 1:
+    withheld = _withheld_turns(rows)
+    visible = [s for s in matches if s["seq"] not in withheld]
+    if len(visible) != 1:
         return None
-    source = matches[0]
+    source = visible[0]
     n, text = source["seq"], source["body"]
     if n > through or n in prepared or len(text) > 240 or not text.isprintable():
+        return None
+    # A later hidden hit can veto this match. A shared phrase such as
+    # "badge color" alone cannot answer a question about a different badge.
+    if any(s["seq"] > n and (isinstance(query, str) or len(s["body"]) > 8192
+                             or _supports(prompt, s["body"])) for s in matches):
         return None
     normalized = unicodedata.normalize("NFKC", text)
     if isinstance(query, str):
@@ -295,7 +348,7 @@ def _match(query, prompt, seq, sources, rows, prefs, through, prepared):
             or _AUTHORITY.search(normalized) or risky(normalized) or _UNSAFE.search(normalized)
             or _REQUEST.search(normalized) or _DIRECTED.search(normalized)
             or _temporary(text) or prefs.votes.get(source["id"], prefs.learned.get(_form(text))) == "less"
-            or _uncertain(normalized, (s for s in sources if n < s["seq"] < seq))):
+            or _uncertain(normalized, (s for s in sources if n < s["seq"] < seq), withheld)):
         return None
     group = _visible([source], [r for r in rows if r["seq"] == n])[0].get(n, ())
     if len(group) != 1:
