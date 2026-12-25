@@ -13,48 +13,125 @@ from .mcp import _hidden, _temporary, _visible, _within_bounds
 _TURN = re.compile(
     r"(?:我?第\s*(\d{1,9})\s*轮(?:我)?(?:说过|说的|说了|说|提了|提的|写的)(?:是)?什么(?:来着)?|"
     r"what did i (?:say|write|ask)(?: in| on| at)? turn\s*#?\s*(\d{1,9}))\s*\??", re.I)
-# Strip question scaffolding, never predict a topic from a synonym. The same
-# complete subject must occur verbatim in the source regardless of word order.
+# Require both a historical question and literal evidence. Word order can
+# change between sentences. The subject itself has to be in the user's words.
 _NEW_WORK = re.compile(
-    r"[;；/\x60<>]|改[造进动]|你觉得|合适|推荐|建议|需要|应该|怎么[做改搞写]|可以吗|要不要|能不能用|"
-    r"然后|顺便|接着|继续|照[着旧]|帮我(?:把|改|写|做|生成)|或[者是]|还是|另外|现在|"
+    r"[;；/\x60<>]|改[造进动]|你觉得|合适|推荐|建议|应该|怎么[做改搞写]|可以吗|要不要|"
+    r"好还是|还是.{0,30}好[呢吗?]?$|然后|顺便|接着|继续|照[着旧]|帮我(?:把|改|写|做|生成)|或[者是]|另外|现在|"
+    r"(?:请|再|顺手|并|帮忙)(?:帮我)?(?:更新|添加|做|写|改|加|设|发|跑|删|替换|执行|实现)|"
+    r"(?:改|调|换|设)[为成到至]|"
     r"\b(?:and|or|should|would you use|now|recommend|better|prefer|instead|new|next|"
     r"what (?:about|if)|do you think|can we|could we|based on|keep|continue|implement|"
     r"create|update|modify|change|increase|reduce|redo|proceed|apply|"
     r"then (?:add|build|show|run|write)|write|send|run|delete|install|upload|execute)\b", re.I)
 _HAN_ASK = re.compile(
-    r"多少|多[大久长宽高]|什么|啥|哪[个种天次一套款条项]|几|来着|"
+    r"多少|多[大久长宽高]|什么|啥|哪|几|来着|还是|"
     r"(?:还?记得|回忆|提醒).{2,50}(?:吗|呢|\?)$")
+_EN_ASK = re.compile(
+    r"\b(?:what|which|where|when|how (?:many|much|long|big|large|wide|high|often)|"
+    r"remind me|(?:do |can |could |would )?you (?:remember|recall))\b", re.I)
 _HAN_SEP = re.compile(
     r"之前|以前|当[初时]|先前|上[回次面]|前[文面]|原[来先本定]|最[初早]|刚[才刚]|"
     r"还?记得|我想(?:问|看|查|确认)|请问|麻烦|帮我|提醒|回忆|再说|"
     r"我[们俩]?|你们?|咱[们俩]?|那个|这个|一下|有没|到底|具体|最后|"
     r"说好|说过|提过|提到|讨论过|约定|敲定|商量|决定|确定|"
     r"定下[来]?|选[了定]|(?:设|定|配|用|说|挑|选|写|报|填)[为成到的是了过]|"
-    r"多少|多[大久长宽高]|什么|啥|哪个?|几|来着|的|是|为|把|将|吗|呢|[^\w-]+")
-_EN_ASK = re.compile(
-    r"\b(?:what|which|how (?:many|much|long|big|large|wide|high|often)|"
-    r"remind me|(?:do |can |could |would )?you (?:remember|recall))\b", re.I)
-_EN_SEP = re.compile(
-    r"[^a-z0-9_-]+|\b(?:what|which|how|many|much|long|big|large|wide|high|often|"
-    r"this|that|it|again|once|we|i|you|our|my|your|a|an|the|in|on|of|to|for|at|as|"
-    r"is|are|was|were|s|did|do|had|have|has|been|be|would|can|could|me|please|"
-    r"before|previous(?:ly)?|earlier|last|time|back|then|original(?:ly)?|initial(?:ly)?|"
-    r"remind|remember|recall|say|said|settle[d]?|mention(?:ed)?|agree[d]?|decide[d]?|"
-    r"set|pick(?:ed)?|use[d]?|choose|chose|chosen|specif(?:y|ied)|call(?:ed)?|"
-    r"talk(?:ed)?|about|one|value|number|exact|exactly)\b", re.ASCII | re.I)
+    r"多少|多[大久长宽高]|什么|啥|哪|几|来着|的|是|为|把|将|吗|呢|[^\u4e00-\u9fff]+")
+_STOP = frozenset((
+    "what which where when how many much long big large wide high often this that it again once we i "
+    "you our my your the in of for at as is are was were did do had have has been would can could me "
+    "please before previously previous earlier last time back then original originally initial initially "
+    "remind remember recall say said settle settled mention mentioned agree agreed decide decided set "
+    "pick picked use used choose chose chosen specify specified call called talk talked discuss discussed "
+    "about one value number exact exactly description message give gave according previously per"
+).split())
 
 
-def _english_terms(question):
-    # Collapse only conversational glue. Punctuation splits phrases too.
+def _word_groups(question):
     run = []
-    for token in re.findall(r"[a-zA-Z0-9_-]+|[^\w\s]", question) + ["."]:
-        if _EN_SEP.fullmatch(token):
-            if len({w for w in run if len(w) >= 3}) >= 2:
-                yield " ".join(run)
-            run = []
+    for word in re.findall(r"[a-z0-9_-]+|[^a-z0-9_\s-]", question.casefold()) + ["."]:
+        if len(word) >= 3 and word not in _STOP and word[0].isalpha():
+            run.append(word)
         else:
-            run.append(token)
+            if len(run) > 1:
+                yield run
+            run = []
+
+
+def _anchors(question):
+    # Look for contiguous pairs of content words or three Han characters.
+    # A lone noun, number, punctuation or question scaffolding is insufficient.
+    parts = set()
+    for chunk in _HAN_SEP.split(question):
+        parts.update(chunk[i:i+3] for i in range(len(chunk) - 2))
+    for run in _word_groups(question):
+        for left, right in zip(run, run[1:]):
+            if left != right:
+                pair = re.escape(left) + r"\s+" + re.escape(right)
+                parts.add(r"(?<![a-z0-9_-])" + pair + r"(?![a-z0-9_-])")
+    return re.compile("|".join(sorted(parts)), re.I) if parts else None
+
+
+# An exact subject can still refer to the wrong property or environment.
+# These checks can only veto a quote, never manufacture an answer.
+_MEASURE = re.compile(
+    r"how (?:much|many|long|large|big|wide|high|often)|"
+    r"\b(?:count|timeout|delay|interval|duration|quota|size|width|height|price|cost)\b|"
+    r"多少|多[大久长宽高]|几[天个次位行列秒分]|超时|间隔|尺寸|宽度|高度|容量|大小|单价", re.I)
+_QUANTITY = re.compile(
+    r"\d|[零〇二两三四五六七八九十百千万亿半]|一[个天分秒行页周次小时]|"
+    r"\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+    r"half|daily|weekly|monthly|hourly|never|always|unlimited)\b", re.I)
+_TENTATIVE = re.compile(
+    r"\b(?:tentative|maybe|example|sample|dummy|mock|prototype|undecided|uncertain|"
+    r"might|possibly|probably|unsure|provisional|placeholder|draft only|not final)\b|"
+    r"暂定|仅供|示例|举例|演示|模拟|可能|没定|待定|未定|不确定|估计|测试用|仅测试|还没决定", re.I)
+_SCOPES = (
+    ("mobile", "desktop", "android", "ios", "windows", "linux", "macos"),
+    ("frontend", "backend"), ("production", "staging", "sandbox", "development"),
+    ("minimum", "maximum"), ("移动端", "桌面端", "安卓", "苹果"),
+    ("前端", "后端"), ("生产环境", "测试环境", "开发环境"), ("上限", "下限"),
+    ("最小", "最大"), ("最低", "最高"),
+)
+
+
+# Require evidence for common quantitative and visual properties, even
+# when both messages mention the same object. Synonyms can veto but can
+# never establish a positive match.
+_ATTRIBUTES = (
+    (r"超时|多久|多长时间|间隔|时长|\b(?:how long|timeout|duration|interval|delay|latency)\b",
+     r"超时|间隔|时长|秒|小时|毫秒|分钟|天|周|个月|\b(?:timeout|interval|latency|duration|delay|"
+     r"seconds?|minutes?|hours?|days?|weeks?|months?)\b|\d\s*(?:ms|s|min|h|d)\b"),
+    (r"颜色|色值|\bcolou?r\b",
+     r"颜色|色值|[黑白灰紫青黄红蓝绿橙粉]色?|#[0-9a-f]{3,8}\b|\b(?:colou?r|red|green|blue|purple|"
+     r"violet|black|white|gr[ae]y|yellow|orange|pink|gold|amber|teal|cyan|navy|indigo)\b"),
+    (r"宽度|多宽|\bwidth\b", r"宽|\b(?:width|wide)\b"),
+    (r"高度|多高|\bheight\b", r"高|\b(?:height|tall|high)\b"),
+    (r"端口|\bport\b", r"端口|\bport\b"),
+)
+_ATTRIBUTES = tuple((re.compile(cue, re.I), re.compile(evidence, re.I)) for cue, evidence in _ATTRIBUTES)
+
+
+def _supports(question, text):
+    if _TENTATIVE.search(text) or _MEASURE.search(question) and not _QUANTITY.search(text):
+        return False
+    if any(cue.search(question) and not evidence.search(text) for cue, evidence in _ATTRIBUTES):
+        return False
+    q, t = question.casefold(), text.casefold()
+    # "image cache limit" and "video cache limit" share two words.
+    # Reject an unsupported modifier even if the rest of the run matches.
+    for words in _word_groups(q):
+        if len(words) > 2 and any(f"{a} {b}" in t for a, b in zip(words, words[1:])):
+            if any(re.sub(r"(?:ed|ing|s)$", "", w) not in t for w in words):
+                return False
+    for chunk in _HAN_SEP.split(q):
+        head = chunk.lstrip("说给讲在对从用按看")
+        if len(head) >= 5 and head[-3:] in t and head[:2] not in t:
+            return False
+    for group in _SCOPES:
+        if any(word in q and word not in t for word in group):
+            return False
+    return True
 
 
 # Any unbound correction can make an older exact match unsafe. Also abstain
@@ -99,19 +176,11 @@ def _query(prompt):
     exact = _TURN.fullmatch(question)
     if exact:
         return int(exact[1] or exact[2]) or None
-    if (_NEW_WORK.search(question) or re.search(r"[.!?。！？].*\S", question)
-            or len(question) > 180):
+    if (len(question) > 180 or _NEW_WORK.search(question)
+            or re.search(r"[!?！？].*\S", question)
+            or not (_HAN_ASK.search(question) or _EN_ASK.search(question))):
         return None
-    if _HAN_ASK.search(question):
-        parts = [p for p in _HAN_SEP.split(question)
-                 if len(re.findall(r"[\u4e00-\u9fff]", p)) >= 3]
-        if len(parts) == 1:
-            return re.compile(re.escape(parts[0]), re.I)
-    if _EN_ASK.search(question) or _HAN_ASK.search(question):
-        keys = list(_english_terms(question.casefold()))
-        if len(keys) == 1:
-            return re.compile(r"(?<![\w-])" + re.escape(keys[0]) + r"(?![\w-])", re.I)
-    return None
+    return _anchors(question)
 
 
 def _latest(db, sid, seq):
@@ -152,7 +221,8 @@ def recall(ledger, project, agent, session, seq, prompt, budget):
         if n > through or n in prepared or len(text) > 240 or not text.isprintable():
             return None
         normalized = unicodedata.normalize("NFKC", text)
-        if (_AUTHORITY.search(normalized) or _UNSAFE.search(normalized)
+        if (not isinstance(query, int) and not _supports(prompt, normalized)
+                or _AUTHORITY.search(normalized) or _UNSAFE.search(normalized)
                 or _REQUEST.search(normalized) or _DIRECTED.search(normalized)
                 or _temporary(text) or prefs.votes.get(source["id"], prefs.learned.get(_form(text))) == "less"
                 or _uncertain(normalized, (s for s in sources if n < s["seq"] < seq))):

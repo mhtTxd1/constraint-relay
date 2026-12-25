@@ -10,13 +10,13 @@ from .hosts import EVENTS
 
 
 _PAST = re.compile(
-    r"之前|以前|当[初时]|先前|上[回次面]|前[文面]|原[来先本定]|最[初早]|刚[才刚]|说过|提过|来着|还记得|第\s*\d+\s*轮|"
+    r"之前|以前|当[初时]|先前|上[回次]|前文|[上前]面(?:说|提|约|定|讲|写)|原[来先本定]|最[初早]|刚[才刚]|说过|提过|来着|还记得|第\s*\d+\s*轮|"
     r"\b(?:earlier|original(?:ly)?|initial(?:ly)?|previous(?:ly)?|before|last time|back then|"
-    r"recall|remind me|remember|agreed|settled|decided|mentioned|turn\s*#?\s*\d+|"
+    r"recall|remind me|remember|agreed|settled|decided|mentioned|discussed|talked|turn\s*#?\s*\d+|"
     r"did (?:we|i) (?:say|pick|mention|agree|choose|set|decide|settle))\b", re.I)
 _ASK = re.compile(
-    r"几|多[少大久长宽高]|什么|啥|哪|来着|记得|提醒|回忆|"
-    r"\b(?:what|which|how|recall|remind|remember)\b", re.I)
+    r"几|多[少大久长宽高]|什么|啥|哪|来着|记得|提醒|回忆|还是|要不要|"
+    r"\b(?:what|which|where|when|how|recall|remind|remember)\b", re.I)
 
 
 def _look_back(ledger, project, agent, session, seq, prompt, budget):

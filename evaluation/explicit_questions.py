@@ -62,15 +62,17 @@ print(json.dumps(main(json.load(sys.stdin.buffer))))
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--suite", choices=["zh", "en", "both"], default="both")
+    parser.add_argument("--suite", choices=["zh", "en", "both", "transfer", "all"], default="both")
     parser.add_argument("--target", choices=["current", "lookback0", "both"], default="both")
     args = parser.parse_args()
     report = {}
-    for lang in (("zh", "en") if args.suite == "both" else (args.suite,)):
+    suites = {"both": ("zh", "en"), "all": ("zh", "en", "transfer")}
+    for lang in suites.get(args.suite, (args.suite,)):
         raw = (SCRIPT.parent / f"fixtures/questions_{lang}.json").read_bytes().replace(b"\r\n", b"\n")
         cases = json.loads(raw)
-        if len(cases) != 32 or sum(c["want"] is True for c in cases) != 16:
-            raise ValueError("Expected 16 recall and 16 abstention cases")
+        count = 20 if lang == "transfer" else 16
+        if len(cases) != 2 * count or sum(c["want"] is True for c in cases) != count:
+            raise ValueError(f"Expected {count} recall and {count} abstention cases")
         if not all(set(c) == {"fact", "later", "ask", "want"} and type(c["want"]) is bool
                    and isinstance(c["later"], list) and c["ask"].strip() and c["fact"].strip()
                    for c in cases):

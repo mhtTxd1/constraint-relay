@@ -76,6 +76,22 @@ class LookbackTests(unittest.TestCase):
         for n, q in enumerate(("我第 5 轮说的是什么？", "What did I say in turn #5?")):
             self.check(self.seed(session=str(n)), q, QUOTE)
 
+    def test_shared_words_cannot_supply_a_different_property_or_scope(self):
+        pairs = (
+            ("The image cache limit is 200 MB.", "What was the video cache limit we set earlier?"),
+            ("The badge label is blue.", "What was the badge label width earlier?"),
+            ("The retry queue holds 72 items.", "What was the original retry queue timeout?"),
+            ("The default worker count is 3.", "What was the previous production worker count?"),
+            ("卡片标题高度是 20 像素。", "卡片标题之前说好宽度是多少？"),
+            ("图片缓存上限是 20 MB。", "之前定的视频缓存上限是多少？"),
+            ("搜索框放在列表右边。", "搜索框放标题上面还是放在列表下面好？"),
+            ("原型图里的搜索卡片高度是 30 像素。", "之前说的搜索卡片颜色是什么？"),
+            ("桌面端侧边栏最多展开 4 项。", "之前定的移动端侧边栏最多展开多少项？"),
+        )
+        for n, (fact, question) in enumerate(pairs):
+            with self.subTest(question=question):
+                self.assertEqual(self.ask(self.seed(fact, session=f"scope{n}"), question), {})
+
     def test_missing_and_manual_pack_and_already_present_are_quiet(self):
         for n, opts in enumerate((dict(event=None), dict(event="manual"), dict(small=True))):
             self.assertEqual(self.ask(self.seed(session=str(n), **opts)), {})

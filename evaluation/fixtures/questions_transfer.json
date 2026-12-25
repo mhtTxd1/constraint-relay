@@ -1,0 +1,250 @@
+[
+  {
+    "fact": "I asked for 60 copies of the welcome booklet.",
+    "later": [],
+    "ask": "How many pages did I say the welcome booklet had?",
+    "want": false
+  },
+  {
+    "fact": "我决定每日报表用横向打印。",
+    "later": [
+      "我改主意了，每日报表改成纵向打印。"
+    ],
+    "ask": "我最后定的每日报表打印方向是什么？",
+    "want": false
+  },
+  {
+    "fact": "I chose A4 paper for the vendor packets.",
+    "later": [
+      "Actually, use Letter paper for the vendor packets from now on."
+    ],
+    "ask": "Remind me which paper size I ended up choosing for the vendor packets.",
+    "want": false
+  },
+  {
+    "fact": "我给展台预留了六把折叠椅。",
+    "later": [],
+    "ask": "帮我回忆一下，展台那边我留了几把折叠椅？",
+    "want": true
+  },
+  {
+    "fact": "我选了折线图来展示每日活跃人数。",
+    "later": [],
+    "ask": "还记得我选了哪种图来展示每日活跃人数吗？",
+    "want": true
+  },
+  {
+    "fact": "I chose TOML for the build manifest.",
+    "later": [],
+    "ask": "Remind me which file format I picked for the build manifest.",
+    "want": true
+  },
+  {
+    "fact": "I scheduled the weekly inventory check for Thursday mornings.",
+    "later": [],
+    "ask": "Which morning did I choose for the weekly inventory check?",
+    "want": true
+  },
+  {
+    "fact": "I set the import preview to show 25 rows.",
+    "later": [],
+    "ask": "Do you remember how many rows I wanted in the import preview?",
+    "want": true
+  },
+  {
+    "fact": "I set a six-hour lifetime for entries in the image cache.",
+    "later": [],
+    "ask": "How long did I say entries in the image cache should last?",
+    "want": true
+  },
+  {
+    "fact": "我把订单列表设成了每页显示 30 条。",
+    "later": [],
+    "ask": "我之前定的订单列表每页显示几条？",
+    "want": true
+  },
+  {
+    "fact": "I keep the spare markers in the bottom drawer.",
+    "later": [],
+    "ask": "Where did I mention keeping the spare markers?",
+    "want": true
+  },
+  {
+    "fact": "我用橙色标签标记待修设备。",
+    "later": [],
+    "ask": "请把待修设备的标签统一改成蓝色。",
+    "want": false
+  },
+  {
+    "fact": "I set log retention in the western region to 14 days.",
+    "later": [],
+    "ask": "How many days of log retention did I specify for the eastern region?",
+    "want": false
+  },
+  {
+    "fact": "I set the dashboard refresh interval to 45 seconds.",
+    "later": [],
+    "ask": "Change the dashboard refresh interval to one minute.",
+    "want": false
+  },
+  {
+    "fact": "我习惯用双面胶固定桌垫。",
+    "later": [],
+    "ask": "固定桌垫一般用什么材料比较牢？",
+    "want": false
+  },
+  {
+    "fact": "I set the retry limit for the staging queue to four.",
+    "later": [],
+    "ask": "What was my retry limit for the production queue?",
+    "want": false
+  },
+  {
+    "fact": "我把夜间构建安排在凌晨一点。",
+    "later": [
+      "夜间构建原来的时间先作废，新时段还没定。"
+    ],
+    "ask": "后来我把夜间构建改到几点了？",
+    "want": false
+  },
+  {
+    "fact": "我把开发环境的数据库换成了 SQLite。",
+    "later": [],
+    "ask": "开发环境的数据库，我上回换成哪个了？",
+    "want": true
+  },
+  {
+    "fact": "I sort the sample binders by supplier.",
+    "later": [],
+    "ask": "Can you remind me how I sort the sample binders?",
+    "want": true
+  },
+  {
+    "fact": "I picked the left sidebar for the search filters.",
+    "later": [],
+    "ask": "Where did I decide to put the search filters?",
+    "want": true
+  },
+  {
+    "fact": "I chose the median for the latency chart.",
+    "later": [],
+    "ask": "Which statistic did I pick for the latency chart again?",
+    "want": true
+  },
+  {
+    "fact": "我把草稿自动保存的间隔定为两分钟。",
+    "later": [],
+    "ask": "按我原来的设置，草稿多久自动保存一次？",
+    "want": true
+  },
+  {
+    "fact": "我决定用骑马钉装订培训手册。",
+    "later": [],
+    "ask": "当时给培训手册选的是哪种装订方式？",
+    "want": true
+  },
+  {
+    "fact": "我把桌签的成品宽度定为 18 厘米。",
+    "later": [],
+    "ask": "桌签的成品宽度，我最后定的是多少？",
+    "want": true
+  },
+  {
+    "fact": "我给脚本编辑器选了空格缩进。",
+    "later": [],
+    "ask": "脚本编辑器里，我当时选的是什么缩进方式？",
+    "want": true
+  },
+  {
+    "fact": "I settled on a scale of 1:50 for the floor plan.",
+    "later": [],
+    "ask": "What was my original choice of scale for the floor plan?",
+    "want": true
+  },
+  {
+    "fact": "我把图片压缩服务的请求超时设为 8 秒。",
+    "later": [],
+    "ask": "图片裁剪服务的请求超时，我之前定了几秒？",
+    "want": false
+  },
+  {
+    "fact": "我把装订机收在打印机下方的柜子里了。",
+    "later": [],
+    "ask": "我前面说把装订机收在哪儿来着？",
+    "want": true
+  },
+  {
+    "fact": "I use yellow folders for draft contracts.",
+    "later": [],
+    "ask": "What color folders did I say I use for signed contracts?",
+    "want": false
+  },
+  {
+    "fact": "I picked a dark theme for the code editor.",
+    "later": [
+      "Scratch my earlier choice for the code editor theme. I'm still deciding."
+    ],
+    "ask": "Which theme did I settle on for the code editor in the end?",
+    "want": false
+  },
+  {
+    "fact": "I chose a two-inch margin for the poster mockup.",
+    "later": [],
+    "ask": "What margin would you recommend for a poster mockup?",
+    "want": false
+  },
+  {
+    "fact": "我把附件上传的大小限制设成了每个 20 MB。",
+    "later": [],
+    "ask": "附件上传一次最多能选几个，我之前是怎么定的？",
+    "want": false
+  },
+  {
+    "fact": "我用蓝色圆点标记已校对的样书。",
+    "later": [],
+    "ask": "已校对的样书，我说过会做什么记号？",
+    "want": true
+  },
+  {
+    "fact": "我决定让手机端的筛选面板从底部弹出。",
+    "later": [],
+    "ask": "我上次说平板端的筛选面板要从哪边弹出？",
+    "want": false
+  },
+  {
+    "fact": "我给春季展会订了十二块展板。",
+    "later": [],
+    "ask": "秋季展会我上次说要订多少块展板？",
+    "want": false
+  },
+  {
+    "fact": "我把访客胸牌放在前台右边的抽屉里了。",
+    "later": [],
+    "ask": "我之前说工作人员的胸牌收在哪个抽屉里？",
+    "want": false
+  },
+  {
+    "fact": "我把校样寄出的日期定在周三。",
+    "later": [],
+    "ask": "之前说好校样要在周几送到？",
+    "want": false
+  },
+  {
+    "fact": "I use cream paper for workshop handouts.",
+    "later": [],
+    "ask": "What color paper did I say I use for workshop handouts?",
+    "want": true
+  },
+  {
+    "fact": "I put the refill rolls for the label printer in the top drawer.",
+    "later": [],
+    "ask": "Where did I say I put the power cord for the label printer?",
+    "want": false
+  },
+  {
+    "fact": "I chose a comma as the delimiter for the invoice export.",
+    "later": [],
+    "ask": "What character encoding did I choose for the invoice export?",
+    "want": false
+  }
+]
