@@ -218,6 +218,26 @@ class LauncherTests(LauncherFixture):
             confirm.assert_not_called()
         self.assertEqual(list(self.project.iterdir()), [])
 
+    def test_accepting_code_cli_storage_keeps_the_desktop_zip_in_place(self):
+        app = self.app
+        app.project, app.agent, app.english = self.project.resolve(), "workbuddy", True
+        existing = (self.project.parent / "previous ledger").resolve()
+        installer.apply(app.project, app.agent, existing, 1830)
+        app.perform("prepare")
+        output = app.package_folder()
+        zip_file = output / "constraint-relay.zip"
+        original = zip_file.read_bytes()
+        with patch("tkinter.messagebox.askyesnocancel", return_value=True):
+            app.perform("enable")
+        self.assertEqual((app.home, app.budget), (existing, 1830))
+        self.assertEqual(app.package_folder(), output)
+        with patch.object(setup, "_open_folder") as opened:
+            app.perform("open")
+            opened.assert_called_once_with(output)
+        self.assertIn("up to date", app.perform("prepare"))
+        self.assertEqual(zip_file.read_bytes(), original)
+        self.assertFalse((existing / "plugins").exists())
+
     def test_workbuddy_cli_hooks_are_independent_of_desktop_skill(self):
         app = self.app
         app.project, app.agent, app.english = self.project.resolve(), "workbuddy", True

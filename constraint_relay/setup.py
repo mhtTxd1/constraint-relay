@@ -197,8 +197,15 @@ class Launcher:
                  "Home": -index, "End": len(agents) - 1 - index}
         return self.select(agents[(index + delta[key]) % len(agents)])
 
+    def package_settings(self):
+        # The desktop ZIP has no connection to Code CLI's ledger. Its output
+        # location must stay put when someone adopts a different hook binding.
+        if self.agent == "workbuddy":
+            return self.initial
+        return installer.Binding(self.home, self.budget)
+
     def package_folder(self):
-        folder = destination(self.project, self.home, self.agent)
+        folder = destination(self.project, self.package_settings().home, self.agent)
         # The Doubao parent contains the private, machine-specific capture launcher.
         return folder / "plugin" if self.agent == "doubao" else folder
 
@@ -379,7 +386,8 @@ class Launcher:
                              "\nOpen quote details in the memory list to give feedback on that turn.")
             return message
         if action == "prepare" and self.agent in PACKAGED:
-            return self.build_package(params)
+            binding = self.package_settings()
+            return self.build_package((self.project, binding.home, self.agent, binding.budget))
         if action == "open" and self.agent in PACKAGED:
             directory = self.package_folder()
             if not directory.is_dir():
