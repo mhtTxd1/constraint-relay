@@ -2,7 +2,14 @@
 from __future__ import annotations
 
 from collections import namedtuple
+from functools import cache
 import re
+
+
+@cache
+def _compiled(pattern):
+    """Compile the fixed, rarely used grammar on demand. Never cache user text."""
+    return re.compile(pattern, re.I)
 
 
 _FORMAT = (r"pdf|markdown|md|docx|pptx|xlsx|csv|tsv|jsonl?|xml|ya?ml|toml|html|纯文本|plain text|"
@@ -16,19 +23,19 @@ _ZH_ITEM = r"报表|报告|存档|归档|订单|摘要|清单|发票|图表|文�
 _EN_ITEM = r"report|archive|summary|invoice|chart|document|attachment|log|backup"
 _ZH_LABEL = rf"(?:(?:{_ZH_ITEM})(?:导出|输出)?|交付|导出|输出|文件|结果|回复)?格式"
 _EN_LABEL = rf"(?:(?:(?:{_EN_ITEM})(?: export| output)?|delivery|deliverable|export|output|file|response) )?format"
-_ASSIGNMENT = re.compile(
+_ASSIGNMENT = (
     rf"(?:请|还要|please |the )?(?P<label>{_ZH_LABEL}|导出|输出|{_EN_LABEL}|export|output|deliver)"
     r"(?:\s*(?:使用|采用|设为|为|用|成|[:：])\s*|\s+(?:(?:as|in|is|uses?)\s+)?)"
-    rf"(?:{_FORMAT})(?:\s*就行)?{_END}", re.I)
-_ZH_EXPORT = re.compile(
+    rf"(?:{_FORMAT})(?:\s*就行)?{_END}")
+_ZH_EXPORT = (
     rf"请?(?:把|将)?(?P<label>(?:{_ZH_ITEM})(?:的格式)?)(?:也要|也)?\s*"
-    rf"(?:导出(?:为|成)?|输出(?:为|成)?|使用|采用|用|[:：])\s*(?:{_FORMAT}){_END}", re.I)
-_EN_EXPORT = re.compile(
-    rf"(?:please )?(?:export|output|deliver) (?:the )?(?P<label>{_EN_ITEM}) (?:as|in|to) (?:{_FORMAT}){_END}", re.I)
-_EN_ITEM_FORMAT = re.compile(
-    rf"(?:the )?(?P<label>(?:{_EN_ITEM})(?: export| output)?)(?:\s*:\s*| (?:uses|is|as|in) )(?:{_FORMAT}){_END}", re.I)
-_USE_AS = re.compile(
-    rf"(?:please )?use (?:{_FORMAT}) (?:as|for) (?:the )?(?P<label>{_EN_LABEL}|{_EN_ITEM}){_END}", re.I)
+    rf"(?:导出(?:为|成)?|输出(?:为|成)?|使用|采用|用|[:：])\s*(?:{_FORMAT}){_END}")
+_EN_EXPORT = (
+    rf"(?:please )?(?:export|output|deliver) (?:the )?(?P<label>{_EN_ITEM}) (?:as|in|to) (?:{_FORMAT}){_END}")
+_EN_ITEM_FORMAT = (
+    rf"(?:the )?(?P<label>(?:{_EN_ITEM})(?: export| output)?)(?:\s*:\s*| (?:uses|is|as|in) )(?:{_FORMAT}){_END}")
+_USE_AS = (
+    rf"(?:please )?use (?:{_FORMAT}) (?:as|for) (?:the )?(?P<label>{_EN_LABEL}|{_EN_ITEM}){_END}")
 _ASSIGNMENTS = (_ASSIGNMENT, _ZH_EXPORT, _EN_EXPORT, _EN_ITEM_FORMAT, _USE_AS)
 
 _IMPLICIT = re.compile(
@@ -99,26 +106,37 @@ _KINDS = {word: group for group, words in enumerate((
     "中文 英文 日文 法文 德文 西班牙语 chinese english japanese french german spanish",
 )) for word in words.split()}
 _VALUE = r"(?:[a-z][a-z0-9+#.-]{0,30}|[\u4e00-\u9fff]{2,8}|plain text|(?:an? )?in-memory (?:store|database))"
-_CHOICE_VALUE = re.compile(r"(?<![a-z0-9_-])(?:" + "|".join(map(re.escape, _KINDS)) + r")(?![a-z0-9_-])", re.I)
+_CHOICE_VALUE = r"(?<![a-z0-9_-])(?:" + "|".join(map(re.escape, _KINDS)) + r")(?![a-z0-9_-])"
 _EN_NAME = r"[a-z0-9][a-z0-9-]*(?: [a-z0-9-]+){0,5}?"
 _ZH_NAME = r"[\u4e00-\u9fffa-z0-9-]{2,32}?"
 _UNSAFE_NAME = re.compile(
     r"和|与|或|并|如果|若|仅|只|不可|不许|没有|除外|之前|之后|保留|保持|权限|推送|部署|发布|提交|删除|访问|"
     r"\b(?:and|or|both|all|also|with|for|in|on|under|within|except|before|after|while|then|"
     r"this|that|it|keep|avoid|access|permissions?|approval|push|deploy|commit|publish|delete)\b", re.I)
-_USE = re.compile(rf"(?:please )?(?:use|switch to) (?P<value>{_VALUE}) for (?:the )?(?P<name>{_EN_NAME})(?: too)?", re.I)
-_BUILD = re.compile(rf"(?:please )?(?:write|implement|build|render|save|export) (?:the )?"
-                    rf"(?P<name>{_EN_NAME}) (?:in|as) (?P<value>{_VALUE})", re.I)
-_ZH_USE = re.compile(rf"请?(?:把|将)?(?P<name>{_ZH_NAME})(?:也)?(?:保存[成为]|使用|采用|用|为) *(?P<value>{_VALUE})", re.I)
-_ZH_BUILD = re.compile(rf"请?(?:使用|用) *(?P<value>{_VALUE}) *(?:存储|保存|存|编写|写|实现|开发) *(?P<name>{_ZH_NAME})", re.I)
 _DECISION = re.compile(r"(?:(?:final decision|actually|correction)[,:]? |(?:最后|最终)(?:确定|决定)[，：,]? *)", re.I)
-_SWITCH = re.compile(rf"(?:please )?(?:only |just )?(?:change|switch|set|revert) (?:only |just )?(?:the )?"
-                     rf"(?P<name>{_EN_NAME})(?: from (?P<old>{_VALUE}))? (?:back )?to (?P<value>{_VALUE})", re.I)
-_ZH_SWITCH = re.compile(
+
+# Share the mandatory verbs with the full grammar so a plain sentence
+# need not compile or try every choice expression.
+_USE_START = re.compile(r"(?:please )?(?:use|switch to) ", re.I)
+_BUILD_START = re.compile(r"(?:please )?(?:write|implement|build|render|save|export) ", re.I)
+_ZH_USE_VERB = re.compile(r"(?:保存[成为]|使用|采用|用|为)", re.I)
+_ZH_BUILD_START = re.compile(r"请?(?:使用|用)", re.I)
+_SWITCH_START = re.compile(r"(?:please )?(?:only |just )?(?:change|switch|set|revert) ", re.I)
+_ZH_SWITCH_VERB = re.compile(r"(?:改成|改为|改回|换成|换为|改用)", re.I)
+_SWAP_START = re.compile(r"(?:swap|replace|switch from) ", re.I)
+
+_USE = rf"{_USE_START.pattern}(?P<value>{_VALUE}) for (?:the )?(?P<name>{_EN_NAME})(?: too)?"
+_BUILD = (rf"{_BUILD_START.pattern}(?:the )?"
+          rf"(?P<name>{_EN_NAME}) (?:in|as) (?P<value>{_VALUE})")
+_ZH_USE = rf"请?(?:把|将)?(?P<name>{_ZH_NAME})(?:也)?{_ZH_USE_VERB.pattern} *(?P<value>{_VALUE})"
+_ZH_BUILD = rf"{_ZH_BUILD_START.pattern} *(?P<value>{_VALUE}) *(?:存储|保存|存|编写|写|实现|开发) *(?P<name>{_ZH_NAME})"
+_SWITCH = (rf"{_SWITCH_START.pattern}(?:only |just )?(?:the )?"
+           rf"(?P<name>{_EN_NAME})(?: from (?P<old>{_VALUE}))? (?:back )?to (?P<value>{_VALUE})")
+_ZH_SWITCH = (
     rf"请?(?:只|仅)?(?:把|将)? *(?P<name>{_ZH_NAME}) *(?P<format>的格式)?(?:从 *(?P<old>{_VALUE}) *)?"
-    rf"(?:改成|改为|改回|换成|换为|改用)(?:使用|用)? *(?P<value>{_VALUE})"
-    rf"(?:[，,] *(?:取消|放弃)(?:原来|之前)的 *(?P<withdraw>{_VALUE}) *方案)?", re.I)
-_SWAP = re.compile(rf"(?:swap|replace|switch from) (?P<old>{_VALUE}) (?:for|with|to) (?P<value>{_VALUE})", re.I)
+    rf"{_ZH_SWITCH_VERB.pattern}(?:使用|用)? *(?P<value>{_VALUE})"
+    rf"(?:[，,] *(?:取消|放弃)(?:原来|之前)的 *(?P<withdraw>{_VALUE}) *方案)?")
+_SWAP = rf"{_SWAP_START.pattern}(?P<old>{_VALUE}) (?:for|with|to) (?P<value>{_VALUE})"
 _Choice = namedtuple("_Choice", "name value old withdrawn")
 
 
@@ -138,16 +156,21 @@ def _choice(text, *, edit):
     decision = _DECISION.match(text) if edit else None
     if decision:
         text = text[decision.end():]
-    if edit and text.casefold().startswith("switch to "):
-        match = _USE.fullmatch(text)
-    elif edit and text.casefold().endswith(" instead"):
-        match = _USE.fullmatch(text[:-8])
+    folded = text.casefold() if edit else ""
+    if edit and folded.startswith("switch to "):
+        match = _compiled(_USE).fullmatch(text)
+    elif edit and folded.endswith(" instead"):
+        match = _USE_START.match(text) and _compiled(_USE).fullmatch(text[:-8])
     elif not edit or decision:
-        match = (_USE.fullmatch(text) or _BUILD.fullmatch(text)
-                 or _ZH_USE.fullmatch(text) or _ZH_BUILD.fullmatch(text)
-                 or (decision and _SWITCH.fullmatch(text)))
+        match = ((_USE_START.match(text) and _compiled(_USE).fullmatch(text))
+                 or (_BUILD_START.match(text) and _compiled(_BUILD).fullmatch(text))
+                 or (_ZH_USE_VERB.search(text) and _compiled(_ZH_USE).fullmatch(text))
+                 or (_ZH_BUILD_START.match(text) and _compiled(_ZH_BUILD).fullmatch(text))
+                 or (decision and _SWITCH_START.match(text) and _compiled(_SWITCH).fullmatch(text)))
     else:
-        match = _SWITCH.fullmatch(text) or _ZH_SWITCH.fullmatch(text) or _SWAP.fullmatch(text)
+        match = ((_SWITCH_START.match(text) and _compiled(_SWITCH).fullmatch(text))
+                 or (_ZH_SWITCH_VERB.search(text) and _compiled(_ZH_SWITCH).fullmatch(text))
+                 or (_SWAP_START.match(text) and _compiled(_SWAP).fullmatch(text)))
     if not match:
         return None
     fields = match.groupdict()
@@ -194,7 +217,7 @@ def _subject(row, change, edit):
         return row.get("subject")
     if row["category"] == "goal" and len(row["body"]) <= 160:
         for pattern in _ASSIGNMENTS:
-            if assignment := pattern.fullmatch(row["body"]):
+            if assignment := _compiled(pattern).fullmatch(row["body"]):
                 return {"turn": row["seq"], "quote": assignment["label"]}
         if edit.groupdict().get("label") and (choice := _choice(row["body"], edit=False)) and is_format(choice.value):
             return {"turn": row["seq"], "quote": choice.name}
@@ -312,11 +335,12 @@ class ChoiceIndex:
         values = {value, *(choice.value for _, choice in matches)}
         if (key and self.guarded(key)) or any(self.guarded(v, restrictions_only=bool(key)) for v in values):
             return []
-        if not name or len(matches) > 1 or any(_kind(v) is None for v in values):
+        kinds = {_kind(v) for v in values}
+        if not name or len(matches) > 1 or None in kinds:
             row["review_turns"] = sorted({prior["seq"] for prior, _ in matches})
             return []
         prior, choice = matches[0]
-        if (old and old != choice.value) or _kind(choice.value) != _kind(value):
+        if (old and old != choice.value) or len(kinds) != 1:
             return []
         row["subject"] = prior.get("subject") or {"turn": prior["seq"], "quote": choice.name}
         del bucket[id(prior)]
@@ -339,7 +363,7 @@ def format_revision(active, row, sources, counts, choices):
         if replacement:
             token = replacement[1].casefold()
             if (_MENTION.match(text, replacement.end()) or _PROTECTED.search(text)
-                    or _kind(token) is not None or _CHOICE_VALUE.match(text, replacement.end())
+                    or _kind(token) is not None or _compiled(_CHOICE_VALUE).match(text, replacement.end())
                     or (_NAMED.fullmatch(token) and _MENTION.search(text))):
                 return []
             choices.extend(active, seq, sources, counts)
