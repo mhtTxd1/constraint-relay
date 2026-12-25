@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from .progress import _UNSAFE, _ZH_ADD, _task, _title
+from .progress import _UNSAFE, _ZH_ADD, _task, _title, completion_subject, match_completion
 from .redirects import _GUARD, _UNCERTAIN, _requested_object, _specific_name, _standalone
 
 
@@ -154,6 +154,22 @@ def _index(mentions, row):
             bucket.append((row, text[j:j + _MAX_NAME]))
         elif not bucket or bucket[-1][0] is not row:
             bucket.append((row, text))
+
+
+def completed_after_restore(text, previous, restored):
+    """Only a whole, unambiguous task may be closed after a restoration."""
+    report = _report(text)
+    parsed = (report[0], False) if report else completion_subject(text)
+    if not parsed:
+        return None
+    candidate = restored.target(parsed[0], "complete", text)
+    if not candidate or candidate.get("paused_by"):
+        return None
+    if report and not _matches(candidate["body"], *report):
+        return None
+    if match_completion(*parsed, previous) is candidate:
+        return candidate
+    return None
 
 
 def link_completed(rows, by_seq, counts):

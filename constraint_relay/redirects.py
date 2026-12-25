@@ -6,7 +6,7 @@ undo can only follow a link to an ordinary, non-operational deliverable.
 from collections import Counter, defaultdict, deque, namedtuple
 import re
 
-from .holds import HoldState, _command
+from .holds import HoldState, _command, hold_transition
 from .progress import _task, _title
 
 # First isolate the withdrawn part of a request. Never match words in the
@@ -747,9 +747,11 @@ def _competing_request(index, name, seq, exclude):
     for n, row, body in index.get(word[0], ()):
         if n >= seq:
             break
-        if (n not in exclude and (row is None or row["state"] == "active"
-                                  or (row.get("replaced_by") or 0) >= seq)
-                and _mentions(name, body)):
+        if n in exclude or (row and row.get("reported_done")):
+            continue
+        if row and row["state"] != "active" and (row.get("replaced_by") or 0) < seq:
+            continue
+        if _mentions(name, body):
             return True
     return False
 
@@ -762,9 +764,10 @@ def _reverse(controls, turn):
 
 
 def _retire_undo(group, turn, groups):
-    """Call after retiring a restored target, before _keep_followups."""
+    """A paused or retired task no longer needs its prior restart instruction."""
     marker = next((r for r in group if r.get("restores") and r["state"] == "active"), None)
-    if not marker or any(groups[n][0]["state"] == "active" and groups[n][0].get("restored_by") == marker["seq"]
+    if not marker or any(groups[n][0]["state"] == "active" and not groups[n][0].get("paused_by")
+                         and groups[n][0].get("restored_by") == marker["seq"]
                          for n in marker["restores"]):
         return
     request = _restoration(group)
@@ -968,36 +971,106 @@ class _Cancellations:
         return undo, earlier, controls
 
 
-def redirects(rows, sources, counts=None):
+def _retry_target(row):
+    """Release a first-pass claim for a replay that must reproduce it."""
+    _reactivate(row)
+    row.pop("paused_by", None)
+    row.pop("closed_by_user", None)
+
+
+def redirects(rows, sources, counts=None, controls=None):
     """Link a high-confidence change or undo without editing source text."""
     if not any(_CUE.search(s["body"]) for s in sources.values() if len(s["body"]) <= 360):
         return
     if counts is None:
         counts = Counter(row["seq"] for row in rows)
-    # A short cancellation can claim the goal before a preceding compound
-    # change and its undo are replayed. Give up that exact claim only when
-    # replay on copies confirms a second cancellation of this very goal.
+    controls = controls or {}
+    # A short edit can claim a goal before a preceding compound change
+    # and its undo are replayed. Preserve that exact first-pass claim
+    # unless replay on copies confirms the same transition on the same goal.
     pending = {}
     next_undo = None
     for i in range(len(rows) - 1, -1, -1):
         row = rows[i]
-        n, end = row["seq"], row.get("cancelled_by")
+        n = row["seq"]
+        edits = controls.get(n, ())
+        end = row.get("cancelled_by") or row.get("closed_by_user")
+        if not end and edits:
+            end = row.get("replaced_by") or edits[-1]
         # The first edit must be local to its goal. Once linked, its undo
         # can arrive much later, including after arbitrarily many continuations.
         if (end and next_undo and next_undo < end
-                and end - n >= 3 and _standalone([{**row, "state": "active"}], row["body"])):
-            pending[i] = (n, end)
+                and end - n >= 3 and _standalone([{**row, "state": "active", "paused_by": None}], row["body"])):
+            # Pausing twice replaces one marker with another. Releasing
+            # just the final claim would leave the earlier pause hidden.
+            later = {turn for turn in edits if turn > next_undo}
+            pending[i] = later, {(n, turn) for turn in later | {end}}
         if len(row["body"]) <= 360 and _RESTORE.search(row["body"]):
             next_undo = n
     if pending:
+        positions = {r["seq"]: i for i, r in enumerate(rows) if counts[r["seq"]] == 1}
+
+        def release(items, index, markers):
+            _retry_target(items[index])
+            for turn in markers:
+                _reactivate(items[positions[turn]])
+
         trial = [r.copy() for r in rows]
-        for i in pending:
-            _reactivate(trial[i])
+        for i, (markers, _) in pending.items():
+            release(trial, i, markers)
         confirmed = _replay(trial, sources, counts.copy())
-        for i, claim in pending.items():
-            if claim in confirmed:
-                _reactivate(rows[i])
+        for i, (markers, claims) in pending.items():
+            if claims <= confirmed:
+                release(rows, i, markers)
     _replay(rows, sources, counts)
+
+
+def _reopened_status(text, group, restored, rivals, rows, sources, counts):
+    """Apply the same control grammar to a goal hidden during the exact pass."""
+    from .completions import _intact, completed_after_restore
+
+    row = group[0]
+    seq = row["seq"]
+    if len(group) > 2 or not _intact(group, sources[seq]):
+        return None
+    raw = text.casefold().rstrip("。.!！")
+    command = _command(raw) if len(group) == 1 and len(raw) <= 160 else None
+    if command:
+        kind, name = command
+        if kind not in ("pause", "resume") or not isinstance(name, str):
+            return None
+        target = restored.target(name, kind, raw)
+        if (not target or (kind == "resume" and not target.get("paused_by"))
+                or _competing_request(rivals, name, seq, [target["seq"]])):
+            return None
+        replaced = hold_transition((), row, sources, counts, restored)
+        if replaced is None:
+            return None
+        for prior in replaced:
+            prior.update(state="retired", replaced_by=seq, repeated=False)
+        return target
+
+    def previous():
+        markers = {id(marker) for marker in restored.markers.values()}
+        for old in rows:
+            if old["seq"] >= seq:
+                break
+            if (old["state"] == "active" and not old.get("restores")
+                    and id(old) not in markers):
+                yield old
+
+    target = completed_after_restore(text, previous(), restored)
+    if not target:
+        return None
+    n = target["seq"]
+    if (counts[n] != 1 or sources[n]["body"].strip() != target["body"]
+            or any(_competing_request(rivals, name, seq, [n]) for name in _titles(target["body"]))):
+        return None
+    _retire([target], seq, "closed_by_user")
+    row["reported_done"] = n
+    for part in group:
+        part["category"] = "change"
+    return target
 
 
 def _replay(rows, sources, counts):
@@ -1014,6 +1087,22 @@ def _replay(rows, sources, counts):
     cancelled = defaultdict(list)
     restored = HoldState()
     confirmed = set()
+
+    def supersede(target, seq):
+        """Close just the control, preserving any independent instruction."""
+        undo = target.get("restored_by")
+        if not undo:
+            return
+        n = target["seq"]
+        confirmed.add((n, seq))
+        affected.add(undo)
+        _retire_undo(groups[undo], seq, groups)
+        if target["state"] != "active":
+            if marker := restored.markers.pop(n, None):
+                marker.update(state="retired", replaced_by=seq, repeated=False)
+            target.pop("paused_by", None)
+            restored.update(target, sources, counts)
+
     for r in rows:
         if r.get("cancelled_by"):
             cancelled[r["cancelled_by"]].append(r)
@@ -1027,13 +1116,6 @@ def _replay(rows, sources, counts):
         cue = _CUE.search(text)
         intent, command = _controls(text, group) if cue else (None, None)
         repeat = restored.target(command[0], "cancel", command[1]) if command else None
-        if repeat and repeat.get("closed_by_user"):
-            # Completion still owns the goal. A later cancellation cannot
-            # make that closure reversible or leave an orphaned undo.
-            affected.add(repeat["restored_by"])
-            _retire_undo(groups[repeat["restored_by"]], repeat["closed_by_user"], groups)
-            restored.update(repeat, sources, counts)
-            repeat = None
         if seq in resolved:
             if len(cancelled[seq]) == 1:
                 old = cancelled[seq][0]
@@ -1047,6 +1129,11 @@ def _replay(rows, sources, counts):
                 if _standalone([{**old, "state": "active"}], old["body"]):
                     links.add(seq, old["body"], [old["seq"]], groups)
             continue
+        if restored.targets and not repeat:
+            changed = _reopened_status(text, group, restored, rivals, rows, sources, counts)
+            if changed:
+                supersede(changed, seq)
+                continue
         clear = direct = remaining = None
         if repeat:
             if _competing_request(rivals, command[0], seq, [repeat["seq"]]):
@@ -1124,14 +1211,11 @@ def _replay(rows, sources, counts):
                     continue
                 _retire(groups[earlier[0]], seq, "closed_by_user")
                 group[0]["reported_done"] = earlier[0]
+                supersede(groups[earlier[0]][0], seq)
             else:
                 for n in earlier:
                     _retire(groups[n], seq, "cancelled_by")
-                    if undo := groups[n][0].get("restored_by"):
-                        confirmed.add((n, seq))
-                        affected.add(undo)
-                        _retire_undo(groups[undo], seq, groups)
-                        restored.update(groups[n][0], sources, counts)
+                    supersede(groups[n][0], seq)
                 # Reversing a scope reduction requires naming the excluded
                 # deliverable. An independent follow-up never becomes an undo link.
                 if (not clear or remaining or

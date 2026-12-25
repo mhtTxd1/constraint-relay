@@ -205,6 +205,7 @@ class HoldState:
     def __init__(self):
         self.markers = {}
         self.targets = {}
+        self.controls = {}
 
     def update(self, row, sources, counts):
         # Every retirement path must invalidate this index, including an
@@ -313,4 +314,7 @@ def hold_transition(active, row, sources, counts, holds):
             old.extend(_end_detour(active, target.pop("paused_by"), text))
         if command and row["category"] == "change" and target not in old:
             holds.markers[target["seq"]] = row
+            # Keep provenance for the second pass, including a superseded
+            # pause whose resume later turns out to follow a restoration.
+            holds.controls.setdefault(target["seq"], []).append(seq)
     return old

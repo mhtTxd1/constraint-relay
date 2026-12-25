@@ -95,8 +95,8 @@ def _task(text):
     return None
 
 
-def completion_target(text: str, previous: list[dict]) -> dict | None:
-    """Return the original active goal only for an unambiguous whole-task report."""
+def completion_subject(text: str) -> tuple[str, bool] | None:
+    """Read a full report before looking up any task by name."""
     text = text.strip()
     if len(text) > _MAX_PHRASE:
         return None
@@ -110,6 +110,18 @@ def completion_target(text: str, previous: list[dict]) -> dict | None:
         written = (en[2] or en[3]).endswith(("written", "wrote"))
     else:
         return None
+    return subject, written
+
+
+def completion_target(text: str, previous: list[dict]) -> dict | None:
+    """Return the original active goal only for an unambiguous whole-task report."""
+    if result := completion_subject(text):
+        return match_completion(*result, previous)
+    return None
+
+
+def match_completion(subject, written, previous):
+    """Resolve an already parsed completion against the live task names."""
     if len(subject) > 64 or _UNSAFE.search(subject):
         return None
 
