@@ -126,13 +126,14 @@ def _tokens(text):
 
 def _safe(group, source, by_id, prefs):
     text = source["body"]
+    classic = getattr(prefs, "mode", "adaptive") == "classic"
     if len(text) > 360 or not group or not _eligible(group, by_id):
         return False
     normalized = unicodedata.normalize("NFKC", text)
     return not ("?" in normalized or _AUTHORITY.search(normalized) or _RISK.search(normalized)
                 or risky(normalized) or _UNSAFE.search(normalized) or _temporary(normalized)
                 or _TENTATIVE.search(normalized) or _UNSET.search(normalized)
-                or prefs.votes.get(source["id"], prefs.learned.get(_form(text))) == "less")
+                or (not classic and prefs.votes.get(source["id"], prefs.learned.get(_form(text))) == "less"))
 
 
 def _parts(question):

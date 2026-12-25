@@ -254,12 +254,16 @@ _GUARD = re.compile(
     r"must|will|should|can you|approved?|allowed?|permission|authorize|access|credentials?|guarantee|"
     r"always|never|before|after|only|still|blocked|broken|bug|defect|risk|incorrect|wrong|lost|"
     r"crashes?|fails?|missing|errors?|warn|stopped|revert|restore|fix|prevent|avoid|test|tests|"
+    r"withdraw(?:ing|n)?|withdrew|(?:retract|rescind)(?:ed|ing)?|revok(?:e[ds]?|ing)|"
+    r"take (?:that |it )?back|cancel|discard|disregard|scratch that|misspoke|misread|"
+    r"changed (?:my|our) minds?|was mistaken|made a mistake|no longer|"
     r"deploy|push|commit|delete|drop|remove|release|published|branch|passed|done|complete|completed|"
     r"regression|request|wish|want|like to|idea|mean|noticed that|expect|fault|issue|working|implement|make|add|ensure|keep|write|use|try|prefer|preserve|without|confirm|acceptance|"
     r"important|decision|todo|because|rather|actually|change|switch|build|run|set|send|save)\b|"
     r"不|没|请|必须|需要|希望|应该|要|想|再把|记下|只[选用带写说做改在]|最后|添加|补充|至少|最多|尚未|能否|麻烦|回归|反馈|用例|算上|排查|故障|建议|如果|除非|只[能可允许限给]|还是|别[再去动用替改把发碰写做让删加]|"
     r"暂[不缓停]|等我|允许|许可|授权|批准|确认|同意|权限|条件|限制|要求|问题|错误|修复|异常|故障|缺少|"
     r"无效|丢失|失败|通过|卡住|闪退|警告|崩溃|无法|打不开|风险|撤回|撤销|取消|恢复|替换|换成|"
+    r"收回|作废|撤掉|改口|改主意|[说写弄搞算记想看读]错|想岔|口误|有误|纠正|更正|"
     r"改[成为用回动掉]|提交|上传|推送|发布|部署|分支|删|安装|测试|运行|执行|完成|待办|验收|决定|"
     r"注意|保留|确保|继续|再来|改一下|帮|给我|实现|导出|输出|加上|试试|记住|记得|重要", re.I)
 # Never use the mere presence of "I", "is", "我" or a familiar label as
@@ -357,17 +361,79 @@ def _linked(groups):
                     yield row[key]
 
 
+# A vote on an old observation must not break a tie against a later explicit
+# correction of the same field. Match a whole subject within its scope.
+_RETHINK = re.compile(
+    r"^(?:i was wrong|we were wrong|i misspoke|i was mistaken|i changed my mind|we changed our minds?)"
+    r"(?: about |[,:]\s*)|^(?:我(?:们)?(?:刚才|刚刚|之前)?(?:[说写弄搞算记想看读]错|改主意|改口)了?|"
+    r"(?:更正|纠正)(?:一下)?)[，,：:]\s*")
+_TAKE_BACK = re.compile(
+    r"i (?:retract|withdraw|rescind) my (?:previous |earlier )?statement about (?:the )?([a-z0-9_ -]{3,64})|"
+    r"我(?:收回|撤回)(?:刚才|之前)?关于([\u4e00-\u9fff]{2,24})的说法")
+_UNCLEAR = re.compile(
+    r"\b(?:if|unless|maybe|perhaps|possibly|probably|might|or|undecided|example)\b|"
+    r"可能|或许|也许|大概|假如|如果|还是|或者|暂定|待定|比如")
+_FIELD = re.compile(
+    r"(?:the )?((?:my )?[a-z][a-z0-9_-]{2,31}(?: [a-z0-9_-]{1,32}){0,4}?)"
+    r"(?:(?:, it)? (?:is|was|should be|must be)|, it['’]s) [\w.-]+(?: [\w.-]+){0,3}|"
+    r"([\u4e00-\u9fff]{2,24}?)(?:应该是|应为|改为|改成|设为|是|为)[\w.-]{1,24}")
+_COLOR_PREFERENCE = re.compile(r"(i (?:like|prefer)) an? ([a-z]+) ([a-z][a-z-]{2,30})")
+
+
+def _boost_subject(text):
+    if match := _FIELD.fullmatch(text):
+        return match[1] or match[2]
+    if match := _COLOR_PREFERENCE.fullmatch(text):
+        from .lookback import _PALETTE
+        if _PALETTE.fullmatch(match[2]):
+            return match[1], match[3]
+
+
+def _limit_more(groups, boosted):
+    """Remove only the ranking bonus. Both quotes and the vote stay intact."""
+    revised = set()
+    first = min(boosted)
+    for seq in reversed(groups):
+        if seq < first:
+            break
+        row = groups[seq][0]
+        if not row.get("can_rate"):
+            continue
+        text = row["body"].casefold().rstrip(".!。！")
+        scope = ""
+        edit = _RETHINK.match(text)
+        if not edit and (label := _LABEL.match(text)):
+            # Preserve distinct scopes such as Header: and Footer:.
+            tag = (label[1] or label[2]).strip()
+            if tag not in ("note", "aside", "随记", "备注", "旁注"):
+                scope = tag
+            text = text[label.end():]
+            edit = _RETHINK.match(text)
+        withdrawal = _TAKE_BACK.fullmatch(text)
+        if withdrawal:
+            subject = withdrawal[1] or withdrawal[2]
+        elif edit:
+            subject = _boost_subject(text[edit.end():])
+        elif revised and seq in boosted:
+            subject = _boost_subject(text)
+        else:
+            continue
+        if not subject or _UNCLEAR.search(text):
+            continue
+        if (scope, subject) in revised and not row.get("recovered_from_turn"):
+            if seq in boosted:
+                row["memory_superseded"] = True
+            boosted.discard(seq)
+        if edit or withdrawal:
+            revised.add((scope, subject))
+
+
 def personalize(groups, by_id, priorities, prefs, under_pressure):
     """Partition candidate turns, preserving their original spans and states."""
     stats = dict(**prefs.summary(), automatic=0, learned=0, repeated=0, reconsidered=0, deferred=0, saved_bytes=0)
-    if not groups:
-        return stats, set(), None
-    if prefs.mode != "adaptive":
-        if prefs.votes:
-            for group in groups.values():
-                for row in group:
-                    if vote := prefs.votes.get(row["source_id"]):
-                        row["memory_vote"] = vote
+    # The inspector attaches saved votes separately for display. They
+    # must not reach either of the optional host selectors in classic mode.
+    if not groups or prefs.mode != "adaptive":
         return stats, set(), None
     linked = set(_linked(groups))
     ranks = _ranks(groups, priorities)
@@ -484,4 +550,8 @@ def personalize(groups, by_id, priorities, prefs, under_pressure):
     for seq in auto:
         groups[seq][0]["memory_auto"] = True
     stats.update(automatic=len(auto))
+    # Keep the rated turn out of automatic deferrals even when its extra
+    # priority is no longer warranted. Reassertions use a separate signal.
+    if under_pressure and boosted and (prefs.votes or prefs.learned):
+        _limit_more(groups, boosted)
     return stats, auto | pending, (ranks, readings, boosted, local_ranks, pool)
