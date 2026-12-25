@@ -43,7 +43,7 @@ _OTHER_INTENT = re.compile(
     r"configure|pick|choose|use|implement|adjust|add)|what (?:are|is) .{1,60} good for)\b", re.I)
 _UNSET = re.compile(
     r"\b(?:just (?:ideas?|examples?)|undecided|not (?:yet )?(?:set|decided|chosen)|comparing|"
-    r"draft suggests?|i (?:do not|don't) know|let me check)\b|"
+    r"draft suggests?|i (?:do not|don['’]t) know|let me check)\b|"
     r"例子|比如|待定|先不定|不确定|没(?:有)?(?:确定|决定|定下|想好)|大概|尚未确定", re.I)
 _RETRACT = re.compile(
     r"\b(?:retract|withdraw|scratch|disregard|never mind|forget|cancel(?:l?ed)?|no longer|"

@@ -18,7 +18,7 @@ _STOP = re.compile(
     r"等.{0,20}(?:确认|批准|许可|授权|同意)|(?:撤回|收回|撤销).{0,40}(?:许可|授权|权限)|"
     r"\b(?:withdraw|revoke|rescind|withhold)(?:n|s|ing|d)?\b.{0,40}\b(?:consent|permission|approval|authority)|"
     r"\b(?:wait for|pending|subject to|requires?)\b.{0,32}\b(?:approval|confirmation|permission|sign[- ]off|consent)\b|"
-    r"\b(?:never|do not|don't|must not|cannot|can't|unless|forbidden|no (?:push|commit|deploy))\b",
+    r"\b(?:never|do not|don['’]t|must not|mustn['’]t|cannot|can['’]t|unless|forbidden|no (?:push|commit|deploy))\b",
     re.I)
 
 # A polite request can look like a question. Non-leading conditions (e.g.

@@ -250,7 +250,7 @@ _AUTHORITY = re.compile(
 # a passing remark, even after a familiar prefix.
 _GUARD = re.compile(
     r"[?？!！<>/\\\x60=]|(?:https?:|[a-z0-9_-]+\.[a-z]{1,8}\b)|"
-    r"\b(?:no|not|never|don't|can't|cannot|didn't|couldn't|doesn't|won't|except|if|until|unless|when|"
+    r"\b(?:no|not|never|(?:do|ca|did|could|does|wo|must)n['’]t|cannot|except|if|until|unless|when|"
     r"must|will|should|can you|approved?|allowed?|permission|authorize|access|credentials?|guarantee|"
     r"always|never|before|after|only|still|blocked|broken|bug|defect|risk|incorrect|wrong|lost|"
     r"crashes?|fails?|missing|errors?|warn|stopped|revert|restore|fix|prevent|avoid|test|tests|"

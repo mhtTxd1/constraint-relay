@@ -1,4 +1,4 @@
-"""A Chinese A-not-A request must not evict a prohibition under pressure."""
+"""Distinguish actual limits from questions, preserving original punctuation."""
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -30,6 +30,23 @@ class QuestionLimits(unittest.TestCase):
                 self.assertEqual(row["category"], "note")
                 self.assertLess(row["priority"], 80)
                 self.assertEqual(rank, 90)
+
+    def test_apostrophe_style_does_not_change_a_prohibition_or_its_conflict(self):
+        for mark in ("'", "’"):
+            with self.subTest(mark=mark):
+                project, agent, _ = self.key
+                self.key = (project, agent, f"style-{ord(mark)}")
+                text = f"Don{mark}t push."
+                row, rank = self.inspect(text)
+                self.assertTrue(row["hard_stop"])
+                self.assertEqual(rank, 130)
+                later, _ = self.inspect("Push.")
+                self.assertEqual(later["conflict_with_turn"], 1)
+                self.assertIn(text, self.db.preview(*self.key).pack.text)
+                for message in (f"You mustn{mark}t change settings.",
+                                f"We can{mark}t overwrite the release."):
+                    _, rank = self.inspect(message)
+                    self.assertEqual(rank, 130)
 
     def test_negative_after_a_noun_or_inside_the_question_remains_protected(self):
         for message in ("性能不能下降。", "查找功能不能删。", "摘要不要发出去。",

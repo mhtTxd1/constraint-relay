@@ -29,7 +29,7 @@ BOUNDARY = re.compile(
     r"\b(?:wait for|pending|subject to|requires?)\b.{0,32}\b(?:approval|permission|confirmation|consent|sign[- ]off)\b|"
     r"\b(?:withdraw|revoke|rescind|withhold)\b.{0,40}\b(?:consent|permission|approval|authority)\b|"
     r"\b(?:leave|keep)\b.{0,80}\b(?:untouched|alone|unchanged|as it is|as they are|intact|local)\b|"
-    r"\b(?:never|must|only|do not|don't|until|without|unless|always|offline|if|no push|no deploy)\b"
+    r"\b(?:never|must|mustn['’]t|only|do not|don['’]t|until|without|unless|always|offline|if|no push|no deploy)\b"
 )
 CHANGE = re.compile(
     r"(?i)^(?:原任务|(?:把|将)\s*.+?(?:改为|改成|替换为|换成)|(?:取消|撤销|改用|改成|改为|更正|已确认|把.{1,48}?(?:换成|改成|改为|替换为))|"
@@ -141,10 +141,10 @@ def _transitions(active, row):
 # strong enough for automatic annotation. Other possible conflicts stay in
 # the optional review. This does not authorize or intercept an operation.
 STOP = re.compile(r"(?i)^(?:(?:全程|整个项目|绝对)?(?:请勿|禁止|不要|不得|不准)(推送|部署|提交|发布)"
-                  r"|(?:never|do not|don't|no) (?:git )?(push|deploy|commit|publish))[。.!！]?$")
+                  r"|(?:never|do not|don['’]t|no) (?:git )?(push|deploy|commit|publish))[。.!！]?$")
 DIRECT = re.compile(r"(?i)^(?:(?:请|立即|现在|直接)?(推送|部署|提交|发布)(?:到[\w./-]{1,50})?"
                     r"|(?:please |now )?(?:git )?(push|deploy|commit|publish)(?: to [\w./-]{1,50})?)[。.!！]?$")
-HARD_STOP = re.compile(r"(?i)^(?:(?:全程|整个项目|绝对)?(?:请勿|禁止|不要|不得|不准)|(?:never|do not|don't)\s)")
+HARD_STOP = re.compile(r"(?i)^(?:(?:全程|整个项目|绝对)?(?:请勿|禁止|不要|不得|不准)|(?:never|do not|don['’]t)\s)")
 VERBS = dict(zip(("推送", "部署", "提交", "发布"), ("push", "deploy", "commit", "publish")))
 
 
