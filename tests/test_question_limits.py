@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from constraint_relay.engine import Ledger
-from constraint_relay.selection import _ranks
+from constraint_relay.selection import _ranks, _ties
 
 
 class QuestionLimits(unittest.TestCase):
@@ -24,7 +24,7 @@ class QuestionLimits(unittest.TestCase):
 
     def test_a_not_a_request_is_not_a_prohibition(self):
         for message in ("能不能另出一张明细？", "有一件事，你能不能加个目录",
-                        "要不要多画一张图", "请问我们可不可以先看样稿？"):
+                        "要不要多画一张图", "请问我们可不可以先看样稿？", "它能不能输出简版？"):
             with self.subTest(message=message):
                 row, rank = self.inspect(message)
                 self.assertEqual(row["category"], "note")
@@ -78,6 +78,41 @@ class QuestionLimits(unittest.TestCase):
                 row, rank = self.inspect(message)
                 self.assertGreaterEqual(row["priority"], 110)
                 self.assertEqual(rank, 130)
+
+    def test_narration_only_breaks_ties_without_changing_a_boundary(self):
+        def rank(text):
+            return _ties({1: [{"body": text}]}, {1: 120}).get(1, 0)
+
+        for text in ("The gate was always open last week.", "We only noticed the shadow today."):
+            self.assertLess(rank(text), 0)
+        for guard in ("The gate was always open. It must stay open.",
+                      "We only noticed the shadow today. If it returns, stop.",
+                      "Only archive the completed records.", "The payment was always approved.",
+                      "Only edit the generated files.", "I only mentioned this once. Keep it local."):
+            self.assertEqual(rank(guard), 0, guard)
+
+    def test_a_newer_change_prevents_promotion_of_a_polite_request(self):
+        groups = {1: [{"body": "它能不能附带一个清单？"}], 2: [{"body": "整理衣柜时看到了一件旧衬衫。"}]}
+        self.assertEqual(_ties(groups, {1: 90, 2: 90}), {1: 1})
+        for correction in ("请编写另一个清单。", "那张清单我做完了。", "取消刚才的请求。", "换成一份说明。"):
+            groups[2] = [{"body": correction}]
+            self.assertEqual(_ties(groups, {1: 90, 2: 90}), {}, correction)
+
+    def test_past_observations_leave_space_for_a_request_in_the_same_tier(self):
+        for i, (request, examples) in enumerate((
+            ("能不能把几个图例放在同一张纸上？", ["整理一摞" + tag + "时看到了一块木片。"
+                                       for tag in "车票 信纸 旧书 贺卡 画片 照片 报表 名单 字帖 账单 便签 画报".split()]),
+            ("Make an example showing what happens if both files are empty.",
+             [f"The {tag} was always covered in dust." for tag in
+              "shelf mat lamp rack clock desk cabinet board window frame sign bench stool table door".split()]),
+        )):
+            key = (*self.key[:2], str(i))
+            for msg in ["Write the guide.", request, *examples]:
+                self.db.record(*key, msg)
+            brief = self.db.pack(*key, budget=900, event="compact", include_turn_only=False)
+            self.assertEqual(brief.coverage["status"], "partial", brief.text)
+            self.assertIn(request, brief.text)
+            self.assertLessEqual(len(brief.text.encode()), 900)
 
     def test_a_long_series_of_polite_questions_cannot_displace_a_real_rule(self):
         self.db.record(*self.key, "不要修改数据库。")

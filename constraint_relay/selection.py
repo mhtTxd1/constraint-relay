@@ -240,6 +240,55 @@ def select(groups, priorities, sizes, space, *, evidence=None, sources=None):
     return _choose(groups, sizes, space, ranks, samples, ())
 
 
+_NARRATIVE = re.compile(
+    r"\b(?:(?:i|we|he|she|they|it) (?:only|always) (?:saw|had|was|were|[a-z]{3,22}ed)|"
+    r"(?:was|were|had) (?:only|always))\b", re.I)
+
+
+def _ties(groups, ranks):
+    """Separate clear requests from past observations within the same tier.
+
+    Never change the rank at which a missing guard cuts off weaker turns.
+    If there is a later change, don't favor an earlier open question.
+    """
+    from .adaptive import _ANCHOR, _AUTHORITY
+    from .assist import _CHANGE, _REVISED
+    from .continuity import BOUNDARY
+    ties = {}
+    questions = []
+    for n, group in groups.items():
+        if ranks[n] == 90:
+            if any(limit_text(r["body"]) != r["body"] for r in group):
+                questions.append(n)
+        elif ranks[n] == 120 and len(group) <= 3:
+            text = " ".join(r["body"].strip() for r in group)
+            # 'Only' and 'always' modifying a past observation can look
+            # like global rules. Never discount a second boundary.
+            if (_NARRATIVE.search(text) and not BOUNDARY.search(_NARRATIVE.sub(" ", text, count=1))
+                    and not any(r.get("slot") for r in group)
+                    and not any(c.isdigit() for c in text)
+                    and not any(p.search(text) for p in (
+                        _REQUEST, _DIRECTED, _GOAL, _CONDITION, _AUTHORITY, _SIGNIFICANT, _ANCHOR))):
+                ties[n] = -1
+    if questions:
+        # A newer request wins on recency. Only pass older questions
+        # ahead of observations such as "While sorting ... I saw ...".
+        from .focus import _UPDATE
+        since = min(questions)
+        for n in reversed(groups):
+            if n <= since:
+                break
+            revised = _REVISED.search if ranks[n] >= 90 else _REVISED.match
+            if (ranks[n] >= 110 or (ranks[n] == 90 and not all(
+                    _PAST.search(r["body"]) for r in groups[n]))
+                    or any(_CHANGE.search(r["body"]) or _UPDATE.search(r["body"])
+                           or revised(r["body"].strip()) for r in groups[n])):
+                since = n
+                break
+        ties.update((n, 1) for n in questions if n >= since)
+    return ties
+
+
 def _choose(groups, sizes, space, ranks, samples, boosted, preserved=()):
     _diversify(groups, ranks, samples)
     for seq in boosted:
@@ -251,7 +300,8 @@ def _choose(groups, sizes, space, ranks, samples, boosted, preserved=()):
     blocked = 0
     reserved = False
     spare_samples = max(0, 2 - len(chosen & samples))
-    for seq in sorted(groups, key=lambda i: (-ranks[i], -i)):
+    ties = _ties(groups, ranks)
+    for seq in sorted(groups, key=lambda i: (-ranks[i], -ties.get(i, 0), -i)):
         if seq in chosen:
             continue
         rank = ranks[seq]
