@@ -11,13 +11,15 @@ import secrets
 import sqlite3
 import sys
 import tempfile
+import time
 from urllib.parse import urlsplit
 import webbrowser
 
 from . import __version__
 from .engine import Ledger, clauses, project_key, redact
 from .assignments import needs_reparse
-from .adaptive import ChangedMemory, profile, session_stamp, update as update_memory
+from .adaptive import (ChangedMemory, defaults_profile, profile, session_stamp,
+                       update as update_memory, validate_default)
 from .continuity import SENSITIVE, CONTINUE
 from .hooks import handle
 from .storage import LedgerUnavailable, existing_ledger
@@ -65,6 +67,7 @@ class Workspace:
         self.budget, self.demo = budget, demo
         self.project_id = project_key(self.project)
         self.manage_memory = bool(demo or manage_memory)
+        self._defaults_key = secrets.token_bytes(32) if manage_memory and not demo else None
         self.database = (self.home / "ledger.sqlite3").resolve()
         self.titles = {}
         if demo:
@@ -193,6 +196,52 @@ class Workspace:
             update_memory(ledger, self.project, self.agent, payload["session"], payload.get("op"),
                           value=payload.get("value"), turn=payload.get("turn"), stamp=payload["stamp"])
 
+    def _defaults_token(self, prefs):
+        # The profile stamp includes project, agent and preference revision.
+        # Bind it to this manager, independently of any session edit stamp.
+        return hashlib.blake2s(prefs.stamp.encode(), key=self._defaults_key).hexdigest()
+
+    def _empty_snapshot(self, result, prefs):
+        if self._defaults_key is not None:
+            result["memory"] = dict(prefs.summary(), editable=True, stamp=self._defaults_token(prefs))
+        elif prefs.quotes == "compact":
+            result["memory"] = dict(prefs.summary(), editable=False, stamp="")
+        return result
+
+    def _read_defaults(self):
+        if not self.database.is_file():
+            return profile(None, self.project_id, self.agent)
+        with existing_ledger(self.database) as conn:
+            return defaults_profile(conn, self.project_id, self.agent)
+
+    def defaults(self, payload):
+        """Save one project preference before the first prompt and return the preview budget."""
+        if self._defaults_key is None:
+            raise PermissionError("Default preferences require a non-demo manager")
+        if (not isinstance(payload, dict) or payload.get("action", "defaults") != "defaults"
+                or set(payload) - {"action"} != {"op", "value", "stamp", "budget"}
+                or not isinstance(payload["stamp"], str) or not payload["stamp"]
+                or not payload["stamp"].isascii() or payload["budget"] is None):
+            raise ValueError("Invalid defaults request")
+        budget = self._budget(payload["budget"])
+        op, value = payload["op"], payload["value"]
+        validate_default(self.agent, op, value)
+
+        # Reject invalid or stale requests before opening a writer, including
+        # when a previously configured ledger has since been removed.
+        try:
+            before = self._read_defaults()
+        except LedgerUnavailable:
+            # Another first save may still be initializing the file. Retry
+            # only this read, never the edit.
+            time.sleep(.1)
+            before = self._read_defaults()
+        if not secrets.compare_digest(payload["stamp"], self._defaults_token(before)):
+            raise ChangedMemory("Preferences changed. Refresh first.")
+        with closing(Ledger(self.home)) as ledger:
+            update_memory(ledger, self.project, self.agent, None, op, value=value, defaults_stamp=before.stamp)
+        return budget
+
     def _budget(self, budget):
         budget = self.budget if budget is None else budget
         if type(budget) is not int or not 900 <= budget <= 32768:
@@ -213,7 +262,7 @@ class Workspace:
                       budget=budget, defaultBudget=self.budget, sessions=[])
         path = self.home / "ledger.sqlite3"
         if not path.is_file():
-            return result
+            return self._empty_snapshot(result, profile(None, self.project_id, self.agent))
         # No schema migration, directory creation, receipt, or lease mutation.
         with existing_ledger(self.database) as conn:
             # Look up just the last user event and delivery in each session.
@@ -240,11 +289,7 @@ class Workspace:
                 name = self.titles.get(r["session"], "会话 " + r["session"][:12])
                 result["sessions"].append(dict(id=r["session"], name=name, updated=r["updated"], turns=r["seq"]))
             if not items:
-                # The CLI may opt in before the first prompt. Without a
-                # session there is no stamp for a dashboard edit.
-                if prefs.quotes == "compact":
-                    result["memory"] = dict(prefs.summary(), editable=False, stamp="")
-                return result
+                return self._empty_snapshot(result, prefs)
             if self.demo:
                 result["sessions"].sort(key=lambda s: s["id"])
             sid = next((r["id"] for r in items if r["session"] == session), None)
@@ -388,16 +433,19 @@ class Handler(BaseHTTPRequestHandler):
             if action == "connection":
                 result = ws.connection(session, payload.get("checkpoints", False))
                 return self.send_data(200, json.dumps(result, ensure_ascii=False).encode(), "application/json")
-            if action == "memory":
-                if not ws.manage_memory:
+            if action in ("memory", "defaults"):
+                if not ws.manage_memory or (action == "defaults" and ws.demo):
                     return self.send_data(403)
-                budget = ws._budget(payload.get("budget"))
-                ws.preferences(payload)
+                if action == "defaults":
+                    budget = ws.defaults(payload)
+                else:
+                    budget = ws._budget(payload.get("budget"))
+                    ws.preferences(payload)
                 # The edit committed. Failure to fetch a fresh preview must
                 # never be reported as rejection of the original edit.
                 try:
                     result = ws.snapshot(session, budget=budget)
-                    if result.get("current") != session:
+                    if action == "memory" and result.get("current") != session:
                         raise ValueError("Session no longer available")
                 except (ValueError, sqlite3.Error, OSError):
                     result = {"saved": True, "refresh": True}

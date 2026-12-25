@@ -139,13 +139,15 @@ class QuotePreferences(unittest.TestCase):
         self.assertNotIn("quotes", final["memory"])
         self.assertNotIn(final["memory"]["stamp"], (change["stamp"], fresh["memory"]["stamp"]))
 
-    def test_empty_workspace_retains_opt_in_but_has_no_editable_session(self):
+    def test_empty_workspace_retains_opt_in_and_only_managers_may_edit_defaults(self):
         editor = Workspace(self.project, self.home, "codex", 3600, manage_memory=True)
+        reader = Workspace(self.project, self.home, "codex", 3600)
         self.cli("--quotes", "compact")
         memory = editor.snapshot()["memory"]
         self.assertEqual(memory["quotes"], "compact")
-        self.assertFalse(memory["editable"])
-        self.assertFalse(memory["stamp"])
+        self.assertTrue(memory["editable"])
+        self.assertTrue(memory["stamp"])
+        self.assertEqual(reader.snapshot()["memory"], dict(COMPACT, editable=False, stamp=""))
         with closing(Ledger(self.home)) as ledger:
             before = ledger.preferences(*self.scope)
             update(ledger, *self.scope, None, "quotes", value="compact")
@@ -153,7 +155,10 @@ class QuotePreferences(unittest.TestCase):
             ledger.record(*self.key, "Draft a map.")
             self.assertTrue(editor.snapshot()["memory"]["editable"])
             ledger.forget(*self.key)
-        self.assertEqual(editor.snapshot()["memory"], memory)
+        fresh = editor.snapshot()["memory"]
+        self.assertNotEqual(fresh["stamp"], memory["stamp"])
+        self.assertEqual(fresh, dict(memory, stamp=fresh["stamp"]))
+        self.assertEqual(reader.snapshot()["memory"], dict(COMPACT, editable=False, stamp=""))
 
     def test_invalid_actions_and_failed_revision_writes_leave_no_partial_preference(self):
         with closing(Ledger(self.home)) as ledger:

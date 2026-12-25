@@ -125,7 +125,7 @@ def profile(db, project_id, agent, sid=None):
     scope = project_id, agent
     tables = {row[0] for row in db.execute("""
         SELECT name FROM sqlite_master WHERE type='table'
-        AND name IN ('memory_modes','memory_assist','memory_quotes')""")}
+        AND name IN ('memory_modes','memory_assist','memory_quotes')""")} if db is not None else set()
     if "memory_modes" not in tables:
         return Profile(stamp=_digest((scope, None, [], ())))
     config = db.execute("SELECT mode, revision FROM memory_modes WHERE project=? AND agent=?", scope).fetchone()
@@ -171,6 +171,16 @@ def session_stamp(db, profile_stamp, sid):
     return _digest((profile_stamp, sid, tuple(tail))) if tail else ""
 
 
+def defaults_profile(db, project_id, agent):
+    """Use the inspector's session boundary. A startup marker can precede the first prompt."""
+    if db is not None and db.execute("""
+            SELECT 1 FROM sessions s WHERE s.project=? AND s.agent=?
+            AND EXISTS (SELECT 1 FROM sources t WHERE t.session_id=s.id) LIMIT 1""",
+            (project_id, agent)).fetchone():
+        raise ChangedMemory("A conversation has started. Refresh first.")
+    return profile(db, project_id, agent)
+
+
 # A distinctive delimiter is necessary. Similar wording, language or a shared
 # keyword is not enough to infer a preference. No matching on arbitrary URLs.
 _LABEL = re.compile(r"^(?:【([^【】\n]{2,20})】|([\w][\w .-]{0,22}[\w])\s*(?:[:：](?!/)|[|｜]))\s*(?=\S)")
@@ -202,27 +212,43 @@ def validate_assist(agent, value):
         raise ValueError("Doubao is capture-only and does not support host assist")
 
 
-def update(ledger, project, agent, session, op, *, value=None, turn=None, stamp=None):
+def validate_default(agent, op, value):
+    if op == "assist":
+        validate_assist(agent, value)
+    elif not ((op == "mode" and value in ("adaptive", "classic"))
+              or (op == "quotes" and value in ("standard", "compact"))):
+        raise ValueError("Invalid default preference")
+
+
+def update(ledger, project, agent, session, op, *, value=None, turn=None, stamp=None, defaults_stamp=None):
     """Change one preference. Handoff preparation never calls this method."""
     from .engine import project_key
     scope = project_key(project), agent
     with ledger._writer():
         db = ledger.db
-        before = profile(db, *scope)
+        if defaults_stamp is not None:
+            if session is not None or turn is not None or stamp is not None:
+                raise ValueError("Default preferences cannot target a conversation")
+            before = defaults_profile(db, *scope)
+            if defaults_stamp != before.stamp:
+                raise ChangedMemory("Preferences changed. Refresh first.")
+        else:
+            before = profile(db, *scope)
         sid = ledger.session(project, agent, session) if session is not None else None
         if stamp is not None and (not sid or not isinstance(stamp, str) or not stamp
                                   or stamp != session_stamp(db, before.stamp, sid)):
             raise ChangedMemory("Conversation or preferences changed. Refresh first.")
+        if defaults_stamp is not None or op in ("mode", "assist", "quotes"):
+            validate_default(agent, op, value)
         mode = before.mode
-        if op == "mode" and value in ("adaptive", "classic") and turn is None:
+        if op == "mode" and turn is None:
             mode = value
         elif op == "assist" and turn is None:
-            validate_assist(agent, value)
             if value == "host":
                 db.execute("INSERT INTO memory_assist(project,agent) VALUES (?,?) ON CONFLICT DO NOTHING", scope)
             else:
                 db.execute("DELETE FROM memory_assist WHERE project=? AND agent=?", scope)
-        elif op == "quotes" and value in ("standard", "compact") and turn is None:
+        elif op == "quotes" and turn is None:
             if value == "compact":
                 # Create the optional table only on explicit opt-in, in the
                 # same transaction as the preference and its revision.
