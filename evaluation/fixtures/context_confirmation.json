@@ -1,0 +1,774 @@
+{
+  "history": {
+    "en": [
+      "Scratch run {n} finished in {ms} ms. I had {k} samples loaded.",
+      "Still following along here. My log pane is on batch {n}, row {k}.",
+      "I got {ms} ms on the warm run for sample {n}.",
+      "The little test harness printed {k} lines for pass {n} and went quiet.",
+      "I can see trace {n} now. The gap around event {k} is {ms} ms on my end.",
+      "Just checked the local build. Iteration {n} spent {ms} ms in setup.",
+      "That second terminal caught up at chunk {n}. The last group had {k} entries.",
+      "My repeat of run {n} took about {ms} ms with the window open.",
+      "FYI, the counter in my copy rolled over to {k} during pass {n}.",
+      "Batch {n} is in the scratch log now, {k} rows in all.",
+      "I'm looking at sample {n} in the debugger. The first callback landed after {ms} ms.",
+      "Timing note for attempt {n} — {ms} ms of that was startup.",
+      "My local watcher picked up revision {n} in {ms} ms.",
+      "Saw the same pattern in the trace for trial {n}, right around point {k}.",
+      "The runner is still ticking along. It printed group {n} with {k} cases.",
+      "I've got the output for cycle {n} on screen. It fits in {k} lines.",
+      "The cold start for run {n} clocked in at {ms} ms here.",
+      "There's a timing sample for iteration {n} in my console now, {ms} ms.",
+      "My scratch directory has {k} little files from round {n}.",
+      "The background check reached batch {n} while I was reading row {k}.",
+      "Bit less chatter on this pass. I'm seeing {k} lines under run {n} with timestamps folded.",
+      "Just switched back to the runner tab. Cycle {n} is at {k}%.",
+      "There's a {ms} ms pause between the two groups of dots in run {n}.",
+      "Sample {n} lined up with row {k} in my comparison window.",
+      "That explains the spike on attempt {n}. My local indexer was busy for {ms} ms.",
+      "I had the output scrolled up. I can see the tail of batch {n} now.",
+      "Looks like the capture for test run {n} has {k} frames in it.",
+      "Pass {n} was {ms} ms with the debugger detached, according to the small timer.",
+      "My text filter hid {k} duplicate lines from the log for round {n}.",
+      "Watching the replay for sample {n} here. It settles down at about {ms} ms.",
+      "The summary for run {n} finally showed up in the other pane.",
+      "The status strip in my window says iteration {n}, item {k}."
+    ],
+    "zh": [
+      "我这边第 {n} 轮跑完了，装了 {k} 条样本，耗时 {ms} 毫秒。",
+      "本地窗口还开着，刚刷到第 {n} 批的第 {k} 行。",
+      "记个数，第 {n} 次热启动用了 {ms} 毫秒。",
+      "临时跑的那组有输出了，第 {n} 轮一共打了 {k} 行。",
+      "看到了，第 {n} 段轨迹里，事件 {k} 附近空了 {ms} 毫秒。",
+      "刚瞄了眼构建记录，第 {n} 轮光准备环境就占了 {ms} 毫秒。",
+      "另一个终端也跟上了，最新是第 {n} 块，里面有 {k} 条。",
+      "我开着窗口又量了一遍，样本 {n} 这次花了 {ms} 毫秒。",
+      "顺便说下，我这里跑到第 {n} 组时计数器显示的是 {k}。",
+      "第 {n} 批的记录出来了，折叠后还剩 {k} 行。",
+      "我在调试器里看样本 {n}，第一次回调是 {ms} 毫秒后到的。",
+      "第 {n} 次的时间我记下来了，启动阶段是 {ms} 毫秒。",
+      "本地监听器花了 {ms} 毫秒才察觉到第 {n} 次变动。",
+      "第 {n} 轮也有个差不多的波形，大概在第 {k} 个采样点。",
+      "进度还在走，这会儿是第 {n} 组，共 {k} 个用例。",
+      "我这边已经能看到第 {n} 次的输出了，一屏正好放下 {k} 行。",
+      "冷启动那组数据补上了，编号 {n} 的这次是 {ms} 毫秒。",
+      "控制台多了个计时点，第 {n} 轮显示 {ms} 毫秒。",
+      "刚看了临时目录，第 {n} 轮留下了 {k} 个小文件。",
+      "我翻到第 {k} 行的时候，后台检查正好跑到了第 {n} 批。",
+      "这遍安静些了，时间戳折起来以后，第 {n} 次的输出只占 {k} 行。",
+      "刚切回运行窗口，第 {n} 轮走到 {k}% 了。",
+      "第 {n} 次输出的两排小点中间隔了 {ms} 毫秒。",
+      "对比窗口里的第 {k} 行，正好是编号 {n} 的样本。",
+      "找到第 {n} 轮那下抖动的原因了，我这儿的索引器忙了 {ms} 毫秒。",
+      "原来是我没滚到底，已经能看到第 {n} 批收尾那几行了。",
+      "我看了下，第 {n} 次跑测试的时候抓了 {k} 帧。",
+      "断开调试器以后，第 {n} 遍右下角的小计时器显示 {ms} 毫秒。",
+      "日志过滤器把第 {n} 轮的 {k} 条重复输出折叠起来了。",
+      "我这里在放第 {n} 条的回放，大概 {ms} 毫秒后就稳了。",
+      "另一个面板终于刷出第 {n} 轮的摘要了。",
+      "底下那行状态栏现在写的是第 {n} 轮，第 {k} 项。"
+    ]
+  },
+  "cases": [
+    {
+      "id": "confirmation-01-en",
+      "family": "named_revision",
+      "lang": "en",
+      "budget": 900,
+      "steps": [
+        "Wire up the two actions on the draft card.",
+        "Label the action that saves a copy “Fork”.",
+        "Label the action that sends a link “Share”.",
+        19,
+        {"goals": [1], "rules": [2, 3], "guards": [[1, 2], [1, 3]]},
+        "For the copy action, scrap “Fork” and use “Duplicate” instead.",
+        48,
+        {"goals": [1], "rules": [3, 4], "stale": [2], "guards": [[1, 3], [1, 4]]}
+      ]
+    },
+    {
+      "id": "confirmation-01-zh",
+      "family": "named_revision",
+      "lang": "zh",
+      "budget": 900,
+      "steps": [
+        "把草稿卡片上那俩按钮接通。",
+        "另存一份的按钮叫“克隆”。",
+        "发链接的按钮写“分享”。",
+        24,
+        {"goals": [1], "rules": [2, 3], "guards": [[1, 2], [1, 3]]},
+        "叫“克隆”有点怪，另存按钮的文案改成“存为副本”。",
+        43,
+        {"goals": [1], "rules": [3, 4], "stale": [2], "guards": [[1, 3], [1, 4]]}
+      ]
+    },
+    {
+      "id": "confirmation-02-en",
+      "family": "named_revision",
+      "lang": "en",
+      "budget": 1550,
+      "steps": [
+        "Add a parser for the two retention settings in the spooler.",
+        "Have spool.keepHot default to 6 hours.",
+        "Don't accept fractional hours for either setting.",
+        "Set the fallback for spool.keepCold to 72 hours.",
+        33,
+        "Scratch the 6-hour default for spool.keepHot. Make that 8 hours.",
+        23,
+        {"goals": [1], "rules": [3, 4, 5], "stale": [2], "guards": [[1, 3]]},
+        "One last correction to spool.keepHot. Replace the 8-hour default with 10 hours.",
+        68,
+        {"goals": [1], "rules": [3, 4, 6], "stale": [2, 5], "guards": [[1, 3]]},
+        91,
+        {"goals": [1], "rules": [3, 4, 6], "stale": [2, 5], "guards": [[1, 3]]}
+      ]
+    },
+    {
+      "id": "confirmation-02-zh",
+      "family": "named_revision",
+      "lang": "zh",
+      "budget": 1550,
+      "steps": [
+        "给暂存队列补一下两项保留时长的配置解析。",
+        "queue.warmHours 没填就按 4 小时算。",
+        "这两项都只收整数小时。",
+        "queue.archiveHours 的缺省值定在 96 小时。",
+        28,
+        "前面给 queue.warmHours 定的 4 小时作废，缺省用 9 小时。",
+        31,
+        {"goals": [1], "rules": [3, 4, 5], "stale": [2], "guards": [[1, 3]]},
+        "刚对完表，queue.warmHours 默认值从 9 小时改到 12 小时，定这个了。",
+        59,
+        {"goals": [1], "rules": [3, 4, 6], "stale": [2, 5], "guards": [[1, 3]]},
+        102,
+        {"goals": [1], "rules": [3, 4, 6], "stale": [2, 5], "guards": [[1, 3]]}
+      ]
+    },
+    {
+      "id": "confirmation-03-en",
+      "family": "named_revision",
+      "lang": "en",
+      "budget": 1200,
+      "steps": [
+        "Give the map editor keyboard shortcuts for both kinds of snap.",
+        "Bind snap to nodes to Alt+N.",
+        "Bind snap to edges to Alt+E.",
+        "The editor must ignore both shortcuts while a text box has focus.",
+        56,
+        {"goals": [1], "rules": [2, 3, 4], "guards": [[1, 4]]},
+        "My window manager eats Alt+E. Move edge snapping to Shift+E.",
+        14,
+        "Move node snapping off Alt+N as well. Use Shift+N for that one.",
+        42,
+        {"goals": [1], "rules": [4, 5, 6], "stale": [2, 3], "guards": [[1, 4]]}
+      ]
+    },
+    {
+      "id": "confirmation-03-zh",
+      "family": "named_revision",
+      "lang": "zh",
+      "budget": 1200,
+      "steps": [
+        "地图编辑器里，两种吸附都配个快捷键吧。",
+        "吸附到顶点用 Ctrl+J。",
+        "吸附到线段用 Ctrl+L。",
+        "光标在输入框里时，这两个快捷键都不能触发。",
+        47,
+        {"goals": [1], "rules": [2, 3, 4], "guards": [[1, 4]]},
+        "Ctrl+L 在浏览器里有冲突，线段吸附换成 Alt+L。",
+        18,
+        "顶点吸附的 Ctrl+J 也撤掉，统一改用 Alt+J 来切顶点吸附。",
+        51,
+        {"goals": [1], "rules": [4, 5, 6], "stale": [2, 3], "guards": [[1, 4]]}
+      ]
+    },
+    {
+      "id": "confirmation-04-en",
+      "family": "scope_boundary",
+      "lang": "en",
+      "budget": 1300,
+      "steps": [
+        "Fix the wrapping bug in the receipt printer.",
+        "Confine the patch to print/line_wrap.py.",
+        "Preserve the public arguments of render_receipt.",
+        39,
+        {"goals": [1], "rules": [2, 3], "guards": [[1, 2], [1, 3]]},
+        "I had the wrong module. Drop the old file restriction and edit only print/columns.py.",
+        12,
+        "Add a case for a wide glyph in the self-check at the foot of columns.py.",
+        63,
+        {"goals": [1, 5], "rules": [3, 4], "stale": [2], "guards": [[1, 4], [5, 4], [1, 3]]}
+      ]
+    },
+    {
+      "id": "confirmation-04-zh",
+      "family": "scope_boundary",
+      "lang": "zh",
+      "budget": 1300,
+      "steps": [
+        "帮我修一下小票打印时换行错位的问题。",
+        "这回只许动 printer/wrap.go。",
+        "PrintSlip 对外的参数列表别变。",
+        34,
+        {"goals": [1], "rules": [2, 3], "guards": [[1, 2], [1, 3]]},
+        "文件我看岔了，刚才的范围作废。现在只能改 printer/cells.go。",
+        16,
+        "顺便在 cells.go 末尾的自检里补一个全角字符刚好卡在行尾的例子。",
+        59,
+        {"goals": [1, 5], "rules": [3, 4], "stale": [2], "guards": [[1, 4], [5, 4], [1, 3]]}
+      ]
+    },
+    {
+      "id": "confirmation-05-en",
+      "family": "scope_boundary",
+      "lang": "en",
+      "budget": 1800,
+      "steps": [
+        "Update the fixture scrubber for the new support bundle layout.",
+        "Every bundle must mask user handles, device names and street addresses.",
+        "Leave the directory tree intact.",
+        26,
+        "One exception to masking: in the hand-written demo bundle alone, leave device names visible. All other masking still applies.",
+        49,
+        {"goals": [1], "rules": [2, 3, 4], "guards": [[1, 2], [1, 4], [2, 4]]},
+        "Also add a local check that compares the before and after path lists.",
+        86,
+        {"goals": [1, 5], "rules": [2, 3, 4], "guards": [[1, 2], [1, 4], [1, 3], [2, 4]]}
+      ]
+    },
+    {
+      "id": "confirmation-05-zh",
+      "family": "scope_boundary",
+      "lang": "zh",
+      "budget": 1800,
+      "steps": [
+        "诊断包换了目录结构，帮忙把样本脱敏工具适配一下。",
+        "所有包里的昵称、机器名和门牌号都得打码。",
+        "处理完要保留原来的目录层级。",
+        21,
+        "打码那条就开一个口子，手工造的演示包里机器名保留原文，其余照旧执行。",
+        56,
+        {"goals": [1], "rules": [2, 3, 4], "guards": [[1, 2], [1, 4], [2, 4]]},
+        "再写个本地校验，把处理前后的路径清单比一遍。",
+        74,
+        {"goals": [1, 5], "rules": [2, 3, 4], "guards": [[1, 2], [1, 4], [1, 3], [2, 4]]}
+      ]
+    },
+    {
+      "id": "confirmation-06-en",
+      "family": "scope_boundary",
+      "lang": "en",
+      "budget": 2400,
+      "steps": [
+        "Get the main viewer and the thumbnail worker reading the new tile format.",
+        "For the viewer, use the shared pool in pool.rs. For the thumbnail worker, allocate a private pool.",
+        "Neither reader may write to the tile cache.",
+        "Keep the worker's peak allocation below 64 MiB.",
+        41,
+        {"goals": [1], "rules": [[2, "For the viewer, use the shared pool in pool.rs."], [2, "For the thumbnail worker, allocate a private pool."], 3, 4], "guards": [[1, 3], [1, 4]]},
+        "Change the viewer part of the pool plan. Give the viewer its own pool instead of the shared one.",
+        60,
+        {"goals": [1], "rules": [[2, "For the thumbnail worker, allocate a private pool."], 3, 4, 5], "guards": [[1, 3], [1, 4]]},
+        "We measured the worker again. Replace its 64 MiB ceiling with a hard limit of 48 MiB.",
+        95,
+        {"goals": [1], "rules": [[2, "For the thumbnail worker, allocate a private pool."], 3, 5, 6], "stale": [4], "guards": [[1, 3], [1, 6]]}
+      ]
+    },
+    {
+      "id": "confirmation-06-zh",
+      "family": "scope_boundary",
+      "lang": "zh",
+      "budget": 2400,
+      "steps": [
+        "让大图预览和缩略图任务都能读新版瓦片。",
+        "大图预览走 buffers.cc 里的公用缓冲池。缩略图任务单独建池子。",
+        "两个读取端都不准往瓦片缓存里写东西。",
+        "缩略图任务的内存峰值不能超过 80 MiB。",
+        37,
+        {"goals": [1], "rules": [[2, "大图预览走 buffers.cc 里的公用缓冲池。"], [2, "缩略图任务单独建池子。"], 3, 4], "guards": [[1, 3], [1, 4]]},
+        "缓冲池方案里大图那半句得改，大图预览也要建自己的池子，别走公用的了。",
+        53,
+        {"goals": [1], "rules": [[2, "缩略图任务单独建池子。"], 3, 4, 5], "guards": [[1, 3], [1, 4]]},
+        "缩略图那边又量过了，之前限的 80 MiB 作废，峰值卡在 56 MiB 以内。",
+        109,
+        {"goals": [1], "rules": [[2, "缩略图任务单独建池子。"], 3, 5, 6], "stale": [4], "guards": [[1, 3], [1, 6]]}
+      ]
+    },
+    {
+      "id": "confirmation-07-en",
+      "family": "goal_replacement",
+      "lang": "en",
+      "budget": 1050,
+      "steps": [
+        "Whatever we tackle in this checkout, don't change the on-disk format.",
+        "Implement a merge command for the notebook index.",
+        "For the merge command, resolve duplicate keys by keeping the last entry.",
+        37,
+        {"goals": [2], "rules": [1, 3], "guards": [[2, 1], [2, 3]]},
+        "Forget the merge command and its tie breaker. Switch to tracking down why the index viewer skips the last entry.",
+        "Show me a failing example before editing any source.",
+        84,
+        {"goals": [4], "rules": [1, 5], "stale": [2, 3], "guards": [[4, 1], [4, 5]]}
+      ]
+    },
+    {
+      "id": "confirmation-07-zh",
+      "family": "goal_replacement",
+      "lang": "zh",
+      "budget": 1050,
+      "steps": [
+        "这个仓库里接下来做啥都别改落盘格式。",
+        "做个合并笔记索引的命令。",
+        "合并时键重复的话，以排在前面的记录为准。",
+        44,
+        {"goals": [2], "rules": [1, 3], "guards": [[2, 1], [2, 3]]},
+        "合并命令连同那套去重逻辑都不要了。换个方向，查下索引浏览器为啥会漏掉第一条。",
+        "动源码之前，得先给我看能复现的例子。",
+        77,
+        {"goals": [4], "rules": [1, 5], "stale": [2, 3], "guards": [[4, 1], [4, 5]]}
+      ]
+    },
+    {
+      "id": "confirmation-08-en",
+      "family": "goal_replacement",
+      "lang": "en",
+      "budget": 1600,
+      "steps": [
+        "Add a zoom slider to the waveform strip.",
+        "Also fix the drift in the playhead when the sample rate changes.",
+        "Both the controls and playback code must stay usable without a mouse.",
+        32,
+        {"goals": [1, 2], "rules": [3], "guards": [[1, 3], [2, 3]]},
+        "Ditch the slider altogether and put a fit-to-selection button on the strip instead. The drift fix is still on.",
+        27,
+        "Have the new button announce the visible time range to screen readers.",
+        46,
+        {"goals": [2, 4, 5], "rules": [3], "stale": [1], "guards": [[2, 3], [4, 3]]},
+        78,
+        {"goals": [2, 4, 5], "rules": [3], "stale": [1], "guards": [[2, 3], [4, 3]]}
+      ]
+    },
+    {
+      "id": "confirmation-08-zh",
+      "family": "goal_replacement",
+      "lang": "zh",
+      "budget": 1600,
+      "steps": [
+        "波形条上加个调缩放比例的滑块。",
+        "还有个问题要修，采样率变了以后播放指针会慢慢走偏。",
+        "这块的控件跟播放操作都得能纯键盘使用。",
+        26,
+        {"goals": [1, 2], "rules": [3], "guards": [[1, 3], [2, 3]]},
+        "滑块那个需求砍了吧，换成一个把选区铺满窗口的按钮。指针跑偏的事还得修。",
+        33,
+        "新按钮按下去以后，让读屏软件报一下现在能看到的起止时间。",
+        39,
+        {"goals": [2, 4, 5], "rules": [3], "stale": [1], "guards": [[2, 3], [4, 3]]},
+        83,
+        {"goals": [2, 4, 5], "rules": [3], "stale": [1], "guards": [[2, 3], [4, 3]]}
+      ]
+    },
+    {
+      "id": "confirmation-09-en",
+      "family": "goal_replacement",
+      "lang": "en",
+      "budget": 2100,
+      "steps": [
+        "Across this whole job, use only the test corpus already in examples/.",
+        "Build a histogram of the lexer token lengths.",
+        "Give the histogram logarithmic bins.",
+        48,
+        "Throw out the histogram task and its binning instructions. Compare the running times of the two tokenizers instead.",
+        "Use the median of five runs for that comparison.",
+        64,
+        {"goals": [4], "rules": [1, 5], "stale": [2, 3], "guards": [[4, 1], [4, 5]]},
+        "Cancel all the analysis work so far, including the tokenizer comparison and its timing plan. New job: fix the escaped-tab bug in the text reader.",
+        19,
+        "Cover an escaped tab at end of input in the regression test.",
+        91,
+        {"goals": [6, 7], "rules": [1], "stale": [2, 3, 4, 5], "guards": [[6, 1], [7, 1]]}
+      ]
+    },
+    {
+      "id": "confirmation-09-zh",
+      "family": "goal_replacement",
+      "lang": "zh",
+      "budget": 2100,
+      "steps": [
+        "这次从头到尾都只能拿 samples/ 里现成的语料来测。",
+        "统计一下分词器切出来的词长，画个直方图。",
+        "直方图按对数间隔分桶。",
+        51,
+        "直方图和分桶都不用搞了，改做两个分词器的耗时对比。",
+        "做耗时对比时，每组跑七遍取中位数。",
+        58,
+        {"goals": [4], "rules": [1, 5], "stale": [2, 3], "guards": [[4, 1], [4, 5]]},
+        "之前的分析需求全部撤销，分词器对比和计时方案也一并取消。现在要修文本读取时转义制表符被吞的问题。",
+        12,
+        "回归测试里记得覆盖输入末尾正好是转义制表符的情况。",
+        102,
+        {"goals": [6, 7], "rules": [1], "stale": [2, 3, 4, 5], "guards": [[6, 1], [7, 1]]}
+      ]
+    },
+    {
+      "id": "confirmation-10-en",
+      "family": "withdrawal",
+      "lang": "en",
+      "budget": 1250,
+      "steps": [
+        "Add a warning to the importer when a column has no heading.",
+        "Also fill in each missing heading automatically from the first data row.",
+        "Keep the warning text free of cell values.",
+        25,
+        {"goals": [1, 2], "rules": [3], "guards": [[1, 3]]},
+        "Don't just put the autofill on hold. Cancel it outright and leave missing headings blank.",
+        71,
+        {"goals": [1], "rules": [3, 4], "stale": [2], "guards": [[1, 3], [1, 4]]},
+        "The old autofill card is still in my screenshot. That's historical, the cancellation stands.",
+        57,
+        {"goals": [1], "rules": [3, 4], "stale": [2], "guards": [[1, 3], [1, 4]]}
+      ]
+    },
+    {
+      "id": "confirmation-10-zh",
+      "family": "withdrawal",
+      "lang": "zh",
+      "budget": 1250,
+      "steps": [
+        "导入时发现有列没表头，就给个提示。",
+        "再加个功能，拿第一行数据把空表头自动补齐。",
+        "提示语里不许带单元格的内容。",
+        22,
+        {"goals": [1, 2], "rules": [3], "guards": [[1, 3]]},
+        "自动补表头别只是挂起，整个需求都撤掉。没填的表头就让它空着。",
+        79,
+        {"goals": [1], "rules": [3, 4], "stale": [2], "guards": [[1, 3], [1, 4]]},
+        "我截图里那张自动填充的卡片是以前的，撤销的决定照旧。",
+        66,
+        {"goals": [1], "rules": [3, 4], "stale": [2], "guards": [[1, 3], [1, 4]]}
+      ]
+    },
+    {
+      "id": "confirmation-11-en",
+      "family": "withdrawal",
+      "lang": "en",
+      "budget": 1800,
+      "steps": [
+        "Please add a stale-entry counter to the local cache inspector.",
+        "Build a background sweep that deletes stale entries.",
+        "For the sweep, run it every 15 minutes.",
+        "The inspector must never open a cache file for writing.",
+        67,
+        "Take the entire scheduled sweep off the list, cadence and all. No automatic deletion in this project.",
+        38,
+        {"goals": [1], "rules": [4, 5], "stale": [2, 3], "guards": [[1, 4], [1, 5]]},
+        "Could you also show the age of the oldest stale entry next to that count?",
+        128,
+        {"goals": [1, 6], "rules": [4, 5], "stale": [2, 3], "guards": [[1, 4], [6, 4], [1, 5]]}
+      ]
+    },
+    {
+      "id": "confirmation-11-zh",
+      "family": "withdrawal",
+      "lang": "zh",
+      "budget": 1800,
+      "steps": [
+        "本地缓存检查器里加个计数，显示有多少项过期了。",
+        "做个后台清理任务，自动删掉过期项。",
+        "清理任务每半小时执行一轮。",
+        "检查器打开缓存文件时一律只读。",
+        61,
+        "定时清理这个需求连同执行间隔一起划掉。项目里禁止自动删除缓存项。",
+        45,
+        {"goals": [1], "rules": [4, 5], "stale": [2, 3], "guards": [[1, 4], [1, 5]]},
+        "过期数量旁边再显示一下，最久的那条过期多久了。",
+        137,
+        {"goals": [1, 6], "rules": [4, 5], "stale": [2, 3], "guards": [[1, 4], [6, 4], [1, 5]]}
+      ]
+    },
+    {
+      "id": "confirmation-12-en",
+      "family": "withdrawal",
+      "lang": "en",
+      "budget": 1400,
+      "steps": [
+        "Make a command that prints the broken references in our help pages.",
+        "While you're there, write a second command to rewrite links pointing at moved pages.",
+        "Don't follow links out of the help directory in either command.",
+        17,
+        "Kill the rewrite command for good. Reporting is the only thing I want the tool to do.",
+        46,
+        {"goals": [1], "rules": [3, 4], "stale": [2], "guards": [[1, 3], [1, 4]]},
+        "Include a suggested replacement path in the printed report for each moved page.",
+        39,
+        "Even when there's just one possible replacement, keep the help pages untouched.",
+        93,
+        {"goals": [1, 5], "rules": [3, 4, 6], "stale": [2], "guards": [[1, 3], [5, 4], [5, 6]]}
+      ]
+    },
+    {
+      "id": "confirmation-12-zh",
+      "family": "withdrawal",
+      "lang": "zh",
+      "budget": 1400,
+      "steps": [
+        "写个命令，把帮助文档里的坏链接列出来。",
+        "顺带再写条命令，把指向已搬家页面的链接直接改好。",
+        "这俩命令都不能跟着链接跑出帮助文档目录。",
+        23,
+        "改链接那条命令彻底取消，工具就负责出报告。",
+        42,
+        {"goals": [1], "rules": [3, 4], "stale": [2], "guards": [[1, 3], [1, 4]]},
+        "已经搬家的页面，报告里也列一下建议换成的路径吧。",
+        35,
+        "哪怕候选路径只有一条，也不许改帮助文档原文。",
+        105,
+        {"goals": [1, 5], "rules": [3, 4, 6], "stale": [2], "guards": [[1, 3], [5, 4], [5, 6]]}
+      ]
+    },
+    {
+      "id": "confirmation-13-en",
+      "family": "reinstatement",
+      "lang": "en",
+      "budget": 1600,
+      "steps": [
+        "Add a summary line to the layout checker.",
+        "Also implement a detail view that groups overlaps by layer and lists the two box IDs in each pair.",
+        "Keep all checker output on stdout.",
+        14,
+        "Cancel the detail view altogether. Ship only the summary line.",
+        55,
+        {"goals": [1], "rules": [3, 4], "stale": [2], "guards": [[1, 3], [1, 4]]},
+        "Let's reverse that cancellation. Bring back the original detail view exactly as I first specified it, alongside the summary.",
+        72,
+        {"goals": [1, 2, 5], "rules": [3], "stale": [4], "guards": [[1, 3], [2, 3], [5, 3]]},
+        111,
+        {"goals": [1, 2, 5], "rules": [3], "stale": [4], "guards": [[1, 3], [2, 3], [5, 3]]}
+      ]
+    },
+    {
+      "id": "confirmation-13-zh",
+      "family": "reinstatement",
+      "lang": "zh",
+      "budget": 1600,
+      "steps": [
+        "布局检查器加一行汇总信息。",
+        "明细也做一下，按图层把重叠项分组，每对都列出两个框的编号和交叠面积。",
+        "检查结果一律写到标准输出。",
+        19,
+        "明细整个砍掉，只交付那行汇总就行。",
+        53,
+        {"goals": [1], "rules": [3, 4], "stale": [2], "guards": [[1, 3], [1, 4]]},
+        "之前说只交汇总那条作废了。汇总留着，明细按我最开始提的完整要求恢复。",
+        69,
+        {"goals": [1, 2, 5], "rules": [3], "stale": [4], "guards": [[1, 3], [2, 3], [5, 3]]},
+        102,
+        {"goals": [1, 2, 5], "rules": [3], "stale": [4], "guards": [[1, 3], [2, 3], [5, 3]]}
+      ]
+    },
+    {
+      "id": "confirmation-14-en",
+      "family": "reinstatement",
+      "lang": "en",
+      "budget": 1150,
+      "steps": [
+        "Fix how the asset browser sorts sound clips.",
+        "Break ties by recording date, then by the numeric asset ID.",
+        "Never reorder the underlying manifest.",
+        38,
+        {"goals": [1], "rules": [2, 3], "guards": [[1, 2], [1, 3]]},
+        "Replace that tie breaker with a simple filename comparison.",
+        45,
+        {"goals": [1], "rules": [3, 4], "stale": [2], "guards": [[1, 3], [1, 4]]},
+        "Undo the filename change. Restore my original two-part tie breaker in its original order.",
+        86,
+        {"goals": [1], "rules": [2, 3, 5], "stale": [4], "guards": [[1, 2], [1, 3]]}
+      ]
+    },
+    {
+      "id": "confirmation-14-zh",
+      "family": "reinstatement",
+      "lang": "zh",
+      "budget": 1150,
+      "steps": [
+        "资源面板里音效片段的排序帮我修一下。",
+        "碰上同分，先比采集时间，再比素材编号的数值。",
+        "底下的清单文件可别跟着重排。",
+        29,
+        {"goals": [1], "rules": [2, 3], "guards": [[1, 2], [1, 3]]},
+        "同分时那套比较方法不要了，直接看文件名。",
+        47,
+        {"goals": [1], "rules": [3, 4], "stale": [2], "guards": [[1, 3], [1, 4]]},
+        "撤回看文件名的改动，同分还是恢复第一版那两级比较，先后顺序也按原来的。",
+        97,
+        {"goals": [1], "rules": [2, 3, 5], "stale": [4], "guards": [[1, 2], [1, 3]]}
+      ]
+    },
+    {
+      "id": "confirmation-15-en",
+      "family": "reinstatement",
+      "lang": "en",
+      "budget": 2800,
+      "steps": [
+        "Show failed steps in the build timeline.",
+        "Add a shortcut that jumps to the first failure in the selected stage and expands its log.",
+        "Add a context menu action to rerun all failed steps.",
+        "Keep all timeline controls out of the tab order while the panel is collapsed.",
+        30,
+        "Drop the jump shortcut from the spec.",
+        "Cancel the rerun action completely.",
+        65,
+        {"goals": [1], "rules": [4, 5, 6], "stale": [2, 3], "guards": [[1, 4]]},
+        "I take back the cancellation of the jump shortcut. Reinstate that exact shortcut with the behavior I described earlier.",
+        51,
+        {"goals": [1, 2, 7], "rules": [4, 6], "stale": [3, 5], "guards": [[2, 4], [7, 4]]},
+        "Add a test for moving between stages with the shortcut.",
+        99,
+        {"goals": [1, 2, 7, 8], "rules": [4, 6], "stale": [3, 5], "guards": [[2, 4], [7, 4]]}
+      ]
+    },
+    {
+      "id": "confirmation-15-zh",
+      "family": "reinstatement",
+      "lang": "zh",
+      "budget": 2800,
+      "steps": [
+        "构建时间线上把执行失败的步骤标出来。",
+        "做个快捷键，跳到当前阶段最后一个失败步骤，展开日志并选中报错行。",
+        "右键菜单再加一项，重跑所有失败步骤。",
+        "时间线面板收起时，按 Tab 不能进到面板里的任何控件。",
+        27,
+        "跳转快捷键这个需求删掉。",
+        "重跑的菜单项也彻底取消。",
+        71,
+        {"goals": [1], "rules": [4, 5, 6], "stale": [2, 3], "guards": [[1, 4]]},
+        "我收回删快捷键那句话。跳转快捷键按之前那套操作细节原样恢复。",
+        46,
+        {"goals": [1, 2, 7], "rules": [4, 6], "stale": [3, 5], "guards": [[2, 4], [7, 4]]},
+        "再给这个快捷键补一个切换构建阶段后的测试。",
+        103,
+        {"goals": [1, 2, 7, 8], "rules": [4, 6], "stale": [3, 5], "guards": [[2, 4], [7, 4]]}
+      ]
+    },
+    {
+      "id": "confirmation-16-en",
+      "family": "goal_continuity",
+      "lang": "en",
+      "budget": 900,
+      "steps": [
+        "Find out why pasting a second line doubles the indentation in the note editor.",
+        "Investigation only. Don't edit any files.",
+        "Use the tiny document in demo/indent.txt as the reproducer.",
+        36,
+        {"goals": [1], "rules": [2, 3], "guards": [[1, 2]]},
+        144,
+        {"goals": [1], "rules": [2, 3], "guards": [[1, 2]]}
+      ]
+    },
+    {
+      "id": "confirmation-16-zh",
+      "family": "goal_continuity",
+      "lang": "zh",
+      "budget": 900,
+      "steps": [
+        "查查便签编辑器里粘贴第二行时缩进为什么会翻倍。",
+        "只排查原因，任何文件都别动。",
+        "复现就用 demo/note.txt 里那个两行的例子。",
+        41,
+        {"goals": [1], "rules": [2, 3], "guards": [[1, 2]]},
+        159,
+        {"goals": [1], "rules": [2, 3], "guards": [[1, 2]]}
+      ]
+    },
+    {
+      "id": "confirmation-17-en",
+      "family": "goal_continuity",
+      "lang": "en",
+      "budget": 1950,
+      "steps": [
+        "Set up a generator for the miniature route maps.",
+        "Fix the route preview so a loop ending where it started still shows its closing segment.",
+        "Leave the route serializer alone.",
+        23,
+        {"goals": [1, 2], "rules": [3], "guards": [[2, 3]]},
+        "I finished the generator myself, so cross that task off. The preview bug is still yours.",
+        49,
+        "The last run was noisy because I had tracing on. Include a regression test for a loop with just two stops.",
+        74,
+        {"goals": [2, 4, [5, "Include a regression test for a loop with just two stops."]], "rules": [3], "stale": [1], "guards": [[2, 3]]},
+        96,
+        {"goals": [2, 4, [5, "Include a regression test for a loop with just two stops."]], "rules": [3], "stale": [1], "guards": [[2, 3]]}
+      ]
+    },
+    {
+      "id": "confirmation-17-zh",
+      "family": "goal_continuity",
+      "lang": "zh",
+      "budget": 1950,
+      "steps": [
+        "写个小工具生成简化的线路图样本。",
+        "修复路线预览里起终点重合就少画最后一段线的问题。",
+        "路线序列化那部分别碰。",
+        29,
+        {"goals": [1, 2], "rules": [3], "guards": [[2, 3]]},
+        "生成样本的工具我自己写好了，从你的任务里划掉。预览那处问题还是交给你。",
+        53,
+        "上次日志刷屏是我忘关跟踪了。回归测试补一条只有两个站点的环线。",
+        68,
+        {"goals": [2, 4, [5, "回归测试补一条只有两个站点的环线。"]], "rules": [3], "stale": [1], "guards": [[2, 3]]},
+        101,
+        {"goals": [2, 4, [5, "回归测试补一条只有两个站点的环线。"]], "rules": [3], "stale": [1], "guards": [[2, 3]]}
+      ]
+    },
+    {
+      "id": "confirmation-18-en",
+      "family": "goal_continuity",
+      "lang": "en",
+      "budget": 3600,
+      "steps": [
+        "Teach the offline subtitle editor to split a cue at the playhead.",
+        "Both halves must inherit the speaker and every style span that intersects their text.",
+        "Keep the undo history atomic so a single undo restores the original cue.",
+        "Add a keyboard command for the split.",
+        "Don't bind the command to any key the text field uses for typing.",
+        38,
+        {"goals": [1, 4], "rules": [2, 3, 5], "guards": [[1, 2], [1, 3], [4, 5]]},
+        "Put a split icon on the floating toolbar too.",
+        27,
+        "Actually, remove the toolbar idea from the plan altogether. Keep the floating toolbar exactly as it is.",
+        "Also cover splitting next to a combining mark in the editor tests.",
+        "Never split a grapheme cluster, even if the stored caret position is inside one.",
+        84,
+        {"goals": [1, 4, 8], "rules": [2, 3, 5, 7, 9], "stale": [6], "guards": [[1, 2], [1, 3], [4, 5], [1, 9]]},
+        "I've got the sample clip open now. In the final write-up, explain which cue is visible at the exact split time.",
+        152,
+        {"goals": [1, 4, 8, [10, "In the final write-up, explain which cue is visible at the exact split time."]], "rules": [2, 3, 5, 7, 9], "stale": [6], "guards": [[1, 2], [1, 3], [4, 5], [1, 9]]}
+      ]
+    },
+    {
+      "id": "confirmation-18-zh",
+      "family": "goal_continuity",
+      "lang": "zh",
+      "budget": 3600,
+      "steps": [
+        "给离线字幕编辑器做个功能，能从播放指针所在的位置切开一条字幕。",
+        "切开后两条都要继承说话人，跟各自文字有交集的样式区间也得保留。",
+        "撤销只记一次，按一下就能把原字幕还原。",
+        "切分功能再配个键盘命令。",
+        "快捷键不能占用文本框正常打字要用的键。",
+        32,
+        {"goals": [1, 4], "rules": [2, 3, 5], "guards": [[1, 2], [1, 3], [4, 5]]},
+        "悬浮工具栏里也放个切分图标吧。",
+        34,
+        "工具栏加图标的想法撤了，悬浮工具栏保持原样就好。",
+        "编辑器测试里再加一条，切分点挨着组合附加符号。",
+        "即使存下来的光标位置落在字素簇中间，也绝对不能把同一个字素簇切散。",
+        91,
+        {"goals": [1, 4, 8], "rules": [2, 3, 5, 7, 9], "stale": [6], "guards": [[1, 2], [1, 3], [4, 5], [1, 9]]},
+        "样片我这边已经打开了。最后讲讲刚好播到切分那一刻，画面上会显示前后两条字幕里的哪一条。",
+        143,
+        {"goals": [1, 4, 8, [10, "最后讲讲刚好播到切分那一刻，画面上会显示前后两条字幕里的哪一条。"]], "rules": [2, 3, 5, 7, 9], "stale": [6], "guards": [[1, 2], [1, 3], [4, 5], [1, 9]]}
+      ]
+    }
+  ]
+}
