@@ -31,6 +31,28 @@ class QuestionLimits(unittest.TestCase):
                 self.assertLess(row["priority"], 80)
                 self.assertEqual(rank, 90)
 
+    def test_colloquial_limits_outrank_background_without_claiming_a_hard_stop(self):
+        for text, minimum in (
+            ("先核对快照，别顺手去掉历史记录。", 130),
+            ("我的工作区别动。", 130),
+            ("也别直接覆盖配置。", 130),
+            ("换页也别重建索引。", 108),
+            ("切换用户时别带上联系方式。", 108),
+            ("大家共用一个账号，一分钱也别扣。", 108),
+        ):
+            with self.subTest(text=text):
+                row, rank = self.inspect(text)
+                self.assertGreaterEqual(rank, minimum)
+                self.assertFalse(row.get("hard_stop"))
+
+    def test_bie_inside_a_noun_or_adverb_is_not_a_negative(self):
+        for text in ("这里的标记特别好用。", "标签分别改了两次。", "类别设置在右边。",
+                     "识别动作有点慢。", "电子表格的级别设置在这里。", "别人的账号。", "别的事明天再说。"):
+            with self.subTest(text=text):
+                row, rank = self.inspect(text)
+                self.assertNotEqual(row["category"], "rule")
+                self.assertLess(rank, 108)
+
     def test_apostrophe_style_does_not_change_a_prohibition_or_its_conflict(self):
         for mark in ("'", "’"):
             with self.subTest(mark=mark):

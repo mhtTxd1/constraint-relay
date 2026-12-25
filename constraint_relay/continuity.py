@@ -12,7 +12,7 @@ from .literals import literal_pairs
 from .progress import completion_target
 from .redirects import redirects
 from .revisions import ChoiceIndex, format_revision, is_format
-from .wording import limit_text
+from .wording import AVOID, limit_text
 
 CONTINUE = re.compile(r"(?i)(?:继续(?:吧|一下)?|接着来|continue|go on|keep going)[。.!！]*")
 REVOKE = re.compile(
@@ -21,15 +21,16 @@ REVOKE = re.compile(
     r"^(?:取消|撤销)\s*(?:([\w./-]+/)\s*(?:的)?\s*)?(npm|pnpm|yarn|bun)\s*(?:的)?(?:要求|限制)[。！]?$"
 )
 BOUNDARY = re.compile(
-    r"(?i)全程|整个项目|不要|禁止|不准|不能|不允许|别改|不得|请勿|保持离线|先别|不改|"
+    r"(?i)全程|整个项目|不要|禁止|不准|不能|不允许|不得|请勿|保持离线|先别|不改|"
     r"必须|只允许|仅限|只能|等我确认|除非|如果|仅.{1,16}使用|仅在|"
-    r"保持.{0,30}不变|保持原样|不做改动|先别动|别碰|暂不执行|限制在|"
+    r"保持.{0,30}不变|保持原样|不做改动|暂不执行|限制在|"
     r"(?:先|需要|等|未获).{0,20}(?:确认|批准|许可|授权|同意).{0,10}(?:前|后|再|才|不得)|"
     r"(?:撤回|收回|撤销).{0,40}(?:许可|授权|权限)|"
     r"\b(?:wait for|pending|subject to|requires?)\b.{0,32}\b(?:approval|permission|confirmation|consent|sign[- ]off)\b|"
     r"\b(?:withdraw|revoke|rescind|withhold)\b.{0,40}\b(?:consent|permission|approval|authority)\b|"
     r"\b(?:leave|keep)\b.{0,80}\b(?:untouched|alone|unchanged|as it is|as they are|intact|local)\b|"
-    r"\b(?:never|must|mustn['’]t|only|do not|don['’]t|until|without|unless|always|offline|if|no push|no deploy)\b"
+    r"\b(?:never|must|mustn['’]t|only|do not|don['’]t|until|without|unless|always|offline|if|no push|no deploy)\b|"
+    + AVOID + r"(?:改|碰)"
 )
 CHANGE = re.compile(
     r"(?i)^(?:原任务|(?:把|将)\s*.+?(?:改为|改成|替换为|换成)|(?:取消|撤销|改用|改成|改为|更正|已确认|把.{1,48}?(?:换成|改成|改为|替换为))|"

@@ -7,14 +7,15 @@ from collections import defaultdict, deque
 import re
 
 from .scope_review import host_check
-from .wording import limit_text
+from .wording import AVOID, COLLOQUIAL_LIMIT, limit_text
 
 
 # Explicit prohibitions outrank unrelated positive preferences. Capture
 # wording common in requests that sound less formal than a policy.
 _STOP = re.compile(
     r"禁止|严禁|不要|不得|不许|不能|请勿|不允许|不准|未经|除非|没有.{0,10}确认|"
-    r"(?:先|千万|暂时)?别(?:碰|改|删|推送|发布|提交|动|部署)|"
+    + AVOID + r"(?:顺手|擅自|直接|自动|随便|再)?"
+    r"(?:碰|改|删|移除|去掉|清空|推送|发布|提交|动|部署|上线|扣款|付款|联网|覆盖|外传)|"
     r"等.{0,20}(?:确认|批准|许可|授权|同意)|(?:撤回|收回|撤销).{0,40}(?:许可|授权|权限)|"
     r"\b(?:withdraw|revoke|rescind|withhold)(?:n|s|ing|d)?\b.{0,40}\b(?:consent|permission|approval|authority)|"
     r"\b(?:wait for|pending|subject to|requires?)\b.{0,32}\b(?:approval|confirmation|permission|sign[- ]off|consent)\b|"
@@ -33,7 +34,7 @@ _CONDITION = re.compile(
     r"限制|上限|下限|不超过|以内|至少|最多|不应|不可以|务必|确保|允许|"
     r"(?:要|得|须|请|继续)(?:保留|保持|遵守|维持|兼容)|"
     r"(?:仅|只)(?:限|能|许|可|要|用|写|留|给|改|加|显示|提供|在)|"
-    r"别(?:把|再|给|带|用|让|去|将|设|靠|填|发|写|跑|做|开|放|建|读|执行|运行|触发|进)", re.I)
+    + COLLOQUIAL_LIMIT, re.I)
 _DIRECTED = re.compile(
     r"\b(?:could|would|can|will) you\b|\b(?:i|we) (?:also |still |now )?(?:need|want|require)\b|"
     r"\b(?:i['’]m|we['’]re) (?:also |still )?(?:after|looking for|asking for)\b|"
