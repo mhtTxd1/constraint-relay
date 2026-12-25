@@ -28,6 +28,35 @@
 [查看请求统计](../evaluation/results/host-probes-0.6.json) · [复现实验](../evaluation/README.md) · [Codex](../evaluation/plugin_smoke.py) · [DeepSeek](../evaluation/dsh_smoke.py) · [CodeBuddy](../evaluation/workbuddy_smoke.py)
 
 
+<a name="retention"></a>
+## 0.6.0 · 改口后还剩哪些原话
+
+我们用四组合成对话检查交接文本，每组 36 段。一个检查点只有在必需的原话齐全、没有带回指定失效项、成对限制完整，且引用、格式和字节预算都合格时才算通过。多带的其他轮次单独统计。各检查点可能来自同一段对话。
+
+| 用例组 | 0.5.1 通过 | 调整前 `94cbd79` 通过 | 0.6.0 通过 | 失效原话出现次数，0.5.1 → 0.6.0 |
+| :--- | ---: | ---: | ---: | ---: |
+| 日常口语 field | 15 / 90 | 42 / 90 | **75 / 90** | 8 → **17** |
+| 换场景 transfer | 47 / 92 | 85 / 92 | 85 / 92 | 17 → 8 |
+| 复核 confirmation | 4 / 90 | 90 / 90 | 90 / 90 | 11 → 0 |
+| 诊断 diagnostic | 12 / 48 | 48 / 48 | 48 / 48 | 8 → 0 |
+
+**最容易看漏的代价是旧要求跟着回来了。** field 里中英文各 18 段，覆盖并行交付、改规格、暂停、引用他人原话、有限授权和一条消息多件事。共插入 1,880 轮无关输入，每次交接限制在 900 至 3,600 字节。调整后保留了全部 171 项目标和 123 项限制，但 15 个检查点仍有失效原话。36 段对话只有 25 段从头到尾都通过。多次带回同一旧要求会重复计数。
+
+**第一次看到用例时表现更差。** 用独立编写的 field 首测 `94cbd79`，必需原话漏了 57 项，有 13 次带回动作却缺少配套限制。0.5.1 分别是 131 项和 2 次。更早的 transfer 首测 `1d730db` 只通过 66 / 92，有 15 次缺少配套限制。后续针对失败样例改过代码，表中的 0.6.0 分数只作回归记录，不能用来推算真实对话的成功率。
+
+在带历史和标签的完整克隆里运行下列命令。换掉 `--suite` 可复测其他组。脚本使用临时数据库，无需模型服务。
+
+```sh
+python -B -I -X utf8 evaluation/context_holdout.py --suite field --target both
+python -B -I -X utf8 evaluation/context_holdout.py --suite field --target pre-field
+python -B -I -X utf8 evaluation/context_holdout.py --suite transfer --target transfer
+python -B -X utf8 evaluation/hook_latency.py 5 --repeat-stop
+```
+
+最后一行测量本机钩子开销。Windows、Python 3.12.10、SQLite 3.49.1，每五轮重复一次限制，各测五次取中位数。启动独立 Python 进程时，100、1,000、10,000 轮的普通输入分别耗时 132、141、120 毫秒，附加上下文均为 0 字节。恢复分别为 196、227、528 毫秒。结果受硬件和系统负载影响。
+
+[0.6.0 完整结果](../evaluation/results/context-0.6.json) · [field 首测](../evaluation/results/context-pre-field.json) · [transfer 首测](../evaluation/results/context-transfer.json) · [评分代码](../evaluation/context_holdout.py)
+
 ## 0.5.0 口语改动和预算
 
 在完整克隆中运行 `python -X utf8 evaluation/replay_changes.py` 可复现[七段合成对话](../evaluation/replay_changes.py)的原话选择与交接文本。脚本使用 Git 中的 0.4.3 和当前代码，不调用模型。

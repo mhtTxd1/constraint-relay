@@ -28,6 +28,35 @@ These are four controlled runs, one per configuration. **The 0 / 3 case was deli
 [Request counts and observations](../evaluation/results/host-probes-0.6.json) · [Reproduce](../evaluation/README.md) · [Codex](../evaluation/plugin_smoke.py) · [DeepSeek](../evaluation/dsh_smoke.py) · [CodeBuddy](../evaluation/workbuddy_smoke.py)
 
 
+<a name="retention"></a>
+## 0.6.0 · What survives a change of plan
+
+We checked four suites of 36 synthetic sessions each. A checkpoint passes if the handoff includes every required excerpt and paired restriction, excludes every marked obsolete turn, and meets the citation, framing and byte limits. Other extra turns are counted separately. Several checkpoints can come from one session.
+
+| Suite | 0.5.1 passed | Before field fixes `94cbd79` | 0.6.0 passed | Obsolete excerpts, 0.5.1 → 0.6.0 |
+| :--- | ---: | ---: | ---: | ---: |
+| Field | 15 / 90 | 42 / 90 | **75 / 90** | 8 → **17** |
+| Transfer | 47 / 92 | 85 / 92 | 85 / 92 | 17 → 8 |
+| Confirmation | 4 / 90 | 90 / 90 | 90 / 90 | 11 → 0 |
+| Diagnostic | 12 / 48 | 48 / 48 | 48 / 48 | 8 → 0 |
+
+**Keeping more evidence can bring old requests back.** Field has 18 Chinese and 18 English conversations about parallel deliverables, revised specifications, paused work, quoted instructions, limited permissions and mixed requests. We interleaved 1,880 unrelated prompts and used budgets of 900 to 3,600 bytes. The revised selector kept all 171 goals and 123 restrictions, yet 15 checkpoints still included obsolete text. Only 25 of 36 sessions passed throughout. Each reappearance of a retired turn counts separately.
+
+**First attempts scored lower.** On the independently written field cases, `94cbd79` missed 57 required excerpts and returned an action without its paired restriction 13 times. Version 0.5.1 had 131 omissions and two such gaps. Earlier, `1d730db` passed 66 / 92 on its first transfer run with 15 gaps. We used failures to revise the code. The 0.6.0 results above are regression checks on known cases and cannot estimate real-world success rates.
+
+Run these commands in a full clone with tags and history. Change `--suite` to replay the other suites. They use temporary databases and require no model service.
+
+```sh
+python -B -I -X utf8 evaluation/context_holdout.py --suite field --target both
+python -B -I -X utf8 evaluation/context_holdout.py --suite field --target pre-field
+python -B -I -X utf8 evaluation/context_holdout.py --suite transfer --target transfer
+python -B -X utf8 evaluation/hook_latency.py 5 --repeat-stop
+```
+
+The last command measures local hook latency. On Windows with Python 3.12.10 and SQLite 3.49.1, we repeated one restriction every fifth turn and took the median of five trials per size. Including process startup, ordinary prompts took 132, 141 and 120 ms at 100, 1,000 and 10,000 turns and added zero bytes of context. Resume took 196, 227 and 528 ms respectively. Timings depend on hardware and load.
+
+[Full 0.6.0 results](../evaluation/results/context-0.6.json) · [First field run](../evaluation/results/context-pre-field.json) · [First transfer run](../evaluation/results/context-transfer.json) · [Scoring code](../evaluation/context_holdout.py)
+
 ## 0.5.0 revisions and budget
 
 Run `python -X utf8 evaluation/replay_changes.py` in a full clone to compare the excerpts and handoff text for [seven synthetic conversations](../evaluation/replay_changes.py). The script uses 0.4.3 from Git and the checkout. It makes no model calls.

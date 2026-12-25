@@ -1,5 +1,5 @@
 {
-  "tested_source": "undefined",
+  "tested_source": "bac4839fe18eaaa6de3241205b61148318a18cdb",
   "scope": "Isolated local scripted providers. Synthetic prompts. No model compliance test.",
   "deepseek_harness": {
     "dsh": "0.4.0-alpha.1",
