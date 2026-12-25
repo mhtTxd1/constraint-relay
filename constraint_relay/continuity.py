@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 
+from .corrections import link_spellings
 from .holds import HoldState, hold_transition
 from .literals import literal_pairs
 from .progress import completion_target
@@ -258,6 +259,7 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
         r["priority"] = (120 if critical else 110 if r["category"] == "change"
                          else 45 if "paused_by" in r else 15 if r["category"] == "note"
                          else 80 if r["kind"] == "requirement" else 60)
+    link_spellings(active, by_seq, counts)
     # Keep short spaces and line breaks between adjacent surviving excerpts
     # of the same prompt. JSON-escape them on the wire. Never bridge removed
     # snippets, Markdown markers or filtered text. Receipt keys stay stable.

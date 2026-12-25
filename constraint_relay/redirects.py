@@ -598,6 +598,70 @@ def _retire(group, turn, key):
         row[key] = turn
 
 
+# A replacement can identify a setting by both its owner and its previous
+# result. The trigger belongs to that result only in a single assignment.
+_RESET = re.compile(
+    r"([\u4e00-\u9fff]{3,12})[这那][条项](?:整个|彻底)(?:取消|撤掉)吧?[，,。] *"
+    r"([\u4e00-\u9fff]{1,10}(?:框|栏|页|列表|面板|窗口|菜单|视图|按钮))"
+    r"(?:改成|改为|换成)(?:只在)?([\u4e00-\u9fff]{2,24})[。！]?")
+_LIST_EDIT = re.compile(
+    r"([\u4e00-\u9fff]{2,12})(?:这块|这部分|方面)我?(?:改主意了|调整如下)[：:]\r?\n"
+    r"[-*] *(?:取消|撤掉)(只看|只显示|只展示)([\u4e00-\u9fff]{2,12})的(筛选器?|按钮|选项|开关|视图)"
+    r"。?\r?\n[-*] *([\u4e00-\u9fff]{2,36})。?(?:\r?\n([\u4e00-\u9fff]{2,12})保留。?)?")
+_MIXED = re.compile(
+    r"和|与|及|并|或|同时|另外|还要|然后|顺便|其余|仅|部分|除外|也要|再|先|未|没|才|后|"
+    r"改回|恢复|照旧|照做|依然|仍|转述|翻译|有人|他说|修复|失败|出错|报错|崩溃|故障|删除")
+
+
+def _unsafe_selection(text):
+    return any(pattern.search(text) for pattern in (_MIXED, _PROTECT, _GUARD, _DOUBT, _UNCERTAIN))
+
+
+def _selection_request(text):
+    """Return a competing-name pattern and a stricter whole-request pattern."""
+    if m := _RESET.fullmatch(text):
+        value, owner, new = m.groups()
+        if value in new or _unsafe_selection(" ".join(m.groups())):
+            return None
+        return value, rf"(?:把|将){owner}(?:改成|改为)(?:用户([\u4e00-\u9fff]{{2,12}})就)?{value}"
+    if m := _LIST_EDIT.fullmatch(text):
+        topic, display, short, control, rest, retained = m.groups("")
+        # In a bulleted revision the heading can supply a shortened subject.
+        # Only a requested UI control can be removed, never a visibility rule.
+        if (not topic.startswith(short) or control in rest + retained or short in retained
+                or re.search(r"原|旧|那|这|它|该|前者", retained)
+                or _unsafe_selection(" ".join((topic, rest, retained)))):
+            return None
+        return control, (rf"(?:(?:给|为|在)([\u4e00-\u9fff]{{1,10}}))?"
+                         rf"(?:加|添加|增加|做)一?个{display}{topic}的{control}")
+    return None
+
+
+def _selection_target(request, seq, groups, sources):
+    """One recent, ordinary request. Older or mixed namesakes veto the link."""
+    anchor, pattern = request
+    found = None
+    for n in range(seq - 1, 0, -1):
+        if not found and seq - n > _WINDOW:
+            break
+        if n not in groups or anchor not in sources[n]["body"]:
+            continue
+        group = groups[n]
+        if not any(r["state"] == "active" or (r.get("replaced_by") or 0) >= seq for r in group):
+            continue
+        row = group[0]
+        body = sources[n]["body"].strip()
+        core = body.removeprefix("另外").rstrip("。！")
+        match = re.fullmatch(pattern, core)
+        if (found or len(group) != 1 or row["body"] != body or row["state"] != "active"
+                or row["category"] not in ("goal", "change") or row["slot"] or row["turn_only"]
+                or any(row.get(k) for k in ("paused_by", "review_turns", "subject", "restored_by"))
+                or not match or _unsafe_selection(match[1] or "") or _PROTECT.search(core)
+                or _GUARD.search(core) or _UNCERTAIN.search(core)):
+            return None
+        found = n
+    return found
+
 
 _UNDO_NAME = re.compile(
     r"(?:cancellation of |(?:bring back|restore|reinstate) (?:my |the |that )?"
@@ -670,6 +734,14 @@ def redirects(rows, sources):
             continue
         clear = intent = direct = remaining = None
         if _CUE.search(text):
+            selection = _selection_request(text)
+            if selection:
+                old = _selection_target(selection, seq, groups, sources)
+                if old:
+                    _retire(groups[old], seq, "cancelled_by")
+                    # A bare undo cannot erase the replacement and its siblings.
+                    group[0]["category"] = "change"
+                continue
             intent = _intent(text)
             clear = _clear_change(text)
             if clear:

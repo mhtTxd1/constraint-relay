@@ -2,6 +2,7 @@
 from contextlib import ExitStack
 import os
 from pathlib import Path
+import secrets
 import shlex
 import subprocess
 import sys
@@ -78,20 +79,22 @@ class Preview:
         self.key = None
         self.resources.close()
 
-    def open(self, project, home, agent, budget, demo=False):
-        key = (None if demo else project, home, agent, budget, demo)
+    def open(self, project, home, agent, budget, demo=False, *, manage_memory=False):
+        key = (None if demo else project, home, agent, budget, demo, manage_memory)
         if key != self.key or not self.worker.is_alive():
             self.close()
             with ExitStack() as stack:
                 if demo:
                     tmp = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="relay-demo-")))
                     project, home = tmp / "atlas-web", tmp / "state"
-                ws = dashboard.Workspace(project, home, agent, budget, demo)
+                ws = dashboard.Workspace(project, home, agent, budget, demo, manage_memory=manage_memory)
                 httpd = stack.enter_context(dashboard.server(ws, 0))
                 self.worker = threading.Thread(target=httpd.serve_forever, args=(0.1,), daemon=True)
                 self.worker.start()
                 stack.callback(self.worker.join)
                 stack.callback(httpd.shutdown)
+                # Existing HTTP/1.1 connections can outlive the listening socket.
+                stack.callback(setattr, httpd, "key", secrets.token_urlsafe(24))
                 self.url = f"http://{httpd.authority}/#{httpd.key}"
                 self.resources = stack.pop_all()
                 self.key = key
@@ -112,7 +115,7 @@ class Launcher:
         self.project = args.project.resolve() if args.project else None
         self.agent, self.budget = args.agent, args.budget
         self.english = False
-        self.demo, self.inspector = Preview(), Preview()
+        self.demo, self.inspector, self.manager = Preview(), Preview(), Preview()
         root.title(f"Constraint Relay  {__version__}")
         root.configure(bg=PAPER)
         root.resizable(True, True)
@@ -142,9 +145,10 @@ class Launcher:
         name = HOSTS[self.agent]
         return self.tr(f"请在 {name} 中用 /hooks 手动审核。", f"Review /hooks in {name}.")
 
-    def action_labels(self):
+    def action_groups(self):
         t = self.tr
-        inspect = t("只读查看项目", "Inspect project · read only")
+        views = [("inspect", t("只读查看项目", "Inspect project · read only")),
+                 ("manage", t("管理交接偏好", "Handoff preferences"))]
         check = t("自检", "Self-test")
         if self.agent in PACKAGED:
             build = {
@@ -155,15 +159,16 @@ class Launcher:
             folder = t("打开 plugin/", "Open plugin/") if self.agent == "doubao" else t("打开文件夹", "Open folder")
             actions = [("prepare", build), ("open", folder)]
             if self.agent == "workbuddy":
-                return actions + [
-                    ("inspect", inspect),
+                cli = [
                     ("enable", t("启用 Code CLI 钩子", "Enable Code CLI hooks")),
                     ("check", t("Code CLI 自检", "Test Code CLI")),
                     ("remove", t("断开 Code CLI", "Disconnect Code CLI")),
                 ]
-            return actions + [("check", check), ("inspect", inspect)]
-        return [("enable", t("启用项目钩子", "Enable project hooks")), ("check", check),
-                ("inspect", inspect), ("remove", t("断开连接", "Disconnect"))]
+                return actions, cli, views
+            return actions + [("check", check)], views
+        hooks = [("enable", t("启用项目钩子", "Enable project hooks")), ("check", check),
+                 ("remove", t("断开连接", "Disconnect"))]
+        return hooks, views
 
     def switch(self):
         self.english = not self.english
@@ -171,6 +176,7 @@ class Launcher:
 
     def select(self, agent):
         if agent != self.agent:
+            self.manager.close()
             self.agent = agent
             self.host_choice.set(agent)
             self.refresh_host()
@@ -192,6 +198,7 @@ class Launcher:
         return folder / "plugin" if self.agent == "doubao" else folder
 
     def refresh_host(self):
+        import tkinter as tk
         t = self.tr
         for agent, button in self.host_buttons.items():
             chosen = agent == self.agent
@@ -225,13 +232,22 @@ class Launcher:
         self.status.configure(text=hint, fg=MUTED)
 
         # Replace just the action buttons. Keep the project entry and radio group intact.
-        for key in self.action_keys:
-            self.controls.pop(key).destroy()
-        self.action_keys = []
-        for key, text in self.action_labels():
-            self.button(self.actions, key, text, lambda k=key: self.act(k),
-                        primary=not self.action_keys, enabled=self.ready, quiet=key in ("inspect", "remove"))
-            self.action_keys.append(key)
+        for key in self.action_insets:
+            self.controls.pop(key)
+        for group in self.button_rows[1:]:
+            group.destroy()
+        del self.button_rows[1:]
+        self.action_insets = {}
+        for actions in self.action_groups():
+            group = tk.Frame(self.actions, bg=PAPER)
+            group.pack(fill="x", pady=(self.px(5) if self.action_insets else 0, 0))
+            self.button_rows.append(group)
+            for key, text in actions:
+                button = self.button(group, key, text, lambda k=key: self.act(k), primary=not self.action_insets,
+                                     enabled=self.ready, quiet=key in ("inspect", "manage", "remove"))
+                # Measure before wrapping so narrow windows can use all available text space.
+                text_width = int(self.root.tk.call("font", "measure", button["font"], text))
+                self.action_insets[key] = int(button.winfo_reqwidth()) - text_width
 
     def browse(self):
         from tkinter import filedialog
@@ -239,7 +255,10 @@ class Launcher:
                                        title=self.tr("选择项目文件夹", "Choose project folder"),
                                        initialdir=self.project)
         if path:
-            self.project = Path(path).resolve()
+            project = Path(path).resolve()
+            if project != self.project:
+                self.manager.close()
+            self.project = project
             self.render()
             self.host_buttons[self.agent].focus_set()
 
@@ -260,13 +279,20 @@ class Launcher:
         if action != "demo" and (not self.project or not self.project.is_dir()):
             raise ValueError(t("请选择已有的项目文件夹。", "Choose an existing project folder."))
         params = self.project, self.home, self.agent, self.budget
-        if action in ("demo", "inspect"):
-            demo = action == "demo"
-            preview = self.demo if demo else self.inspector
-            if not preview.open(*params, demo=demo):
+        if action in ("demo", "inspect", "manage"):
+            if action == "manage":
+                opened = self.manager.open(*params, manage_memory=True)
+            else:
+                preview = self.demo if action == "demo" else self.inspector
+                opened = preview.open(*params, demo=action == "demo")
+            if not opened:
                 raise RuntimeError(t("无法打开默认浏览器。", "Could not open the default browser."))
-            return t("已打开本机私密链接。请勿分享，关闭启动器即停止服务。",
-                     "Private local link opened. Keep it private. Closing the launcher stops the server.")
+            message = t("已打开本机私密链接。请勿分享，关闭启动器即停止服务。",
+                        "Private local link opened. Keep it private. Closing the launcher stops the server.")
+            if action == "manage":
+                message += t("\n在「记忆清单」中点开原话详情，选择「优先带入」或「减少带入」即可反馈。",
+                             "\nOpen quote details in the memory list to give feedback on that turn.")
+            return message
         if action == "prepare" and self.agent in PACKAGED:
             return self.prepared_message(prepare(*params))
         if action == "open" and self.agent in PACKAGED:
@@ -488,10 +514,11 @@ class Launcher:
             elif item.master is self.details:
                 space -= 2 * self.px(14)
             item.configure(wraplength=max(1, space))
-        hosts, actions = self.button_rows
-        for row in self.button_rows:
-            for button in row.winfo_children():
-                button.configure(wraplength=button_wrap)
+        hosts = self.button_rows[0]
+        for button in self.host_buttons.values():
+            button.configure(wraplength=button_wrap)
+        for key, inset in self.action_insets.items():
+            self.controls[key].configure(wraplength=max(1, available - inset))
         # Measure every *selected* name once, so picking a longer one never moves the grid.
         self.host_columns = next((n for n in (6, 3, 2) if (self.host_width + 1) * n + 1 <= available), 1)
         for col in range(len(HOSTS)):
@@ -502,30 +529,23 @@ class Launcher:
             choice.grid(row=row, column=col, sticky="nsew",
                         padx=(1 if col else 0, 0), pady=(1 if row else 0, 0))
 
-        def fits(rows):
-            widths = (max(int(b.winfo_reqwidth()) for b in column) for column in zip(*rows))
-            return sum(widths) + gap * (len(rows[0]) - 1) <= available
+        def fits(buttons):
+            return sum(int(b.winfo_reqwidth()) for b in buttons) + gap * (len(buttons) - 1) <= available
 
-        buttons = [self.controls[key] for key in self.action_keys]
-        # Keep desktop and Code CLI actions on separate lines at every width.
-        if self.agent == "workbuddy":
-            rows = [buttons[:3], buttons[3:]]
-            if not fits(rows):
-                pairs = [buttons[1:3], buttons[4:]]
-                rows = [[buttons[0]], pairs[0], [buttons[3]], pairs[1]] if fits(pairs) else [[b] for b in buttons]
-        else:
+        # Reflow each group independently. The two dashboard actions stay together.
+        for group in self.button_rows[1:]:
+            buttons = group.winfo_children()
             rows = [buttons]
-            if not fits(rows):
-                rows = [buttons[:2], buttons[2:]]
-                if not fits(rows):
-                    rows = [[b] for b in buttons]
-        columns = max(map(len, rows))
-        for col in range(4):
-            actions.grid_columnconfigure(col, weight=2 if col == 0 else int(col < columns))
-        for i, row in enumerate(rows):
-            for j, button in enumerate(row):
-                button.grid(row=i, column=j, columnspan=columns if len(row) == 1 else 1, sticky="ew",
-                            padx=(gap if j else 0, 0), pady=(self.px(5) if i else 0, 0))
+            if not fits(buttons):
+                rows = ([buttons[:1], buttons[1:]] if len(buttons) == 3 and fits(buttons[1:])
+                        else [[b] for b in buttons])
+            columns = len(rows[-1])
+            for col in range(len(buttons)):
+                group.grid_columnconfigure(col, weight=int(col < columns))
+            for i, row in enumerate(rows):
+                for j, button in enumerate(row):
+                    button.grid(row=i, column=j, columnspan=columns if len(row) == 1 else 1, sticky="ew",
+                                padx=(gap if j else 0, 0), pady=(self.px(5) if i else 0, 0))
 
     @staticmethod
     def activate(event):
@@ -547,7 +567,7 @@ class Launcher:
                          disabledforeground=DISABLED, highlightthickness=1,
                          highlightbackground=bg if primary or quiet else LINE,
                          highlightcolor=HOVER, relief="flat", bd=0, takefocus=enabled,
-                         padx=px(6 if quiet else 12), pady=px(6), cursor="hand2" if enabled else "",
+                         padx=px(5 if quiet else 12), pady=px(6), cursor="hand2" if enabled else "",
                          font=(family, 10, "bold" if primary else "normal"),
                          state="normal" if enabled else "disabled")
         if side:
@@ -664,7 +684,8 @@ class Launcher:
                          "Redaction can miss secrets."), 9, MUTED)
         self.review_label = label(row(5), "", 10)
         self.actions = row(10)
-        self.action_keys = []
+        self.button_rows = [hosts]
+        self.action_insets = {}
         self.status = label(row(9), "", 9, MUTED)
         rule()
         demo = row()
@@ -674,7 +695,6 @@ class Launcher:
                              "Local examples only. No model calls or configuration changes."), 9, MUTED)
         self.inline[hint] = preview, "left"
         self.refresh_host()
-        self.button_rows = [hosts, self.actions]
         self.reflow(width)
         if initial:
             self.root.update_idletasks()
@@ -690,10 +710,10 @@ class Launcher:
         self.controls.get(focus_key, self.host_buttons[self.agent] if ready else browse).focus_set()
 
     def close(self):
-        try:
-            self.inspector.close()
-        finally:
-            self.demo.close()
+        with ExitStack() as stack:
+            stack.callback(self.demo.close)
+            stack.callback(self.inspector.close)
+            stack.callback(self.manager.close)
 
 
 class _TkUnavailable(Exception):

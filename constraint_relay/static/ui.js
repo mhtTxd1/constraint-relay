@@ -29,6 +29,7 @@ function label(r){
   if(r.replaced_by)return r.repeated?`第 ${r.replaced_by} 轮重申`:`已被第 ${r.replaced_by} 轮替代`;
   if(r.state==="expired")return "临时要求已过期";
   if(r.paused_by)return "暂缓";
+  if(r.deferred)return "未带入，按需回查";
   if(!r.included)return "未带入预览";
   if(r.restored_by)return `第 ${r.restored_by} 轮恢复`;
   return "预览已包含";
@@ -39,20 +40,34 @@ function toast(text) {
   clearTimeout(toastId);
   toastId=setTimeout(()=>$("toast").classList.remove("on"),2800);
 }
+const post = payload => fetch("/api",{method:"POST",headers:{"Content-Type":"application/json","X-Relay":key},body:JSON.stringify(payload)});
+let memoryStale=false;
+function useSnapshot(result,reset=false,readerIndex){
+  const switching=result.current!==data?.current;
+  if(switching||reset)shown=80;
+  if(switching||reset||selectedReceipt()?.time!==result.history?.[atReceipt]?.time)atReceipt=null;
+  data=result;
+  memoryStale=false;
+  if(switching)restoreOverview();
+  data.rows?.forEach((r,index)=>r.index=index);
+  if((filter==="deferred"&&!data.memory?.deferred)||(filter==="missing"&&!data.coverage?.omitted))filter="all";
+  sessionLabels();
+  render(readerIndex);
+  return switching;
+}
 async function load(action="view", session="", prompt="", budget=null, silent=false) {
   if(busy) return;
   busy=true;
   try {
     const same=action==="view" && session && session===data?.current;
-    const revision=same && (budget===null||budget===data.budget) ? data.revision : null;
+    const revision=same && !memoryStale && (budget===null||budget===data.budget) ? data.revision : null;
     if(same && budget===null) budget=data.budget;
-    const response = await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json","X-Relay":key},body:JSON.stringify({action,session,prompt,revision,budget})});
+    const response = await post({action,session,prompt,revision,budget});
     if(response.status===400 && session && action==="view"){
       busy=false;return load();
     }
     if(!response.ok) throw Error(response.status===403 ? "请从终端重新打开带有访问密钥的本地链接。" : "无法读取会话，请刷新后重试。");
     const result=await response.json();
-    const switching=result.current!==data?.current;
     if(result.unchanged){if(!silent)toast("已是最新记录");return;}
     if(result.stopped){
       $("dialog").close();
@@ -60,13 +75,7 @@ async function load(action="view", session="", prompt="", budget=null, silent=fa
       return;
     }
     if(silent && ($("dialog").open||document.activeElement=== $("query")))return;
-    if(switching||action!=="view")shown=80;
-    if(switching||action!=="view"||selectedReceipt()?.time!==result.history?.[atReceipt]?.time)atReceipt=null;
-    data=result;
-    if(switching)restoreOverview();
-    data.rows?.forEach((r,index)=>r.index=index);
-    sessionLabels();
-    render();
+    const switching=useSnapshot(result,action!=="view");
     if(switching&&!silent)animatePage();
     if(action!=="view") toast(action==="compact" ? (data.pending?"已标记，模拟下一条输入后交接":"已模拟压缩，交接记录已更新") : action==="input" ? "已加入一轮用户输入" : "已恢复初始示例");
   } catch(error) {
@@ -118,7 +127,7 @@ function frame(){
   }
   $("bar").innerHTML=`${tool("menu","切换侧栏","PanelLeft")}<i></i><button class="switch" data-do="sessionMenu" aria-label="切换会话" title="切换会话">${icon("Folder",16)}<span class="truncate">${esc(data.project)}</span></button>
     ${icon("ChevronRight",13)}<b>${pages[page][0]}</b><div class="spacer"></div>
-    <div class="utilities"><span class="status"><em></em>${data.demo?"演示模式":"本地只读"}</span><i></i>
+    <div class="utilities"><span class="status"><em></em>${data.demo?"演示模式":data.memory?.editable?"偏好可编辑":"本地只读"}</span><i></i>
     ${tool("refresh","刷新会话","RefreshCw")}${tool("theme","切换主题",document.documentElement.dataset.theme==="dark"?"Sun":"Moon")}</div>`;
 }
 // Small, self-contained chapter illustrations. No text or data is encoded in them.
@@ -170,7 +179,7 @@ function chapterMark(name){
     ${motifs[name]}</svg>`;
 }
 
-function render() {
+function render(readerIndex) {
   if(!current())page="overview";
   $("workspace").dataset.page=page;
   $("workspace").classList.toggle("onboard",!current());
@@ -197,7 +206,7 @@ function render() {
       button("compose","导出交接","ArrowUpRight","primary",page==="review"?'data-context="open"':"")}</div></div>`+
     (data.pending&&!past()?'<p class="pending">Gemini CLI 已请求压缩，等待下一条用户消息。</p>':"")+
     (page==="review"?reviewPage():overview?overviewPage():page==="list"?listPage():historyPage());
-  if(page==="list")updateReader();
+  if(page==="list")updateReader(readerIndex);
 }
 function changeButton(){
   const previous=data.history.at(-1);
@@ -245,7 +254,7 @@ function openBudget(){
   <div class="budgetline"><b id="val">${data.budget}</b> UTF-8 字节</div>
   <input type="range" id="range" min="900" max="${maximum}" step="1" value="${data.budget}" aria-label="预览预算">
   <div class="preset">${[...new Set([900,1600,data.defaultBudget,maximum])].map(v=>button("budget:"+v,v===data.defaultBudget?"面板默认":v+" B",null,"border")).join("")}</div>
-  <p>容纳当前所有有效原话需要 ${full} B。${full>32768?"超出安装上限，可手动导出交接。":button("budget:"+target,"试算全部带入","ArrowUpRight","link")}</p>
+  <p>筛选前的有效原话与交接说明共 ${full} B。${data.memory?.deferred?"增加预算后仍会按交接偏好筛选。":""}${full>32768?"超出安装上限，可手动导出交接。":button("budget:"+target,data.memory?.deferred?"试算带入其余原话":"试算全部带入","ArrowUpRight","link")}</p>
   <div class="actions">${button("close","取消",null,"border")}<button type="submit" class="primary">应用预览</button></div></form>`);
 }
 function memory(){
@@ -255,9 +264,10 @@ function memory(){
   if(data.rows.some(r=>r.category==="note"))filters.note="备注";
   if(list)filters.retired="已失效";
   if(filter==="source")filters.source="来源轮次";
-  if(list && data.coverage.omitted)filters.missing="未带入";
+  if(list && data.coverage.omitted)filters.missing=data.memory?.deferred?"预算未带入":"未带入";
+  if(list && data.memory?.deferred)filters.deferred="按需回查";
   const counter=`<span class="counter">${rows?.length??selectedReceipt().selected}</span>`;
-  const head=`<div class="cardhead"><h2>${list?"会话原话":past()?"当时带入的原话":manualResume()?"可交接的原话":"带入的原话"}</h2>${counter}<div class="spacer"></div>${list||past()?"":button("page:list","查看全部", "ArrowUpRight","link")}</div>`;
+  const head=`<div class="cardhead"><h2>${list?"会话原话":past()?"当时带入的原话":manualResume()?"可交接的原话":"带入的原话"}</h2>${counter}<div class="spacer"></div>${list?memoryLink():past()?"":button("page:list","查看全部", "ArrowUpRight","link")}</div>`;
   return `<section class="card memories">
     ${inlinePanel()?"":head}
     <div class="filters">${Object.entries(filters).map(([k,v])=>button("filter:"+k,v,null,k===filter?"picked":"",`aria-pressed="${filter===k}"`)).join("")}
@@ -271,7 +281,7 @@ function matchingRows(){
   const term=query.toLowerCase();
   if(page==="list")return data.rows.filter(r=>{
     if(filter==="source")return String(r.seq)===term;
-    const match=filter==="retired"?r.state!=="active":filter==="missing"?r.state==="active"&&!r.included:
+    const match=filter==="deferred"?r.deferred:filter==="retired"?r.state!=="active":filter==="missing"?r.state==="active"&&!r.included&&!r.deferred:
       r.state==="active"&&(filter==="all"||r.category===filter);
     return match&&(!term||r.body.toLowerCase().includes(term)||String(r.seq)===term);
   });
@@ -305,7 +315,7 @@ function results(rows){
   const cap=all?shown:9+(shown-80);
   return rows.slice(0,cap).map(r=>{
     const annotation=past()?(r.replaced_by>selectedReceipt().turn?"后来在第 "+r.replaced_by+" 轮更新":""):r.paused_by||r.reported_done||r.restored_by||!r.included?label(r):
-      r.restores?.length?"恢复第 "+r.restores.join("、")+" 轮":
+      r.corrects_turn?`更正第 ${esc(r.corrects_turn)} 轮`:r.restores?.length?"恢复第 "+r.restores.join("、")+" 轮":
       origins.has(r.seq)?"更新了第 "+origins.get(r.seq)+" 轮":"";
     return `<button class="row excerpt" data-do="row:${r.index}" title="查看第 ${r.seq} 轮原话">
       <small class="turnNo" aria-label="第 ${r.seq} 轮">${String(r.seq).padStart(2,"0")}</small>
@@ -359,7 +369,7 @@ function preview(){
     ${!original&&data.history.length?`<div class="detailLink">${changeButton()}</div>`:""}
     <div class="capacity"><button data-do="openBudget" title="试算交接预算">${icon("SlidersHorizontal",14)} ${data.budget===data.defaultBudget?"交接预算":"试算预算"}</button><b>${data.size.toLocaleString("en-US")} <small>/ ${data.budget.toLocaleString("en-US")} B</small></b>
       <div><span style="width:${100*data.size/data.budget}%"></span></div></div>
-    ${data.coverage.omitted?`<button class="warning" data-do="type:missing">${icon("ListFilter",14)}${data.coverage.omitted} 条未带入，查看原话 ${icon("ChevronRight",13)}</button>`:""}
+    ${data.coverage.omitted?`<button class="warning" data-do="type:missing">${icon("ListFilter",14)}${data.coverage.omitted} 条因预算未带入，查看原话 ${icon("ChevronRight",13)}</button>`:""}
     <div class="trail"><button class="auditLink" data-do="audit">${icon("ScanLine",16)}核对一份摘要${icon("ChevronRight",13)}</button></div>
   </section>`;
 }
@@ -394,10 +404,128 @@ async function copy(text) {
   try {await navigator.clipboard.writeText(text);toast("已复制到剪贴板");}
   catch{modal("手动复制",`<textarea readonly>${esc(text)}</textarea>`);$("dialog").querySelector("textarea").select();}
 }
+
+const voteNames={more:"优先带入",less:"减少带入"};
+const modeNames={adaptive:"自适应",classic:"经典"};
+const canEditMemory=()=>data.memory?.editable===true&&!memoryStale;
+const memoryLink=()=>data.memory&&current()?button("preferences","交接偏好","SlidersHorizontal","memoryLink",'aria-haspopup="dialog"'):"";
+const recallLink=()=>data.memory?.deferred?button("seeType:deferred",`${data.memory.deferred} 轮按需回查`,"ChevronRight","link recallLink"):"";
+const staleNotice=()=>"会话或偏好已变更，本次未保存。"+button("refreshMemory","刷新会话","RefreshCw","link");
+const memoryStatus=()=>`<div class="memoryStatus" role="status">${memoryStale?staleNotice():""}</div>`;
+function memoryChoice(action,choices,selected){
+  return Object.entries(choices).map(([value,name])=>button(action+":"+value,name,value===selected?"Check":null,
+    "border",`aria-pressed="${value===selected}"`)).join("");
+}
+function preferences(){
+  const m=data.memory;
+  if(!m||!current())return;
+  modal("交接偏好",`<section class="memoryBox preferences">
+    <div class="memoryLine"><h3>交接模式</h3>${canEditMemory()?
+      `<div class="memoryEdit modes" role="group" aria-label="交接模式">${memoryChoice("memoryMode",modeNames,m.mode)}</div>`:
+      `<strong>${esc(modeNames[m.mode])}模式</strong>`}</div>
+    <p>自适应会把信息量较低的原话留待回查，可能漏掉细节。经典模式按原有规则筛选，保留你的反馈。两种模式都受交接预算限制。</p>
+    <div class="memoryLine"><h3>当前会话</h3>${recallLink()||"<span>0 轮按需回查</span>"}</div>
+    <p>自动识别出重复背景 ${esc(m.automatic)} 轮，匹配个人模板的有 ${esc(m.learned)} 轮。${m.repeated?`另有 ${esc(m.repeated)} 个目标因省略后再次提出而提高优先级。`:""}${m.deferred?
+      `按需回查的原话序列化后共 ${esc(m.saved_bytes.toLocaleString("zh-CN"))} 字节，实际用量见交接预览。`:""}</p>
+    <div class="memoryLine"><h3>本机学习</h3><span>${esc(data.project)} · ${hostName()}</span></div>
+    <p>已反馈 ${esc(m.votes)} 轮，形成 ${esc(m.patterns)} 个个人模板。对两条不同原话给出一致反馈后，才会沿用共同的开头或标签。出现相反反馈时暂停套用。自动判断只在本会话生效。</p>
+    <p>偏好仅保存在本机，限同一项目和助手的会话使用。${data.demo?"关闭演示服务后清除。":"带入的原话仍可能交给模型。"}</p>
+    ${!m.editable?`<p class="memoryGuide">${icon("LockKeyhole",15)} 当前面板只读。请在启动器选择「管理交接偏好」，或使用 <code>dashboard --manage-memory</code> 打开管理面板。</p>`:
+      canEditMemory()&&m.votes?`<div class="memoryEdit">${button("confirmMemoryReset","清除反馈","RotateCcw","border")}</div>`:""}
+    ${memoryStatus()}</section>`);
+  ($("dialog").querySelector('[aria-pressed="true"]')||$("dialog").querySelector('[data-do="close"]')).focus({preventScroll:true});
+}
+function confirmMemoryReset(){
+  if(!canEditMemory()||!data.memory.votes)return;
+  modal("清除交接反馈？",`<section class="memoryBox">
+    <p>将永久清除「${esc(data.project)}」中 ${hostName()} 所有会话的 ${esc(data.memory.votes)} 轮反馈及由此学到的个人模板。此操作无法撤销。</p>
+    <p>保留会话历史、自动识别结果和当前交接模式。其他项目和助手不受影响。</p>
+    <div class="actions memoryEdit">${button("preferences","取消",null,"border")}${button("resetMemory","确认清除",null,"border clearMemory")}</div>
+    ${memoryStatus()}</section>`);
+  $("dialog").querySelector('[data-do="preferences"]').focus();
+}
+function turnMemory(item){
+  if(!data.memory||past())return "";
+  const notes=[];
+  if(item.corrects_turn)notes.push(`更正第 ${esc(item.corrects_turn)} 轮`);
+  if(item.recovered_from_turn)notes.push(`第 ${esc(item.recovered_from_turn)} 轮曾被省略，本轮重申后提高了优先级`);
+  if(item.relevant_to_turn)notes.push(`与第 ${esc(item.relevant_to_turn)} 轮提到的内容有关，保留在候选中`);
+  if(item.memory_auto)notes.push("重复出现的背景信息");
+  if(item.memory_match)notes.push(`匹配「${esc(voteNames[item.memory_match])}」模板`);
+  const editable=canEditMemory()&&item.can_rate===true;
+  if(item.memory_vote&&!editable)notes.push(`已设为「${esc(voteNames[item.memory_vote])}」`);
+  if(!item.can_rate&&!notes.length&&!item.deferred)return "";
+  if(item.memory_vote&&data.memory.mode==="classic")notes.push("经典模式暂停应用反馈");
+  return `<section class="memoryBox turnMemory" data-index="${item.index}">
+    <div class="memoryLine"><h3>${editable?"整轮反馈":data.memory.editable?"本轮交接":"本轮交接 · 只读"}</h3>${memoryLink()}</div>
+    ${notes.length?`<p>${notes.join(" · ")}</p>`:""}
+    ${editable?`<div class="memoryEdit ratings" role="group" aria-label="调整第 ${item.seq} 轮的全部原话">
+      ${memoryChoice("rate",item.can_reduce===true?voteNames:{more:voteNames.more},item.memory_vote)}
+      ${button("rate:undo","恢复默认",null,"link",item.memory_vote?'title="仅撤销本轮反馈"':"disabled")}</div>`:""}
+    ${memoryStatus()}</section>`;
+}
+async function saveMemory(node,op,value){
+  const m=data.memory;
+  if(!canEditMemory()||!current()||past()||!m.stamp||busy)return;
+  const box=node.closest(".memoryBox"),dialog=node.closest("dialog");
+  const row=data.rows[box.dataset.index];
+  const payload={action:"memory",session:data.current,stamp:m.stamp,op};
+  if(op==="rate"){
+    if(row?.can_rate!==true||!Number.isInteger(row.seq)||value===row.memory_vote)return;
+    if(value==="less"&&row.can_reduce!==true)return;
+    if(value==="undo"?!row.memory_vote:!Object.hasOwn(voteNames,value))return;
+    payload.turn=row.seq;
+    payload.value=value;
+  }else if(op==="mode"){
+    if(!Object.hasOwn(modeNames,value)||value===m.mode)return;
+    payload.value=value;
+  }else if(op!=="reset"||!m.votes||!node.matches(".clearMemory"))return;
+  busy=true;
+  box.setAttribute("aria-busy","true");
+  const status=box.querySelector(".memoryStatus");
+  try{
+    const response=await post(payload);
+    if(response.status===409){
+      memoryStale=true;
+      document.querySelectorAll(".memoryEdit button").forEach(b=>b.disabled=true);
+      document.querySelectorAll(".memoryStatus").forEach(el=>el.innerHTML=staleNotice());
+      status.querySelector("button")?.focus();
+      if(!box.isConnected)toast("偏好已变更，请刷新会话。");
+      return;
+    }
+    if(!response.ok)throw Error();
+    const result=await response.json();
+    if(!result.memory||result.current!==data.current||!Array.isArray(result.rows))throw Error();
+    const selected=row||data.rows[document.querySelector("#reader .turnMemory")?.dataset.index];
+    const index=selected?result.rows.findIndex(r=>r.seq===selected.seq&&r.body===selected.body):-1;
+    const fresh=result.rows[index];
+    if(row&&fresh&&!dialog&&((filter==="deferred"&&!fresh.deferred)||(filter==="missing"&&fresh.included)))filter="all";
+    useSnapshot(result,false,index);
+    const message=op==="reset"?"已清除反馈和个人模板":op==="mode"?`已切换到${modeNames[value]}模式`:
+      `第 ${row.seq} 轮${value==="undo"?"已恢复默认":"反馈已保存"}`;
+    if(dialog?.open&&box.isConnected){
+      if(!row)preferences();
+      else if(fresh)describe(fresh);
+      else dialog.close();
+    }
+    const target=dialog?dialog.querySelector(".memoryBox"):document.querySelector(`#reader .turnMemory[data-index="${index}"]`);
+    if(!target||dialog&&!dialog.open)return toast(message);
+    target.querySelector(".memoryStatus").textContent=message;
+    (target.querySelector(`[data-do="${node.dataset.do}"]:enabled`)||target.querySelector(".memoryEdit button:enabled"))?.focus();
+  }catch{
+    const error="无法确认偏好已保存，请刷新会话后重试。";
+    if(box.isConnected)status.textContent=error;
+    else toast(error);
+  }finally{
+    box.removeAttribute("aria-busy");
+    busy=false;
+  }
+}
 function quoteDetails(item,allowCopy=true) {
   return `<div class="detail ${item.category}"><span class="badge">${icon(types[item.category][1],16)}${types[item.category][0]}</span>
     <span>第 ${item.seq} 轮 · ${past()?"当前状态为":""}${label(item)}</span></div><blockquote>${esc(item.body)}</blockquote>
     <p>摘自脱敏后的用户输入。${item.scope&&item.scope!=="project"?"范围为 "+esc(item.scope):""}${item.turn_only?"只在指定轮次有效。":""}</p>
+    ${turnMemory(item)}
     ${item.restored_by?`<h3>这条要求的变动</h3>${[item.prior_cancellation,item.restored_by].map(n=>data.rows.filter(r=>r.seq===n).map(r=>`<button class="hit eventQuote" data-do="row:${r.index}"><small>第 ${r.seq} 轮 · ${n===item.restored_by?"恢复":"取消"}</small>${esc(r.body)}</button>`).join("")).join("")}`:""}
     ${item.subject?`<p>原目标摘自第 ${item.subject.turn} 轮 · ${esc(item.subject.quote)}</p>`:""}
     ${data.rows.filter(r=>r.replaced_by===item.seq&&!r.repeated).map(r=>`<h3>${item.reported_done?"原任务":r.reversed_by?"撤回的要求":r.cancelled_by?"已取消的要求":"更新前"} · 第 ${r.seq} 轮</h3><button class="hit predecessor" data-do="row:${r.index}">${esc(r.body)} ${icon("ArrowUpRight",14)}</button>`).join("")}
@@ -406,6 +534,46 @@ function quoteDetails(item,allowCopy=true) {
 }
 function describe(item){
   modal("记忆详情",quoteDetails(item)+quoteHistory(item));
+}
+function connection(){
+  if(data.demo||!current())return;
+  modal("连接 Agent",`<section class="connection">
+    <h3>${esc(data.project)} · ${hostName()}</h3>
+    <p>默认只允许 Agent 读取当前会话的脱敏记忆。请将配置合并到支持 MCP stdio 且接受 <code>mcpServers</code> 的客户端。复制不会安装或启动服务。</p>
+    <label><input id="checkpoints" type="checkbox" autocomplete="off">另允许 Agent 读取和改写本会话的本地进度笔记</label>
+    <p class="connectionWarning">配置含完整项目路径、会话 ID 和本机程序路径。请勿上传或分享。</p>
+    ${button("copyConnection","复制 MCP 配置","Copy","primary")}
+    <div role="status"></div><div class="manualConfig"></div></section>`);
+}
+async function copyConnection(node){
+  const panel=node.closest(".connection");
+  if(!panel||data.demo||!current())return;
+  const check=$("checkpoints"),status=panel.querySelector('[role="status"]');
+  const manual=panel.querySelector(".manualConfig"),session=data.current;
+  manual.replaceChildren();
+  check.disabled=node.disabled=true;
+  status.textContent="正在读取本机配置…";
+  try{
+    const response=await post({action:"connection",session,checkpoints:check.checked});
+    if(!response.ok)throw Error();
+    const {config}=await response.json();
+    if(!config?.mcpServers)throw Error();
+    if(!panel.isConnected||!$("dialog").open||session!==data.current)return;
+    const text=JSON.stringify(config,null,2);
+    try{
+      await navigator.clipboard.writeText(text);
+      status.textContent=check.checked?"已复制，包含进度笔记读写权限。":"已复制，只读当前会话。";
+    }catch{
+      status.textContent="无法访问剪贴板，请手动复制下方配置。";
+      manual.innerHTML='<textarea readonly aria-label="MCP 配置" spellcheck="false" autocomplete="off"></textarea>';
+      manual.firstChild.value=text;
+      manual.firstChild.select();
+    }
+  }catch{
+    status.textContent="无法读取配置，请刷新会话后重试。";
+  }finally{
+    check.disabled=node.disabled=false;
+  }
 }
 let findTimer, findSeq=0, hits=[];
 function projectSearch(){
@@ -442,7 +610,7 @@ async function findAll(term){
   if(!box)return;
   if(!term){box.innerHTML=quickChoices();return;}
   try{
-    const resp=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json","X-Relay":key},body:JSON.stringify({action:"find",query:term})});
+    const resp=await post({action:"find",query:term});
     if(!resp.ok)throw Error();
     const json=await resp.json();
     if(ticket!==findSeq||$("findAll")?.value.trim()!==term)return;
@@ -477,7 +645,8 @@ function guides(action){
   if(action==="settings") modal("面板设置",`
     <h3>外观</h3><div class="appearance">${button("theme","切换浅色 / 深色","Sun","border")}
     ${button("cover",document.documentElement.dataset.cover==="off"?"显示封面插画":"隐藏封面插画","PanelsTopLeft","border")}</div>
-    <h3>工作区</h3><p>${esc(data.project)} · ${data.demo?"隔离演示，关闭服务后清除":"真实项目，仅查看"} · 面板默认预算 ${data.defaultBudget} B</p>
+    <h3>工作区</h3><p>${esc(data.project)} · ${data.demo?"隔离演示，关闭服务后清除":data.memory?.editable?"仅交接偏好可编辑":"真实项目，仅查看"} · 面板默认预算 ${data.defaultBudget} B</p>
+    ${current()?`<div class="appearance">${memoryLink()}${!data.demo?button("connection","连接 Agent","Cable","memoryLink",'aria-haspopup="dialog"'):""}</div>`:""}
     ${current()?`<h3>会话 ID</h3><pre>${esc(data.current)}</pre>${button("copyId","复制会话 ID","Copy","border")}`:""}<p>面板仅读取本机数据，不向外部请求资源。${data.demo?"重置只会清除当前示例会话里新加入的消息。":"可通过命令行的 forget 操作移除指定会话。"}</p>
     ${data.demo?button("confirmReset","重置当前示例","RotateCcw","border")+" "+button("confirmStop","关闭演示服务","X","border"):""}`);
   if(action==="help") modal("使用指南",`<h3>压缩后仍能接着做</h3>
@@ -525,6 +694,14 @@ document.addEventListener("click", async e=>{
       menuList();break;
     case "menu": document.body.classList.toggle(matchMedia("(max-width: 900px)").matches?"opened":"collapsed"); break;
     case "refresh": await load("view",data.current);break;
+    case "preferences":preferences();break;
+    case "connection":connection();break;
+    case "copyConnection":await copyConnection(node);break;
+    case "rate":await saveMemory(node,"rate",v);break;
+    case "memoryMode":await saveMemory(node,"mode",v);break;
+    case "confirmMemoryReset":confirmMemoryReset();break;
+    case "resetMemory":await saveMemory(node,"reset");break;
+    case "refreshMemory":$("dialog").close();await load("view",data.current);break;
     case "filter":updateResults(v);break;
     case "search":navigate("list"); $("query").focus();break;
     case "row":
@@ -585,6 +762,10 @@ document.addEventListener("click", async e=>{
   }
 });
 document.addEventListener("input",e=>{
+  if(e.target.id==="checkpoints"){
+    $("dialog").querySelector(".manualConfig").replaceChildren();
+    $("dialog").querySelector('[role="status"]').textContent="";
+  }
   if(e.target.id==="summary")$("auditResult").replaceChildren();
   if(e.target.id==="findAll"){
     const term=e.target.value.trim();
@@ -674,8 +855,8 @@ function animatePage(){
 function quietReview(){
   const high=data.rows.filter(r=>r.state==="active"&&(
     r.conflict_with_turn||(r.hard_stop&&!r.included&&data.budget===data.defaultBudget)));
-  if(high.length)return `<button class="auditLink notice" data-do="page:review">${icon("AlertCircle",15)}${high.some(r=>r.conflict_with_turn)?"操作要求有冲突":"禁令未带入"}${icon("ChevronRight",13)}</button>`;
-  return "";
+  const notice=high.length?`<button class="auditLink notice" data-do="page:review">${icon("AlertCircle",15)}${high.some(r=>r.conflict_with_turn)?"操作要求有冲突":"禁令未带入"}${icon("ChevronRight",13)}</button>`:"";
+  return notice+recallLink()+memoryLink();
 }
 document.addEventListener("close",e=>{
   if(e.target!==$("dialog")||e.target.open)return;

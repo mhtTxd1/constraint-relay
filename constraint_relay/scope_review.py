@@ -28,6 +28,11 @@ def link_choices(groups):
         if len(group) != 1:
             continue
         row = group[0]
+        # The caller can exclude a live prompt after reconciliation. A bare
+        # spelling must not cite a turn absent from this particular handoff.
+        if "corrects_turn" in row and row["corrects_turn"] not in groups:
+            row.pop("corrects_turn")
+            row.pop("review_turns", None)
         if (row["category"] not in ("goal", "change") or row.get("paused_by") or row.get("slot")
                 or row.get("turn_only") or row.get("reported_done") or row.get("subject")):
             continue

@@ -181,6 +181,15 @@ class Ledger:
         CREATE TABLE IF NOT EXISTS deliveries(
           id INTEGER PRIMARY KEY,session_id INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
           seq INTEGER,event TEXT NOT NULL,bytes INTEGER NOT NULL,coverage TEXT NOT NULL,created REAL NOT NULL);
+        CREATE INDEX IF NOT EXISTS deliveries_by_session ON deliveries(session_id,id);
+        CREATE TABLE IF NOT EXISTS memory_modes(
+          project TEXT NOT NULL,agent TEXT NOT NULL,mode TEXT NOT NULL CHECK(mode IN ('adaptive','classic')),
+          revision TEXT NOT NULL,PRIMARY KEY(project,agent));
+        CREATE TABLE IF NOT EXISTS memory_votes(
+          source_id INTEGER PRIMARY KEY REFERENCES sources(id) ON DELETE CASCADE,
+          project TEXT NOT NULL,agent TEXT NOT NULL,direction TEXT NOT NULL CHECK(direction IN ('more','less')),
+          form TEXT NOT NULL);
+        CREATE INDEX IF NOT EXISTS votes_by_project ON memory_votes(project,agent);
         CREATE TABLE IF NOT EXISTS compression_pending(
           session_id INTEGER PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE);
         CREATE TABLE IF NOT EXISTS turn_leases(
@@ -213,6 +222,7 @@ class Ledger:
         """Borrow a caller-owned SQLite connection without initializing a writer."""
         obj = cls.__new__(cls)
         obj.db = connection
+        obj.db.row_factory = sqlite3.Row
         obj.db.execute("PRAGMA query_only=ON")
         return obj
 
@@ -297,6 +307,10 @@ class Ledger:
         sources, rows = self._history(sid, include_turn_only, active_turn_id)
         return sources, [r for r in rows if r["state"] == "active"], sources[-1]["seq"] if sources else 0
 
+    def preferences(self, project, agent, sid=None):
+        from .adaptive import profile
+        return profile(self.db, project_key(project), agent, sid)
+
     def preview(self, project, agent, session, budget=DEFAULT_BUDGET, *,
                 include_turn_only=False, active_turn_id=None, exclude_seq=None, expiry=False):
         """Read one consistent snapshot without changing deliveries or expiry leases."""
@@ -306,7 +320,7 @@ class Ledger:
         try:
             sid = self.session(project, agent, session)
             sources, rows = self._history(sid, include_turn_only, active_turn_id)
-            return render(sources, rows, budget, safe_json, expiry, exclude_seq)
+            return render(sources, rows, budget, safe_json, expiry, exclude_seq, self.preferences(project, agent, sid))
         finally:
             if owner:
                 self.db.execute("ROLLBACK")
@@ -406,7 +420,7 @@ class Ledger:
             sid = self.session(*key)
             state = self._expiry_state(sid, turn)
             sources, rows = self._history(sid, bool(turn), turn, snapshot=state)
-            view = render(sources, rows, budget, safe_json, state[1] is not None, exclude_seq)
+            view = render(sources, rows, budget, safe_json, state[1] is not None, exclude_seq, self.preferences(*key[:2], sid))
             return version, sid, state, sources, view
         finally:
             self.db.execute("ROLLBACK")
@@ -452,6 +466,8 @@ class Ledger:
             if self.db.execute("PRAGMA data_version").fetchone()[0] != version:
                 change = self._history_change(sid, sources)
                 current = self._expiry_state(sid, turn)
+                if change == "unchanged" and view.preference_revision != self.preferences(project, agent, sid).stamp:
+                    change = "preferences"
             if change == "replaced" or (turn and self._stale_turn(sid, turn, appended=change == "appended")):
                 # A stale callback must neither offer nor retire a newer turn's rules.
                 return render([], [], budget, safe_json).pack
@@ -470,7 +486,7 @@ class Ledger:
         with self._writer(join=True):
             sid = self.session(project, agent, session)
             sources, rows = self._history(sid, include_turn_only, active_turn_id)
-            view = render(sources, rows, budget, safe_json, invalidate_prior_turn_only, exclude_seq)
+            view = render(sources, rows, budget, safe_json, invalidate_prior_turn_only, exclude_seq, self.preferences(project, agent, sid))
             return self._deliver(sid, event, view)
 
     def _deliver(self, sid, event, view):

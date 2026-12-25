@@ -1,3 +1,4 @@
+import http.client
 from io import StringIO
 from pathlib import Path
 import shlex
@@ -57,6 +58,7 @@ class LauncherTests(LauncherFixture):
             tk.Tk.return_value.mainloop.assert_called_once()
             labels = [call.kwargs["text"] for call in tk.Button.call_args_list]
             self.assertIn("启用项目钩子", labels)
+            self.assertIn("管理交接偏好", labels)
             self.assertIn("English", labels)
             apply.assert_not_called()
             prepare.assert_not_called()
@@ -125,10 +127,11 @@ class LauncherTests(LauncherFixture):
 
     def test_no_implicit_project(self):
         with (patch.object(setup.installer, "apply") as apply, patch.object(setup, "prepare") as prepare,
-              patch.object(setup, "_open_folder") as opened):
-            for action in ("enable", "remove", "inspect", "check", "prepare", "open"):
+              patch.object(setup, "_open_folder") as opened, patch.object(setup.dashboard, "server") as server):
+            for action in ("enable", "remove", "inspect", "manage", "check", "prepare", "open"):
                 with self.assertRaisesRegex(ValueError, "项目"):
                     self.app.perform(action)
+            server.assert_not_called()
             apply.assert_not_called()
             prepare.assert_not_called()
             opened.assert_not_called()
@@ -267,13 +270,61 @@ class LauncherTests(LauncherFixture):
         app = self.app
         app.project = self.project.resolve()
         with (patch.object(app.demo, "open", return_value=True) as demo,
-              patch.object(app.inspector, "open", return_value=True) as inspect):
+              patch.object(app.inspector, "open", return_value=True) as inspect,
+              patch.object(app.manager, "open", return_value=True) as manage):
             for agent in setup.HOSTS:
                 app.agent = agent
-                app.perform("demo")
-                app.perform("inspect")
+                for english in (False, True):
+                    app.english = english
+                    hint = "memory list" if english else "记忆清单"
+                    self.assertNotIn(hint, app.perform("demo"))
+                    self.assertNotIn(hint, app.perform("inspect"))
+                    message = app.perform("manage")
+                    self.assertIn(hint, message)
+                    self.assertIn("quote details" if english else "原话详情", message)
                 demo.assert_called_with(app.project, app.home, agent, app.budget, demo=True)
                 inspect.assert_called_with(app.project, app.home, agent, app.budget, demo=False)
+                manage.assert_called_with(app.project, app.home, agent, app.budget, manage_memory=True)
+
+    def test_preferences_have_separate_credentials_and_stop_on_close(self):
+        app = self.app
+        app.project = self.project.resolve()
+        with (patch.object(setup.webbrowser, "open", return_value=True) as browser,
+              patch.object(setup.dashboard, "Workspace", wraps=setup.dashboard.Workspace) as workspace):
+            app.perform("inspect")
+            self.assertFalse(workspace.call_args.kwargs["manage_memory"])
+            reader = app.inspector.url
+            app.perform("manage")
+            self.assertTrue(workspace.call_args.kwargs["manage_memory"])
+            manager = app.manager.url
+            app.perform("inspect")
+            browser.assert_called_with(reader)
+            app.perform("manage")
+            browser.assert_called_with(manager)
+            self.assertEqual(workspace.call_count, 2)
+
+        origin, token = manager.split("/#")
+        read_origin, read_token = reader.split("/#")
+        self.assertNotEqual(origin, read_origin)
+        self.assertNotEqual(token, read_token)
+        client = http.client.HTTPConnection(origin.removeprefix("http://"), timeout=4)
+        self.addCleanup(client.close)
+
+        def view(key):
+            client.request("POST", "/api", "{}", {"Origin": origin, "X-Relay": key})
+            response = client.getresponse()
+            response.read()
+            return response.status
+
+        self.assertEqual(view(read_token), 403)
+        self.assertEqual(view(token), 200)
+        app.close()
+        self.assertFalse(app.manager.worker.is_alive())
+        self.assertFalse(app.inspector.worker.is_alive())
+        # A browser may keep an authenticated TCP connection open past shutdown.
+        self.assertEqual(view(token), 403)
+        self.assertFalse(self.home.exists())
+        self.assertEqual(list(self.project.iterdir()), [])
 
     def test_private_previews_and_cleanup(self):
         listeners = []
@@ -292,8 +343,10 @@ class LauncherTests(LauncherFixture):
             self.app.perform("inspect")
             demo, inspector = listeners
             self.assertTrue(demo.workspace.demo)
+            self.assertTrue(demo.workspace.manage_memory)
             self.assertTrue(demo.workspace.home.is_dir())
             self.assertFalse(inspector.workspace.demo)
+            self.assertFalse(inspector.workspace.manage_memory)
             self.assertEqual(inspector.workspace.project, self.project.resolve())
             browser.assert_called_with(f"http://{inspector.authority}/#{inspector.key}")
             self.assertTrue(self.app.demo.worker.daemon)
@@ -351,7 +404,8 @@ class NativeWindowTests(LauncherFixture):
             self.assertEqual(list(app.host_buttons), ["codex", "claude", "gemini", "deepseek", "doubao", "workbuddy"])
             for agent in reversed(app.host_buttons):
                 app.host_buttons[agent].invoke()
-                actions = app.button_rows[-1].winfo_children()
+                actions = [button for row in app.button_rows[1:] for button in row.winfo_children()]
+                self.assertIn(app.controls["manage"], actions)
                 self.assertTrue(all(str(b["state"]) == "disabled" for b in actions))
                 self.assertTrue(all(not root.tk.getboolean(b["takefocus"]) for b in actions))
             self.assertEqual(app.controls["browse"]["bg"], "#1869d7")
@@ -371,7 +425,7 @@ class NativeWindowTests(LauncherFixture):
             expected = installer.config_path(self.project.resolve(), "gemini")
             self.assertEqual(app.config_label["text"], "Config    " + str(expected))
             self.assertIn("PreCompress", " ".join(label["text"] for label in app.labels))
-            actions = app.button_rows[-1].winfo_children()
+            actions = [button for row in app.button_rows[1:] for button in row.winfo_children()]
             self.assertTrue(all(str(b["state"]) == "normal" for b in actions))
             self.assertNotEqual(app.controls["browse"]["bg"], setup.BLUE)
             self.assertEqual([b["text"] for b in actions if b["bg"] == setup.BLUE],
@@ -424,11 +478,54 @@ class NativeWindowTests(LauncherFixture):
             act.assert_called_once_with("inspect")
             app.select("workbuddy")
             root.update_idletasks()
-            for key in ("prepare", "open", "enable", "check", "remove"):
+            for key in ("prepare", "open", "enable", "check", "remove", "manage"):
                 act.reset_mock()
                 press(app.controls[key], "<Return>")
                 act.assert_called_once_with(key)
         self.assertEqual(root.state(), "withdrawn")
+
+    def test_preferences_follow_the_selected_project_and_agent(self):
+        root, app = self.withdrawn_launcher(self.project, scale=96 / 72, screen=(1280, 720))
+        other = self.project / "other"
+        other.mkdir()
+        with (patch.object(app.manager, "open", return_value=True) as manage,
+              patch.object(app.manager, "close") as stop,
+              patch.object(app.inspector, "open", return_value=True) as inspect,
+              patch("tkinter.filedialog.askdirectory", side_effect=["", str(self.project), str(other)])):
+            for english in (False, True):
+                if english:
+                    app.switch()
+                for agent in setup.HOSTS:
+                    with self.subTest(english=english, agent=agent):
+                        app.select(agent)
+                        root.update_idletasks()
+                        reader, prefs = app.controls["inspect"], app.controls["manage"]
+                        self.assertEqual(reader["text"], "Inspect project · read only" if english else "只读查看项目")
+                        self.assertEqual(prefs["text"], "Handoff preferences" if english else "管理交接偏好")
+                        self.assertEqual(prefs["bg"], setup.PAPER)
+                        self.assertTrue(root.tk.getboolean(prefs["takefocus"]))
+                        self.assertEqual(reader.winfo_rooty(), prefs.winfo_rooty())
+                        self.assertLess(reader.winfo_rootx() + reader.winfo_width(), prefs.winfo_rootx())
+            manage.assert_not_called()
+            inspect.assert_not_called()
+            stop.reset_mock()
+            app.controls["manage"].invoke()
+            manage.assert_called_once_with(app.project, app.home, app.agent, app.budget, manage_memory=True)
+            self.assertIn("quote details", app.status["text"])
+            app.controls["inspect"].invoke()
+            inspect.assert_called_once_with(app.project, app.home, app.agent, app.budget, demo=False)
+            self.assertNotIn("quote details", app.status["text"])
+            app.browse()  # Cancel, then reselect the same folder.
+            app.browse()
+            stop.assert_not_called()
+            app.browse()
+            stop.assert_called_once_with()
+            app.controls["manage"].invoke()
+            manage.assert_called_with(other.resolve(), app.home, app.agent, app.budget, manage_memory=True)
+            stop.reset_mock()
+            app.select("codex")
+            stop.assert_called_once_with()
+        self.assertFalse(self.home.exists())
 
     def test_bilingual_package_actions_and_copy_on_720p(self):
         root, app = self.withdrawn_launcher(self.project, scale=96 / 72, screen=(1280, 720))
@@ -454,7 +551,9 @@ class NativeWindowTests(LauncherFixture):
                             self.assertIn("Code CLI", app.controls["check"]["text"])
                             self.assertIn("Code CLI", app.controls["remove"]["text"])
                             self.assertIn(".codebuddy", app.config_label["text"])
-                            self.assertGreater(app.controls["enable"].winfo_y(), app.controls["prepare"].winfo_y())
+                            desktop = app.controls["prepare"]
+                            self.assertGreater(app.controls["enable"].winfo_rooty(),
+                                               desktop.winfo_rooty() + desktop.winfo_height())
                             self.assertIn("Skills > Upload skill" if english else "技能 > 上传技能",
                                           app.review_label["text"])
                         else:
@@ -503,6 +602,11 @@ class NativeWindowTests(LauncherFixture):
                         root.update_idletasks()
                         self.assertEqual(app.body.winfo_width(), width)
                         self.assertGreater(app.path.winfo_width(), 150)
+                        reader, prefs = app.controls["inspect"], app.controls["manage"]
+                        if width == 343:
+                            self.assertGreater(prefs.winfo_rooty(), reader.winfo_rooty() + reader.winfo_height())
+                        elif width == 1350:
+                            self.assertEqual(reader.winfo_rooty(), prefs.winfo_rooty())
                         controls = [control for control, _ in app.inline.values()]
                         for row in app.button_rows:
                             controls.extend(row.winfo_children())

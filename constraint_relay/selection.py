@@ -215,10 +215,20 @@ def _bundle(seq, groups, chosen, sizes, space):
     return needed
 
 
-def select(groups, priorities, sizes, space):
-    ranks = _ranks(groups, priorities)
-    samples = _serial_reports(groups, ranks)
+def select(groups, priorities, sizes, space, *, evidence=None):
+    if evidence is None:
+        ranks = _ranks(groups, priorities)
+        samples = _serial_reports(groups, ranks)
+    else:
+        ranks, samples, boosted = evidence
     _diversify(groups, ranks, samples)
+    if evidence is not None:
+        for seq in boosted:
+            # A preferred aside may beat other prose, never a distinct
+            # recognized task, condition, correction or prohibition.
+            floor = 104 if ranks[seq] >= 90 else 89
+            ranks[seq] = max(floor, ranks[seq])
+            samples.discard(seq)
     chosen = set()
     blocked = 0
     reserved = False

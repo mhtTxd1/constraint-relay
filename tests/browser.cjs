@@ -106,9 +106,155 @@ async function readmeJourney(browser) {
   await page.close();
 }
 
+// Exercise actual server-side learning on the disposable demo. Restore the
+// initial mode and feedback before running the unrelated dashboard checks.
+async function memoryJourney(browser) {
+  const page=await browser.newPage({viewport:{width:1220,height:800}});
+  page.setDefaultTimeout(8000);
+  const errors=[], writes=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  page.on("request",request=>{
+    if(new URL(request.url()).origin!==demo.origin)errors.push("external request");
+    if(request.url()===demo.origin+"/api"&&request.postDataJSON().action==="memory")writes.push(request.postDataJSON());
+  });
+  const action=(name,scope="")=>page.locator(scope+' [data-do="'+name+'"]');
+  const dialog=page.locator("dialog[open]");
+  const edit=async (button,op,status=200)=>{
+    const {current,memory}=await page.evaluate(()=>data);
+    const [result]=await Promise.all([
+      page.waitForResponse(r=>r.url()===demo.origin+"/api"&&r.request().postDataJSON().action==="memory"),
+      button.press("Enter")
+    ]);
+    assert.equal(result.status(),status);
+    assert.deepEqual(writes.at(-1),{action:"memory",session:current,stamp:memory.stamp,...op});
+    await page.waitForFunction(()=>!busy);
+  };
+  await page.goto(demo.href);
+  await action("settings").click();
+  assert.equal(await action("connection").count(),0);
+  await action("close").click();
+  await page.getByRole("button",{name:"整理读书笔记",exact:true}).click();
+  await page.locator(".overviewTop .recallLink").filter({hasText:"4 轮按需回查"}).waitFor();
+  assert.equal(await page.locator("dialog[open],.excerpt,.plot").count(),0);
+  const initial=await page.evaluate(()=>data.memory);
+  await action("preferences",".overviewTop").press("Space");
+  assert.ok((await dialog.innerText()).includes(initial.saved_bytes+" 字节"));
+  assert.equal(await action("memoryMode:adaptive").getAttribute("aria-pressed"),"true");
+  await action("seeType:deferred","dialog").click();
+  assert.deepEqual(await page.locator("#results .turnNo").allTextContents(),["03","04","05","07"]);
+  assert.match(await page.locator("#reader").innerText(),/重复出现的背景信息/);
+  assert.equal(writes.length,0);
+  const rate=(turn,value)=>edit(action("rate:"+value,"#reader"),{op:"rate",turn,value});
+  await rate(3,"less");
+  assert.equal(await action("rate:less","#reader").getAttribute("aria-pressed"),"true");
+  await rate(3,"undo");
+  assert.equal(await page.evaluate(()=>data.memory.deferred),4);
+  await rate(3,"more");
+  assert.ok(await action("rate:more","#reader").evaluate(b=>b===document.activeElement));
+  assert.equal(await page.evaluate(()=>data.memory.patterns),0);
+  await page.locator("#results .excerpt").filter({hasText:"纸质目录"}).click();
+  await rate(4,"more");
+  assert.deepEqual(await page.evaluate(()=>[data.memory.votes,data.memory.patterns,data.memory.learned,data.memory.deferred]),[2,1,2,0]);
+  await page.locator("#results .excerpt").filter({hasText:"靠窗"}).click();
+  assert.match(await page.locator("#reader").innerText(),/匹配「优先带入」模板/);
+  // A learned preference must be reversible on a fresh, neutral example.
+  await rate(5,"less");
+  assert.deepEqual(await page.evaluate(()=>[data.memory.votes,data.memory.patterns]),[3,0]);
+  await rate(5,"undo");
+  assert.deepEqual(await page.evaluate(()=>[data.memory.votes,data.memory.patterns]),[2,1]);
+  await page.locator("#results .excerpt").filter({hasText:"不要上传"}).click();
+  assert.equal(await page.locator("#reader .ratings").count(),0);
+
+  // Replay a real stale stamp. A conflict must never silently repeat a write.
+  await page.evaluate(stamp=>{data.memory.stamp=stamp;},initial.stamp);
+  await action("preferences",".memories").click();
+  await edit(action("memoryMode:classic"),{op:"mode",value:"classic"},409);
+  assert.match(await dialog.innerText(),/本次未保存/);
+  assert.ok(await action("memoryMode:classic").isDisabled());
+  await action("refreshMemory","dialog").click();
+  await page.waitForFunction(stamp=>data.memory.stamp!==stamp,initial.stamp);
+  assert.equal(await page.evaluate(()=>data.memory.mode),"adaptive");
+  assert.equal(writes.length,7);
+  await action("theme","#bar").click();
+  await page.setViewportSize({width:320,height:680});
+  await page.locator("#results .excerpt").filter({hasText:"纸质目录"}).click();
+  assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await action("preferences","dialog").click();
+  assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await edit(action("memoryMode:classic"),{op:"mode",value:"classic"});
+  assert.deepEqual(await page.evaluate(()=>[data.memory.mode,data.memory.votes,data.memory.learned]),["classic",2,0]);
+  await action("confirmMemoryReset").click();
+  assert.match(await dialog.innerText(),/无法撤销/);
+  await dialog.getByRole("button",{name:"取消"}).click();
+  assert.equal(writes.length,8);
+  await action("confirmMemoryReset").click();
+  await edit(action("resetMemory"),{op:"reset"});
+  assert.deepEqual(await page.evaluate(()=>[data.memory.mode,data.memory.votes,data.memory.patterns]),["classic",0,0]);
+  await edit(action("memoryMode:adaptive"),{op:"mode",value:"adaptive"});
+  assert.equal(await page.evaluate(()=>data.memory.deferred),4);
+  assert.ok(await page.evaluate(()=>![...Object.values(localStorage),...Object.values(sessionStorage)]
+    .some(v=>v.includes("随记")||v.includes(data.memory.stamp)||v.includes(data.current))));
+  assert.deepEqual(errors,[]);
+  await page.close();
+}
+
+// Emulate a read-only session without opening a real project or clipboard.
+async function connectionJourney(browser) {
+  const page=await browser.newPage({viewport:{width:1024,height:740}});
+  page.setDefaultTimeout(8000);
+  const requests=[], errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  await page.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async text=>{window.copied=text;}}}));
+  await page.route("**/api",async route=>{
+    const body=route.request().postDataJSON();
+    if(body.action==="view"){
+      const snapshot=await (await route.fetch()).json();
+      snapshot.demo=false;
+      snapshot.memory.editable=false;
+      return route.fulfill({json:snapshot});
+    }
+    requests.push(body);
+    if(body.action!=="connection")return route.fulfill({status:403});
+    const args=body.checkpoints?["--allow-checkpoints"]:[];
+    return route.fulfill({json:{config:{mcpServers:{relay:{command:"sample",args}}}}});
+  });
+  const action=name=>page.locator('[data-do="'+name+'"]');
+  await page.goto(demo.href);
+  await action("preferences").click();
+  assert.match(await page.locator("dialog").innerText(),/管理交接偏好[\s\S]*--manage-memory/);
+  assert.equal(await page.locator("dialog .memoryEdit").count(),0);
+  await action("close").click();
+  await action("fold:memory").click();
+  await page.locator(".excerpt").first().click();
+  assert.equal(await page.locator("dialog .ratings").count(),0);
+  await action("close").click();
+  await action("settings").click();
+  await action("connection").click();
+  const check=page.locator("#checkpoints"),session=await page.evaluate(()=>data.current);
+  assert.equal(await check.isChecked(),false);
+  assert.match(await page.locator("dialog").innerText(),/请勿上传或分享/);
+  for(const checkpoints of [false,true]){
+    await check.setChecked(checkpoints);
+    assert.equal(requests.length,Number(checkpoints));
+    await action("copyConnection").click();
+    await page.locator(".connection [role=status]").filter({hasText:"已复制"}).waitFor();
+    assert.deepEqual(requests.at(-1),{action:"connection",session,checkpoints});
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(window.copied)),{mcpServers:{relay:{command:"sample",args:checkpoints?["--allow-checkpoints"]:[]}}});
+  }
+  await action("close").click();
+  await action("settings").click();
+  await action("connection").click();
+  assert.equal(await check.isChecked(),false);
+  assert.equal(requests.length,2);
+  assert.deepEqual(errors,[]);
+  await page.close();
+}
+
 async function journey(browser) {
   if(process.argv[2])return hostJourney(browser, process.argv[2]);
   await readmeJourney(browser);
+  await memoryJourney(browser);
+  await connectionJourney(browser);
   const page = await browser.newPage({viewport: {width: 1440, height: 960}, acceptDownloads: true});
   page.setDefaultTimeout(10000);
   const errors = [];
@@ -459,7 +605,7 @@ async function journey(browser) {
 let demo;
 const screenshots = process.argv[2] === "--screenshots";
 async function main() {
-  const child = spawn("python", ["-B", "-m", "constraint_relay", "dashboard", "--demo", "--no-open", "--agent", screenshots ? "codex" : process.argv[2]||"codex"], {
+  const child = spawn("python", ["-B", "-X", "utf8", "-m", "constraint_relay", "dashboard", "--demo", "--no-open", "--agent", screenshots ? "codex" : process.argv[2]||"codex"], {
     cwd: path.resolve(__dirname, ".."), windowsHide: true, stdio: ["ignore", "pipe", "inherit"]
   });
   const closed = new Promise(resolve => child.once("close", resolve));

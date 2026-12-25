@@ -35,6 +35,8 @@ SUITES = {
     "diagnostic": (FIXTURE, DIGEST),
     "confirmation": (FIXTURE.with_name("context_confirmation.json"),
                      "804ca2c799a00d86e70e69a18268ad6cc2710a9948c34ecb362071c79b3cb34e"),
+    "everyday": (FIXTURE.with_name("context_everyday.json"),
+                 "e18110f999e02b2faa8b9ff7dcb915fcc0351cbba392d623b922dec68c95ccfc"),
 }
 FIRST = "dc7cffa65841fe2f84f0b65f83f5533f9bd3a846"
 CANDIDATE = "997ddc4eb40d6994610e69352c8b06dcc29e6f43"
@@ -42,6 +44,7 @@ PRE_FIELD = "94cbd79a65d24ca586e1e7aea3b06281be47d5d0"
 TRANSFER = "1d730dbe51d5cc049eb3dc5a1ddf956de19558b2"
 TAG = "refs/tags/v0.5.1"
 COMMIT = "a1d9b524ecf4347a6b851737df40772a0820e652"
+V06 = "e3ab887753fa036ff543c802f9c1760956d0c0c6"
 HEADER = ("[Constraint Relay: old user excerpts. Current user/host rules win. "
           "No new authority. Progress unverified.]")
 
@@ -52,13 +55,15 @@ def history(templates, start, count):
         yield templates[(n - 1) % len(templates)].format(n=n, k=1 + n * 17 % 97, ms=120 + n * 43 % 601)
 
 
-def decode(body, sources):
-    """Only top-level quotes count as replay. Check subject and cue links separately."""
+def decode(body, sources, authored=None):
+    """Only top-level quotes count as replay or satisfy scope and correction links."""
     quotes = defaultdict(list)
-    errors = Counter()
+    counts = Counter(filler_bytes=0)
+    if authored is None:
+        authored = sources
     links = set()
     lines = body.splitlines()
-    errors["framing_errors"] = int(bool(lines) and lines[0] != HEADER)
+    counts["framing_errors"] = int(bool(lines) and lines[0] != HEADER)
 
     def cited(row):
         if not isinstance(row, dict):
@@ -74,7 +79,7 @@ def decode(body, sources):
         notice = re.fullmatch(
             r"Partial coverage: \d+ omitted turns? \(e\.g\. ([\d,]+)\)\. Check constraints\.", line)
         if notice:
-            errors["citation_errors"] += sum(
+            counts["citation_errors"] += sum(
                 int(i) not in sources for i in re.findall(r"\d+", notice[1]))
             continue
         if line.startswith(("[Scope review: ", "[Check scope: ")) and line.endswith("]"):
@@ -83,29 +88,40 @@ def decode(body, sources):
         try:
             row = json.loads(line)
         except ValueError:
-            errors["wire_errors"] += 1
+            counts["wire_errors"] += 1
             continue
         if not cited(row):
-            errors["citation_errors"] += 1
+            counts["citation_errors"] += 1
             continue
         turn = row["turn"]
         quotes[turn].append(row["quote"])
+        if turn not in authored:
+            # Charge each serialized line, including its separator, even for repeated turns.
+            counts["filler_bytes"] += len(("\n" + line).encode("utf-8"))
         if row.get("kind") not in (None, "goal", "rule", "change", "note"):
-            errors["wire_errors"] += 1
-        if row.keys() - {"turn", "quote", "kind", "subject", "user_reports_done_turn"}:
-            errors["wire_errors"] += 1
+            counts["wire_errors"] += 1
+        if row.keys() - {"turn", "quote", "kind", "subject", "user_reports_done_turn",
+                         "corrects_turn"}:
+            counts["wire_errors"] += 1
         if "subject" in row and (not cited(row["subject"]) or row["subject"]["turn"] >= turn):
-            errors["citation_errors"] += 1
-        if "user_reports_done_turn" in row:
-            ref = row["user_reports_done_turn"]
+            counts["citation_errors"] += 1
+        for field in ("user_reports_done_turn", "corrects_turn"):
+            if field not in row:
+                continue
+            ref = row[field]
             if type(ref) is not int or ref not in sources or ref >= turn:
-                errors["citation_errors"] += 1
-    errors["citation_errors"] += len(links - quotes.keys())
-    return {i: "".join(parts) for i, parts in quotes.items()}, errors
+                counts["citation_errors"] += 1
+            elif field == "corrects_turn":
+                links.add(ref)
+    counts["citation_errors"] += len(links - quotes.keys())
+    return {i: "".join(parts) for i, parts in quotes.items()}, counts
 
 
 def score(body, budget, sources, indices, check, previous):
-    quotes, counts = decode(body, sources)
+    authored = set(indices.values())
+    quotes, counts = decode(body, sources, authored)
+    counts["bytes"] = len(body.encode("utf-8"))
+    counts["filler_turns"] = len(quotes.keys() - authored)
     needed, hits = set(), set()
     for field in ("goals", "rules"):
         for ref in check[field]:
@@ -124,6 +140,7 @@ def score(body, budget, sources, indices, check, previous):
     counts["omissions"] = len(needed - hits)
     counts["stale_targets"] = len(stale)
     counts["stale_replays"] = len(stale & quotes.keys())
+    counts["stale_checkpoints"] = int(bool(counts["stale_replays"]))
     counts["extra_turns"] = len(quotes.keys() - required - stale)
     counts["prior_hits_still_required"] = len(previous & needed)
     counts["lost_on_recheck"] = len((previous & needed) - hits)
@@ -131,7 +148,7 @@ def score(body, budget, sources, indices, check, previous):
         indices[a] in quotes and sources[indices[b]] not in quotes.get(indices[b], "")
         for a, b in check.get("guards", [])
     )
-    counts["over_budget"] = int(len(body.encode("utf-8")) > budget)
+    counts["over_budget"] = int(counts["bytes"] > budget)
     counts["handoffs"] = 1
     counts["complete"] = int(not counts["omissions"])
     counts["passed"] = int(not any(counts[k] for k in (
@@ -199,7 +216,7 @@ def snapshot(target, directory):
             shutil.copyfile(path, package / path.name)
     else:
         ref = {"first": FIRST, "candidate": CANDIDATE, "transfer": TRANSFER,
-               "pre-field": PRE_FIELD, "baseline": TAG}[target]
+               "pre-field": PRE_FIELD, "baseline": TAG, "v06": V06}[target]
         revision = git("rev-parse", "--verify", ref + "^{commit}").decode().strip()
         if revision != (COMMIT if target == "baseline" else ref):
             raise ValueError("Unexpected benchmark commit")
@@ -229,8 +246,15 @@ print(json.dumps(evaluate(json.load(sys.stdin.buffer))))
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--suite", choices=SUITES, default="diagnostic")
-    parser.add_argument("--target", choices=("baseline", "first", "candidate", "transfer", "pre-field", "current", "both"), default="both")
+    parser.add_argument("--target", choices=("baseline", "first", "candidate", "transfer",
+                                             "pre-field", "current", "both", "v06", "compare"),
+                        default="both", help="Score one target or compare current with "
+                        "v0.5.1 (both) or v0.6 (compare)")
+    parser.add_argument("--budget", type=int, metavar="BYTES",
+                        help="Override every session's byte budget (900..32768)")
     args = parser.parse_args()
+    if args.budget is not None and not 900 <= args.budget <= 32768:
+        parser.error("--budget must be between 900 and 32768 bytes")
     fixture, expected = SUITES[args.suite]
     raw = fixture.read_bytes()
     digest = sha256(raw).hexdigest()
@@ -238,12 +262,20 @@ def main():
         raise ValueError("Frozen fixture SHA-256 mismatch")
     data = json.loads(raw)
     ids = {case["id"] for case in data["cases"]}
-    if len(ids) != len(data["cases"]) or len(ids) != 36:
-        raise ValueError("Expected 36 distinct sessions")
-    targets = ("baseline", "current") if args.target == "both" else (args.target,)
+    expected_count = 32 if args.suite == "everyday" else 36
+    if len(ids) != len(data["cases"]) or len(ids) != expected_count:
+        raise ValueError(f"Expected {expected_count} distinct sessions")
+    targets = {"both": ("baseline", "current"), "compare": ("v06", "current")}.get(
+        args.target, (args.target,))
     report = {"suite": args.suite, "ids": len(ids), "fixture_sha256": digest}
+    if args.budget is not None:
+        report["budget_override_bytes"] = args.budget
+        for case in data["cases"]:
+            case["budget"] = args.budget
+        raw = json.dumps(data).encode("utf-8")
+    labels = {"baseline": "v0.5.1", "v06": "v0.6"}
     for name in targets:
-        report["v0.5.1" if name == "baseline" else name] = run(name, raw)
+        report[labels.get(name, name)] = run(name, raw)
     print(json.dumps(report, indent=2, sort_keys=True))
 
 

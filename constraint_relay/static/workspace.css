@@ -287,6 +287,41 @@ dialog:has(.audit){width:min(94vw,625px)}
 #workspace .checkList .ctx-evidence{margin-inline:0}
 @media(min-width:741px){.reviewTools .link{color:var(--brand)}}
 
+/* Handoff choices share the existing preview toolbar, reader and dialog. */
+.memoryLink,.recallLink{gap:6px;min-height:32px;padding:3px 7px;color:var(--secondary);font-size:13px;white-space:nowrap}
+.memoryLink svg{width:15px;height:15px;color:var(--muted)}
+.memoryLink:hover,.recallLink:hover{color:var(--brand);background:var(--wash)}
+.overviewTop .memoryLink,.overviewTop .recallLink{margin-left:auto}
+.overviewTop .recallLink+.memoryLink,.overviewTop .memoryLink+.foldAll{margin-left:0}
+.recallLink{color:var(--brand);font-variant-numeric:tabular-nums}
+.memoryLine,.memoryEdit{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.memoryLine{justify-content:space-between;gap:3px 10px;font-size:13px;color:var(--secondary)}
+.memoryLine h3:first-child,.memoryLine h3{margin:0;color:var(--fg)}
+.memoryLine span{overflow-wrap:anywhere}
+.memoryLine .memoryLink,.memoryLine .recallLink{margin-right:-6px}
+.memoryBox p{margin:5px 0 12px;font-size:13px;line-height:1.75;color:var(--secondary)}
+.preferences .memoryLine:not(:first-child){border-top:1px solid var(--line);padding-top:13px}
+.preferences .memoryGuide{margin:14px 0 0;padding:10px 13px;background:var(--wash);border-radius:9px}
+.memoryGuide svg{vertical-align:-2px;color:var(--brand)}
+.memoryGuide code{font:12px var(--mono);color:var(--fg)}
+.turnMemory{border-block:1px solid var(--line);padding:9px 0 12px;margin:12px 0 14px}
+.turnMemory .memoryLine h3{font-size:13px;font-weight:550}
+.turnMemory p{margin:2px 0 6px}
+.ratings{gap:6px;margin-top:5px}
+.ratings .link{padding:4px 3px;min-height:32px;color:var(--secondary)}
+.ratings .link:hover{color:var(--brand)}
+.memoryEdit [aria-pressed]{min-height:34px;font-size:13px;padding:5px 10px;gap:4px;box-shadow:none}
+.memoryEdit [aria-pressed=true]{background:var(--picked);border-color:var(--brand);color:var(--brand);font-weight:600}
+.memoryEdit [aria-pressed] svg{width:14px;height:14px;stroke-width:2.2}
+.memoryEdit .clearMemory{color:var(--bad);border-color:currentColor;background:var(--minus)}
+.memoryStatus:not(:empty),.connection [role=status]:not(:empty){color:var(--secondary);font-size:13px;margin-top:9px}
+.memoryStatus .link{color:var(--brand)}
+.memoryBox[aria-busy=true] .memoryEdit{opacity:.66;pointer-events:none}
+.connection label{display:flex;align-items:baseline;gap:8px;font-size:13.5px;cursor:pointer;line-height:1.7}
+.connection input{margin:0;accent-color:var(--action);flex:none;width:15px;height:15px;align-self:flex-start;margin-top:4px}
+.connection .connectionWarning{margin-top:14px;padding:10px 13px;color:var(--warning);background:var(--caution);border-radius:9px;font-size:13px}
+.manualConfig textarea{font:12px/1.6 var(--mono);margin-top:10px}
+
 /* Overview disclosures. Only an opened panel contains quotes or a plot. */
 .overviewTop{display:flex;align-items:center;gap:14px;min-height:43px;margin-bottom:13px}
 .overviewTop h2{font-size:19px}
@@ -324,5 +359,8 @@ dialog:has(.audit){width:min(94vw,625px)}
  .overviewTop{gap:6px 10px;flex-wrap:wrap;margin-bottom:8px}
  .overviewTop h2{font-size:17px}
  .overviewTop .notice{order:2;width:100%;justify-content:flex-start;padding:0}
+ .overviewTop .recallLink{order:3;margin-left:0;padding-inline:0}
+ .overviewTop .memoryLink{margin-left:auto;padding-inline:4px}
+ .turnMemory .ratings button{min-height:39px}
  .foldPanel .chart{margin-inline:-8px}
 }

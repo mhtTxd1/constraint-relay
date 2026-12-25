@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 
+from .adaptive import Profile, personalize
 from .scope_review import host_check, link_choices, suggest_comparison
 from .selection import select
 
@@ -25,6 +26,7 @@ class View:
     rows: list[dict]
     pack: Pack
     revision: int
+    preference_revision: str = ""
 
 
 def entry(r, *, compact=False):
@@ -37,6 +39,8 @@ def entry(r, *, compact=False):
         item["assignment"] = {r["slot"]: r["value"]}
     if r["slot"] == "package_manager" and r["scope"] != "project":
         item["applies_to"] = r["scope"]
+    if "corrects_turn" in r:
+        item["corrects_turn"] = r["corrects_turn"]
     if "reported_done" in r:
         item["user_reports_done_turn"] = r["reported_done"]
     if "conflict_with_turn" in r:
@@ -50,7 +54,7 @@ def entry(r, *, compact=False):
     return item
 
 
-def render(sources, rows, budget, encode, expiry=False, exclude_seq=None):
+def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=None):
     if not isinstance(budget, int) or not 900 <= budget <= 32768:
         raise ValueError("budget must be 900..32768 UTF-8 bytes")
     by_id = {s["id"]: s for s in sources}
@@ -67,21 +71,30 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None):
     prefix = HEADER + ("\n" + EXPIRY if expiry else "")
     sizes = {seq: 1 + len(line.encode()) for seq, line in lines.items()}
     space = budget - len(prefix.encode())
+    prefs = prefs or Profile()
     full_bytes = len(prefix.encode()) + sum(sizes.values()) if groups or expiry else 0
     partial = full_bytes > budget
+    memory, deferred, evidence = personalize(groups, by_id, priorities, prefs, partial)
     def warning(count, ids):
         return f"\nPartial coverage: {count} omitted turns (e.g. {ids}). Check constraints."
 
     if partial:
         digits = len(str(max(groups)))
         space -= len(warning(len(groups), ",".join(["9" * digits] * 4)).encode())
-    chosen = select(groups, priorities, sizes, space) if partial else set(groups)
+    chosen = select(groups, priorities, sizes, space, evidence=evidence) if partial else set(groups)
+    # Do not refill background slots with older background. In particular,
+    # filtering a series before ranking could make its earlier parts look unique.
+    omitted = sorted(groups.keys() - chosen)
+    deferred.intersection_update(chosen)
+    for n in deferred:
+        groups[n][0]["deferred"] = True
+    chosen.difference_update(deferred)
+    memory.update(deferred=len(deferred), saved_bytes=sum(sizes[i] for i in deferred))
     included = []
     for r in rows:
         r["included"] = r["state"] == "active" and r["seq"] in chosen
         if r["included"]:
             included.append(r)
-    omitted = sorted(groups.keys() - chosen)
     omitted_required = sum(len(groups[i]) for i in omitted if priorities[i] >= 80)
     if omitted:
         ids = ",".join(str(i) for i in omitted[:4])
@@ -100,11 +113,12 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None):
         prefix += check
         if not omitted:
             full_bytes += len(check.encode())
-    text = "\n".join([prefix] + [lines[i] for i in sorted(chosen)]) if groups or expiry else ""
+    text = "\n".join([prefix] + [lines[i] for i in sorted(chosen)]) if chosen or omitted or expiry else ""
     size = len(text.encode())
     assert size <= budget
     coverage = {
-        "status": "partial" if omitted else "selected-source-covered" if text else "empty",
+        "status": "partial" if omitted else "focused" if deferred else "selected-source-covered" if text else "empty",
+        "memory": memory,
         "full_bytes": full_bytes,
         "selected": len(included), "eligible": sum(map(len, groups.values())),
         "omitted": sum(len(groups[i]) for i in omitted), "omitted_required": omitted_required,
@@ -117,4 +131,4 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None):
     if review_turns:
         coverage["host_review_turns"] = review_turns
     pack = Pack(text, coverage, sorted({r["source_id"] for r in included}), size)
-    return View(rows, pack, sources[-1]["seq"] if sources else 0)
+    return View(rows, pack, sources[-1]["seq"] if sources else 0, prefs.stamp)

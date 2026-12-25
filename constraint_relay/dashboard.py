@@ -1,4 +1,4 @@
-"""On-demand localhost inspector. Only disposable demo sessions accept writes."""
+"""Local inspector. Explicit management mode permits scoped preferences only."""
 from __future__ import annotations
 
 from contextlib import closing, nullcontext
@@ -8,12 +8,14 @@ import json
 from pathlib import Path
 import secrets
 import sqlite3
+import sys
 import tempfile
 from urllib.parse import urlsplit
 import webbrowser
 
 from . import __version__
 from .engine import Ledger, project_key
+from .adaptive import ChangedMemory, profile, session_stamp, update as update_memory
 from .continuity import SENSITIVE, CONTINUE
 from .hooks import handle
 
@@ -46,14 +48,20 @@ SAMPLES = [
     ("报告交付格式", ["先写文档，输出成 PDF 就行。", "全程不要修改源代码。", "算了，还是用 Markdown 吧。", "继续"], (2,)),
     ("搜索建议的去留", ["开发搜索建议。", "搜索框支持键盘导航。", "全程不要上传搜索内容。",
                     "取消搜索建议。", "只保留本地历史。", "恢复原来的搜索建议。"], (3, 5)),
+    ("整理读书笔记", [
+        "请把读书笔记按章节整理。", "全程不要上传笔记原文。", "随记｜桌上的茶还温着。",
+        "随记｜旁边放着纸质目录。", "随记｜我在靠窗的位置。", "每章只选两句摘录。",
+        "随记｜现在换了个座位。", "最后加一份术语索引。"
+    ], (4, 7)),
 ]
 
 
 class Workspace:
-    def __init__(self, project, home, agent, budget, demo=False):
+    def __init__(self, project, home, agent, budget, demo=False, *, manage_memory=False):
         self.project, self.home, self.agent = project.resolve(), home, agent
         self.budget, self.demo = budget, demo
         self.project_id = project_key(self.project)
+        self.manage_memory = bool(demo or manage_memory)
         self.db_uri = (self.home / "ledger.sqlite3").resolve().as_uri() + "?mode=ro"
         self.titles = {}
         if demo:
@@ -113,6 +121,35 @@ class Workspace:
                     break
         return {"matches": results}
 
+    def connection(self, session, checkpoints):
+        """Return an explicit local launch recipe. Never install or start a client."""
+        if (self.demo or type(checkpoints) is not bool or not session or not isinstance(session, str)
+                or not (self.home / "ledger.sqlite3").is_file()):
+            raise ValueError("Choose a saved session")
+        with closing(sqlite3.connect(self.db_uri, uri=True)) as conn:
+            if Ledger.reader(conn).session(self.project, self.agent, session) is None:
+                raise ValueError("Unknown session")
+        args = [] if getattr(sys, "frozen", False) else [
+            "-I", "-B", str(Path(__file__).resolve().with_name("runner.py"))]
+        args += ["--home", str(self.home.resolve()), "mcp", "--agent", self.agent,
+                 "--project", str(self.project), "--session=" + session, "--budget", str(self.budget)]
+        if checkpoints:
+            args.append("--allow-checkpoints")
+        if any(ord(c) < 32 for arg in args for c in arg):
+            raise ValueError("Invalid launch parameters")
+        return {"config": {"mcpServers": {"constraint-relay": {"command": sys.executable, "args": args}}}}
+
+    def preferences(self, payload):
+        if not self.manage_memory:
+            raise PermissionError("Read-only inspector")
+        if (not isinstance(payload.get("stamp"), str) or not payload["stamp"]
+                or not isinstance(payload.get("session"), str) or not payload["session"]
+                or not (self.home / "ledger.sqlite3").is_file()):
+            raise ValueError("Missing preference revision")
+        with closing(Ledger(self.home)) as ledger:
+            update_memory(ledger, self.project, self.agent, payload["session"], payload.get("op"),
+                          value=payload.get("value"), turn=payload.get("turn"), stamp=payload["stamp"])
+
     def snapshot(self, session="", revision=None, budget=None):
         budget = self.budget if budget is None else budget
         if type(budget) is not int or not 900 <= budget <= 32768:
@@ -140,7 +177,9 @@ class Workspace:
                 (self.project_id, self.agent)).fetchall()
             if not session and items:
                 session = min(r["session"] for r in items) if self.demo else items[0]["session"]
-            stamp = hashlib.sha256(repr((session, budget, [tuple(r) for r in items])).encode()).hexdigest()[:24]
+            prefs = profile(conn, self.project_id, self.agent)
+            stamp = hashlib.sha256(repr((session, budget, prefs.stamp, self.manage_memory,
+                                        [tuple(r) for r in items])).encode()).hexdigest()[:24]
             result["revision"] = stamp
             if revision == stamp and any(r["session"] == session for r in items):
                 return {"unchanged": True, "revision": stamp}
@@ -166,7 +205,8 @@ class Workspace:
                                     spans=c.get("spans"), budget=c.get("budget")))
             keys = ("seq", "body", "category", "state", "included", "paused_by", "replaced_by",
                     "turn_only", "scope", "repeated", "subject", "conflict_with_turn", "hard_stop", "closed_by_user", "reported_done",
-                    "review_turns", "restored_by", "prior_cancellation", "cancelled_by", "reversed_by", "restores")
+                    "review_turns", "restored_by", "prior_cancellation", "cancelled_by", "reversed_by", "restores",
+                    "corrects_turn", "recovered_from_turn", "relevant_to_turn", "memory_vote", "memory_match", "memory_auto", "deferred", "can_rate", "can_reduce")
             rows, by_span = [], {}
             for r in view.rows:
                 if r["state"] in ("filtered", "continuation"):
@@ -185,6 +225,8 @@ class Workspace:
                     record["indexes"] = [by_span[tuple(pos)] for pos in spans]
             # Tab-local display choices must not store paths, session IDs or quotes.
             view_key = hashlib.sha256(repr((self.project_id, self.agent, session)).encode()).hexdigest()[:24]
+            result["memory"] = dict(view.pack.coverage["memory"], editable=self.manage_memory,
+                                    stamp=session_stamp(conn, prefs.stamp, sid))
             result.update(current=session, viewKey=view_key, rows=rows, turns=view.revision, history=records,
                           pending=bool(next(r["pending"] for r in items if r["id"] == sid)),
                           brief=view.pack.text, size=view.pack.byte_count, coverage=view.pack.coverage)
@@ -239,7 +281,14 @@ class Handler(BaseHTTPRequestHandler):
             if action == "find":
                 result = ws.find(payload.get("query"))
                 return self.send_data(200, json.dumps(result, ensure_ascii=False).encode(), "application/json")
-            if action != "view":
+            if action == "connection":
+                result = ws.connection(session, payload.get("checkpoints", False))
+                return self.send_data(200, json.dumps(result, ensure_ascii=False).encode(), "application/json")
+            if action == "memory":
+                if not ws.manage_memory:
+                    return self.send_data(403)
+                ws.preferences(payload)
+            elif action != "view":
                 if not ws.demo:
                     return self.send_data(403)
                 if action == "stop":
@@ -250,6 +299,8 @@ class Handler(BaseHTTPRequestHandler):
             result = ws.snapshot(session, payload.get("revision") if action == "view" else None,
                                  payload.get("budget") if action == "view" else None)
             self.send_data(200, json.dumps(result, ensure_ascii=False).encode(), "application/json")
+        except ChangedMemory:
+            self.send_data(409)
         except (ValueError, TypeError, AttributeError):
             self.send_data(400)
         except (sqlite3.Error, OSError):
@@ -270,7 +321,8 @@ def run(args, home):
     with tempfile.TemporaryDirectory(prefix="relay-demo-") if args.demo else nullcontext() as tmp:
         project = Path(tmp) / "atlas-web" if tmp else args.project
         state = Path(tmp) / "state" if tmp else home
-        with server(Workspace(project, state, args.agent, args.budget, args.demo), args.port) as httpd:
+        with server(Workspace(project, state, args.agent, args.budget, args.demo,
+                              manage_memory=getattr(args, "manage_memory", False)), args.port) as httpd:
             url = f"http://{httpd.authority}/#{httpd.key}"
             print(url, flush=True)
             if not args.no_open:
