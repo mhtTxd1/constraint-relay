@@ -16,7 +16,7 @@ from tempfile import TemporaryDirectory
 SCRIPT = Path(__file__).resolve()
 
 
-def replay(cases, *, assisted=False):
+def replay(cases, *, assisted=False, allow_prepared=False):
     from constraint_relay.engine import Ledger
     from constraint_relay.hooks import handle
     outcomes = []
@@ -36,7 +36,7 @@ def replay(cases, *, assisted=False):
             included = any(n == 1 for n, a, b in pack.coverage["spans"])
             if included:
                 prepared.append(i)
-            if not pack.text or (included and not assisted):
+            if not pack.text or (included and not (assisted or allow_prepared)):
                 raise ValueError(f"Fixture {i} has no omission to recover")
             for line in case["later"]:
                 db.record(*key, line)
@@ -49,7 +49,7 @@ def replay(cases, *, assisted=False):
             exact = (len(text.encode()) <= 900 and len(text.splitlines()) == 2
                      and json.loads(text.splitlines()[1]) == {"turn": 1, "quote": fact})
             outcomes.append(("hit" if exact else "wrong") if case["want"] else "unwanted")
-    if assisted:
+    if assisted or allow_prepared:
         return dict(cases=outcomes, already_in_compact=prepared)
     return outcomes
 

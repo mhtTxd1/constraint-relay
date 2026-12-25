@@ -23,14 +23,16 @@ ROOT = HERE.parents[1]
 PREVIOUS = "a69cf0e51e7e614aedc3601cf11b9367562dbf6f"
 ARMS = ("previous_host", "off", "host", "room", "compact", "matched")
 SETS = ("field-context", "field-questions", "quiet-questions", "single-blind")
+CONTINUATION = ("continuation-context", "continuation-pairs", "continuation-quiet", "continuation-one")
 
 
-def load_sets():
-    protocol = (HERE / "protocol.md").read_text(encoding="utf8")
+def load_sets(repeat=False):
+    folder = HERE / "repeat" if repeat else HERE
+    protocol = (folder / "protocol.md").read_text(encoding="utf8")
     sets = {}
-    for name in SETS:
-        filename = name + ".json"
-        raw = (HERE / filename).read_bytes().replace(b"\r\n", b"\n")
+    for name, stem in zip(SETS, CONTINUATION if repeat else SETS, strict=True):
+        filename = stem + ".json"
+        raw = (folder / filename).read_bytes().replace(b"\r\n", b"\n")
         digest = sha256(raw).hexdigest()
         if not any(line.startswith("| " + filename + " |") and digest in line
                    for line in protocol.splitlines()):
@@ -127,16 +129,16 @@ def context(data):
     return result
 
 
-def worker(old):
+def worker(old, repeat):
     # The subprocess runs isolated inside a Git archive of one package.
     sys.path[:0] = [str(Path.cwd()), str(HERE.parent)]
     from explicit_questions import replay
-    data = load_sets()
+    data = load_sets(repeat)
     seen = data["field-questions"]
     single = {}
     variants, quiet = {}, {}
     for mode in ("off", "host"):
-        result = replay(data["single-blind"], assisted=mode == "host")
+        result = replay(data["single-blind"], assisted=mode == "host", allow_prepared=repeat)
         cases = result["cases"] if isinstance(result, dict) else result
         single[mode] = dict(results=cases, totals=Counter(cases),
                             prepared=result.get("already_in_compact", []) if isinstance(result, dict) else [])
@@ -157,7 +159,7 @@ def worker(old):
                 questions=variants, matched_budget=matched)
 
 
-def run(revision, old):
+def run(revision, old, repeat=False):
     with TemporaryDirectory(prefix="relay-replay-") as tmp:
         target = Path(tmp)
         package = target / "constraint_relay"
@@ -177,7 +179,7 @@ def run(revision, old):
                     if re.fullmatch(r"constraint_relay/[a-zA-Z_0-9]+\.py", name):
                         (target / name).write_bytes(files.read(name))
         command = [sys.executable, "-I", "-B", "-S", "-X", "utf8", str(Path(__file__).resolve()),
-                   "--worker", "previous" if old else "candidate"]
+                   "--worker", "previous" if old else "candidate", "repeat" if repeat else "first"]
         return json.loads(subprocess.check_output(command, cwd=tmp))
 
 
@@ -228,9 +230,9 @@ def batches(cases, variants):
     return answer_key, readers
 
 
-def compare(previous, now, enc):
+def compare(previous, now, enc, repeat=False):
     from context_holdout import delta
-    sets = load_sets()
+    sets = load_sets(repeat)
     data = sets["field-questions"]
     arms = {"previous_host": previous["questions"]["host900"]}
     arms.update({arm: now["questions"][arm + "900"] for arm in ARMS[1:]})
@@ -262,16 +264,20 @@ def dump(path, data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--current", action="store_true", help="Test working Python source against the reference")
+    parser.add_argument("--repeat", action="store_true", help="Use the independent follow-up fixtures and revision")
     parser.add_argument("--out", type=Path, help="A new directory for the report, hashes and anonymous reader inputs")
     parser.add_argument("--tokens", choices=("off", "local", "auto"), default="off")
     args = parser.parse_args()
-    revision = "current" if args.current else (HERE / "candidate.txt").read_text("ascii").strip()
-    previous, now = run(PREVIOUS, True), run(revision, False)
+    folder = HERE / "repeat" if args.repeat else HERE
+    revision = "current" if args.current else (folder / "candidate.txt").read_text("ascii").strip()
+    previous, now = run(PREVIOUS, True, args.repeat), run(revision, False, args.repeat)
     sys.path.insert(0, str(HERE.parent))
     from assist_cost import tokenizer
     enc, info = tokenizer(args.tokens)
-    report, inputs = compare(previous, now, enc)
+    report, inputs = compare(previous, now, enc, args.repeat)
     report.update(reference=PREVIOUS, revision=revision, tokenizer=info)
+    if args.repeat:
+        report["repeat"] = True
     for label in ("previous", "candidate"):
         for suite in ("context", "single", "quiet", "questions"):
             for arm, row in report[label][suite].items():
@@ -288,6 +294,6 @@ def main():
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--worker"]:
-        print(json.dumps(worker(sys.argv[2] == "previous"), ensure_ascii=False))
+        print(json.dumps(worker(sys.argv[2] == "previous", sys.argv[3:] == ["repeat"]), ensure_ascii=False))
     else:
         main()

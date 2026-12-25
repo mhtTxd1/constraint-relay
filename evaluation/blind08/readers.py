@@ -33,7 +33,7 @@ def numbered(path, n):
 
 
 def assemble(report, answers):
-    cases = load_sets()["field-questions"]
+    cases = load_sets(report.get("repeat", False))["field-questions"]
     by_id = {case["id"]: case for case in cases}
     if len(by_id) != len(cases) or len(report["readers"]) != len(ARMS):
         raise ValueError("Incomplete question set")
@@ -101,20 +101,25 @@ def grade(report, rows, first, second):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--answers", type=Path, default=HERE / "readings")
-    parser.add_argument("--report", type=Path, default=HERE / "report.json")
+    parser.add_argument("--repeat", action="store_true", help="Audit the independent follow-up")
+    parser.add_argument("--answers", type=Path)
+    parser.add_argument("--report", type=Path)
     parser.add_argument("--sheet", type=Path, help="Write only anonymous grading inputs")
     parser.add_argument("--save", type=Path, help="Save the recomputed score")
     args = parser.parse_args()
-    report = json.loads(args.report.read_bytes())
-    rows = assemble(report, args.answers)
+    folder = HERE / "repeat" if args.repeat else HERE
+    answers = args.answers or folder / "readings"
+    report = json.loads((args.report or folder / "report.json").read_bytes())
+    if bool(report.get("repeat")) != args.repeat:
+        raise ValueError("Run with --repeat only for the second set")
+    rows = assemble(report, answers)
     if args.sheet:
         dump(args.sheet, anonymize(rows))
         return
-    values = grade(report, rows, *(numbered(args.answers / f"grader-{i}.json", len(rows)) for i in (1, 2)))
+    values = grade(report, rows, *(numbered(answers / f"grader-{i}.json", len(rows)) for i in (1, 2)))
     if args.save:
         dump(args.save, values)
-    elif values != json.loads((HERE / "scores.json").read_bytes()):
+    elif values != json.loads((folder / "scores.json").read_bytes()):
         raise ValueError("Archived scores changed")
     print(json.dumps(values, ensure_ascii=False, indent=2))
 
