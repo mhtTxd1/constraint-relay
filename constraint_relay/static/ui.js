@@ -703,7 +703,7 @@ function turnMemory(item){
   if(item.relevant_to_turn)notes.push(`与第 ${esc(item.relevant_to_turn)} 轮提到的内容有关，保留在候选中`);
   if(item.reconsidered_after)notes.push(`第 ${esc(item.reconsidered_after)} 轮重申了相似的内容，本轮按常规筛选`);
   if(item.memory_auto)notes.push("重复出现的背景信息");
-  if(item.memory_focus)notes.push("空间有限，优先保留了这轮中的限定条件或说明");
+  if(item.memory_focus)notes.push("空间有限，优先保留了这轮里的设置、改动或限定条件");
   if(item.memory_superseded)notes.push("之后提到了更正，这次暂不提高旧原话的优先级");
   else if(item.memory_stream&&!item.included)notes.push("同一时段有多条相似记录，在当前预算下靠后选择");
   if(item.memory_match)notes.push(`匹配「${esc(voteNames[item.memory_match])}」模板`);

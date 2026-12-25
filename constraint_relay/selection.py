@@ -233,11 +233,16 @@ def select(groups, priorities, sizes, space, *, evidence=None, sources=None):
             preserved = _choose(groups, sizes, space, ranks.copy(), samples.copy(), boosted - automatic) - pool
             return _choose(groups, sizes, space, local_ranks if pool else ranks,
                            samples | pool, boosted, preserved)
-        chosen = _choose(groups, sizes, space, ranks, samples, boosted)
         if not boosted and sources and len(groups) >= 8:
+            from .decisions import prioritize
             from .focus import balance
-            return balance(groups, sources, priorities, ranks, sizes, space, chosen)
-        return chosen
+            promoted = prioritize(groups, ranks, sources, samples)
+            chosen = _choose(groups, sizes, space, ranks, samples, boosted)
+            chosen = balance(groups, sources, priorities, ranks, sizes, space, chosen)
+            for n in promoted & chosen:
+                groups[n][0]["memory_focus"] = True
+            return chosen
+        return _choose(groups, sizes, space, ranks, samples, boosted)
     return _choose(groups, sizes, space, ranks, samples, ())
 
 
