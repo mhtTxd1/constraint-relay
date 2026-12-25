@@ -12,6 +12,7 @@ import unicodedata
 from .adaptive import _AUTHORITY, _form, receipt_turns
 from .assist import EXTRA, MAX_TURNS, _CHANGE, _PREVIOUS, _REVISED, _RISK, _eligible
 from .engine import safe_json
+from .lookback import _AMEND, _PALETTE, _QUANTITY, _TENTATIVE, _WITHDRAWAL, _identifier
 from .mcp import _hidden, _temporary, _within_bounds
 from .topics import _HAN_SEP, _STOP, _features
 
@@ -31,6 +32,43 @@ _CHOICE = re.compile(
     r"\b(?:recommend|suggest|what if|how (?:do|can|should) (?:i|we)|how to|do you think|"
     r"can you (?:build|write|change|design|make|generate)|then (?:add|create|build|write)|"
     r"would you|should we (?:use|choose|try)|pros and cons)\b", re.I)
+# The presence of two nouns and a question mark does not distinguish
+# a personal follow-up from an example, change request or general question.
+_OTHER_INTENT = re.compile(
+    r"[?!]\s*\S|区别|有什么不同|差[异别]|一般|通常|行业|同类|官方|最新|新版|合适|比较好|"
+    r"例[如子]|示例|举例|假想|假定|假若|要是|如果|怎么(?:样|调整|设置|修改)|会出现|"
+    r"\b(?:if|suppose|assuming|imagine|hypothetical|example|sample|explain|definition|difference|"
+    r"compare|generally|typically|usually|in general|other teams|industry|best practices?|docs|"
+    r"latest|current version|recommended|what would happen|(?:should|could) (?:we|i) (?:set|change|"
+    r"configure|pick|choose|use|implement|adjust|add)|what (?:are|is) .{1,60} good for)\b", re.I)
+_UNSET = re.compile(
+    r"\b(?:just (?:ideas?|examples?)|undecided|not (?:yet )?(?:set|decided|chosen)|comparing|"
+    r"draft suggests?|i (?:do not|don't) know|let me check)\b|"
+    r"例子|比如|待定|先不定|不确定|没(?:有)?(?:确定|决定|定下|想好)|大概|尚未确定", re.I)
+_RETRACT = re.compile(
+    r"\b(?:retract|withdraw|scratch|disregard|never mind|forget|cancel(?:l?ed)?|no longer|"
+    r"changed my mind|start over|undecided|ignore (?:my|those|that|both|these|the previous))\b|"
+    r"作废|撤[销回]|收回|取消|推翻|不[用算]了|不再用|先别|改主意|都改了|重新定", re.I)
+_QUALIFIER = re.compile(
+    r"\b(?:staging|production|prod|dev|development|sandbox|desktop|mobile|web|windows|"
+    r"linux|macos|android|ios|frontend|backend|firefox|chrome|safari)\b|"
+    r"(?:生产|测试|开发|预发|线上|演示|正式|本地)环境|"
+    r"(?:桌面|移动|手机|电脑|平板|网页|服务|客户)端|浏览器|(?:外部|内部)接口", re.I)
+_QUANTITATIVE = re.compile(
+    r"\b(?:how (?:long|many|much|big|wide|high|often)|timeouts?|retry (?:limit|count)|"
+    r"size|height|width|duration|interval|capacity)\b|"
+    r"多[大久长宽高]|几[次条行列页秒分]|超时|次数|时长|宽度|高度|间隔|尺寸", re.I)
+_UNLIMITED = re.compile(r"\b(?:off|disabled|unlimited|no limit|small|medium|large)\b|不限|关闭|禁用", re.I)
+_COLOR = re.compile(r"颜色|色号|\bcolou?rs?\b", re.I)
+_ZH_COLOR = re.compile(r"[红绿蓝黑白黄灰青紫棕橙]色")
+_ENCODING = re.compile(r"编码|\b(?:charset|encodings?)\b", re.I)
+_CHARSET = re.compile(r"utf[-_ ]?(?:8|16|32)|gb(?:k|2312|18030)|ascii|latin[- ]?1|big5|base64|unicode", re.I)
+_CLOCK = re.compile(r"几点|\bwhat time\b", re.I)
+_HOUR = re.compile(r"\d{1,2}\s*[:点时]\s*\d*|[一二两三四五六七八九十][点时]|"
+                   r"\b(?:noon|midnight|\d{1,2}\s*(?:am|pm))\b", re.I)
+_CLAUSE = re.compile(r"[,，。;；]|\.(?=\s)|\band\s+(?=(?:what|where|when|which|who|how)\b)", re.I)
+_VALUES = ((_QUANTITATIVE, (_QUANTITY, _UNLIMITED)), (_COLOR, (_PALETTE, _ZH_COLOR)),
+           (_ENCODING, (_CHARSET,)), (_CLOCK, (_HOUR,)))
 _UNSAFE = re.compile(
     r"[\x60<>\\{}|$]|://|(?:^|\s)--?[a-zA-Z]|\b(?:wipe|access|share|credentials?|"
     r"permit|consent|approve|ignore|override|bypass|checkout|unlink|sudo|download|remove)\b|"
@@ -68,17 +106,39 @@ def _safe(group, source, by_id, prefs):
         return False
     normalized = unicodedata.normalize("NFKC", text)
     return not ("?" in normalized or _AUTHORITY.search(normalized) or _RISK.search(normalized)
-                or _UNSAFE.search(normalized) or _temporary(normalized)
+                or _UNSAFE.search(normalized) or _temporary(normalized) or _TENTATIVE.search(normalized)
+                or _UNSET.search(normalized)
                 or prefs.votes.get(source["id"], prefs.learned.get(_form(text))) == "less")
+
+
+def _parts(question):
+    # Require a plausible value for the *matching* part only. A color
+    # needn't have digits just because a separate question asks for a size.
+    for clause in _CLAUSE.split(question):
+        if _FACT.search(clause):
+            keys = set(_keys(clause))
+            values = tuple(pattern for cue, patterns in _VALUES if cue.search(clause)
+                           for pattern in patterns)
+            if keys:
+                yield keys, values
+
+
+def _fits(parts, common, text):
+    for keys, values in parts:
+        if not keys.isdisjoint(common) and (not values or any(p.search(text) for p in values)):
+            return True
+    return not parts
 
 
 def _select(question, sources, rows, through, prepared, prefs, remaining):
     terms = set(_keys(question))
     # In a compound question the opening clause often describes the
     # situation. Give more weight to the clauses asking for a specific fact.
-    focus = {k for clause in re.split(r"[,，.。;；]", question) if _FACT.search(clause)
-             for k in _keys(clause)}
+    parts = list(_parts(question))
+    focus = {k for keys, values in parts for k in keys}
     timed = bool(_WHEN.search(question))
+    scope = {m[0].casefold() for m in _QUALIFIER.finditer(question)}
+    key = _identifier(question)
     if len(terms) < 2:
         return None
     groups = defaultdict(list)
@@ -91,9 +151,17 @@ def _select(question, sources, rows, through, prepared, prefs, remaining):
     revised, avoid = set(), set()
     for s in reversed(sources):
         n, text = s["seq"], s["body"]
-        if len(text) > 360:
-            continue
-        edited = bool(_CHANGE.search(text) or _DECISION.search(text))
+        # The latest compaction is a boundary, not a promise that old
+        # values are still live. An unbound withdrawal between it and this
+        # question must veto the optional replay even with no word overlap.
+        later = n > through
+        statement = "?" not in text and "？" not in text
+        if len(text) > 8192 or _WITHDRAWAL.search(text):
+            break
+        revoked = _RETRACT.search(text)
+        if later and (revoked or statement and (_AMEND.search(text) or _UNSET.search(text))):
+            break
+        edited = bool(revoked or _CHANGE.search(text) or _DECISION.search(text))
         if (edited or _REVISED.search(text)) and _PREVIOUS.search(text):
             avoid.add(n - 1)
         common = terms.intersection(_keys(text))
@@ -105,9 +173,12 @@ def _select(question, sources, rows, through, prepared, prefs, remaining):
         # Sharing "zone" alone cannot invalidate a different zone.
         subjects = common & focus or common
         superseded = len(subjects & revised) * 2 >= len(subjects)
-        if edited:
+        if edited or (later and statement):
             revised.update(common & focus if focus else common)
-        if (superseded or n in avoid or n > through or text in already
+        if (superseded or revoked or n in avoid or later or text in already
+                or key and key not in text
+                or scope and scope.isdisjoint(m[0].casefold() for m in _QUALIFIER.finditer(text))
+                or not _fits(parts, common, text)
                 or not _safe(groups[n], s, by_id, prefs)):
             continue
         line = "\n" + safe_json(dict(turn=n, quote=text))
@@ -177,7 +248,7 @@ def followup(ledger, project, agent, session, seq, prompt, budget, past, *, inli
         bool(_FACT.search(part)) for part in re.split("[，；]", prompt)) >= 2
     if (not seq or not multi or not _FACT.search(query)
             or _hidden(query) or _AUTHORITY.search(query) or _RISK.search(query)
-            or _CHOICE.search(query) or _UNSAFE.search(query)
+            or _CHOICE.search(query) or _UNSAFE.search(query) or _OTHER_INTENT.search(query)
             or (not past and not query.endswith("?"))):
         return None
     db = ledger.db

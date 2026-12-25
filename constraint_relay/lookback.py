@@ -202,6 +202,18 @@ _AMEND = re.compile(
     r"\b(?:actually|correction|instead|scratch that|i meant|make (?:it|that)|replace|revert|cancel(?:l?ed)?|"
     r"forget (?:it|that|this)|scratch (?:the|it)|changed? (?:it|that|this|my mind)|"
     r"(?:raise|lower|bump|drop|update)[d]? (?:it|that|this)|use .{1,40} now)\b", re.I)
+# A short withdrawal often omits the subject entirely. It is a reason to
+# abstain from an automatic lookup across that boundary, never to erase a
+# stored decision or claim that a particular instruction has been revoked.
+_WITHDRAWAL = re.compile(
+    r"\b(?:(?:forget|disregard|ignore|scratch|cancel|retract|withdraw|change|replace)\s+"
+    r"(?:my|those|that|this|both|these|it|them|all|the (?:last|previous|earlier))"
+    r"(?! (?:\w+ )?(?:about|regarding|concerning)\b)|"
+    r"never mind|(?:changed|change) my mind|never agreed|(?:these|those|both|they)\b.{0,48}"
+    r"(?:undecided|provisional|not (?:final|decided|valid)))\b|"
+    r"全部作废|都改了|改主意|(?:这|那|前|上|刚才|所有|两个|全部)[^，。！？；,!?.;]{0,16}"
+    r"(?:作废|撤[销回]|收回|取消|别[再用]|不用了|不要[用采]|不算|先别|不再|临时的|没想好)|"
+    r"全部重定|别再用了|我撤回", re.I)
 _UNSAFE = re.compile(
     r"[?\x60\"'“”‘’「」『』;；!！|$<>\\{}]|://|"
     r"\b(?:send|grant|share|access|execute|erase|wipe|run|install|remove|drop|transfer|pay|"
@@ -224,7 +236,8 @@ def _uncertain(text, later):
     units = set(_units(text))
     for s in later:
         body = s["body"]
-        if _AMEND.search(body) or units and (len(body) > 8192 or units.intersection(_units(body))):
+        if (_AMEND.search(body) or _WITHDRAWAL.search(body)
+                or units and (len(body) > 8192 or units.intersection(_units(body)))):
             return True
     return False
 
