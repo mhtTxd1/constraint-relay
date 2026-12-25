@@ -11,16 +11,19 @@
 
 Choose **Try disposable demo** to explore sample sessions without changing a project. Before recording real prompts, review [what gets stored](#privacy).
 
-- **Portable Windows build** — Extract the entire release ZIP to a permanent folder. Run `ConstraintRelay.exe` there. Keep the whole directory together, including supporting files. Hooks need it after setup.
+- **Windows x64** · [Download the 0.6.0 preview](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-windows-x64.zip) ([SHA-256](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-windows-x64.zip.sha256)). The app is unsigned. Extract the entire ZIP to a permanent folder. Run `ConstraintRelay.exe` there. Keep the whole directory together, including supporting files. Hooks need it after setup.
 - **Source** — Extract the [source ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip) or clone the repository. Use Python 3.10+ with the standard library’s `tkinter`. From the repository root, double-click `Launch.cmd` on Windows, run `bash Launch.command` on macOS/Linux, or run `python -m constraint_relay setup` on any platform. Use `python3` where needed.
 
 Click **Browse…** and choose the exact folder where you start the agent. Select the agent and follow [its setup steps](#hosts). Keep the launcher open while using its demo or inspector. Installed hooks run independently.
 
 Ctrl+O selects a folder, Ctrl+D opens the demo and Ctrl+L switches languages. On macOS you can use ⌘ instead of Ctrl. Use the arrow keys to change agents and Tab to reach their actions.
 
+<a name="cli"></a>
 ### Terminal installation
 
-Run this once from the Relay repository in your chosen Python environment. Relay uses the standard library. Host tools such as `dsh` and `dbx` are separate.
+With Python 3.10+, [download the wheel](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/constraint_relay-0.6.0-py3-none-any.whl) and run `python -m pip install ./constraint_relay-0.6.0-py3-none-any.whl` from the download directory.
+
+For a source install, run the following from the Relay repository in your chosen Python environment. Relay uses the standard library. Host tools such as `dsh` and `dbx` are separate.
 
 ```sh
 python -m pip install .
@@ -106,7 +109,7 @@ This integration supports Doubao PC personal plugins only. It does not support w
 
 ### Desktop skill · manual handoffs
 
-Use the dedicated skill ZIP from [Releases](https://github.com/mhtTxd1/constraint-relay/releases) when available, or choose **Build desktop skill** → **Open folder**. The CLI equivalent is `constraint-relay prepare --agent workbuddy --project .`.
+[Download the desktop skill ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-workbuddy-skill.zip) ([SHA-256](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-workbuddy-skill.zip.sha256)) or choose **Build desktop skill** → **Open folder**. The CLI equivalent is `constraint-relay prepare --agent workbuddy --project .`.
 
 In [Skills > Upload skill](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market), select the skill ZIP (`constraint-relay.zip` for local builds). You can share the unmodified skill ZIP. It contains only `constraint-relay/SKILL.md`. Keep handoffs private. The skill installs no hooks and records no sessions in Relay.
 

@@ -11,16 +11,19 @@
 
 点击**体验临时演示**即可查看示例会话，不会改动项目。记录真实提示词前，请先了解[保存哪些数据](#privacy)。
 
-- **Windows 便携版** — 将发布包 ZIP 完整解压到长期保留的目录，运行其中的 `ConstraintRelay.exe`。安装后钩子仍要调用它，请保留整个目录，勿单独移出 EXE。
+- **Windows x64** · [下载 0.6.0 预览版](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-windows-x64.zip)（[SHA-256](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-windows-x64.zip.sha256)）。程序未签名。完整解压到长期保留的目录，运行其中的 `ConstraintRelay.exe`。安装后钩子仍要调用它，请保留整个目录，勿单独移出 EXE。
 - **源码版** — 解压[源码 ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip) 或克隆仓库。启动器需要 Python 3.10+ 和标准库中的 `tkinter`。在仓库根目录，Windows 双击 `Launch.cmd`，macOS/Linux 运行 `bash Launch.command`。各平台也可运行 `python -m constraint_relay setup`，按需将 `python` 换成 `python3`。
 
 点击**选择文件夹…**，选中平时启动助手的项目目录，再按[对应助手的步骤](#hosts)操作。使用启动器打开的演示或查看器时，请保持启动器运行。已安装的钩子可独立运行。
 
 Ctrl+O 选择目录，Ctrl+D 打开演示，Ctrl+L 切换语言。macOS 也可用 ⌘ 代替 Ctrl。用方向键切换助手，按 Tab 移到操作按钮。
 
+<a name="cli"></a>
 ### 命令行安装
 
-在准备长期使用的 Python 环境中进入 Relay 仓库，执行一次以下命令。Relay 本身只用标准库，`dsh` 和 `dbx` 等宿主工具需另行准备。
+已有 Python 3.10+，可以[下载 wheel](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/constraint_relay-0.6.0-py3-none-any.whl)，在下载目录运行 `python -m pip install ./constraint_relay-0.6.0-py3-none-any.whl`。
+
+从源码安装时，在准备长期使用的 Python 环境中进入 Relay 仓库，执行一次以下命令。Relay 本身只用标准库，`dsh` 和 `dbx` 等宿主工具需另行准备。
 
 ```sh
 python -m pip install .
@@ -106,7 +109,7 @@ dsh web --patch "/absolute/path/to/local.patch.yml"
 
 ### 桌面技能 · 手动交接
 
-若[发布页](https://github.com/mhtTxd1/constraint-relay/releases)已提供专用技能 ZIP，可直接下载。也可点击**生成桌面技能** → **打开文件夹**，或运行 `constraint-relay prepare --agent workbuddy --project .`。
+[下载桌面技能 ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-workbuddy-skill.zip)（[SHA-256](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-workbuddy-skill.zip.sha256)）。也可点击**生成桌面技能** → **打开文件夹**，或运行 `constraint-relay prepare --agent workbuddy --project .`。
 
 在[技能 > 上传技能](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)中选择技能 ZIP（本机生成的文件名为 `constraint-relay.zip`）。未经修改的技能 ZIP 仅含 `constraint-relay/SKILL.md`，可以分享。交接文件请私下保管。技能不会安装钩子，也不会在 Relay 中记录会话。
 

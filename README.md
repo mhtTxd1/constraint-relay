@@ -11,13 +11,13 @@
 
 <p align="center">
   <a href="https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml"><img src="https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="https://github.com/mhtTxd1/constraint-relay/releases"><img src="https://img.shields.io/github/v/release/mhtTxd1/constraint-relay?include_prereleases&amp;label=release&amp;color=2869cf" alt="GitHub release"></a>
+  <a href="https://github.com/mhtTxd1/constraint-relay/releases"><img src="https://img.shields.io/github/v/release/mhtTxd1/constraint-relay?include_prereleases&amp;sort=semver&amp;label=release&amp;color=2869cf" alt="GitHub release"></a>
   <a href="docs/guide.md#install"><img src="https://img.shields.io/badge/Python-3.10%2B-376c9d" alt="Python 3.10+"></a>
 </p>
 
 <p align="center">
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
-  &nbsp; · &nbsp; <a href="https://github.com/mhtTxd1/constraint-relay/releases"><strong>Windows download</strong></a>
+  &nbsp; · &nbsp; <a href="https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-windows-x64.zip"><strong>Download for Windows</strong></a>
   &nbsp; · &nbsp; <a href="#start">Quick start</a>
   &nbsp; · &nbsp; <a href="#agents">Integrations</a>
   &nbsp; · &nbsp; <a href="docs/guide.md">Guide</a>
@@ -52,7 +52,10 @@ If the report and the archive both use CSV, which one did “switch CSV to JSON�
 <a name="start"></a>
 ## Quick start
 
-**Try it without connecting a project.** Run these commands with Python 3.10+. The demo uses disposable sample data. It never reads your chats, edits project settings or calls a model.
+**Try one compaction.** The demo uses disposable sample data. It never reads your chats, edits project settings or calls a model.
+
+- **Windows x64** · [Download the 0.6.0 preview](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-windows-x64.zip), extract the whole ZIP, open `ConstraintRelay.exe` and choose **Try disposable demo**. No Python required. The app is unsigned.
+- **With Git and Python 3.10+** · Run these commands in a terminal.
 
 ```sh
 git clone https://github.com/mhtTxd1/constraint-relay.git
@@ -68,14 +71,12 @@ Use `python3` if needed. Press Ctrl+C to stop. On Windows you can also double-cl
 
 ### Install for a real project
 
-The screenshots and guide cover 0.6.0. Use the matching portable build or run from source.
-
 | Platform | Open the launcher |
 | :--- | :--- |
-| Windows x64 | [Portable releases](https://github.com/mhtTxd1/constraint-relay/releases) · Extract the entire folder and open `ConstraintRelay.exe`. No Python required. The app is unsigned. |
+| Windows x64 | [Download portable ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-windows-x64.zip) · [SHA-256](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-windows-x64.zip.sha256) · Extract to a permanent folder and open `ConstraintRelay.exe`. |
 | Windows from source | Extract the [source ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip) and double-click `Launch.cmd`. Requires Python 3.10+ with Tk. |
 | macOS / Linux | Extract the [source ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip) and run `bash Launch.command` there. Requires Python 3.10+ with Tk. |
-| Terminal | [Install with pip](docs/guide.md#install) and preview configuration changes before enabling hooks. |
+| Terminal | [Install with pip](docs/guide.md#cli) and preview configuration changes before enabling hooks. |
 
 > [!IMPORTANT]
 > Once capture is enabled, new prompts are stored in a local SQLite database without separate encryption. Redaction can miss secrets. Handoff excerpts use context and may reach your configured model provider. [Storage, deletion and removal](docs/guide.md#privacy)
@@ -92,7 +93,7 @@ For **Codex**, select the directory where you normally start Codex, choose **Ena
 | Gemini CLI | On resume or the first prompt after a compression marker | [Project hooks](docs/guide.md#hosts) |
 | DeepSeek Harness | Next active step after a local session resumes or compacts successfully | [Generate a DSH patch](docs/guide.md#deepseek) |
 | Doubao PC personal plugin | Captures new prompts. Copy a handoff manually to resume. Web chat is unsupported. | [Prepare a personal plugin](docs/guide.md#doubao) |
-| WorkBuddy Desktop | Create or resume from Markdown on demand. No background capture. | [Import the skill ZIP](docs/guide.md#workbuddy) |
+| WorkBuddy Desktop | Create or resume from Markdown on demand. No background capture. | [Skill ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-workbuddy-skill.zip) · [Import](docs/guide.md#workbuddy) |
 | WorkBuddy Code CLI | On compaction or resume in the bound project, tested with CodeBuddy Code | [Enable Code CLI hooks](docs/guide.md#workbuddy) |
 
 Integrations outside Codex are experimental. [See what was tested](docs/review.md). The launcher supports English and Chinese. The browser dashboard is currently in Chinese. No pop-ups after compaction. The overview flags high-priority issues such as a direct conflict or a prohibition dropped for lack of space.
@@ -139,10 +140,12 @@ We connected the real CodeBuddy Code 2.191.6 CLI to a scripted local provider. W
 
 One run per configuration. **Delivery alone cannot establish a reduction in hallucinations.** If the host already retains enough context, a handoff may repeat it. Relay cannot recover pre-install chats, enforce restrictions or verify task completion.
 
+Ambiguous changes can leave old instructions in the handoff. In [90 synthetic checkpoints](docs/review.md#retention), 15 still included retired text.
+
 [Results and reproduction](docs/review.md) · [Compare tools](docs/comparison.md) · [Troubleshooting](docs/guide.md#troubleshooting) · [Remove or upgrade](docs/guide.md#remove)
 
 ## Contributing
 
-Run `python -m unittest discover -s tests -v` in a full clone. Browser tests use Node.js, Playwright and Chromium. See [CI](.github/workflows/ci.yml) for setup. Run `node tests/browser.cjs --screenshots` on a system with Chinese fonts to refresh all six images from a fresh demo. To [report a problem](https://github.com/mhtTxd1/constraint-relay/issues), include the agent, a minimal sanitized conversation, what should have survived and what actually came back. Please omit private chats and dashboard URLs.
+Run `python -m unittest discover -s tests -v` in a full clone. Browser tests use Node.js, Playwright and Chromium. See [CI](.github/workflows/ci.yml) for setup. After changing dashboard assets or sample prompts, run `node tests/browser.cjs --screenshots` with Chinese fonts installed to refresh all six images. To [report a problem](https://github.com/mhtTxd1/constraint-relay/issues), include the agent, a minimal sanitized conversation, what should have survived and what actually came back. Please omit private chats and dashboard URLs.
 
 [Earlier experiments](evaluation/RESULTS.md) · [Lucide icon license](constraint_relay/static/LUCIDE-LICENSE.txt)

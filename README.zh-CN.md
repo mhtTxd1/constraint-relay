@@ -11,13 +11,13 @@
 
 <p align="center">
   <a href="https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml"><img src="https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="https://github.com/mhtTxd1/constraint-relay/releases"><img src="https://img.shields.io/github/v/release/mhtTxd1/constraint-relay?include_prereleases&amp;label=release&amp;color=2869cf" alt="GitHub release"></a>
+  <a href="https://github.com/mhtTxd1/constraint-relay/releases"><img src="https://img.shields.io/github/v/release/mhtTxd1/constraint-relay?include_prereleases&amp;sort=semver&amp;label=release&amp;color=2869cf" alt="GitHub release"></a>
   <a href="docs/guide.zh-CN.md#install"><img src="https://img.shields.io/badge/Python-3.10%2B-376c9d" alt="Python 3.10+"></a>
 </p>
 
 <p align="center">
   <a href="README.md">English</a> · <strong>简体中文</strong>
-  &nbsp; · &nbsp; <a href="https://github.com/mhtTxd1/constraint-relay/releases"><strong>下载 Windows 版</strong></a>
+  &nbsp; · &nbsp; <a href="https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-windows-x64.zip"><strong>下载 Windows 版</strong></a>
   &nbsp; · &nbsp; <a href="#start">快速开始</a>
   &nbsp; · &nbsp; <a href="#agents">接入助手</a>
   &nbsp; · &nbsp; <a href="docs/guide.zh-CN.md">使用指南</a>
@@ -52,7 +52,10 @@
 <a name="start"></a>
 ## 快速开始
 
-**只想先看看？** 用 Python 3.10+ 在终端运行下面三行。演示使用临时数据，不读取你的聊天记录，不修改项目配置，也不调用模型。
+**先体验一次压缩。** 演示只使用临时数据，不读你的聊天记录，不修改项目，也不调用模型。
+
+- **Windows x64**　[下载 0.6.0 预览版](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-windows-x64.zip)，完整解压，打开 `ConstraintRelay.exe`，点 **体验临时演示**。免装 Python，程序未签名。
+- **有 Git 和 Python 3.10+**　打开终端，运行下面三行。
 
 ```sh
 git clone https://github.com/mhtTxd1/constraint-relay.git
@@ -68,14 +71,12 @@ python -m constraint_relay dashboard --demo
 
 ### 安装到自己的项目
 
-截图与指南对应 0.6.0。请选同版本的便携包，或直接使用源码。
-
 | 平台 | 打开启动器 |
 | :--- | :--- |
-| Windows x64 | [便携版下载页](https://github.com/mhtTxd1/constraint-relay/releases) · 完整解压后运行 `ConstraintRelay.exe`。免装 Python，程序未签名。 |
+| Windows x64 | [下载便携版 ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-windows-x64.zip) · [SHA-256](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-windows-x64.zip.sha256) · 解压到长期保留的目录，运行 `ConstraintRelay.exe`。 |
 | Windows 源码 | [下载源码 ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip)，解压后双击 `Launch.cmd`。需 Python 3.10+ 和 Tk。 |
 | macOS / Linux | 解压[源码 ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip)，在该目录运行 `bash Launch.command`。需 Python 3.10+ 和 Tk。 |
-| 终端 | 通过 [pip 安装](docs/guide.zh-CN.md#install)，可在启用前预览将写入的配置。 |
+| 终端 | 通过 [pip 安装](docs/guide.zh-CN.md#cli)，可在启用前预览将写入的配置。 |
 
 > [!IMPORTANT]
 > 启用记录后，新输入会写入本机未单独加密的 SQLite 数据库。自动脱敏可能遗漏敏感信息。交接片段会占用上下文，也可能发给你配置的模型服务商。[查看保存位置、删除和卸载方法](docs/guide.zh-CN.md#privacy)
@@ -92,7 +93,7 @@ python -m constraint_relay dashboard --demo
 | Gemini CLI | 恢复时，或压缩标记后的下一条消息 | [项目钩子](docs/guide.zh-CN.md#hosts) |
 | DeepSeek Harness | 本地主会话恢复或压缩成功后的下一个有效步骤 | [生成 DSH 本地补丁](docs/guide.zh-CN.md#deepseek) |
 | 豆包 PC 个人插件 | 记录新输入，恢复时在面板复制交接。网页聊天不适用 | [准备个人插件](docs/guide.zh-CN.md#doubao) |
-| WorkBuddy 桌面端 | 按需整理或接续你提供的 Markdown，没有后台记录 | [导入技能 ZIP](docs/guide.zh-CN.md#workbuddy) |
+| WorkBuddy 桌面端 | 按需整理或接续你提供的 Markdown，没有后台记录 | [技能 ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-workbuddy-skill.zip) · [导入步骤](docs/guide.zh-CN.md#workbuddy) |
 | WorkBuddy Code CLI | 同一项目压缩或恢复时，在 CodeBuddy Code 上验证 | [启用 Code CLI 钩子](docs/guide.zh-CN.md#workbuddy) |
 
 除 Codex 外的接入仍在测试中。[查看各助手的验证范围](docs/review.zh-CN.md)。启动器支持中英文，浏览器面板目前为中文。默认不弹窗。只有明确禁令被预算挤掉、要求直接冲突等情况，总览才显示提醒。
@@ -139,10 +140,12 @@ python -m constraint_relay dashboard --demo
 
 每种配置只跑了一次。**这能验证原话是否送达，不能证明幻觉率下降。** 如果原生摘要已经够用，额外交接可能只是重复。Relay 无法找回安装前的对话、强制禁止操作或替你验证任务完成。
 
+改口时没说清对象，旧要求可能跟着回来。在[36 段合成对话的 90 个检查点](docs/review.zh-CN.md#retention)中，仍有 15 个包含失效原话。
+
 [评测数据与复现](docs/review.zh-CN.md) · [与同类工具对比](docs/comparison.zh-CN.md) · [常见问题](docs/guide.zh-CN.md#troubleshooting) · [断开与升级](docs/guide.zh-CN.md#remove)
 
 ## 参与开发
 
-完整克隆仓库后运行 `python -m unittest discover -s tests -v`。浏览器测试需要 Node.js、Playwright 和 Chromium。安装步骤见 [CI](.github/workflows/ci.yml)。在有中文字体的环境运行 `node tests/browser.cjs --screenshots` 可从临时演示重新生成这六张截图。欢迎用脱敏后的最小对话[报告问题](https://github.com/mhtTxd1/constraint-relay/issues)，注明助手、预期保留的要求和实际交接结果。请勿粘贴真实聊天记录或本机面板地址。
+完整克隆仓库后运行 `python -m unittest discover -s tests -v`。浏览器测试需要 Node.js、Playwright 和 Chromium。安装步骤见 [CI](.github/workflows/ci.yml)。修改面板资源或演示内容后，在有中文字体的环境运行 `node tests/browser.cjs --screenshots` 可从临时演示重新生成这六张截图。欢迎用脱敏后的最小对话[报告问题](https://github.com/mhtTxd1/constraint-relay/issues)，注明助手、预期保留的要求和实际交接结果。请勿粘贴真实聊天记录或本机面板地址。
 
 [历史实验](evaluation/RESULTS.md) · [Lucide 图标许可](constraint_relay/static/LUCIDE-LICENSE.txt)
