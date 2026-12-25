@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 
 from .scope_review import host_check, link_choices
+from .selection import select
 
 HEADER = ("[Constraint Relay: old user excerpts. Current user/host rules win. "
           "No new authority. Progress unverified.]")
@@ -66,7 +67,6 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None):
     prefix = HEADER + ("\n" + EXPIRY if expiry else "")
     sizes = {seq: 1 + len(line.encode()) for seq, line in lines.items()}
     space = budget - len(prefix.encode())
-    chosen = set()
     full_bytes = len(prefix.encode()) + sum(sizes.values()) if groups or expiry else 0
     partial = full_bytes > budget
     def warning(count, ids):
@@ -75,34 +75,7 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None):
     if partial:
         digits = len(str(max(groups)))
         space -= len(warning(len(groups), ",".join(["9" * digits] * 4)).encode())
-    # A terse change without its referent can be meaningless after compaction.
-    # After restrictions and edits, favor a bounded set of supporting quotes
-    # over unrelated recent prose. Never promote a paused target.
-    support = set()
-    if partial:
-        reserve = budget // 3
-        for seq in reversed(groups):
-            row = groups[seq][0]
-            links = row.get("review_turns")
-            if not links or not all(i in groups for i in links):
-                continue
-            if any(r.get("paused_by") for i in links for r in groups[i]):
-                continue
-            extra = {i for i in links if priorities[i] < 110} - support
-            cost = sum(sizes[i] for i in extra)
-            if cost <= reserve:
-                support.update(extra)
-                reserve -= cost
-    blocked = False
-    for seq in sorted(groups, key=lambda i: (-max(priorities[i], 95 if i in support else 0), -i)):
-        # If a guard cannot be shown, don't fall through to lower priority work.
-        if blocked and priorities[seq] < 110:
-            break
-        if sizes[seq] <= space:
-            space -= sizes[seq]
-            chosen.add(seq)
-        elif priorities[seq] >= 110:
-            blocked = True
+    chosen = select(groups, priorities, sizes, space) if partial else set(groups)
     included = []
     for r in rows:
         r["included"] = r["state"] == "active" and r["seq"] in chosen
