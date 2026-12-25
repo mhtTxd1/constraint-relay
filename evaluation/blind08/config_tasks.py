@@ -199,13 +199,14 @@ def score(report, cases, answers, arms):
         raise ValueError("Missing condition")
     paired = {}
     reference = "frozen3600" if "frozen3600" in arms else "summary"
-    comparisons = [("default3600", reference), ("default3600", "recent3600"),
-                   ("default3600", "previous3600")]
-    if "ends3600" in arms:
-        comparisons.extend([("default3600", "ends3600"), ("compact3600", "default3600")])
-    else:
-        comparisons.extend([("default1600", "recent1600"), ("default1600", "previous1600"),
-                            ("compact1600", "default1600")])
+    comparisons = [("default3600", reference)]
+    if "recent3600" in arms:
+        comparisons.extend([("default3600", "recent3600"), ("default3600", "previous3600")])
+        if "ends3600" in arms:
+            comparisons.extend([("default3600", "ends3600"), ("compact3600", "default3600")])
+        else:
+            comparisons.extend([("default1600", "recent1600"), ("default1600", "previous1600"),
+                                ("compact1600", "default1600")])
     for main, other in comparisons:
         a, b = points[main], points[other]
         paired[main + "_vs_" + other] = dict(
