@@ -8,6 +8,23 @@ from unittest.mock import MagicMock, Mock, patch
 from constraint_relay import installer, setup
 
 
+TK_MISMATCH = "tk.h version (8.5) doesn't match libtk.a version (8.6)"
+
+
+def fail_tk_startup(stage, message):
+    if stage == "import":
+        original = __import__
+
+        def import_module(name, *args, **kwargs):
+            if name == "tkinter":
+                raise RuntimeError(message)
+            return original(name, *args, **kwargs)
+
+        return patch("builtins.__import__", import_module)
+    tk = SimpleNamespace(Tk=Mock(side_effect=RuntimeError(message)), TclError=OSError)
+    return patch.dict("sys.modules", tkinter=tk)
+
+
 class LauncherFixture(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -47,6 +64,36 @@ class LauncherTests(LauncherFixture):
                 self.assertEqual(setup.run(args, self.home), 1)
                 self.assertIn("doctor --agent claude", err.getvalue())
                 self.assertIn("DISPLAY", err.getvalue())
+
+    def test_tk_version_mismatch_reports_recovery_and_skips_native_window(self):
+        args = SimpleNamespace(agent="gemini")
+        for stage in ("import", "root"):
+            with self.subTest(stage=stage), fail_tk_startup(stage, TK_MISMATCH):
+                with patch("sys.stderr", new_callable=StringIO) as err:
+                    self.assertEqual(setup.run(args, self.home), 1)
+                self.assertIn(TK_MISMATCH, err.getvalue())
+                self.assertIn("matching Tk runtime", err.getvalue())
+                self.assertIn("python -m constraint_relay doctor --agent gemini", err.getvalue())
+                with self.assertRaises(unittest.SkipTest) as skipped:
+                    NativeWindowTests().withdrawn_launcher()
+                self.assertEqual(str(skipped.exception), TK_MISMATCH)
+
+    def test_other_tk_runtime_errors_propagate(self):
+        for stage in ("import", "root"):
+            for message in ("main thread is not in main loop", TK_MISMATCH + " (unrelated)"):
+                with self.subTest(stage=stage, message=message), fail_tk_startup(stage, message):
+                    with self.assertRaises(RuntimeError) as error:
+                        setup.run(SimpleNamespace(agent="codex"), self.home)
+                    self.assertEqual(str(error.exception), message)
+                    with self.assertRaises(RuntimeError) as error:
+                        NativeWindowTests().withdrawn_launcher()
+                    self.assertEqual(str(error.exception), message)
+
+    def test_frozen_tk_failure_suggests_portable_executable(self):
+        with (fail_tk_startup("root", TK_MISMATCH), patch("sys.frozen", True, create=True),
+              patch("sys.executable", "ConstraintRelay.exe"), patch("sys.stderr", new_callable=StringIO) as err):
+            self.assertEqual(setup.run(SimpleNamespace(agent="claude"), self.home), 1)
+        self.assertIn('"ConstraintRelay.exe" doctor --agent claude', err.getvalue())
 
     def test_gemini_review_and_stored_counts(self):
         self.app.project = self.project
@@ -128,12 +175,8 @@ class NativeWindowTests(LauncherFixture):
 
     def withdrawn_launcher(self, project=None, agent="codex", scale=2.0):
         try:
-            import tkinter as tk
-        except ImportError as exc:
-            self.skipTest(str(exc))
-        try:
-            root = tk.Tk()
-        except tk.TclError as exc:
+            root = setup._tk_root()
+        except setup._TkUnavailable as exc:
             self.skipTest(str(exc))
         root.withdraw()
         self.addCleanup(root.destroy)

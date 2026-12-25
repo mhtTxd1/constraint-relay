@@ -490,23 +490,38 @@ class Launcher:
             self.demo.close()
 
 
-def _unavailable(args, exc):
-    command = f'"{Path(sys.executable).name}"' if getattr(sys, "frozen", False) else "python -m constraint_relay"
-    print(f"Setup requires tkinter and a graphical desktop ({exc}). "
-          "Install Tk or check DISPLAY. For a terminal self-test, run "
-          f'{command} doctor --agent {args.agent} --project "PROJECT_PATH"', file=sys.stderr)
-    return 1
+class _TkUnavailable(Exception):
+    def __init__(self, cause, advice="Install Tk or check DISPLAY."):
+        super().__init__(str(cause))
+        self.advice = advice
+
+
+def _tk_root():
+    """Keep environment failures separate from errors in the launcher itself."""
+    try:
+        try:
+            import tkinter as tk
+        except ImportError as exc:
+            raise _TkUnavailable(exc) from exc
+        try:
+            return tk.Tk()
+        except tk.TclError as exc:
+            raise _TkUnavailable(exc) from exc
+    except RuntimeError as exc:
+        if str(exc) != "tk.h version (8.5) doesn't match libtk.a version (8.6)":
+            raise
+        raise _TkUnavailable(exc, "Use a Python distribution with a matching Tk runtime.") from exc
 
 
 def run(args, home):
     try:
-        import tkinter as tk
-    except ImportError as exc:
-        return _unavailable(args, exc)
-    try:
-        root = tk.Tk()
-    except tk.TclError as exc:
-        return _unavailable(args, exc)
+        root = _tk_root()
+    except _TkUnavailable as exc:
+        command = f'"{Path(sys.executable).name}"' if getattr(sys, "frozen", False) else "python -m constraint_relay"
+        print(f"Setup requires tkinter and a graphical desktop ({exc}). "
+              f"{exc.advice} For a terminal self-test, run "
+              f'{command} doctor --agent {args.agent} --project "PROJECT_PATH"', file=sys.stderr)
+        return 1
     launcher = Launcher(root, args, home)
     try:
         root.mainloop()
