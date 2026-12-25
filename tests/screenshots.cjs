@@ -77,9 +77,16 @@ module.exports = async (browser, demo) => {
   await page.keyboard.press("Escape");
   await page.getByRole("button", {name:"前端发布前检查",exact:true}).click();
   await page.locator("h1.sessionLabel").filter({hasText: "前端发布前检查"}).waitFor();
+  if (!await action("openBudget").isVisible()) await action("fold:changes").click();
+  await action("openBudget").click();
+  await action("budget:900").click();
+  await page.locator("dialog #budgetForm [type=submit]").click();
+  await page.waitForFunction(() => !busy && data.budget === 900);
   await page.locator('.overviewTop [data-do="preferences"]').click();
   await action("memoryAssist:host").click();
   await page.locator("dialog .assistDetail").waitFor();
+  await action("memoryQuotes:compact").click();
+  await page.locator("dialog #quotesHelp").filter({hasText:"节省"}).waitFor();
   await capture("assist");
   assert.deepEqual(errors, []);
   const docs = path.resolve(__dirname, "../docs");
