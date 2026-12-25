@@ -111,17 +111,21 @@ def decode(body, sources, authored=None):
         if row.get("kind") not in (None, "goal", "rule", "change", "note"):
             counts["wire_errors"] += 1
         if row.keys() - {"turn", "quote", "kind", "subject", "user_reports_done_turn",
-                         "corrects_turn"}:
+                         "corrects_turn", "possible_conflict_with_turn", "paused_by_turn"}:
             counts["wire_errors"] += 1
         if "subject" in row and (not cited(row["subject"]) or row["subject"]["turn"] >= turn):
             counts["citation_errors"] += 1
-        for field in ("user_reports_done_turn", "corrects_turn"):
+        # A paused action points forward to its stop, a conflicting action
+        # back to its restriction. Both require that evidence in the packet.
+        for field in ("user_reports_done_turn", "corrects_turn", "possible_conflict_with_turn",
+                      "paused_by_turn"):
             if field not in row:
                 continue
             ref = row[field]
-            if type(ref) is not int or ref not in sources or ref >= turn:
+            if (type(ref) is not int or ref not in sources
+                    or (ref <= turn if field == "paused_by_turn" else ref >= turn)):
                 counts["citation_errors"] += 1
-            elif field == "corrects_turn":
+            elif field != "user_reports_done_turn":
                 links.add(ref)
     counts["citation_errors"] += len(links - quotes.keys())
     return {i: "".join(parts) for i, parts in quotes.items()}, counts
