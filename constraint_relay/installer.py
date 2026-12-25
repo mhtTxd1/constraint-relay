@@ -135,14 +135,34 @@ def ours(item, agent=None, event=None):
     return bool(_binding(item, agent, event))
 
 
+def _has_local_scope(group, project):
+    # Only called for a recognized, single managed command. Both command
+    # encoders leave the validated --only-project suffix unquoted.
+    _, option, key = group["hooks"][0]["command"].rsplit(" ", 2)
+    if option != "--only-project":
+        return False
+    from .engine import project_key
+    if key != project_key(project):
+        raise ValueError("An existing hook is scoped to another project. Review it before reinstalling.")
+    return True
+
+
+def _unique_object(pairs):
+    # The decoder calls this for every object, including objects inside arrays.
+    # Don't echo the key: unrelated host settings can contain private data.
+    data = dict(pairs)
+    if len(data) != len(pairs):
+        raise ValueError("Refusing duplicate JSON keys in project settings. Resolve them and retry.")
+    return data
+
+
 def _original_hooks(backup):
     # The first backup can distinguish explicit empty containers from missing
     # ones. Never restore commands or other settings from this older snapshot.
     try:
-        if backup.is_file():
-            data=json.loads(backup.read_text(encoding='utf-8-sig'))
-            if isinstance(data,dict) and isinstance(data.get('hooks'),dict):
-                return data['hooks']
+        data, _ = _read_config(backup)
+        if isinstance(data, dict) and isinstance(data.get("hooks"), dict):
+            return data["hooks"]
     except (OSError,ValueError,RecursionError):
         pass
     return None
@@ -162,7 +182,13 @@ class Review(NamedTuple):
 _RETRY = "Project settings changed. Review this project again and retry."
 
 
-def _read_config(target):
+def _unchanged_since_read(path, before):
+    after = path.lstat()
+    return (os.path.samestat(before, after) and before.st_size == after.st_size
+            and before.st_mtime_ns == after.st_mtime_ns)
+
+
+def _config_snapshot(target):
     """Bind the review to one regular file and its exact bytes, including any BOM."""
     try:
         info = target.lstat()
@@ -172,11 +198,17 @@ def _read_config(target):
         raise ValueError("Refusing a linked or non-file hook configuration.")
     raw = target.read_bytes()
     fingerprint = (info.st_dev, info.st_ino, sha256(raw).digest())
-    after = target.lstat()
-    if (not os.path.samestat(info, after) or info.st_size != after.st_size
-            or info.st_mtime_ns != after.st_mtime_ns):
+    if not _unchanged_since_read(target, info):
         raise ValueError(_RETRY)
     return raw, fingerprint
+
+
+def _read_config(target):
+    raw, fingerprint = _config_snapshot(target)
+    if raw is None:
+        return {}, None
+    data = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=_unique_object)
+    return data, fingerprint
 
 
 def _verify_target(changes):
@@ -184,7 +216,7 @@ def _verify_target(changes):
     target = changes.target
     try:
         if (not target.is_symlink() and target.resolve() == changes.resolved_target
-                and _read_config(target)[1] == changes.fingerprint):
+                and _config_snapshot(target)[1] == changes.fingerprint):
             return
     except (OSError, RuntimeError, ValueError):
         pass
@@ -202,14 +234,15 @@ def review(project,agent,home,budget=3600,remove=False):
     resolved = target.resolve()
     if not resolved.is_relative_to(Path(project).resolve()):
         raise ValueError('Refusing a linked or out-of-project hook configuration.')
-    raw, fingerprint = _read_config(target)
-    data = json.loads(raw.decode("utf-8-sig")) if raw is not None else {}
+    data, fingerprint = _read_config(target)
     if not isinstance(data,dict) or not isinstance(data.get('hooks',{}),dict):raise ValueError('existing config must contain an object hooks map')
     original=json.dumps(data,ensure_ascii=False,sort_keys=True);mapping=data.get('hooks',{})
     emptied=[]
     previous_settings=set()
     proposed = {}
     counts = dict(added=0, updated=0, removed=0, unchanged=0)
+    groups = {}
+    scoped = set()
     for event in EVENTS[agent]:
         existing=mapping.get(event,[])
         if not isinstance(existing,list):raise ValueError('existing event must be a hook list')
@@ -218,14 +251,23 @@ def review(project,agent,home,budget=3600,remove=False):
             binding = _binding(group, agent, event)
             if not binding:preserved.append(group)
             elif len(group['hooks'])!=1:raise ValueError('managed command mixed with another command; manual resolution required')
-            else:previous_settings.add(binding)
+            else:
+                previous_settings.add(binding)
+                if not remove and agent != "workbuddy" and _has_local_scope(group, project):
+                    scoped.add(event)
+        groups[event] = existing, preserved
+
+    for event, (existing, preserved) in groups.items():
         # Count groups here, before replacing them. Several can share a binding.
         managed = len(existing) - len(preserved)
         if remove:
             counts["removed"] += managed
         else:
             matcher='resume|compact' if event=='SessionStart' else ''
-            scope = project if agent == "workbuddy" else None
+            # A missing event in a partially copied Codex plugin inherits its
+            # project restriction. Don't narrow an existing unscoped event.
+            inherit = agent == "codex" and not managed and bool(scoped)
+            scope = project if agent == "workbuddy" or event in scoped or inherit else None
             handler={'type':'command','command':command(agent,event,home,budget,scope),'timeout':3}
             if agent=='codex':handler['additionalContextLimit']=5000
             if agent=='gemini':
@@ -290,6 +332,56 @@ def apply(project,agent,home,budget=3600,remove=False,*,expected=None):
     }
 
 
+def _discard_bundle(created, writing):
+    """Undo only our own writes. Never walk the destination or remove a nonempty folder."""
+    for path, (identity, expected) in reversed(created.items()):
+        try:
+            if path.resolve() != path:
+                continue
+            before = path.lstat()
+            if not os.path.samestat(before, identity):
+                continue
+            if expected is None:
+                path.rmdir()
+                continue
+            with path.open("rb") as source:
+                if not os.path.samestat(os.fstat(source.fileno()), identity):
+                    continue
+                actual = source.read(len(expected) + 1)
+            # A failed write can leave just a prefix. Completed files must still match exactly.
+            if actual != expected and not (path == writing and expected.startswith(actual)):
+                continue
+            if _unchanged_since_read(path, before):
+                path.unlink()
+        except (OSError, RuntimeError):
+            # Leave conflicting entries alone and propagate the original build error.
+            pass
+
+
+def _write_bundle(root, files):
+    created = {}
+    writing = None
+    try:
+        for path, body in files.items():
+            for folder in reversed(path.parents):
+                if folder in created:
+                    if not os.path.samestat(folder.lstat(), created[folder][0]):
+                        raise ValueError("Marketplace directory changed during creation.")
+                elif folder.is_relative_to(root) or not folder.exists():
+                    # Only ancestors above the marketplace may already exist.
+                    folder.mkdir()
+                    created[folder] = (folder.lstat(), None)
+            writing = path
+            with path.open("xb") as output:
+                created[path] = (os.fstat(output.fileno()), body)
+                if output.write(body) != len(body):
+                    raise OSError("Incomplete marketplace file write.")
+            writing = None
+    except BaseException:
+        _discard_bundle(created, writing)
+        raise
+
+
 def bundle(target, project, home, budget):
     """Generate a local Codex marketplace bound to one exact working directory."""
     from . import __version__
@@ -297,20 +389,15 @@ def bundle(target, project, home, budget):
         raise ValueError("Choose an existing project and a budget of 900..32768 bytes.")
     if plan(project, "codex", home, budget, remove=True)[2]:
         raise ValueError("Remove existing Constraint Relay project hooks before using a plugin.")
-    root = target.resolve()
-    root.mkdir(parents=True, exist_ok=False)
+    root = target.parent.resolve() / target.name
     plugin = root / "plugins" / "constraint-relay"
+    files = {}
 
-    def write(path, content):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(content, indent=2) + "\n", encoding="utf8")
+    def include(path, content):
+        text = json.dumps(content, indent=2) + "\n"
+        files[path] = text.replace("\n", os.linesep).encode("utf8")
 
-    write(root / ".agents/plugins/marketplace.json", {
-        "name": "relay-local", "plugins": [{
-            "name": "constraint-relay", "source": {"source": "local", "path": "./plugins/constraint-relay"},
-            "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
-            "category": "Productivity"}]})
-    write(plugin / ".codex-plugin/plugin.json", {
+    include(plugin / ".codex-plugin/plugin.json", {
         "name": "constraint-relay", "version": __version__,
         "description": "Restore source-linked user goals after compaction for one local project.",
         "hooks": "./hooks/hooks.json"})
@@ -322,6 +409,14 @@ def bundle(target, project, home, budget):
         if event == "SessionStart":
             group["matcher"] = "resume|compact"
         hooks[event] = [group]
-    write(plugin / "hooks/hooks.json", {"hooks": hooks})
-    return {"marketplace": str(root), "project": str(project.resolve()),
-            "plugin": "constraint-relay@relay-local", "enabled": False}
+    include(plugin / "hooks/hooks.json", {"hooks": hooks})
+    # Finish validation and serialization before creating anything. Publish the index last.
+    include(root / ".agents/plugins/marketplace.json", {
+        "name": "relay-local", "plugins": [{
+            "name": "constraint-relay", "source": {"source": "local", "path": "./plugins/constraint-relay"},
+            "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+            "category": "Productivity"}]})
+    result = {"marketplace": str(root), "project": str(project.resolve()),
+              "plugin": "constraint-relay@relay-local", "enabled": False}
+    _write_bundle(root, files)
+    return result
