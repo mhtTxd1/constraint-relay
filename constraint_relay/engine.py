@@ -19,7 +19,7 @@ def render(*args, **kwargs):
 DEFAULT_BUDGET = 3600
 # Older hooks refuse to open ledgers with a newer extractor number. The
 # source schema is unchanged. Track just the revised prose boundaries.
-SPAN_RULES = 1
+SPAN_RULES = 2
 _PRIVATE_BLOCK = re.compile(r'-----BEGIN [^-]*PRIVATE KEY-----[\s\S]*?(?:-----END [^-]*PRIVATE KEY-----|\Z)')
 SECRET_PATTERNS = [
     (re.compile(r'(?i)\bBearer\s+[A-Za-z0-9_.~+/=-]{12,}'), 'Bearer [REDACTED]'),
@@ -101,18 +101,24 @@ def scope_contains(parent,child):
 
 def clauses(text):
     """Extract exact source spans, retaining a code block only when prose asks to run it."""
-    from .assignments import BLOCK_SCALAR, PROHIBITION, REFERENCE_LABEL, relay_prose
+    from .assignments import (BLOCK_SCALAR, PROHIBITION, REFERENCE_LABEL, delimited_example,
+                              fragment_end, paste_lines, paste_syntax, receipt_end, relay_prose)
 
     result=[];fence=None;fence_start=None;keep_fence=False;untrusted=False;stop_offset=0;previous=''
+    syntax=paste_syntax(text)
+    possible_tail='"' in syntax and '}' in syntax
     prose_state={}
     relay=None
     scalar_indent=None
-    for line in text.splitlines(keepends=True):
+    for line in paste_lines(syntax):
         prior,relay=relay,None
         offset=stop_offset
         stop_offset+=len(line)
         data_end=prose_state.get('data_end',0)
+        if possible_tail and data_end<=offset and (not offset or text[offset-1] in '\r\n'):
+            data_end=prose_state['data_end']=fragment_end(syntax,offset)
         if data_end>offset:
+            previous=''
             if data_end>=stop_offset:continue
             offset=data_end
             line=text[offset:stop_offset]
@@ -133,7 +139,8 @@ def clauses(text):
                     raw=text[fence_start:offset]
                     left=len(raw)-len(raw.lstrip('\r\n'));right=len(raw.rstrip('\r\n'))
                     a,b=fence_start+left,fence_start+right
-                    if b>a and '[REDACTED' not in text[a:b]:result.append((a,b,text[a:b],'requirement',None,None,False))
+                    if b>a and '[REDACTED' not in text[a:b] and not receipt_end(syntax[a:b].strip()):
+                        result.append((a,b,text[a:b],'requirement',None,None,False))
                 fence=None;fence_start=None;keep_fence=False;previous=''
             continue
         if fence or stripped.startswith('>'):
@@ -160,15 +167,18 @@ def clauses(text):
                     relay=prior
                     continue
                 # Delimited examples already have a reliable end boundary.
-                if stripped[0] not in '{["\'“‘「『':
+                if not delimited_example(syntax,stop_offset-len(stripped)):
                     prose_state['uncertain']=True
             if prior or '[Constraint Relay:' in line:
                 left,right,relay=relay_prose(line,prior)
                 offset+=left
                 line=line[left:right]
         uncertain=prose_state.get('uncertain')
-        for start,stop in prose_spans(line.rstrip('\r\n'),None if uncertain else prose_state,
-                                     source=text,offset=offset):
+        # A prior cut permits only independent prohibitions. Data inside
+        # those lines still needs the same quotation and JSON boundaries.
+        if uncertain:
+            prose_state.pop('quote',None)
+        for start,stop in prose_spans(line.rstrip('\r\n'),prose_state,source=syntax,offset=offset):
             raw=line[start:stop];left=len(raw)-len(raw.lstrip());right=len(raw.rstrip())
             a,b=offset+start+left,offset+start+right
             if b>a:
