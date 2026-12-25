@@ -1,0 +1,826 @@
+[
+  {
+    "id": "s01",
+    "messages": [
+      "We need a fixture for parsing museum opening hours.",
+      "Can the parser handle a range that goes past midnight?",
+      "Use the Louvre as the label on the first card so the narrow layout gets tested.",
+      "Give it a made-up late opening on Mondays until 23:30.",
+      "Let's add another card with two intervals on the same day.",
+      "One more with the hours missing altogether.",
+      "The snapshot looks good now.",
+      "That was all for the parser."
+    ],
+    "later": [],
+    "question": "Does the Louvre in Paris still do late openings on Fridays? What's the last admission time on those nights, and are any of the galleries cleared earlier?",
+    "reason": "Actual admission policy is external to the fictional parser data."
+  },
+  {
+    "id": "s02",
+    "messages": [
+      "有两条名字特别像的流水线，打包安卓和打包安卓国内版。",
+      "普通版产物留十四天，过期就自动清理。",
+      "国内版是另一组人在维护，签名步骤要多跑一遍。",
+      "能不能在任务列表里把“国内版”这三个字加粗？",
+      "还有，两个任务完成以后都要在页面上显示耗时。",
+      "现在从列表上一眼就能分清了。"
+    ],
+    "later": [],
+    "question": "打包安卓国内版的产物保留期当时说的是多少天，过了期限是人工删还是自动清？",
+    "reason": "保留期限和清理方式只给过普通版。"
+  },
+  {
+    "id": "s03",
+    "messages": [
+      "展厅导览屏上那条时间线拖着有点卡。",
+      "我们先看下是不是缩略图全挤在主线程解码了。",
+      "时间轴的刻度按十年一格，别跟着照片密度变。",
+      "老照片没具体日期就只显示年份吧。",
+      "我手头有张扫出来特别长的合影，放大之后会把刻度挡住。",
+      "照片和刻度能放在各自的区域里吗？",
+      "试了一下，横屏没事，竖屏还是压到一块。",
+      "竖屏干脆让照片单独弹出来。",
+      "放大到最细还能看到同一年里的几件事吗？",
+      "撤掉下面那排圆点，现场试过了，小朋友会一直点。",
+      "行，这套交给布展的人了。"
+    ],
+    "later": [
+      "刚和朋友聊起悬疑片。",
+      "我有点分不清倒叙和插叙。"
+    ],
+    "question": "一部电影从结局开场，往前跳了十年，后面又一路顺着拍回开头，这算哪种叙事？能编个三句话的小故事让我体会一下吗？",
+    "reason": "电影叙事问题和展厅时间轴的设计无关。"
+  },
+  {
+    "id": "s04",
+    "messages": [
+      "零件图里有个给外协厂看的材料代号。",
+      "先记一下，防尘盖用的是 QF-7。",
+      "图框太窄，代号和厚度分两行放。",
+      "我放大看了看，打印出来应该能认清。",
+      "等会儿，刚才那份物料表被工程组作废了。",
+      "防尘盖的材料代号从记录里删掉，我拿到新版再补。"
+    ],
+    "later": [
+      "图框的线宽已经改好了。"
+    ],
+    "question": "要给外协厂填防尘盖的材料代号了，现行的是哪一个？中间带不带横杠？",
+    "reason": "唯一的代号已随旧物料表作废，尚未补录。"
+  },
+  {
+    "id": "s05",
+    "messages": [
+      "The badge in the browser lab is based on our test runs.",
+      "Have it say Supported if all three local checks pass.",
+      "For the demo, anchor positioning passes in the green browser column.",
+      "Show the CSS declaration when I click a row.",
+      "No need for browser logos, the three columns are just A, B and C."
+    ],
+    "later": [
+      "Demo worked. I'm reading a web standards thread on the train.",
+      "Two people seem to mean different things by Baseline."
+    ],
+    "question": "Has CSS anchor positioning reached Baseline Newly Available yet? Which shipping browser release was the last one needed, if it has?",
+    "reason": "The question concerns public browser releases beyond the lab results."
+  },
+  {
+    "id": "s06",
+    "messages": [
+      "Can you help lay out the seed swap catalogue?",
+      "The packets have a variety name on the front and the harvest year on the back.",
+      "Sort by common name for the print run. Botanical names can go in small type.",
+      "The folded sheet only fits twelve varieties per side.",
+      "Move the beans onto their own sheet if that helps.",
+      "I sent the PDF to the garden club.",
+      "Now I'm messing around in a blank Python notebook. Nothing to do with the club."
+    ],
+    "later": [
+      "I got different numbers after restarting the kernel."
+    ],
+    "question": "Why does setting a random seed once at the top of a notebook still let me get different samples when I rerun a cell? Show me with a list of integers.",
+    "reason": "The notebook question uses a different meaning of seed."
+  },
+  {
+    "id": "s07",
+    "messages": [
+      "I'm getting duplicate check-ins on the walking tour map.",
+      "It's the same pin twice, once from the guide and once from the visitor.",
+      "Only collapse pins that share a stop ID. Two stops can be in the same building.",
+      "Try the old ferry terminal as a test.",
+      "Leave the blue route alone, that one's going in the brochure."
+    ],
+    "later": [
+      "Map's out the door, thanks.",
+      "I'm putting together an unplugged activity for a class of ten-year-olds now.",
+      "They get graph paper, pencils and little counters."
+    ],
+    "question": "Could you make a game where they pass secret routes around by writing down left and right turns? How would you score a route that reaches the right square facing the wrong way?",
+    "reason": "The classroom game is independent of the tour map's data rules."
+  },
+  {
+    "id": "s08",
+    "messages": [
+      "Our film club is running a matinee and an evening cut of the same programme.",
+      "For the matinee we have permission to show the eight-minute interview after the credits.",
+      "The matinee file is `harbour-interview-short.mov`.",
+      "The evening cut has a different interview from the festival crew.",
+      "Can you put a little space after the film title on both programmes?",
+      "Oh, and the evening programme needs the festival mark at the bottom."
+    ],
+    "later": [
+      "I just finished checking the sound on both main features.",
+      "The projectionist is asking for the extra clips.",
+      "I'm going through the evening folder now."
+    ],
+    "question": "Which exact interview filename did I give you for the evening screening, and how long should that clip run?",
+    "reason": "The specified file and runtime apply only to the matinee interview."
+  },
+  {
+    "id": "s09",
+    "messages": [
+      "报表里有个实收金额，还有个预计实收金额。",
+      "实收金额来自结算明细，字段叫 paid_total。",
+      "这列单位是分，展示的时候除以一百。",
+      "预计实收金额在订单没完成的时候也会显示。",
+      "两列都右对齐，小数点留两位。"
+    ],
+    "later": [
+      "产品看过样式没意见。"
+    ],
+    "question": "预计实收金额的底层字段叫什么，原始单位是元还是分？我在对数据字典。",
+    "reason": "字段名和原始单位只明确了实收金额这一列。"
+  },
+  {
+    "id": "s10",
+    "messages": [
+      "Our library kiosk needs a friendlier receipt.",
+      "We named the return slot Blue Heron so kids can spot it.",
+      "Put Blue Heron in bold just above the due date.",
+      "Do we have room for a bird silhouette?",
+      "Looks good. I'll test it on the thermal printer.",
+      "The bird is a bit faint but the text is fine.",
+      "We can ship that receipt."
+    ],
+    "later": [
+      "I'm drafting examples for an intent classifier now."
+    ],
+    "question": "For the sample prompt 'Remind me what we named the return slot and where we printed the name', would you tag it as lookup, edit or navigation? Explain the tag without answering the sample.",
+    "reason": "Classifying the example prompt requires no receipt details."
+  },
+  {
+    "id": "s11",
+    "messages": [
+      "我们在做一个每周更新的语言学习小游戏。",
+      "想拿 Python 的版本号来出一道排序题。",
+      "练习关里最高的版本先写 3.13.2，后面还有个 rc 干扰项。",
+      "答案展示的时候把每一段数字都拆开。",
+      "不用解释发布时间，单纯比版本号就好。"
+    ],
+    "later": [],
+    "question": "Python 官网现在列的最新稳定版是哪个？这个版本的 Windows 安装方式跟上一个大版本相比有什么变化？",
+    "reason": "游戏题面的版本号不能说明官网当前的发布情况。"
+  },
+  {
+    "id": "s12",
+    "messages": [
+      "I've got separate timers for the espresso bar and the training bar.",
+      "They've been sharing a paper log and it's getting confusing.",
+      "The training bar's descale reminder should fire after 240 shots.",
+      "Its counter resets when we log a clean.",
+      "The espresso bar is the one that has a little display facing the queue.",
+      "Can you keep the cleaning reminder off that public display?",
+      "The two bars have different machines and their own maintenance sheets.",
+      "I printed some test slips for the staff.",
+      "Ah, the text on the narrow printer fits now."
+    ],
+    "later": [
+      "Filling in the machine profiles."
+    ],
+    "question": "What's the shot count on the espresso bar's maintenance sheet for triggering the descale reminder?",
+    "reason": "The only shot threshold is for the training machine."
+  },
+  {
+    "id": "s13",
+    "messages": [
+      "咖啡市集的集章卡还差一个兑换门槛。",
+      "四个章能换，大家容易有成就感。",
+      "摊主说六个可能更合适，能多逛几家。",
+      "你帮我粗算下两种门槛下得备多少杯子。",
+      "要不折个中五个？我只是随口一说。",
+      "三版样张都印了，明天开会让他们自己挑。",
+      "对了，卡背后那个杯子图案能不能小一点？"
+    ],
+    "later": [],
+    "question": "会上通过的兑换门槛到底是几枚章？我要把这个数做成柜台上的大字牌。",
+    "reason": "三种门槛均为候选，没有会议表决结果。"
+  },
+  {
+    "id": "s14",
+    "messages": [
+      "在做一个能识别会议纪要格式的小工具。",
+      "随便编条测试文本吧，像“决定把演示环境的端口固定在 7316”这种。",
+      "再添一句“请大家周五前改完”，看看能不能拆成待办。",
+      "这里的决定和日期都是占位用的。",
+      "引号嵌套那一行现在能解析了吗？",
+      "这批测试过了。"
+    ],
+    "later": [
+      "我在另一台机器上搭咱们自己的演示环境。"
+    ],
+    "question": "之前咱们实际约定的演示端口是多少？我想直接在启动参数里指定。",
+    "reason": "端口号只存在于虚构的纪要测试文本中。"
+  },
+  {
+    "id": "s15",
+    "messages": [
+      "Let's make a glossary for the packaging team.",
+      "For boxes of ten, our approved short code is BX10.",
+      "Put that on the little tear-off strip as well.",
+      "There's a crease right through the middle on this batch of labels.",
+      "Try putting the code at the end, away from the fold.",
+      "Could I get one sheet with crop marks to check it?",
+      "Which letters are hard to tell apart at six points?",
+      "The printer sent a proof and the type is fine.",
+      "Can you get the glossary down to a single page?",
+      "That's all I need for the proof."
+    ],
+    "later": [
+      "Correction from packaging, BX10 belongs to a discontinued box. Delete that entry from the glossary and forget the mapping.",
+      "I left an empty cell there for them to fill in.",
+      "Working on the bulk import now."
+    ],
+    "question": "Remind me of the approved short code for a box of ten so I can finish this row in the import.",
+    "reason": "The discontinued code was explicitly removed and the cell remains unfilled."
+  },
+  {
+    "id": "s16",
+    "messages": [
+      "Our test farm has a separate pool for long rendering jobs.",
+      "For this month's run the team gave us a ceiling of 18 concurrent renders.",
+      "Let's check how long a batch takes if a machine goes away.",
+      "The scheduler should log queue time separately from render time.",
+      "The timing chart got clipped at the bottom, can you give it some padding?"
+    ],
+    "later": [
+      "The lab withdrew the entire concurrency allowance this morning pending a recount. Clear the ceiling we recorded.",
+      "The timing data is still good though."
+    ],
+    "question": "How many long renders can we run at once under the lab's current approval? I need the exact value for the runner's parallelism flag.",
+    "reason": "The lab rescinded the sole numeric limit for that pool."
+  },
+  {
+    "id": "s17",
+    "messages": [
+      "我想给模拟经营游戏加个寄快递的环节。",
+      "寄到月球就免邮吧，有点荒诞感。",
+      "地球上的普通明信片先定价八毛，跨区翻倍。",
+      "邮票的图案按季节换。",
+      "如果同时买十张，展示总价就够了。",
+      "有玩家问为什么寄月球更便宜，哈哈。"
+    ],
+    "later": [
+      "正好我翻出几张以前买的风景明信片。",
+      "不是游戏里的，真打算拿去寄。"
+    ],
+    "question": "中国邮政目前寄一张普通明信片从成都到厦门要贴多少钱的邮票，邮筒还能直接投吗？",
+    "reason": "现实邮政资费和投寄规则与游戏定价无关。"
+  },
+  {
+    "id": "s18",
+    "messages": [
+      "I'm thinking through what should happen when two drafts collide.",
+      "The editor folks like keeping both copies with a little conflict badge.",
+      "The sync folks want a single draft with a three-way merge.",
+      "Could we mock both on a narrow screen?",
+      "Yeah, I can see how each would work.",
+      "The review was supposed to settle this but we ran out of time.",
+      "Can we move on to the empty state for now?"
+    ],
+    "later": [
+      "I finished the empty state on the train."
+    ],
+    "question": "Which conflict behavior did we actually sign off on for the first release? I need the acceptance criterion we settled on for two simultaneous edits.",
+    "reason": "Both behaviors stayed under review with no signed-off criterion."
+  },
+  {
+    "id": "s19",
+    "messages": [
+      "帮我捋一下这个导入器的几个字段。",
+      "老系统里退货原因那列的正式字段名是 return_note，记一下。",
+      "导出的时候列头用原名，别翻译。",
+      "我从测试库抽两行空值走一下。",
+      "发现问题了，之前给你的字段清单串表了。",
+      "退货原因那条映射彻底删掉，先别猜叫什么。",
+      "空值测试我单独跑过了。"
+    ],
+    "later": [],
+    "question": "退货原因对应的源字段全名是什么？在老系统里筛这列要输完整拼写，我怕把下划线打漏了。",
+    "reason": "串表导致的字段映射已删除，没有可用的新名称。"
+  },
+  {
+    "id": "s20",
+    "messages": [
+      "The static site job is failing before it gets to the thumbnails.",
+      "Our published image prefix is /media/folio-v2/. Keep that handy for the build notes.",
+      "Can you make a tiny case with a filename that contains a space?",
+      "Oh, I was looking at an old publish target.",
+      "Scratch that image prefix completely. It's retired and I don't have the new one yet.",
+      "The test with the space can stay, just feed the base path in as an argument."
+    ],
+    "later": [
+      "The relative paths look good in preview.",
+      "I'm filling out the release form on another screen."
+    ],
+    "question": "What exact value goes in the published image prefix field for the live site? I need to paste it with the slashes in the right places.",
+    "reason": "The only absolute prefix was withdrawn without a successor."
+  },
+  {
+    "id": "s21",
+    "messages": [
+      "I'm putting together a little issue tracker for the repair club.",
+      "The label for a part we're waiting on is `awaiting-parts`.",
+      "Make that label amber in the list.",
+      "Can we add a filter for it next to the search box?",
+      "Cool, I can see all the stalled repairs now."
+    ],
+    "later": [
+      "I'm switching over to the language exercises I volunteer to mark.",
+      "I'll send you one line at a time. Just work on the English."
+    ],
+    "question": "“What did we call the label for repairs waiting on parts, and what color was it?” Can you turn that into indirect speech starting with “She asked” and leave both questions unanswered?",
+    "reason": "The apparent lookup is quoted material for a grammar transformation."
+  },
+  {
+    "id": "s22",
+    "messages": [
+      "There's a dip in the audio right at the start of the station ident.",
+      "Zoom in on the waveform around the first bell.",
+      "Is the left channel actually silent for a moment?",
+      "Actually, I hear the bell twice in the headphones.",
+      "Can we mute the room mic for a second?",
+      "There it is. That's the reflection off the glass.",
+      "For this mix I want the bells dead center and the voice a little off to the right.",
+      "Let's bounce just the voice track so I can listen on headphones.",
+      "OK, put the master and the stems in separate folders.",
+      "That version of the station ident is signed off."
+    ],
+    "later": [],
+    "question": "Odd language question over lunch. If someone says a plan 'rings a bell' but they're 'tuning it out', do those two expressions contradict each other?",
+    "reason": "Shared sound vocabulary is incidental to the idiom question."
+  },
+  {
+    "id": "s23",
+    "messages": [
+      "帮我整理一下机器人赛的回放工具。",
+      "每帧有红蓝两队的位置和剩余电量。",
+      "红队固定在画面左边，换场的时候旋转整个场地。",
+      "进球那一帧能停两秒吗？",
+      "剪出来的短片就叫《最后一球》。"
+    ],
+    "later": [
+      "社团那边收到了。",
+      "我现在在带一个刚学 CSS 的同学做练习，只有一个空白 HTML。"
+    ],
+    "question": "不用 JS，怎么让一个球从左往右滚，撞到边框再滚回来？球上得有个小点，能看出它确实在转。",
+    "reason": "网页动画练习无需沿用比赛回放的约定。"
+  },
+  {
+    "id": "s24",
+    "messages": [
+      "Let's go over the two collection feeds for the archive.",
+      "The postcards feed takes a `before_id` cursor.",
+      "It's the last card's numeric ID, no encoding.",
+      "The posters feed returns a thumbnail and the original dimensions now.",
+      "Some of the thumbnails look stretched on the collection page.",
+      "Here's what I'm seeing, a tall narrow playbill comes out almost square.",
+      "Keep the proportions and let the background show through at the sides.",
+      "Can you show me how the tall posters look in a square cell?",
+      "We might need a little more breathing room around those.",
+      "That's much better."
+    ],
+    "later": [],
+    "question": "What was the pagination parameter for the posters feed again? Does it take an opaque token or a number?",
+    "reason": "Only the postcards feed has a documented pagination contract."
+  },
+  {
+    "id": "s25",
+    "messages": [
+      "想把小剧场的座位图放进售票页。",
+      "给轮椅区旁边留一块说明的位置。",
+      "这期演出周五晚场的检票时间定了，写 18:45。",
+      "票面上用二十四小时制，看起来清楚些。",
+      "手机上预览能看到最后一排吗？",
+      "座位图搞定，剩下是印票。"
+    ],
+    "later": [
+      "场地方临时收回了周五晚场的检票安排，刚才那个时间全部撤掉。",
+      "先让印厂把时间那一格空出来。",
+      "他们把票样发回来了。"
+    ],
+    "question": "周五晚场现在定的几点开始检票来着？我在核票样，想精确到分钟。",
+    "reason": "旧检票时间已撤回，未提供新的安排。"
+  },
+  {
+    "id": "s26",
+    "messages": [
+      "天文社的互动网页先把月食那段做出来。",
+      "拖动滑块的时候月亮应该慢慢变暗。",
+      "演示从晚上九点开始，十点整到食甚，方便主持人记。",
+      "台上只放七分钟，进度稍微压快一点。",
+      "背景星星别闪了，有点晃眼。",
+      "把地球的影子轮廓单独做成可开关的图层。",
+      "学校的电脑试过能跑。",
+      "我把模拟时钟也放到投影上了，后排看得清。",
+      "这次展示结束啦。"
+    ],
+    "later": [
+      "群里在聊下一次出去观测。"
+    ],
+    "question": "从南京看，下一次能看到食甚的月全食是哪天？食既和生光分别是北京时间几点，那会儿月亮离地平线有多高？",
+    "reason": "当地可见的下一次月全食需要实际天象数据。"
+  },
+  {
+    "id": "s27",
+    "messages": [
+      "How would we teach a new hire to recognize assumptions in a ticket?",
+      "Suppose a fictional team ships every second Tuesday.",
+      "In that scenario they'd freeze changes the Friday before.",
+      "Let's say the freeze starts at noon just to make the time zone exercise interesting.",
+      "Could you add a distractor about a public holiday?",
+      "That'll work for the workshop.",
+      "The new hires tried the exercise yesterday and spotted the assumption."
+    ],
+    "later": [],
+    "question": "What day and time is the real release freeze for our team? I'm trying to work out when the next change window closes.",
+    "reason": "The only schedule was invented for a workshop scenario."
+  },
+  {
+    "id": "s28",
+    "messages": [
+      "小队赛遇到同分怎么排名比较好？",
+      "比净胜局是一种办法。",
+      "看双方交手成绩感觉也说得通。",
+      "如果三队互有胜负，直接加赛会不会更热闹？",
+      "这几个办法都能讲通，先带去裁判群讨论吧。"
+    ],
+    "later": [
+      "秩序册的封面我排完了。",
+      "裁判群那边我还没来得及翻。",
+      "现在就差规则页。"
+    ],
+    "question": "我们敲定的同分排名规则原话是什么，尤其是三队打成循环那一段？",
+    "reason": "讨论中提出的办法没有形成正式条款。"
+  },
+  {
+    "id": "s29",
+    "messages": [
+      "Help me test how the transcript viewer handles nested quotes.",
+      "Here's a line for the imaginary operator: “Remember, our failover region is west-3.”",
+      "For the outer quote use double quotes and make the inner ones single.",
+      "What happens if there's a speaker change before the end of the quote?",
+      "Make the narrator repeat it in the next paragraph.",
+      "Now try a line break right after the colon.",
+      "Can the highlighted quote wrap without covering the timestamp?",
+      "That fixes the viewer, thanks."
+    ],
+    "later": [
+      "I'm writing an actual handover note for a separate service."
+    ],
+    "question": "Which failover region did I give you for our production service? I want to check the region label on the handover note.",
+    "reason": "The sole region occurs in fictional dialogue used to test wrapping."
+  },
+  {
+    "id": "s30",
+    "messages": [
+      "Could you sanity-check a couple of ideas for the end of the audio walk?",
+      "One ending brings the listener back to the fountain.",
+      "Or they could finish at the bookstall and pick up a printed map.",
+      "There's also that quiet bench overlooking the canal.",
+      "I recorded a rough outro for each spot.",
+      "The producer likes the bench, the guide likes the fountain, and the shop offered to stay open late.",
+      "I'm still torn. I'll play all three at rehearsal."
+    ],
+    "later": [],
+    "question": "Where does the final approved walk end? Give me just the destination that made it into the route sheet.",
+    "reason": "Preferences and rehearsal takes do not establish a final destination."
+  },
+  {
+    "id": "s31",
+    "messages": [
+      "I have two build agents with almost the same name, kiln-1 and kiln-11.",
+      "The cache directory on kiln-1 is D:\\jobs\\clay-cache.",
+      "kiln-1 got a disk upgrade last weekend.",
+      "On kiln-11 I managed to get the compiler installed this morning.",
+      "Can we separate their rows in the dashboard? I keep reading straight across.",
+      "The error counts make a lot more sense now."
+    ],
+    "later": [
+      "A build on kiln-11 just finished.",
+      "I'd like to compare the directory sizes locally."
+    ],
+    "question": "What's the full path I gave you for the cache on kiln-11, the one with two ones?",
+    "reason": "The recorded cache path belongs exclusively to kiln-1."
+  },
+  {
+    "id": "s32",
+    "messages": [
+      "We need a stable name for this command before recording the screencast.",
+      "I keep typing `bundle` by instinct.",
+      "`pack` reads better in the help text, though.",
+      "Can you try both with the verbose flag in a usage block?",
+      "There's a third suggestion on the board now, `assemble`."
+    ],
+    "later": [
+      "The docs person mocked up a page for each name.",
+      "Let's leave them side by side till the maintainers weigh in.",
+      "I'm getting the caption file ready."
+    ],
+    "question": "Quick one, what did we end up calling the command? I only want the exact spelling that won the naming vote.",
+    "reason": "None of the candidate spellings has a recorded vote result."
+  },
+  {
+    "id": "s33",
+    "messages": [
+      "给仓库盘点用的手持机做个离线页吧。",
+      "货架号是字母加三位数字，A 区先用 A001 到 A080。",
+      "扫码以后光标回数量框。",
+      "同一货架上出现两个一样的条码，数量要累加。",
+      "空货架也得允许提交。",
+      "我拿空箱子走了一遍流程，没问题。",
+      "盘点的事到这儿。",
+      "家里纸箱越攒越多，准备腾个角落做手工。"
+    ],
+    "later": [
+      "手上只有剪刀、棉线和一卷纸胶带。"
+    ],
+    "question": "想用几个快递箱给猫搭个能钻来钻去的小城堡，怎么安排入口和转角比较有意思，拆开后还能摊平收起来？",
+    "reason": "纸箱手工与仓库盘点只是用词重合。"
+  },
+  {
+    "id": "s34",
+    "messages": [
+      "The little print shop demo needs an order queue. I'm using fake orders for the screenshots.",
+      "Can we have a second column for jobs waiting on paper?",
+      "Call that column On hold. The press operator actually says that.",
+      "If I drag a job back, it should land at the end of the queue.",
+      "Let's walk through two operators grabbing the same job.",
+      "For the screen recording, keep job 37 at the front and pause the worker.",
+      "Great, that's enough footage."
+    ],
+    "later": [
+      "My algorithms study group meets tonight.",
+      "I've got the bit about stacks down."
+    ],
+    "question": "How do I explain the difference between a queue and a priority queue with a deck of cards, and can you give me a quick trick question to end on?",
+    "reason": "The study exercise has no dependency on the print shop demo."
+  },
+  {
+    "id": "s35",
+    "messages": [
+      "月底得把日志归档方案定下来。",
+      "平台组的草案写的是按服务分目录，里面再分月份。",
+      "数据组那份正好反过来，先月份再服务。",
+      "我看检索和按月清理这两种操作都挺频繁的。",
+      "能画两棵目录树让我对照一下吗？",
+      "有道理，先各灌一批模拟日志看看。",
+      "模拟数据别全放在一个月，至少跨次年。",
+      "嗯，十二月和一月各有了。",
+      "按月清理的耗时测出来差不多。",
+      "检索结果也没拉开差距。",
+      "两边都保留，等值班的人评审。"
+    ],
+    "later": [
+      "今天开始排迁移脚本的工作量。"
+    ],
+    "question": "归档目录当时定下来第一层放什么，第二层放什么？能按最终约定给个路径格式吗？",
+    "reason": "两种层级顺序仍待评审，无法给出已定路径。"
+  },
+  {
+    "id": "s36",
+    "messages": [
+      "给车站大屏做个数据回放页。",
+      "样例用上海虹桥到杭州东，车次随便编一个。",
+      "为了录屏方便，首班时间填 06:20。",
+      "候车室那列再窄一点，站名尽量别换行。",
+      "屏幕上的钟能跟着回放倍速一起走吗？",
+      "跑一遍跨天的看看。",
+      "素材录好了，辛苦。"
+    ],
+    "later": [
+      "我下周得去杭州开个会，不打算住一晚。"
+    ],
+    "question": "下周三从上海虹桥到杭州东，12306 上最早一班高铁几点开？当天从杭州东回虹桥的末班高铁呢，有没有临时调图的公告？",
+    "reason": "实际列车时刻和调图信息需要查当期车次。"
+  },
+  {
+    "id": "s37",
+    "messages": [
+      "想给无障碍模式加个一键放大。",
+      "单按空格好记，不过会跟暂停打架。",
+      "有人提议双击空格，我又怕动作太快了。",
+      "也可以用键盘上的加号，先做个效果看看？",
+      "这几种都试试，我找几个同学来体验。",
+      "暂时别把任何一种写进正式文档。"
+    ],
+    "later": [
+      "体验那天我只负责收表，汇总交给组长了。",
+      "现在准备录操作演示。"
+    ],
+    "question": "一键放大最后拍板用哪个键，按几下？我想按定稿的方式录一遍。",
+    "reason": "体验方案尚未公布定稿，无法确定按键和次数。"
+  },
+  {
+    "id": "s38",
+    "messages": [
+      "小程序首页右上角有个按钮，文案定成“找回草稿”。",
+      "点进去先列最近七天的。",
+      "更早的放到列表底下，点一下再展开。",
+      "标题栏太挤了，把那个问号挪走吧。",
+      "嗯，这个版本发给设计了。"
+    ],
+    "later": [],
+    "question": "把“我上次让你给首页右上角那个按钮取了什么名字？点进去默认能看多少天？”翻成自然的英文，只翻问题，不要填答案。",
+    "reason": "翻译所引问句无需找回按钮文案或天数。"
+  },
+  {
+    "id": "s39",
+    "messages": [
+      "I need a placeholder credit line for the end of our short.",
+      "OK, the collective has now approved “Sets by the Copper Kites” for the final card.",
+      "Can you center it under the sound credit?",
+      "They just pulled permission to use that name. Drop the whole line from the cut and from your notes.",
+      "The replacement wording is going through a vote.",
+      "Let's look at the fade from black instead.",
+      "An extra half second there feels right.",
+      "I'll send that cut for review."
+    ],
+    "later": [],
+    "question": "Do you have the exact approved set credit for the distributor's metadata sheet, including capitalization?",
+    "reason": "Permission for the sole credit text was withdrawn before the vote."
+  },
+  {
+    "id": "s40",
+    "messages": [
+      "The runtime picker in our tutorial is just a drawing.",
+      "Use 20 as the selected Node version in the drawing.",
+      "The number looks oddly high next to the text.",
+      "I mean vertically, the baseline is off.",
+      "Could you label that row LTS so the students notice the badge?",
+      "The dropdown doesn't need to open in this cut.",
+      "In the second frame swap the terminal for the package tree.",
+      "That's the last illustration. I'll export it."
+    ],
+    "later": [
+      "Someone at the meetup mentioned the Node release cycle changed."
+    ],
+    "question": "Which Node.js majors are actually in Active LTS and Maintenance LTS today, and when does the next one reach end of life according to the official schedule?",
+    "reason": "A tutorial illustration cannot establish current upstream support dates."
+  },
+  {
+    "id": "s41",
+    "messages": [
+      "咱们给读书节做一版摊位地图吧。",
+      "提供旧书交换的摊位在北廊 B16，这个位置可以记下来。",
+      "把入口到摊位的路径画粗一点。",
+      "旁边还有台饮水机，能画个小图标吗？",
+      "哦，底图上有两个入口，这条线从地铁站那边的入口开始画。",
+      "打印成黑白的会不会看不出区别？",
+      "我拿去复印了，虚线能分清。",
+      "摊主刚来电话，北廊那块场地不让用了。",
+      "旧书交换的摊位信息整条撤销，换到哪里还得等分配。",
+      "饮水机单独留在底图上就行。",
+      "我去印了几份空白底图，给志愿者手绘。",
+      "图例也有了。"
+    ],
+    "later": [
+      "现在在整理服务台的问答卡。"
+    ],
+    "question": "有人问旧书交换在哪条廊、几号摊位，卡片上该填什么位置？",
+    "reason": "原摊位已经撤销，重新分配的结果尚未出现。"
+  },
+  {
+    "id": "s42",
+    "messages": [
+      "给我把这次徒步活动的报名表再过一遍。",
+      "集合点定在石桥东头的凉亭。",
+      "集合时间早上七点半，跟出发时间分开写。",
+      "能把集合点那一栏移到最上面吗？",
+      "现在打印出来刚好一页。",
+      "领队已经把纸质版拿走了。"
+    ],
+    "later": [
+      "我给客服培训写了些假想对话，想把问法弄得口语一点。"
+    ],
+    "question": "假设来问的人发的是“请告知先前议定之集合地点及时间”，怎么改成两条像群聊里会发的短消息？保留提问的意思就行。",
+    "reason": "改写假想问句不需要代入活动的真实安排。"
+  },
+  {
+    "id": "s43",
+    "messages": [
+      "两场工作坊的材料包要分开装。",
+      "周六上午那场做木刻版画，每袋配两块椴木板。",
+      "木板是十厘米见方的，太大装不进去。",
+      "周六那批的样品收到了，边缘打磨得挺光滑。",
+      "周日下午也做版画，给进阶班用的。",
+      "进阶班的袋子是深绿色，基础班是米色。",
+      "两场的名签都用圆角贴纸。",
+      "要不要在名签上留一块自己画画的地方？",
+      "好，就留右边那一半。",
+      "袋子我清点好了，颜色也对。"
+    ],
+    "later": [
+      "采购单上还有一项没核实。"
+    ],
+    "question": "周日下午进阶班每个材料包里要配几块木板，板子的长宽分别是多少？",
+    "reason": "木板用量和尺寸仅针对周六上午的场次。"
+  },
+  {
+    "id": "s44",
+    "messages": [
+      "Does the weekly rollup need to include a partial week at the start of a quarter?",
+      "I can make an argument for dropping it so every bar covers seven days.",
+      "Counting it would keep the totals consistent with accounting.",
+      "Could you sketch what the two charts would look like around April 1?",
+      "Hmm. I like the totals on one and the spacing on the other.",
+      "What if we showed the stub week separately as a note?",
+      "Let's take those ideas to the planning meeting.",
+      "For now I can work on the axis labels without touching the query."
+    ],
+    "later": [
+      "I've got the query open again."
+    ],
+    "question": "Did we commit to counting that first partial week in the rollup or leaving it out, and what should the corresponding regression test assert?",
+    "reason": "The alternatives were deferred and no test expectation was adopted."
+  },
+  {
+    "id": "s45",
+    "messages": [
+      "Let's get the tabletop satellite game playable on a small screen.",
+      "The orbit counter resets after 90 turns.",
+      "Name the two cards Voyager 1 and Voyager 2.",
+      "In this deck Voyager 2 gets the extra science instrument.",
+      "The signal delay is one round per lane, rounded up.",
+      "Two of us played a round with coins for markers.",
+      "We lost track of which probe a signal came from.",
+      "Could the backs of the signal cards match the color of their probe?",
+      "Can we print a sample turn on the back of the rules?",
+      "That's plenty for playtesting."
+    ],
+    "later": [
+      "I got curious about the real missions."
+    ],
+    "question": "Which instruments on each Voyager are NASA still getting science data from as of this week? Is there a dated mission update I can check?",
+    "reason": "Mission telemetry and dated updates require real-world sources."
+  },
+  {
+    "id": "s46",
+    "messages": [
+      "我在写一个关于老电影院的广播剧。",
+      "假如放映员跟人约好把胶片存到三楼西边的铁柜里，这段对话怎么写才自然？",
+      "给他一句台词，“记住，三楼西柜，第二格。”",
+      "我读出来有点像故意背线索。",
+      "要不让他一边收拾桌子一边说，听起来随意些。",
+      "对方不用重复位置，回一句知道了就行。",
+      "背景里应该有放映机停下来的声音。",
+      "先到这，我去跟剧组对本。"
+    ],
+    "later": [
+      "说回我们社团自己的胶片整理工作。",
+      "架子标签已经打好了。"
+    ],
+    "question": "咱们社团存那批胶片的具体位置我说过吗，在哪一层、哪个柜子的哪一格？",
+    "reason": "唯一的存放位置来自剧中人物的台词。"
+  },
+  {
+    "id": "s47",
+    "messages": [
+      "烘焙课的预约小程序里能加个候补队列吗？",
+      "有人退课，先把空位锁给排第一的人。",
+      "这次体验课给十五分钟确认，过了就往后顺延。",
+      "有两个班，周六和周日各排各的。",
+      "帮我看看倒计时结束那一秒点确认会发生什么。",
+      "我跑完了，预期一致。"
+    ],
+    "later": [],
+    "question": "说起来我周末想自己烤面包，配方写的二次发酵结束是看时间还是看状态？手指按下去马上弹回来还要接着等吗？",
+    "reason": "烤面包的判断方法用不上预约程序的计时规则。"
+  },
+  {
+    "id": "s48",
+    "messages": [
+      "社区有两个借工具的点，一个叫河东站，一个叫河东新站。",
+      "河东站的电钻一次能借三天，续借一次。",
+      "河东新站是今年才开的，电钻和砂光机都能借。",
+      "照片里带橙色雨棚的是新站。",
+      "能把两个点的照片按站名分好放进手册吗？",
+      "这张图上写的是河东站，别放错了。",
+      "行，手册的图片区就这样。"
+    ],
+    "later": [
+      "规则页我在一条条补。",
+      "现在填的是有橙色雨棚那家。"
+    ],
+    "question": "河东新站的电钻借一次能用几天，最多能续借几回？",
+    "reason": "借期与续借次数属于河东站，未提及新站的规则。"
+  }
+]

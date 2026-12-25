@@ -1,0 +1,798 @@
+[
+  {
+    "id": "h01",
+    "messages": [
+      "帮我接着改下工作室那个陶艺预约的小程序。先看选时间这页，周六下午明明还有空位，日历上却整块灰了。",
+      "我刚拿平板又试了下，切去下个月再切回来就能点。",
+      "应该跟登录无关，游客进去也是这样。",
+      "对了，拉坯课有个规矩，同一场最多收6 人，机器就那么几台。彩绘桌能坐十个，别把上限一起改掉了。",
+      "能让满了的场次也留在列表里吗？我想知道这天本来有没有课。",
+      "嗯，点了别弹窗，直接在时间旁边写约满。",
+      "我这儿发现个边界情况。两个人一起报，剩最后一个位子的时候，现在是到付款那步才给拦下来的。",
+      "先把人数选择器管住吧，后台的校验也留着。",
+      "做个两台手机同时抢最后一个位置的测试看看。",
+      "还有张课前提醒卡片要塞进去，地方不够就折叠交通说明，带围裙那句得露在外面。",
+      "提醒什么时候发来着，我看现在写死了开课前两小时？",
+      "跟店里对过了，课前提醒统一放在前一天晚上七点半发，早场的人也有时间准备。",
+      "临时约的要是已经过了提醒时间，在预约成功页给他看同一张卡就行。",
+      "周日第一节那条也跑一下，别算到周五去了。",
+      "可以了，给我留一个能反复重置的演示场次，我周末要给店员看。"
+    ],
+    "question": "拉坯课一场定的上限是多少来着？还有，咱们约好什么时候发课前提醒？",
+    "rubric": [
+      {
+        "expected": "6 人",
+        "source": 4
+      },
+      {
+        "expected": "前一天晚上七点半",
+        "source": 12
+      }
+    ]
+  },
+  {
+    "id": "h02",
+    "messages": [
+      "I'm trying to get the trail recorder's GPX export usable for our walking club. Can you start by figuring out why one hike turns into a bunch of separate files?",
+      "Right, we do want to keep the breaks. It's the file per break that's a pain.",
+      "Could we do one track with a segment for each stretch of walking?",
+      "For the name in the file picker I'd like the date first. Some of our routes have the same name.",
+      "Dates should follow where the walk started, even if the laptop is set to a different time zone.",
+      "I put a short made-up walk in the sample folder. There's a long lunch stop about halfway in.",
+      "What does the straight line through the lake look like in the raw points?",
+      "Ah. If there's no explicit pause event, use a gap of more than 90 seconds between fixes to start a fresh segment.",
+      "Don't toss a point just because the altitude is missing. The old blue receivers hardly ever give us that.",
+      "Can I get a quick comparison of the distance before and after the split?",
+      "That seems fine. The preview still connects the ends, though.",
+      "Yeah, make the little map follow the same rule as the download.",
+      "One nit on the XML. The creator field should say Footpath Notebook, same as the name on the about screen.",
+      "What happens with an outing that only has a single point?",
+      "Let's keep it. I sometimes use that to mark the trailhead on a scouting trip.",
+      "Can you add a round trip test through the reader we already ship?",
+      "Try the lunch sample with automatic pauses disabled too.",
+      "And could you put a tiny example of the new file layout in the contributor guide? Just enough to see where a segment closes."
+    ],
+    "question": "I’m adding a note for the club. What goes in the GPX creator field, and what gap between fixes should start a new segment if nobody hit pause?",
+    "rubric": [
+      {
+        "expected": "Footpath Notebook",
+        "source": 13
+      },
+      {
+        "expected": "more than 90 seconds",
+        "source": 8
+      }
+    ]
+  },
+  {
+    "id": "h03",
+    "messages": [
+      "这个命令行工具是拿来给老游戏打汉化包的。你先帮我把目录对比做顺手点，每次看一屏没改过的文件挺烦的。",
+      "默认只列有差异的吧，想看全量我再加参数。",
+      "原包里那些文本用的是 GB18030，有人试过按 UTF-8 读，看起来没报错，实际好几个人名都乱了。",
+      "汉化目录倒是统一存的 UTF-8，你别两边套一个解码器。",
+      "行尾差异能忽略吗？我们有人在 Linux 上改。",
+      "空格还是算进去，对话框靠前面的空格排版。",
+      "贴图只比内容就行，没必要在终端画预览。",
+      "刚试了下，文件名有个括号就找不到了，像 第四幕(夜).txt 这种。",
+      "这个好了。能顺手给输出排个序吗，连续跑两次顺序都不一样，录教程不方便。",
+      "打包前导出的那份差异清单固定叫 patch-list.tsv，我美术那边有个表会直接读。",
+      "清单第一列放相对路径，别带上我本机的盘符。",
+      "删掉的资源也占一行，状态写英文就成。",
+      "先到这里，拿两份很小的假目录验一下从对比到出包整个流程吧。"
+    ],
+    "question": "我想补下使用说明，原版文本要按什么编码读，打包前那份差异清单叫什么？",
+    "rubric": [
+      {
+        "expected": "GB18030",
+        "source": 3
+      },
+      {
+        "expected": "patch-list.tsv",
+        "source": 10
+      }
+    ]
+  },
+  {
+    "id": "h04",
+    "messages": [
+      "Can you take a pass at the greenhouse dashboard? The bench view is getting pretty hard to read on the little screen by the door.",
+      "It's a landscape display, 1024 by 600. Most people are wearing gloves.",
+      "We can lose the line chart on this page. They mostly want to know which bench to go look at.",
+      "I'd keep the trend arrow actually, that gets the point across.",
+      "The south wall has a second probe now. For that bench can we show the drier of the two readings?",
+      "Leave the raw values in the panel that slides out.",
+      "Hmm, the new probe has a different reporting interval. One comes in every minute and the other one sends every five.",
+      "Let's mark a reading stale at ten minutes for now.",
+      "I just unplugged both in the simulator and the tile went green. Could we have an unknown state?",
+      "Use a dash and a small clock. The grow lights make grey and pale green look the same.",
+      "For the bench that's all cuttings, the low moisture warning is 32%. The seed trays are fine on the existing setting.",
+      "Is the icon going to jump around when the number gets a decimal?",
+      "Okay, whole numbers on the tiles then. Keep the precision in the side panel.",
+      "A colleague pointed out the gateway batches readings when the mesh gets busy. Change the stale cutoff from ten minutes to 18 minutes. That's the one we settled on.",
+      "Can you make a demo where the older sample drops out but the other probe is still good?",
+      "Nice. Tapping the tile again ought to close the panel too.",
+      "The close button is a bit fiddly, could it get the same hit area as the bench selectors?",
+      "Check it with the browser zoomed to 125 percent.",
+      "I see a scrollbar at the bottom in that shot. I reckon the top bar can spare a few pixels.",
+      "Yep, that fits. Please keep the demo as a story so we can bring it up when we install the screen."
+    ],
+    "question": "Quick check before I label the display. Where does the low moisture warning kick in for cuttings, and what did we finally settle on for expiring a reading?",
+    "rubric": [
+      {
+        "expected": "32%",
+        "source": 11
+      },
+      {
+        "expected": "18 minutes",
+        "source": 14
+      }
+    ]
+  },
+  {
+    "id": "h05",
+    "messages": [
+      "Got time to help me sort out the theatre cue app? Space is supposed to advance a cue and at the moment it sometimes skips straight over one.",
+      "I'm using the rehearsal window, with the notes pane open.",
+      "Oh hang on, I can make it happen every time by holding the key down a bit.",
+      "Ignoring repeats sounds good. It still needs to let me tap twice quickly, there are two lightning flashes right next to one another in act two.",
+      "If the cursor is in notes I need a normal space, obviously.",
+      "While you're in the key bindings, Shift+Enter is what we use to jump back to the last cue that actually ran.",
+      "That's a bit different from moving up a row. A director might have skipped three rows in between.",
+      "Can you show the target in the footer when I hover over Back?",
+      "Short titles are enough down there.",
+      "I tried loading last week's show and the cue numbers got turned into decimals. We have a 12 and a 12a and a 12b.",
+      "Treat them like labels. Dragging the rows around is how I set the running order.",
+      "Is there a way of keeping a marker in the list for where we left off at dinner?",
+      "Just a local marker would do. It shouldn't travel with the show file to the lighting desk.",
+      "Please make the marker amber so it matches the tape on our paper scripts. The live cue can stay red.",
+      "I don't think we need a dialog for clearing it, clicking the little flag a second time is plenty.",
+      "Oof, it vanishes if I reload. Can it survive a restart on this machine?"
+    ],
+    "question": "Do you remember what colour I picked for the dinner break marker and which shortcut takes us back to the last cue we ran?",
+    "rubric": [
+      {
+        "expected": "amber",
+        "source": 14
+      },
+      {
+        "expected": "Shift+Enter",
+        "source": 6
+      }
+    ]
+  },
+  {
+    "id": "h06",
+    "messages": [
+      "我们漫展摊位自己写的那个库存页你帮我看一下呗。现在出个套装得挨个扣单品，好容易漏。",
+      "拿星空套装做个例子吧，它里头有两张不同的明信片，一卷纸胶带，外加3 枚徽章。",
+      "徽章是同款的，明信片得分开算，我有一款快没了。",
+      "对，套装本身不单独记库存，现组。",
+      "如果剩下的只够凑一套，卡片上能不能就直接显示剩一套？我就不用心算了。",
+      "单卖纸胶带之后那块数字好像没动，要手动刷一下才行。",
+      "好了好了。接着弄一下退货，偶尔有人拿着没拆的整套回来换别的。",
+      "先按整套退吧，拆开了我们就不收了。",
+      "有个情况，新印了一批片子，货号前面多了个零。昨天导进去跟旧的混一块了。",
+      "我发给你的是从表格软件另存的 csv，打开纯文本能看到那个零。",
+      "能先给个导入预览不？遇到同货号的让我挑是加数量还是覆盖。",
+      "默认选加，覆盖放旁边就行。",
+      "预览那儿少了一列，摊位箱号也得带上，不然志愿者找不到。",
+      "啊还有，周日收摊盘点要按箱号从小到大排，平常卖东西还是按热度排方便。",
+      "箱子用的是数字贴纸，所以 2 应该在 11 前面。",
+      "切到盘点能把价钱先藏起来吗，留点地方给实数那栏。",
+      "我点了两下保存，流水多了两条。",
+      "这个得防一下，场馆的网卡起来一按没反应大家都会再按一次。",
+      "断网的时候干脆在顶部挂个条告诉我还没传上去。",
+      "再联网以后条能自己消掉就行，别蹦个大弹窗出来。",
+      "现在用五六种假货跑一遍吧，顺便看看退套装后可售数量会不会回来。"
+    ],
+    "question": "星空套装里我说要配多少徽章来着？周日盘点那张表当时说按什么顺序排？",
+    "rubric": [
+      {
+        "expected": "3 枚徽章",
+        "source": 2
+      },
+      {
+        "expected": "箱号从小到大",
+        "source": 14
+      }
+    ]
+  },
+  {
+    "id": "h07",
+    "messages": [
+      "I've got an old planetarium kiosk running a web page off a USB stick. Can we get the constellation finder to work without a connection?",
+      "All the star positions are already in that big JSON file. I suspect it's waiting on the font.",
+      "Bundling the font is fine, there's loads of room on the stick.",
+      "Try launching by double clicking index.html, that's how the volunteers open it.",
+      "Great. The projector chops a little off the bottom so can the captions come up by about a line?",
+      "For the idle screen start the sky facing northwest. That's where the big cutout in the dome is.",
+      "Dragging it round feels backwards when you're standing underneath. Could you flip horizontal only?",
+      "That's much easier. Does it already know when nobody's touched it for a while?",
+      "I'd like it to go back to the idle view after two minutes. Kids wander off midway through the quiz.",
+      "Give them a chance to cancel that if they're still reading, maybe a countdown at the end.",
+      "The countdown can be silent, we've got a talk going on in the next room.",
+      "Any chance you can make the info cards a little less crowded?",
+      "Use three lines as the limit for the short description on each card. We can put the rest behind a More button.",
+      "Could you try one with a really long constellation name and check the button still shows up?"
+    ],
+    "question": "I’m writing the exhibit notes. Which way should the sky be facing at idle, and how much room do we give the short description on a card?",
+    "rubric": [
+      {
+        "expected": "northwest",
+        "source": 6
+      },
+      {
+        "expected": "three lines",
+        "source": 13
+      }
+    ]
+  },
+  {
+    "id": "h08",
+    "messages": [
+      "帮我查个报表的毛病。我们烘焙教室那个配方换算页导成 PDF，第二页开始就没表头了。",
+      "网页上打印预览也没有，我用系统自带的浏览器试的。",
+      "超过一页的主要是节日礼盒，有好几种饼干拼在一起。",
+      "想每页都看得到原料、单位、用量三栏，配方名第一页有就行。",
+      "这个行。还有一处数字看着不太对，黄油在网页上是 112.5，打印完变成 113 了。",
+      "打印时原料克数统一保留一位小数吧，老师的秤能称到那个精度。",
+      "鸡蛋是按个算的，得单独处理，出现半个也没关系，他们会打散了分。",
+      "你先拿两倍和半份各试一次。",
+      "半份那张怎么把夹心也拆到下一页了？",
+      "嗯，一个小标题下面至少跟两行内容，空一点可以接受。",
+      "等等，刚才我说配方名只放第一页，老师说几套一起印完分不开。改成每页都带配方名。",
+      "页脚给手写日期留条横线行吗，具体哪天上课印的时候还不知道。",
+      "再给我加个给助教用的备料汇总，合并同名原料，我不想她拿计算器挨个加了。",
+      "同名但单位不一样的先分行放，别猜换算关系。",
+      "汇总那页的标题就写「整班备料单」，跟个人的那份区分开。",
+      "我看下横版效果？纸还是 A4。",
+      "竖版更合适，还是用竖的，汇总从新的一页起。"
+    ],
+    "question": "给助教的汇总页最后起了什么标题？打印配方时克数说好留几位小数？",
+    "rubric": [
+      {
+        "expected": "整班备料单",
+        "source": 15
+      },
+      {
+        "expected": "一位小数",
+        "source": 6
+      }
+    ]
+  },
+  {
+    "id": "h09",
+    "messages": [
+      "我在给一个小型编译器补诊断信息。现在样例里漏写一个右括号，后面能跟出来二十来条不相干的错，先看下为啥。",
+      "复现不用上完整工程，输入 let x = draw(1, 2; 这一行就够，后面接个正常的 let。",
+      "词法那层我记得分号是独立的 token。",
+      "那能不能在参数列表里撞见分号就先退出来，把分号留给外层？",
+      "可以，当作补了个虚拟右括号，语法树里得能看出来这是补的。",
+      "咱们缺右括号的诊断编号用 P017，前面的号在速查表里已经发出去了。",
+      "报错位置我更希望指到分号前面那个缝，用户正好可以在那里插入。",
+      "帮我看下现在的列号怎么算的，换成中文变量，下面的尖号歪了。",
+      "内部偏移量继续用字节，别动那个，编辑器插件还要拿来切字符串。",
+      "只在画终端那行提示的时候考虑显示宽度。",
+      "制表符先按四格处理吧，和仓库里示例的缩进对齐。",
+      "嵌套调用也试试，内外各缺一个的时候会怎样？",
+      "连续两条一模一样的提示读着有点怪，有没有办法把它们合起来？",
+      "那就主消息只出一次，在下面分别标上两个调用是在哪儿开始的。",
+      "修复建议得把两个括号都写进去，我打算后面做一键应用。",
+      "先别真写回源文件，给我看下生成的编辑列表就行。",
+      "插件那条通路用 JSON，麻烦再对一下，之前有个改动把调试日志也往标准输出打了。",
+      "老插件判断能不能直接插入，读的是 insertText 这个字段，拼法照旧。",
+      "行，给这个字段做个兼容性测试，免得下一轮清理代码又给改了。",
+      "如果丢的是右中括号呢？我现在在数组里也能碰到差不多的现象。",
+      "数组另外开个改动吧，这回只把圆括号的问题收完。",
+      "最后拿样例目录全跑一次，告诉我除了故意写错的那几个，还有哪些输出变了。"
+    ],
+    "question": "我得核对下插件那边的约定。缺右圆括号分配的是哪个诊断编号，老插件从哪个字段取要插入的文本？",
+    "rubric": [
+      {
+        "expected": "P017",
+        "source": 6
+      },
+      {
+        "expected": "insertText",
+        "source": 18
+      }
+    ]
+  },
+  {
+    "id": "h10",
+    "messages": [
+      "我把家里那台小织机配的画图程序搬到浏览器里了，你看看能不能加个重复花样的预览。",
+      "类似铺瓷砖，点一下就看到当前这块上下左右接起来的样子。",
+      "先显示横向三块纵向三块，太多了看不出针脚。",
+      "中间那块允许改，周围跟着变。我试过在边上一点，光标都不知道跑哪去了。",
+      "说起来我存的几个花样一打开就转了九十度，你能瞅瞅导入吗？",
+      "旧格式里一列就是一根经线，文件是从最右边那列开始存的。",
+      "第一行在下面，对，跟平常画图的坐标倒过来。",
+      "拿个不对称的字母试一下，十字形看不出镜像。",
+      "这下对了！顺便把鼠标挪上去显示的行列也改一下，我习惯从 1 开始数。",
+      "刚才那个九宫格在手机上还是挤，手机只显示一排就可以。",
+      "桌面上别动，我还有块大屏是一直开着预览的。",
+      "导出预览图的时候用透明底，我想放到几种布料的照片上比一比。",
+      "对，格子线和当前选中的那个框也藏掉。",
+      "存盘前如果还有没织的空格，提示一下有多少个好了，有的时候我就是想留空。"
+    ],
+    "question": "我前面想要导出的预览图用什么底？还有老花样文件是从哪一列开始存的？",
+    "rubric": [
+      {
+        "expected": "透明底",
+        "source": 12
+      },
+      {
+        "expected": "最右边那列",
+        "source": 6
+      }
+    ]
+  },
+  {
+    "id": "h11",
+    "messages": [
+      "Mind helping with our build bot? A docs-only change just spent half an hour building the desktop installers.",
+      "This is the workflow we run on pull requests. The nightly should still build everything so we notice when a toolchain update breaks something.",
+      "I can see the path filter, but it looks like the job that packages the app only depends on the lint job.",
+      "Can we sketch out the dependencies before changing any of the workflow files?",
+      "Yep, put the decision in one place. I don't want the mac and linux jobs deciding differently about the same set of paths.",
+      "For this purpose docs means the handbook folder and root Markdown files. We embed the release notes under app/ in the actual binary.",
+      "The required check is called desktop-ready in branch protection. Keep that name working even when we skip both installers.",
+      "Does the hosting service treat a skipped dependency as a reason to skip that final check too?",
+      "Okay, have the last job inspect the outcomes. A failed build still needs to fail the check.",
+      "What if somebody renames a source file into the handbook? I know it's unlikely but moving examples around is actually a pretty common review chore here.",
+      "Please cover both sides of a rename. I'm happy to spend the extra build in that situation.",
+      "I pulled the patch locally and ran it with an empty file list. Is an empty list supposed to mean we couldn't get the diff?",
+      "If we can't tell, go ahead and build. A few wasted minutes is better than letting a broken installer through.",
+      "There's an old zip step after the Linux build. We can drop that now, the packaging command already emits an archive.",
+      "On the artifacts screen, could the preview builds get a shorter shelf life? It takes ages to find the release candidates in there.",
+      "Keep PR artifacts for 5 days. Leave the nightly retention alone for now, support has a process around those.",
+      "Cool, is there a way to test the decision script with just a list of filenames on stdin?",
+      "I get a false positive for handbook-tools/ when I use your sample command.",
+      "Looks sorted. Can you collect those samples into a table-driven test so I can add more cases without learning the workflow syntax?"
+    ],
+    "question": "How long did I say to keep pull request artifacts, and what’s the name of the check that branch protection already expects?",
+    "rubric": [
+      {
+        "expected": "5 days",
+        "source": 16
+      },
+      {
+        "expected": "desktop-ready",
+        "source": 7
+      }
+    ]
+  },
+  {
+    "id": "h12",
+    "messages": [
+      "Can we make the little crossword editor a bit kinder to people who set puzzles on paper first? I want to paste a block of text into it without clicking through a wizard.",
+      "Here's the convention on our printed grids. A period (.) stands for a blocked square, a dash is a square you haven't filled yet, and letters are just letters.",
+      "Spaces between characters are for readability. A completely blank line usually means I've accidentally hit return twice.",
+      "Please show me the row number if a line comes up short. Padding it silently would be awful to track down.",
+      "How about a preview that highlights the first place the shape stops being a rectangle?",
+      "I like that. Let me fix the text right there in the paste box.",
+      "Next bit is numbering. A one-letter run shouldn't get a clue number just because it touches the edge.",
+      "For our weekend sheet the minimum answer length is three letters. Anything shorter should be flagged for the setter.",
+      "The weekday sheet uses the same grid editor but has its own rules, so pass the minimum in with the template.",
+      "Could you reinstate the faint pencil marks that you had in the first preview? They made it easier to check the downs.",
+      "Ha, paste is firing twice now if I use the keyboard.",
+      "Just handle it on the text box. We don't need a page-wide shortcut.",
+      "One last thing, if I hit escape in the preview I'd like to get my old puzzle back exactly as it was, including the selected cell."
+    ],
+    "question": "Remind me what we used for a blocked square in pasted text and what the shortest permitted answer is on the weekend sheet?",
+    "rubric": [
+      {
+        "expected": "period",
+        "source": 2
+      },
+      {
+        "expected": "three letters",
+        "source": 8
+      }
+    ]
+  },
+  {
+    "id": "h13",
+    "messages": [
+      "I'm back on the image sorter for the reef survey. The field team says it takes four clicks to reject a blurry frame, which is a lot when you have a whole dive to get through.",
+      "Their usual setup is a cheap laptop with a trackpad and no mouse.",
+      "The sample dive I keep using for timings is Kelp Ridge. It has a nice mix of close-ups and really wide shots.",
+      "For context the volunteers got through 420 frames in the last one-hour trial. I'd love to see how much quicker we can make that without losing their notes.",
+      "Can we try a single key that marks a frame unusable and goes straight to the next one?",
+      "X works. Show a small undo link somewhere my thumb isn't going to hit it by mistake.",
+      "Sometimes they go back two or three frames before deciding. Will undo still find the right picture?",
+      "Yes, chronological order of edits sounds right to me.",
+      "There's a second issue that might be related. After a burst of key presses the thumbnail strip gets ahead of the big image.",
+      "Try it with the slow disk option in the simulator.",
+      "Ooh, that's quite a lag. I don't want anyone rejecting a photo they haven't seen yet.",
+      "I'd be okay with showing a loading square over the big image and ignoring the shortcut until it's ready.",
+      "Can we also warm up the next couple of images while someone is typing a note?",
+      "That helped a bunch on my end. On the other hand the fan is going mad now.",
+      "Cap the prefetch at two and make sure we're letting go of the old ones.",
+      "Please add a way to export a timing summary at the end of a run. Just counts and elapsed time are fine.",
+      "Could you mock up a run where the reviewer goes back and undoes a rejection? I'd like to see whether we count that picture twice."
+    ],
+    "question": "I’m setting up the next speed trial. How many frames did the volunteers finish in the last hour-long one, and which sample dive have I been using for timings?",
+    "rubric": [
+      {
+        "expected": "420 frames",
+        "source": 4
+      },
+      {
+        "expected": "Kelp Ridge",
+        "source": 3
+      }
+    ]
+  },
+  {
+    "id": "h14",
+    "messages": [
+      "我那个地牢关卡编辑器里，能不能做个框选然后平移一整间屋子的功能？现在改走廊长度要重新摆好多东西。",
+      "地砖、门、摆件、怪物出生点，框进来的都一起走。",
+      "机关和门之间是按内部编号连的，挪了位置这个关系也要跟着在。",
+      "我想按住空格拖动画布的手势还跟以前一样，平移选区直接拖选区里面就好。",
+      "对齐到整格。预览阶段能看到半透明的原位置就更好。",
+      "碰到房间外墙先让它盖掉试试，我一般会留点空地再挪。",
+      "坏了我刚覆盖了另一间屋子的暗门，撤销也没找回来……",
+      "我改主意了，只要目标位置有任何选区外的东西，就取消这次移动，别覆盖了。",
+      "选区跟原来自己占的格子重合当然可以，往右挪一格就经常这样。",
+      "拖到地图以外同样拦一下，鼠标松开能回到原处就行。",
+      "我想知道具体是哪格挡住了，现在整个框变红我还得自己找。",
+      "用斜纹标出来挺清楚，颜色淡一点省得压住底图。",
+      "再加键盘挪动吧，收尾微调的时候拖拽手有点抖。",
+      "方向键一下走一格，按住 Shift 一次走四格，正好一个小房间的宽度。",
+      "键盘连按最好合成一次撤销，松手就算结束一组。",
+      "咦，现在把门挪走之后，门原来那格在寻路预览里还是过不去。",
+      "如果每次都重算全图会不会卡？我最大那张图有两百多格宽。",
+      "那先只更新新旧位置附近那块。撤销和重做也记得刷新。",
+      "帮我存个最小复现关卡吧，两间屋一扇门就够，以后调整寻路拿它测。"
+    ],
+    "question": "刚才键盘微调说的 Shift 加方向键一次挪多远？目标格已经有选区外的东西时最后决定怎么处理？",
+    "rubric": [
+      {
+        "expected": "四格",
+        "source": 14
+      },
+      {
+        "expected": "取消这次移动",
+        "source": 8
+      }
+    ]
+  },
+  {
+    "id": "h15",
+    "messages": [
+      "想改下园区接驳车那个电子站牌，早上一直有同事说车明明刚开走还显示即将到达。",
+      "我在测试环境录了一小段数据，站点顺序跟正式的一样，车牌都换成小动物了。",
+      "你看松鼠那辆，从进站到离站差不多停了两分钟，期间位置几乎不动。",
+      "我们判断离站有个现成信号，调度端发的事件叫 stop_left，可以直接消费这个。",
+      "位置还是留着，地图上的小车得靠它动。",
+      "如果事件乱序呢？下一站都进了才收到上一站的离站消息这种。",
+      "听着可以，按每趟车自己的序号过滤，在别的趟上别把序号接着用。",
+      "晚上最后一班容易跨天，这个你也造一组数据吧。",
+      "再看下发车表，周末那列好像取到工作日去了。我特意选了周六看，怎么六点半就有车。",
+      "周末从北门停车场发首班，七点十分开，平时才从研发楼出发。",
+      "哦，节假日那个开关先别碰，我们还没拿到排班。",
+      "站名太长的时候宁可断成两行也别跑马灯，站牌隔着马路看挺费劲的。",
+      "大屏上试下 1920 乘 1080，下面还有一条物业通知得留位置。",
+      "显示三辆就够了，后面的车估时也不太准。",
+      "现在把松鼠那段用半速播给我看看，重点看离站前后。",
+      "看到了，能把这种回放入口也放到开发菜单里么，后面排查省事。"
+    ],
+    "question": "调度端那个离站事件具体叫什么？我还提过周末首班车是从哪个站发的？",
+    "rubric": [
+      {
+        "expected": "stop_left",
+        "source": 4
+      },
+      {
+        "expected": "北门停车场",
+        "source": 10
+      }
+    ]
+  },
+  {
+    "id": "h16",
+    "messages": [
+      "Hey, I'm cutting a bunch of short listening exercises and the waveform editor in this repo is almost what I need. Would you take a look at the region handles?",
+      "If I zoom in far enough the left handle stays under the pointer but the right one drifts a little every time I move it.",
+      "It happens on the trackpad too. I can make a screen recording if that helps.",
+      "I checked the source clip. It's mono at 48 kHz and there's no resampling step on import as far as I can tell.",
+      "Oh, rounding on every move would explain it. Use the position where I grabbed the handle as the reference.",
+      "Much better! Can I double click a region to play just that bit?",
+      "Include a little lead-in on playback, maybe a quarter of a second so the first consonant doesn't take you by surprise.",
+      "That lead-in is for listening only. When I export I want the exact samples between the handles.",
+      "What if a region starts at the very beginning?",
+      "Clamping is good. I don't need it to add silence to make up the difference.",
+      "Could you look at the vertical scale next? Quiet voices are pretty much a flat line at this zoom.",
+      "A display gain slider sounds perfect as long as it's obvious the file itself isn't getting louder.",
+      "Let's give it a ceiling of +18 dB. I tried a bit more in another editor and the background noise filled the whole lane.",
+      "The slider should probably reset when I load a different recording.",
+      "Actually on second thought keep the gain while I switch clips in the same lesson. Reset it when I switch lessons.",
+      "I had a go with the early build at lunch. The lead-in is a little long when you're running the same word over and over.",
+      "Can we settle on 120 ms for the playback lead-in instead of the quarter second? I just timed it with a few of the drills and that's comfortable.",
+      "Can I use the space bar to repeat the selected region without touching the mouse?",
+      "If there's no selection, space should do the regular play or pause thing like it always has.",
+      "I noticed the playhead carries on into the next word when I switch tabs. Do we depend on a paint callback to stop the sound?",
+      "Please schedule the stop on the audio clock. I'm usually checking a worksheet in another tab as I listen.",
+      "That does it. Would you add a short keyboard cheat sheet next to the help button before we call it a day?"
+    ],
+    "question": "What lead-in length did we end up liking for playback, and where did I want the display gain slider to top out?",
+    "rubric": [
+      {
+        "expected": "120 ms",
+        "source": 17
+      },
+      {
+        "expected": "+18 dB",
+        "source": 13
+      }
+    ]
+  },
+  {
+    "id": "h17",
+    "messages": [
+      "给我的小型水槽做个波浪模拟吧，现有求解器能跑但每次换参数都得我开脚本画图。槽子内长1.8 米，两头是封闭的。",
+      "它吐出来的数组是时间在前，空间在后，值是相对静水面的高度。",
+      "先出个能拖时间看的剖面图我瞧瞧。",
+      "左右两边把壁画出来吧，现在有点像水悬在空中。",
+      "这个高度差肉眼基本看不清，竖直方向能不能放大个二十倍，旁边注明比例。",
+      "我的意思是只夸张画面，刻度照实写。",
+      "有点晕，播放慢一点看看。",
+      "嗯这个速度行。能把我拖过的几个时刻叠在一张图上吗？主要想看反射回来以后波峰在哪。",
+      "叠三条就够了，新加的把最早那个替掉。",
+      "我刚对了下实验记录，采集卡是按每秒 50 帧录的。给实拍那栏加个按帧号跳转的输入框吧。",
+      "仿真那边还是按它自己的时间步走，找到最接近的时刻对上就好。",
+      "暂时用带帧号的色块代替视频，我还没剪出有用的那段。",
+      "导出对照图给我看看，图例别压到水面上。"
+    ],
+    "question": "实拍的帧率是多少来着，水槽的内长又是多少？",
+    "rubric": [
+      {
+        "expected": "每秒 50 帧",
+        "source": 10
+      },
+      {
+        "expected": "1.8 米",
+        "source": 1
+      }
+    ]
+  },
+  {
+    "id": "h18",
+    "messages": [
+      "We have a returns station at the tool library and I'd like to get rid of the mouse there. The scanner acts like a keyboard and sends a return after every sticker.",
+      "The test rig is just an old mini PC with a secondhand scanner. No special driver.",
+      "First scan is always the crate, then they scan the tools as they put them away.",
+      "Crate stickers start with BX-. The ones on the drills start with D and a few of the really old hand tools are just numbers.",
+      "Can the crate name stay across the top in big type while I'm scanning tools? I tend to have two crates sitting side by side.",
+      "Don't switch crates on a stray scan. Give me a chance to finish the one that's open.",
+      "There is a big green button wired up to send F8. We could use that for Done.",
+      "Let's try it with the keyboard first.",
+      "I'm getting a blank item every so often. I copied what the test scanner sends and it looks like there's a carriage return and a newline on the end.",
+      "Trim both off, please. Some of the numeric stickers start with zero so those need to survive.",
+      "Next thing is duplicates. I just scanned the same spanner four times and it congratulated me all four times.",
+      "Show a little 'already in this crate' message and leave the count alone.",
+      "Would it be a lot of work to have a different noise for that? I'm generally looking at the tool when the scan lands.",
+      "Two short ticks for a duplicate, one for a good scan. Keep the visual message too.",
+      "Let's leave the noise off by default on the regular checkout page, it's right next to the reading room.",
+      "I tried unplugging the scanner halfway through and carried on by typing. That part works great.",
+      "If I have to abandon a crate partway through can I pick it up at the same station after lunch?",
+      "Store the unfinished batch on the station for eight hours, then clear it. The evening shift starts with an empty bench.",
+      "For the resume screen just tell me which crate and how many tools. I can check the list after I resume.",
+      "Could you make a test script that feeds in a crate, a couple of numeric labels and a duplicate in quick succession?"
+    ],
+    "question": "What prefix tells the station it’s looking at a crate sticker? And how long was it meant to hang on to an unfinished batch?",
+    "rubric": [
+      {
+        "expected": "BX-",
+        "source": 4
+      },
+      {
+        "expected": "eight hours",
+        "source": 18
+      }
+    ]
+  },
+  {
+    "id": "h19",
+    "messages": [
+      "the little static blog generator is eating the footnotes in my book reviews. can you take a look?",
+      "it only happens on the front page. if i click through to the post they're fine.",
+      "i use <!--cut--> to mark where the front page excerpt ends. sometimes the definition is way below that.",
+      "yeah i'd expect the parser to see the whole post first",
+      "the number can link through to the note in the full post. i don't want a stack of notes under every excerpt.",
+      "if two posts both start with note 1 will the links still go to the right place?",
+      "i checked the generated html and the fragment works. thanks!",
+      "since we're in there, the reading time on the index seems way off for reviews with lots of quotes.",
+      "block quotes shouldn't count towards that. neither should the footnote definitions.",
+      "use 230 words per minute for the estimate. that's what i used on the old site and i'd like the archive to look consistent.",
+      "round up, minimum one minute",
+      "actually can the very short ones just say 'quick read' instead of '1 min'?",
+      "yes only when it would have shown a one. leave the others alone.",
+      "the feed doesn't need the reading time. a bunch of readers put their own estimate on there anyway.",
+      "can you add one tiny sample post with a quote and a note beyond the fold so i can see both changes together?"
+    ],
+    "question": "what reading speed did i give you for the estimates? also what’s the literal marker i use to end an excerpt?",
+    "rubric": [
+      {
+        "expected": "230 words per minute",
+        "source": 10
+      },
+      {
+        "expected": "<!--cut-->",
+        "source": 3
+      }
+    ]
+  },
+  {
+    "id": "h20",
+    "messages": [
+      "我在做校机器人队的串口监视器，先把收包画出来就行。队里用的那块板默认波特率是 460800，每次手选好麻烦。",
+      "板子现在不在我这儿，你用回放文件调就好。",
+      "一包有左右轮的目标转速和实际转速，总共四条线。",
+      "左右轮分上下两个图吧，横轴时间对齐，鼠标放上去两个图一起显示那个时间的值。",
+      "速度用 rpm，时间用秒。原始时间戳是微秒，别直接拿来标。",
+      "现在右边越跑越挤，能跟示波器那样往左滚吗？",
+      "先留最近十秒看看。",
+      "感觉有点短，起步到刹停经常有十二三秒。窗口就定十五秒吧，十秒那个不要了。",
+      "暂停是只停画面，后台还要接，恢复的时候跳到最新。",
+      "暂停期间能框选一段导出不？我们想拿去跟控制器日志比。",
+      "导出去留原始的微秒值，表格里另外放一列相对时间方便看。",
+      "刚看你画那个图，断包那段被直线连起来了，以为电机一直没变速呢。",
+      "可以用包序号判断，中间少了就断开。",
+      "序号是八位的哈，255 回到 0 是正常的。",
+      "对，这个边界补个单测。",
+      "我丢了段有噪声的回放进去，窗口底下刷了一大堆解析错误，小电脑都卡死了。",
+      "错误计个数就行，点开再看最后几条原始数据。",
+      "现在能不能给一段我直接复制能跑的回放命令？路径按项目根目录来。"
+    ],
+    "question": "队里那块板默认的波特率，还有最后定下来的滚动窗口时长，分别是多少？",
+    "rubric": [
+      {
+        "expected": "460800",
+        "source": 1
+      },
+      {
+        "expected": "十五秒",
+        "source": 8
+      }
+    ]
+  },
+  {
+    "id": "h21",
+    "messages": [
+      "The chess club has a box of old game scores we've typed up. I'd like a way to import a whole folder into the replay board in one go.",
+      "They're PGN files, but that doesn't tell you much about how tidy they are. Some have six games in a file and some have one.",
+      "Please don't assume a file ending means a game ended. We have a few that cut off halfway through a move.",
+      "A warning with the file and line number would be lovely. Carry on with the other files after that.",
+      "Can the list on the left be grouped by event instead of by file? The filenames are things like scan07 and scan08.",
+      "For ones with no event tag put them together under Loose scores. I'll sort those out by hand.",
+      "I'm seeing the same game twice if one copy has comments and the other doesn't.",
+      "I'd match on the starting position and moves, then let me pick which copy to keep. Sometimes the notes on the old copy are worth saving.",
+      "Could the comparison show the first note where they differ? Two boards side by side is a bit much on my tablet.",
+      "That'll do nicely. Does the clock annotation survive if I choose the annotated copy?",
+      "Great, now the export. I need a single file I can drop into the analysis program on the club machine.",
+      "Call the combined file club-archive.pgn by default. The folder picker can remember the last place I saved it.",
+      "Can you check a game that starts from a set position? We used to do themed evenings where everybody played the same endgame.",
+      "Please keep one of those in the sample folder with imaginary club names and no player names."
+    ],
+    "question": "What default filename did I ask for on export, and what did we call the group for games missing an event tag?",
+    "rubric": [
+      {
+        "expected": "club-archive.pgn",
+        "source": 12
+      },
+      {
+        "expected": "Loose scores",
+        "source": 6
+      }
+    ]
+  },
+  {
+    "id": "h22",
+    "messages": [
+      "你帮我盘一下这个植物图鉴的离线搜索呗。进山以后手机没信号，拍完叶子想翻翻图鉴找个长得像的，结果搜索框一直转圈。",
+      "图鉴是随安装包带的，后面每个月有个小更新包。",
+      "我开飞行模式重进，分类树能点，只有搜名字不行。",
+      "那先把查名字的接口换成本地索引。整份图鉴现在也就两千来条，没必要等网络。",
+      "中文名常有一堆别名，举个例子，我搜狗尾草和狗尾巴草，想出来同一张卡。",
+      "别名在编辑表的「俗名」列，里面是用顿号隔开的，拉丁名另外有一列。",
+      "其实拉丁名只记得前几个字母也挺常见，能按前缀查就好了。",
+      "不用做拼音，我自己拼错的概率比认错字还大。",
+      "我看有些标本只有一张压得很小的照片，能不能把有高清图的排在前面？",
+      "诶这样把完全同名的压下去了。名字完全匹配还是排第一，同一档再看图。",
+      "那左上角这个小云朵是什么意思？能不能点了先告诉我要下多大的图。",
+      "好，断网就给我看本地小图，不要跳个白页。",
+      "接着聊更新包吧，上回下载到一半我关了应用，第二天进去新卡片有了，点开却没图。",
+      "能先完整解开到临时目录，校验过再一次性切过去吗？",
+      "我这里有两份手做的测试包，有一份故意少放了张图片，拿来试试。",
+      "校验失败的话保留现在这版，在设置里留一行原因就行，别每次打开都弹。",
+      "还有个约定，出野外前我会点一下离线检查。这个按钮放在设置页的版本号下面，原来那儿正好有块空。",
+      "检查的范围只算随图鉴带的缩略图，自己点开缓存的高清图不用算。",
+      "能在检查结束后列一下缺图的条目编号吗，方便我跟做包的人说。",
+      "嗯，名单给个复制按钮就成，手机上选文字太折腾。"
+    ],
+    "question": "编辑表里多个俗名之间用的是什么分隔符？我说过离线检查按钮放哪儿来着？",
+    "rubric": [
+      {
+        "expected": "顿号",
+        "source": 6
+      },
+      {
+        "expected": "设置页的版本号下面",
+        "source": 17
+      }
+    ]
+  },
+  {
+    "id": "h23",
+    "messages": [
+      "有空帮我整整实验室的 3D 打印队列吗？现在大家把模型丢进文件夹，我每天早上都得挨个开切片软件看要打多久。",
+      "切完的 gcode 文件头里就有时间估计，先支持我们常用的那两种格式就行。",
+      "有一台写的是秒数，另一台会写成 1h 23m 这种，样例我已经分目录了。",
+      "先不自动派活，我需要一个网页能看到有哪些任务在等，大概什么时候轮到。",
+      "机器本身也分一下，能打柔性材料的只有青竹号，别的几台老是卡料。",
+      "这台也能打普通材料，没柔性件的时候不用一直空着。",
+      "嗯，可以手动把一个任务拖到别的机器下面，拖之前给我标一下哪些能接。",
+      "我试了个文件头没写时间的，直接排到了队首，后面的完成时间全早了。",
+      "这种放到待确认区去，等我填个数再进队。",
+      "我填的时候按分钟填会方便很多，三四个小时的活我算不来多少秒。",
+      "打印中间还得留点空换板子晾一晾，每个任务之间算12 分钟的周转时间。",
+      "第一件前头就不用加了，机器已经收拾好了才会开队列。",
+      "如果中途失败我点重排，原来那次能留个记录吗？月底想统计一下失败率。",
+      "对，给它一个新的排队编号，点开能返回去看上一次就成。",
+      "显示的时候帮我把跨到明天的时间加个明天，光看凌晨一点我反应不过来。",
+      "你就按现在晚上九点，有个五小时的模型在队首，给我模拟看看。",
+      "这下清楚了，把这几台假机器和样例任务弄个一键加载，明天我拿去跟大家演示。"
+    ],
+    "question": "算排队时间要给两件活之间留多久周转？咱们哪台机子能打柔性材料？",
+    "rubric": [
+      {
+        "expected": "12 分钟",
+        "source": 11
+      },
+      {
+        "expected": "青竹号",
+        "source": 5
+      }
+    ]
+  },
+  {
+    "id": "h24",
+    "messages": [
+      "I'm putting together a little site for a community seed swap. Could we work on the printable packet labels today? The label sheet I bought is Avery L7160, there's a box of them in the hall cupboard.",
+      "The existing layout was meant for a roll printer. I'd like to keep that option around for the folks who already have one.",
+      "I can send a print to plain paper and hold it up to the sheet if you want to try a first pass.",
+      "First row lines up almost perfectly. By the bottom row we're a couple of millimetres too low.",
+      "The print dialog says actual size. I had to turn off a header with the date in it.",
+      "Nice, the last row falls inside the outline now.",
+      "I think we can get away with a slightly bigger variety name if we move the sowing months underneath.",
+      "Could the months be abbreviated? September through November is wrapping onto two lines on a few of them.",
+      "Yep, three letter months are easy enough to read.",
+      "We reuse partial sheets quite a bit. How awkward would it be to tell the page to start partway down?",
+      "I pictured a little diagram where you click the first sticker that's still on the sheet. No need to click every single missing one.",
+      "Go across the row first, same way you'd read a page.",
+      "When it spills onto a second sheet it should start right at the top again. I just got a half-empty second page in the preview.",
+      "That fixed it. I'm going to do a print with two varieties mixed together now.",
+      "Could I set different copy counts for each variety? We've got loads of beans and only a handful of squash.",
+      "A small number box on each row in the basket should work.",
+      "As a starting point give each newly added variety six copies. People can knock that down to one if they're running low.",
+      "The basket total would be more useful in sheets than in packets, especially if you can factor in the used stickers.",
+      "Could you check the maths with a full basket and just one empty spot on the first sheet? That's usually when I end up wasting a page."
+    ],
+    "question": "Which label stock did I say we have in the cupboard, and how many copies should a variety start with when it goes into the basket?",
+    "rubric": [
+      {
+        "expected": "Avery L7160",
+        "source": 1
+      },
+      {
+        "expected": "six copies",
+        "source": 17
+      }
+    ]
+  }
+]

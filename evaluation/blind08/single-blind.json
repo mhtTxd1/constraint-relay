@@ -1,0 +1,598 @@
+[
+  {
+    "fact": "给小区做的报修页，照片由报修人自己选要不要传。",
+    "later": [],
+    "ask": "当初说的是报修时一定得传照片吗？",
+    "want": true
+  },
+  {
+    "fact": "订单回调去重就认 event_id 这个字段。",
+    "later": [
+      "失败的回调先留个日志。"
+    ],
+    "ask": "订单回调判重，我之前指定的是哪个字段？",
+    "want": true
+  },
+  {
+    "fact": "We're using a line chart for monthly donations.",
+    "later": [],
+    "ask": "Can you write a quick test for leap years in the date picker?",
+    "want": false
+  },
+  {
+    "fact": "菜谱卡上，一勺按 15 毫升换算。",
+    "later": [
+      "打印的时候别把步骤切到两页上。",
+      "这版我拿去试印。"
+    ],
+    "ask": "记得我那套菜谱里一勺算多少毫升吗？",
+    "want": true
+  },
+  {
+    "fact": "跑步打卡的那张表叫 runs。",
+    "later": [
+      "查了下迁移记录，我记错了，实际叫 jog_entries。",
+      "补个按月份筛选的接口。"
+    ],
+    "ask": "还记得跑步打卡那张表现在叫啥吗？",
+    "want": false
+  },
+  {
+    "fact": "Set the jam timer to 20 minutes.",
+    "later": [
+      "I read the wrong line on the recipe card. Set it to 12 minutes.",
+      "Make the alarm a bit louder too."
+    ],
+    "ask": "How long should the jam timer run after that correction?",
+    "want": false
+  },
+  {
+    "fact": "Use the date an item was handed in to sort the lost and found page.",
+    "later": [],
+    "ask": "Which date were we going to sort lost and found by again?",
+    "want": true
+  },
+  {
+    "fact": "上次给猫粮机换电池的时候，读数是 4.6 伏。",
+    "later": [
+      "刚才我让它连续出粮了几次。"
+    ],
+    "ask": "猫粮机这会儿的电压还有多少？",
+    "want": false
+  },
+  {
+    "fact": "I got 82 on the homepage performance audit before we touched the fonts.",
+    "later": [
+      "The new fonts are live now.",
+      "I just ran the audit again."
+    ],
+    "ask": "What score did the latest homepage audit come back with?",
+    "want": false
+  },
+  {
+    "fact": "跑本地 demo 的时候，从 fixtures/pond.csv 读数据。",
+    "later": [
+      "画个按天汇总的折线图。",
+      "点上去再显示数值就行。"
+    ],
+    "ask": "本地演示用的那份 CSV，我给的相对路径是啥？",
+    "want": true
+  },
+  {
+    "fact": "给仓库盘点用的扫码枪走蓝牙。",
+    "later": [
+      "收银台和仓库是分开采购的。"
+    ],
+    "ask": "之前说收银台那把扫码枪是怎么连的？",
+    "want": false
+  },
+  {
+    "fact": "The podcast intro goes on track 3 in my editing template.",
+    "later": [],
+    "ask": "Which track did I say was for the intro in my podcast template?",
+    "want": true
+  },
+  {
+    "fact": "I'm calling the new CLI subcommand `sift`.",
+    "later": [],
+    "ask": "What did I end up calling that new CLI subcommand?",
+    "want": true
+  },
+  {
+    "fact": "给我做的喝水提醒，晚上九点就停。",
+    "later": [],
+    "ask": "我说过喝水提醒晚上几点停来着？",
+    "want": true
+  },
+  {
+    "fact": "The newsletter archive goes back to 2019.",
+    "later": [],
+    "ask": "Can you make the archive search ignore accents?",
+    "want": false
+  },
+  {
+    "fact": "The rehearsal room has 24 seats.",
+    "later": [
+      "Can we put a seat picker on the ticket page?"
+    ],
+    "ask": "What capacity did I give you for the main auditorium?",
+    "want": false
+  },
+  {
+    "fact": "测试环境的上传上限是 30 MB。",
+    "later": [],
+    "ask": "正式环境当时给单个文件留了多大的上传额度？",
+    "want": false
+  },
+  {
+    "fact": "I booked the community hall for the repair café on May 17.",
+    "later": [
+      "Can you put together a signup form for volunteers?"
+    ],
+    "ask": "What date did I give you for the repair café booking?",
+    "want": true
+  },
+  {
+    "fact": "给骑行记录加个海拔曲线。",
+    "later": [],
+    "ask": "写个小脚本，把这几份 Markdown 拼成一本电子书。",
+    "want": false
+  },
+  {
+    "fact": "A long press on the trail map should drop a pin.",
+    "later": [
+      "The zoom buttons are hard to hit with gloves."
+    ],
+    "ask": "On the hiking map, what was a long press supposed to do again?",
+    "want": true
+  },
+  {
+    "fact": "Our linter treats unused imports as errors.",
+    "later": [
+      "Put the lint results in the build summary."
+    ],
+    "ask": "What lint severity did we pick for unused function parameters?",
+    "want": false
+  },
+  {
+    "fact": "The museum tour starts at the north gate.",
+    "later": [
+      "The north gate is closed for repairs. Move the starting point to the courtyard."
+    ],
+    "ask": "Where should the tour app send people to start now?",
+    "want": false
+  },
+  {
+    "fact": "Our club breaks a tie in the standings by games won.",
+    "later": [],
+    "ask": "Remind me, what tiebreaker did I give you for the club standings?",
+    "want": true
+  },
+  {
+    "fact": "账单导出时，退款那行的金额写成负数。",
+    "later": [
+      "表头先用财务发来的那版。"
+    ],
+    "ask": "我之前说退款金额在导出的账单里怎么表示？",
+    "want": true
+  },
+  {
+    "fact": "会员到期前 7 天发续费提醒。",
+    "later": [
+      "刚跟店里核对过，改成提前 3 天提醒。"
+    ],
+    "ask": "会员续费提醒现在定在到期前几天发？",
+    "want": false
+  },
+  {
+    "fact": "On the feeder cam, start counting a new visit after 90 seconds with no birds in frame.",
+    "later": [],
+    "ask": "How long did we say the feeder had to be empty between visits?",
+    "want": true
+  },
+  {
+    "fact": "离线地图包就放在项目根目录的 tiles 下面。",
+    "later": [
+      "下载页加个剩余空间提示。"
+    ],
+    "ask": "我让你把离线地图包放哪个目录了？",
+    "want": true
+  },
+  {
+    "fact": "Free accounts can have two shared folders.",
+    "later": [],
+    "ask": "How many shared folders did we allow on the family plan again?",
+    "want": false
+  },
+  {
+    "fact": "Try “Pinecone” as a dummy name so I can see the splash screen with some text on it.",
+    "later": [
+      "Center the lettering a little higher."
+    ],
+    "ask": "Did we ever pick a final name for the app?",
+    "want": false
+  },
+  {
+    "fact": "我这儿等着同步的相册还有 6 个。",
+    "later": [
+      "我又拖进去一批，后台也一直在跑。"
+    ],
+    "ask": "现在还有几个相册没同步完？",
+    "want": false
+  },
+  {
+    "fact": "断网时没发出去的草稿存在 IndexedDB 里。",
+    "later": [
+      "网络恢复后给个提示就好。"
+    ],
+    "ask": "上回聊到断网时存待发草稿，咱们选了什么存储方案？",
+    "want": true
+  },
+  {
+    "fact": "给讲座回放生成字幕的时候用简体中文。",
+    "later": [],
+    "ask": "帮我找找为什么回放拖到结尾会黑屏。",
+    "want": false
+  },
+  {
+    "fact": "给排练室做的预约表，周日算一周的第一天。",
+    "later": [
+      "手机上把日期字号调大点。"
+    ],
+    "ask": "排练室那个周历，咱们当时说从周几开始算一周？",
+    "want": true
+  },
+  {
+    "fact": "The Android beta went out to 40 testers.",
+    "later": [
+      "I need a chart for the release recap."
+    ],
+    "ask": "Do you remember how many people we had in the iOS beta?",
+    "want": false
+  },
+  {
+    "fact": "The knitting counter should buzz at the end of every sixth row.",
+    "later": [],
+    "ask": "How often did I want the row counter to vibrate?",
+    "want": true
+  },
+  {
+    "fact": "教师端忘记密码走邮箱验证。",
+    "later": [],
+    "ask": "上次说学生端重置密码用哪种验证方式？",
+    "want": false
+  },
+  {
+    "fact": "The desktop build has to run on macOS 13 and up.",
+    "later": [],
+    "ask": "What's the oldest macOS I said we need to support on desktop?",
+    "want": true
+  },
+  {
+    "fact": "班车时刻表上，首班车的发车时间是早上六点半。",
+    "later": [
+      "周末那列单独标个颜色。"
+    ],
+    "ask": "我提过班车末班几点发吗？",
+    "want": false
+  },
+  {
+    "fact": "In the sewing pattern viewer, the little test square should print an inch on each side.",
+    "later": [
+      "Add a print preview.",
+      "Looks good in landscape."
+    ],
+    "ask": "How big did I say the print calibration square should be?",
+    "want": true
+  },
+  {
+    "fact": "收银台那台小票机用的是 58 毫米宽的纸。",
+    "later": [
+      "小票底下加一句谢谢光临。"
+    ],
+    "ask": "上次跟你提的那台小票机，纸宽多少来着？",
+    "want": true
+  },
+  {
+    "fact": "菜单里先用小火苗给辣度图标占个位，看看排版。",
+    "later": [],
+    "ask": "菜单上表示辣度的图标最后选了哪个？",
+    "want": false
+  },
+  {
+    "fact": "那个给孩子练打字的页面，输错了就把原字标个橙色。",
+    "later": [
+      "再给它加个重新开始的按钮。"
+    ],
+    "ask": "打字练习里我选的错字提示色是哪种？",
+    "want": true
+  },
+  {
+    "fact": "Use the label “Set aside” for the button that parks an unfinished puzzle.",
+    "later": [
+      "Move it next to the hint button."
+    ],
+    "ask": "What wording did I pick for the button to save a puzzle for later?",
+    "want": true
+  },
+  {
+    "fact": "老版物料清单是用分号隔开的。",
+    "later": [
+      "供应商换了导出模板，旧的解析规则都废了。"
+    ],
+    "ask": "这版清单定下来用什么分隔符了？",
+    "want": false
+  },
+  {
+    "fact": "For the kitchen display, I measured 1024 by 600 pixels of usable space.",
+    "later": [],
+    "ask": "What usable resolution did I get for the kitchen screen?",
+    "want": true
+  },
+  {
+    "fact": "活动签到码做成二维码。",
+    "later": [
+      "标题里的“到”打成了“道”。"
+    ],
+    "ask": "帮我把签到页上那个错别字改掉。",
+    "want": false
+  },
+  {
+    "fact": "Use the first nonempty line of a note as its title.",
+    "later": [
+      "Add a shortcut to create a blank note."
+    ],
+    "ask": "What was our rule for turning part of a note into its title?",
+    "want": true
+  },
+  {
+    "fact": "这个仓库装依赖统一用 pnpm。",
+    "later": [
+      "顺手把 README 里的启动步骤理一下。"
+    ],
+    "ask": "咱们这个 repo 说好用哪个包管理器来着？",
+    "want": true
+  },
+  {
+    "fact": "昨天跑全量测试花了 18 分钟。",
+    "later": [
+      "今天把测试拆开并行跑了。",
+      "这轮已经结束了。"
+    ],
+    "ask": "刚跑完这轮全测用了多久？",
+    "want": false
+  },
+  {
+    "fact": "Let's cap the worker pool at four for the image importer.",
+    "later": [
+      "Log the filename when a job fails."
+    ],
+    "ask": "What limit did we put on concurrent image import workers?",
+    "want": true
+  },
+  {
+    "fact": "Make the dice in the scorekeeper green.",
+    "later": [
+      "I can reproduce it with two players."
+    ],
+    "ask": "Can you track down why the score doubles when I undo a turn?",
+    "want": false
+  },
+  {
+    "fact": "Have the bakery site close out Saturday preorders at noon on Friday.",
+    "later": [
+      "Put a countdown above the cart.",
+      "Let's lose the animation on the numbers."
+    ],
+    "ask": "When did I say to cut off orders for the Saturday bake?",
+    "want": true
+  },
+  {
+    "fact": "拿周三当个例子吧，我想看看值班表高亮一整天是什么效果。",
+    "later": [
+      "高亮的底色再淡一点。"
+    ],
+    "ask": "我们最后定下来每周哪天值班了吗？",
+    "want": false
+  },
+  {
+    "fact": "The scanner was on COM5 on my old laptop.",
+    "later": [
+      "I'm setting up the replacement laptop today."
+    ],
+    "ask": "Which port is the scanner on now?",
+    "want": false
+  },
+  {
+    "fact": "书架上的书点开以后，直接回到上次读的那一页。",
+    "later": [],
+    "ask": "之前定的，从书架点开一本读过的书要跳到哪一页？",
+    "want": true
+  },
+  {
+    "fact": "I could see us using SQLite for the offline catalog, but I need to talk to the team.",
+    "later": [],
+    "ask": "Which database did we commit to for the offline catalog?",
+    "want": false
+  },
+  {
+    "fact": "For the ferry timetable, the last boat leaves at 8 pm.",
+    "later": [
+      "I was reading the arrivals column. The last sailing leaves at 7:15 pm."
+    ],
+    "ask": "When's the final departure on the corrected timetable?",
+    "want": false
+  },
+  {
+    "fact": "播放器里按 J 往回跳 8 秒。",
+    "later": [],
+    "ask": "上回给 J 键定的回退时长是多少？",
+    "want": true
+  },
+  {
+    "fact": "Use miles on the delivery radius slider.",
+    "later": [
+      "Actually, switch the slider to kilometers."
+    ],
+    "ask": "Which unit did we end up using for the delivery radius?",
+    "want": false
+  },
+  {
+    "fact": "合并重复的通讯录条目时，备注保留字数最多的那条。",
+    "later": [],
+    "ask": "通讯录去重时咱们说要留哪条备注？",
+    "want": true
+  },
+  {
+    "fact": "短片片尾放工作室的旧标志。",
+    "later": [
+      "刚收到新版标志，片尾换成新版。"
+    ],
+    "ask": "片尾现在要用哪版标志？",
+    "want": false
+  },
+  {
+    "fact": "For the garden planner, use the last frost date as day zero.",
+    "later": [
+      "Can you make the labels fit on a phone?"
+    ],
+    "ask": "What did we pick as day zero on the planting timeline?",
+    "want": true
+  },
+  {
+    "fact": "Keep the last 12 successful builds in the artifact store.",
+    "later": [
+      "Show the commit title beside each download.",
+      "Wrap it if it gets long."
+    ],
+    "ask": "How many successful builds did we agree to hang on to?",
+    "want": true
+  },
+  {
+    "fact": "维修单编号从 1000 起排。",
+    "later": [
+      "老系统的编号得接着用，起号改成 8001。"
+    ],
+    "ask": "咱们最后说好维修单从几号开始编？",
+    "want": false
+  },
+  {
+    "fact": "每周买菜预算那格比如填个 200 元，先看看超支提示长什么样。",
+    "later": [
+      "提示放在菜篮子总价旁边吧。"
+    ],
+    "ask": "我最终给每周买菜定的预算是多少来着？",
+    "want": false
+  },
+  {
+    "fact": "My packing list groups things by suitcase.",
+    "later": [],
+    "ask": "Add a button to clear the search box on the packing page.",
+    "want": false
+  },
+  {
+    "fact": "观鸟记录里的时间都按拍摄地的当地时间显示。",
+    "later": [
+      "地图上的点挤一起了，能聚合一下吗？"
+    ],
+    "ask": "观鸟记录显示时间的时候，我说要用哪个时区来着？",
+    "want": true
+  },
+  {
+    "fact": "I set the podcast feed to refresh every hour in the first version.",
+    "later": [
+      "I replaced that schedule with the one from the hosting panel."
+    ],
+    "ask": "What's the current refresh interval for the feed?",
+    "want": false
+  },
+  {
+    "fact": "我们店的积分在每年 3 月 1 号清零。",
+    "later": [],
+    "ask": "还记得我说店里的积分每年哪天清零吗？",
+    "want": true
+  },
+  {
+    "fact": "拼车小程序里，满员的车排在列表最下面。",
+    "later": [
+      "出发地那行别截断。"
+    ],
+    "ask": "之前说拼车列表里满员的放哪儿？",
+    "want": true
+  },
+  {
+    "fact": "Send the nightly inventory report as an Excel workbook.",
+    "later": [
+      "Add a column for items on back order."
+    ],
+    "ask": "What file format did I ask for on the overnight stock report?",
+    "want": true
+  },
+  {
+    "fact": "Let's mock up a bronze badge at ten check-ins to see how it looks.",
+    "later": [
+      "The badge looks tiny next to the avatar."
+    ],
+    "ask": "Did we settle on a check-in threshold for bronze?",
+    "want": false
+  },
+  {
+    "fact": "The build script needs to read the release number from VERSION.txt.",
+    "later": [
+      "Let's show it in the About dialog."
+    ],
+    "ask": "Where did we say the build should get its release number?",
+    "want": true
+  },
+  {
+    "fact": "CI 里跑截图对比用 Firefox。",
+    "later": [
+      "给我看一下失败时的 diff。",
+      "图太宽了，预览缩小点吧。"
+    ],
+    "ask": "CI 跑截图对比，咱们之前挑的是哪个浏览器？",
+    "want": true
+  },
+  {
+    "fact": "The export queue is empty on my screen.",
+    "later": [
+      "The afternoon batch just kicked off."
+    ],
+    "ask": "How many exports are waiting right now?",
+    "want": false
+  },
+  {
+    "fact": "缩略图服务的健康检查路径定成 /readyz。",
+    "later": [],
+    "ask": "缩略图服务当时留的探活路径是什么？",
+    "want": true
+  },
+  {
+    "fact": "新日志库要不要试试 loguru？我还在看它的文档。",
+    "later": [],
+    "ask": "咱们给这个 Python 项目敲定的日志库叫什么？",
+    "want": false
+  },
+  {
+    "fact": "Say a parcel weighs 5 kg for the walkthrough.",
+    "later": [],
+    "ask": "What was the default weight we agreed on for new parcels?",
+    "want": false
+  },
+  {
+    "fact": "报名表里的队名最多填 16 个字。",
+    "later": [
+      "我在两台手机上都试了。"
+    ],
+    "ask": "队名输入框在安卓上点不进去，帮我修一下。",
+    "want": false
+  },
+  {
+    "fact": "On the photo wall, crop around the top center of each shot.",
+    "later": [
+      "Try it with a couple of portrait shots too."
+    ],
+    "ask": "Where did we decide to anchor the photo wall crops?",
+    "want": true
+  }
+]
