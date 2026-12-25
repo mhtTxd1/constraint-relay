@@ -138,6 +138,7 @@ button.warning:hover{background:var(--wash);color:var(--brand)}
 .readerBody p{color:var(--muted);margin-top:10px}
 .readerBody h3{margin:16px 0 6px}
 .readerBody blockquote{margin:13px 0;padding:13px 17px;font-size:15px;background:var(--shade);color:var(--fg);border-radius:8px;overflow-wrap:anywhere;white-space:pre-wrap}
+.eventQuote small{color:var(--brand)}.eventQuote{padding:8px 6px;font-size:13px}
 .receiptStrip{border-top:1px solid var(--line);padding-top:14px;margin-top:20px}
 .receiptStrip h3{margin:0}
 .receiptStrip small{color:var(--muted);font-size:12px}

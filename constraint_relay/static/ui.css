@@ -82,7 +82,9 @@ nav button:nth-child(3){--tint:#11a381}nav button:nth-child(4){--tint:#e48434}
 nav button:nth-child(5){--tint:#dc5b75}
 nav button:nth-child(-n+2) svg{fill:color-mix(in srgb,var(--tint) 16%,transparent)}
 .recent{margin:25px 0 22px;min-height:94px;display:flex;flex-direction:column}
-.recent .sessions{overflow:auto;scrollbar-width:thin}
+.recent .sessions{overflow:auto;scrollbar-width:thin;scroll-snap-type:y proximity;scrollbar-color:var(--hairline) transparent}
+.sessions button{scroll-snap-align:start;flex-shrink:0}
+.sessions .chosen{scroll-margin-block:3px}
 nav,footer,.caps,.projectSearch,.brand{flex-shrink:0}
 @media(max-height:835px){
  .recent{margin:18px 0}.sessions button{min-height:32px;padding-block:5px}
@@ -310,7 +312,7 @@ dialog:has(#findAll) .search{flex:none;padding:18px 21px;border:0;border-radius:
   mask-image:linear-gradient(90deg,transparent,black 14%,black 91%,transparent),linear-gradient(0deg,transparent,black 24%);
   mask-composite:intersect}
 }
-@media(max-height:820px){
+@media(max-height:878px){
  .sessions button{min-height:30px;padding-block:4px}
  .recent{margin-block:15px}
  .caps{padding-bottom:5px}

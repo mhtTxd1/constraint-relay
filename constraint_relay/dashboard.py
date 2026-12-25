@@ -44,6 +44,8 @@ SAMPLES = [
     ("接口文档整理", ["整理接口文档。", "Use npm in web/.", "Use pnpm in web/.",
                 "补充鉴权错误的例子。", "用中文回复。"], (2, 4)),
     ("报告交付格式", ["先写文档，输出成 PDF 就行。", "全程不要修改源代码。", "算了，还是用 Markdown 吧。", "继续"], (2,)),
+    ("搜索建议的去留", ["开发搜索建议。", "搜索框支持键盘导航。", "全程不要上传搜索内容。",
+                    "取消搜索建议。", "只保留本地历史。", "恢复原来的搜索建议。"], (3, 5)),
 ]
 
 
@@ -164,7 +166,7 @@ class Workspace:
                                     spans=c.get("spans"), budget=c.get("budget")))
             keys = ("seq", "body", "category", "state", "included", "paused_by", "replaced_by",
                     "turn_only", "scope", "repeated", "subject", "conflict_with_turn", "hard_stop", "closed_by_user", "reported_done",
-                    "review_turns")
+                    "review_turns", "restored_by", "prior_cancellation", "cancelled_by", "reversed_by", "restores")
             rows, by_span = [], {}
             for r in view.rows:
                 if r["state"] in ("filtered", "continuation"):

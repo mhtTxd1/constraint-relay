@@ -155,6 +155,21 @@ async function journey(browser) {
   await page.reload();
   await visible("h1.sessionLabel","编写双语使用指南");
 
+  await action("session:7").click();
+  await visible("h1.sessionLabel","搜索建议的去留");
+  await visible("#results .annotation","第 6 轮恢复");
+  await page.locator(".excerpt").filter({hasText:"开发搜索建议"}).click();
+  await visible("#dialog .eventQuote","取消搜索建议");
+  await visible("#dialog .eventQuote","恢复原来的搜索建议");
+  await action("close").click();
+  await page.locator(".checkpoint").nth(1).click();
+  await visible(".chartHead","第 5 轮交接");
+  await visible("#results","取消搜索建议");
+  assert.equal(await page.locator(".excerpt").filter({hasText:"开发搜索建议"}).count(),0);
+  await page.keyboard.press("Escape");
+  await action("session:0").click();
+  await visible("h1.sessionLabel","编写双语使用指南");
+
   const changed = page.locator(".revisionLine.new").filter({hasText:"把 PDF 改成 Markdown"});
   await changed.hover();
   assert.ok(await page.locator(".wires.tracing .traced").count());

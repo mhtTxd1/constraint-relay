@@ -51,6 +51,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > notes.md <<'NOTES'
+          **Context history** · Revisit a compaction, compare two handoffs and trace an excerpt back to its source. Ctrl+K finds quotes and common actions. Settings lets you hide the day or night illustration.
+
+          **会话交接** · 点选压缩节点回看当时的原话，任选两次交接对比。Ctrl+K 查原话或切换会话，面板设置里可隐藏日夜插画。
+
           **Windows x64** · Extract the complete ZIP and open `ConstraintRelay.exe`. Keep the folder in place. Choose a project and agent, enable project hooks, then review them in your host. The portable app is unsigned.
 
           **Windows x64 中文** · 完整解压 ZIP 后运行 `ConstraintRelay.exe`，请保留整个目录。选择项目和助手，启用项目钩子，再到宿主中审阅。便携版未签名。

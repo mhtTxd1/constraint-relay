@@ -18,9 +18,19 @@ document.documentElement.dataset.cover=localStorage.getItem("relayCover")==="off
 const button = (action, name, symbol, css="", attrs="") => `<button type="button" class="${css}" data-do="${action}" ${attrs}>${symbol?icon(symbol):""}${esc(name)}</button>`;
 const tool = (action, name, symbol, extra="") => button(action,"",symbol,"tool "+extra,`title="${name}" aria-label="${name}" ${extra==="off"?"disabled":""}`);
 const current = () => data.sessions.find(s=>s.id===data.current);
-const active = () => data.rows.filter(r=>r.state==="active");
 const formatTime = t => new Date(t*1000).toLocaleString("zh-CN",{hour12:false,month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
-const label = r => r.closed_by_user ? `第 ${r.closed_by_user} 轮用户确认完成` : r.reported_done ? `用户确认第 ${r.reported_done} 轮任务已完成` : r.repeated ? `第 ${r.replaced_by} 轮重申` : r.replaced_by ? `已被第 ${r.replaced_by} 轮替代` : r.state==="expired" ? "临时要求已过期" : r.paused_by ? "暂缓" : r.included ? "预览已包含" : "超出预算";
+function label(r){
+  if(r.closed_by_user)return `第 ${r.closed_by_user} 轮用户确认完成`;
+  if(r.reported_done)return `用户确认第 ${r.reported_done} 轮任务已完成`;
+  if(r.cancelled_by)return `第 ${r.cancelled_by} 轮取消`;
+  if(r.reversed_by)return `第 ${r.reversed_by} 轮撤回`;
+  if(r.replaced_by)return r.repeated?`第 ${r.replaced_by} 轮重申`:`已被第 ${r.replaced_by} 轮替代`;
+  if(r.state==="expired")return "临时要求已过期";
+  if(r.paused_by)return "暂缓";
+  if(!r.included)return "未带入预览";
+  if(r.restored_by)return `第 ${r.restored_by} 轮恢复`;
+  return "预览已包含";
+}
 function toast(text) {
   $("toast").textContent=text;
   $("toast").classList.add("on");
@@ -277,7 +287,8 @@ function results(rows){
   }
   const cap=all?shown:9+(shown-80);
   return rows.slice(0,cap).map(r=>{
-    const annotation=past()?(r.replaced_by>selectedReceipt().turn?"后来在第 "+r.replaced_by+" 轮更新":""):r.paused_by||r.reported_done||!r.included?label(r):
+    const annotation=past()?(r.replaced_by>selectedReceipt().turn?"后来在第 "+r.replaced_by+" 轮更新":""):r.paused_by||r.reported_done||r.restored_by||!r.included?label(r):
+      r.restores?.length?"恢复第 "+r.restores.join("、")+" 轮":
       origins.has(r.seq)?"更新了第 "+origins.get(r.seq)+" 轮":"";
     return `<button class="row excerpt" data-do="row:${r.index}" title="查看第 ${r.seq} 轮原话">
       <small class="turnNo" aria-label="第 ${r.seq} 轮">${String(r.seq).padStart(2,"0")}</small>
@@ -366,8 +377,9 @@ function quoteDetails(item,allowCopy=true) {
   return `<div class="detail ${item.category}"><span class="badge">${icon(types[item.category][1],16)}${types[item.category][0]}</span>
     <span>第 ${item.seq} 轮 · ${past()?"当前状态为":""}${label(item)}</span></div><blockquote>${esc(item.body)}</blockquote>
     <p>摘自脱敏后的用户输入。${item.scope&&item.scope!=="project"?"范围为 "+esc(item.scope):""}${item.turn_only?"只在指定轮次有效。":""}</p>
+    ${item.restored_by?`<h3>这条要求的变动</h3>${[item.prior_cancellation,item.restored_by].map(n=>data.rows.filter(r=>r.seq===n).map(r=>`<button class="hit eventQuote" data-do="row:${r.index}"><small>第 ${r.seq} 轮 · ${n===item.restored_by?"恢复":"取消"}</small>${esc(r.body)}</button>`).join("")).join("")}`:""}
     ${item.subject?`<p>原目标摘自第 ${item.subject.turn} 轮 · ${esc(item.subject.quote)}</p>`:""}
-    ${data.rows.filter(r=>r.replaced_by===item.seq&&!r.repeated).map(r=>`<h3>${item.reported_done?"原任务":"更新前"} · 第 ${r.seq} 轮</h3><button class="hit predecessor" data-do="row:${r.index}">${esc(r.body)} ${icon("ArrowUpRight",14)}</button>`).join("")}
+    ${data.rows.filter(r=>r.replaced_by===item.seq&&!r.repeated).map(r=>`<h3>${item.reported_done?"原任务":r.reversed_by?"撤回的要求":r.cancelled_by?"已取消的要求":"更新前"} · 第 ${r.seq} 轮</h3><button class="hit predecessor" data-do="row:${r.index}">${esc(r.body)} ${icon("ArrowUpRight",14)}</button>`).join("")}
     ${item.replaced_by?`<h3>第 ${item.replaced_by} 轮的更新</h3>${data.rows.filter(r=>r.seq===item.replaced_by).map(r=>`<blockquote>${esc(r.body)}</blockquote>`).join("")}`:""}
     ${allowCopy?button("copyRow:"+item.index,"复制原句","Copy","border"):""}`;
 }
