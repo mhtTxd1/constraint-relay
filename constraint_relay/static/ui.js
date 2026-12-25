@@ -328,7 +328,7 @@ function openBudget(){
   <div class="budgetline"><b id="val">${data.budget}</b> UTF-8 字节</div>
   <input type="range" id="range" min="900" max="${maximum}" step="1" value="${data.budget}" aria-label="预览预算">
   <div class="preset">${[...new Set([900,1600,data.defaultBudget,maximum])].map(v=>button("budget:"+v,v===data.defaultBudget?"面板默认":v+" B",null,"border")).join("")}</div>
-  <p>筛选前的有效原话与交接说明共 ${full} B。${data.memory?.deferred?"增加预算后仍会按交接偏好筛选。":""}${full>32768?"超出安装上限，可手动导出交接。":button("budget:"+target,data.memory?.deferred?"试算带入其余原话":"试算全部带入","ArrowUpRight","link")}</p>
+  <p>${quotesMode()==="compact"?"按标准格式筛选，之后再精简。":""}筛选前的有效原话与交接说明共 ${full} B。${data.memory?.deferred?"增加预算后仍会按交接偏好筛选。":""}${full>32768?"超出安装上限，可手动导出交接。":button("budget:"+target,data.memory?.deferred?"试算带入其余原话":"试算全部带入","ArrowUpRight","link")}</p>
   <div class="actions">${button("close","取消",null,"border")}<button type="submit" class="primary">应用预览</button></div></form>`);
 }
 function memory(){
@@ -439,14 +439,17 @@ function changes(index=data.history.length){
 function previewCost(){
   const review=data.coverage.assist, ceiling=data.coverage.budget??data.budget;
   const extra=Number.isSafeInteger(review?.added_bytes)?review.added_bytes:0;
-  const base=data.size-extra, asBytes=value=>esc(value.toLocaleString("en-US"));
+  const saved=data.coverage.projection?.saved_bytes;
+  const asBytes=value=>esc(value.toLocaleString("en-US"));
   const percent=length=>Math.min(100,Math.max(0,length/ceiling*100));
-  const details=extra?`<p class="budgetParts">
-    <span>基础 ${asBytes(base)} / ${asBytes(review.base_budget)} B</span>
+  const split=extra&&!saved;
+  const details=saved?`<p class="budgetParts"><strong>紧凑格式节省 ${asBytes(saved)} B</strong>
+    ${extra?`额外核对 ${asBytes(extra)} B（精简前）`:""}</p>`:extra?`<p class="budgetParts">
+    <span>基础 ${asBytes(data.size-extra)} / ${asBytes(review.base_budget)} B</span>
     <span>额外核对 ${asBytes(extra)} / ${asBytes(review.limit)} B</span></p>`:"";
   return `<div class="capacity"><button data-do="openBudget" title="试算交接预算">${icon("SlidersHorizontal",14)} ${data.budget===data.defaultBudget?"交接预算":"试算预算"}</button>
     <b>${asBytes(data.size)} <small>/ ${asBytes(ceiling)} B</small></b>
-    <div aria-hidden="true"><span style="width:${percent(base)}%"></span>${extra?`<i style="width:${percent(extra)}%"></i>`:""}</div>
+    <div aria-hidden="true"><span style="width:${percent(split?data.size-extra:data.size)}%"></span>${split?`<i style="width:${percent(extra)}%"></i>`:""}</div>
     ${details}</div>`;
 }
 function preview(){
@@ -500,6 +503,8 @@ const voteNames={more:"优先带入",less:"减少带入"};
 const modeNames={adaptive:"自适应",classic:"经典"};
 const assistNames={off:"关闭",host:"当前助手"};
 const assistMode=()=>!manualResume()&&data.memory?.assist==="host"?"host":"off";
+const quotesNames={standard:"标准",compact:"紧凑"};
+const quotesMode=()=>data.memory?.quotes==="compact"?"compact":"standard";
 const canEditMemory=()=>data.memory?.editable===true&&!memoryStale;
 const memoryLink=()=>data.memory&&current()?button("preferences","交接偏好","SlidersHorizontal","memoryLink",'aria-haspopup="dialog"'):"";
 const recallLink=()=>data.memory?.deferred?button("seeType:deferred",`${data.memory.deferred} 轮按需回查`,"ChevronRight","link recallLink"):"";
@@ -508,6 +513,16 @@ const memoryStatus=()=>`<div class="memoryStatus" role="status">${memoryStale?st
 function memoryChoice(action,choices,selected){
   return Object.entries(choices).map(([value,name])=>button(action+":"+value,name,value===selected?"Check":null,
     "border",`aria-pressed="${value===selected}"`)).join("");
+}
+function quotePreference(){
+  const mode=quotesMode(), saved=data.coverage.projection?.saved_bytes;
+  const control=canEditMemory()?
+    `<div class="memoryEdit" role="group" aria-label="原话格式" aria-describedby="quotesHelp">${memoryChoice("memoryQuotes",quotesNames,mode)}</div>`:
+    `<strong>${quotesNames[mode]}</strong>`;
+  const tip=mode==="standard"?"六条起可合并成表格，原话和标注不变。":
+    saved?`本次预览保留相同原话和标注，节省 ${esc(saved.toLocaleString("zh-CN"))} 字节。`:"本次预览沿用标准格式。六条起且能缩短时才合并。";
+  return `<div class="memoryLine"><h3>原话格式</h3>${control}</div>
+    <p id="quotesHelp">${tip}旧版读取工具请用标准格式。</p>`;
 }
 function assistPreference(){
   if(manualResume())return `<div class="memoryLine"><h3>额外核对</h3><span>不支持</span></div>
@@ -522,14 +537,14 @@ function assistPreference(){
   const refs=ids=>ids.filter(Number.isInteger).map(n=>`#${n}`).join("、");
   const detail=added>0?`<span class="assistDetail">请助手核对 ${refs(review.check)}${review.turns.length?`，其中 ${refs(review.turns)} 为补回的原话`:"，只引用已选原话"}。</span>`:"";
   const ask=["codex","claude","gemini"].includes(data.agent);
-  const note=mode==="host"?"随当前请求核对遗漏或冲突，无需另配密钥。":"原话在本机筛选。选择「当前助手」可顺便核对遗漏或冲突。";
-  return line+`<p id="assistHelp">${note}交接内容仍可能发给模型，产生费用。</p>
+  const note=mode==="host"?"随当前请求核对遗漏和冲突。":"本机筛选，暂不请助手额外核对。";
+  return line+`<p id="assistHelp">${note}交接仍可能发给模型并产生费用。</p>
     <div class="assistUsage" id="assistUsage">
-      <div><span>本次预览额外用量</span><strong>${Number.isInteger(added)?added+" 字节":"暂无数据"}</strong></div>${detail}
+      <div><span>本次预览额外用量${data.coverage.projection?.saved_bytes?"（精简前）":""}</span><strong>${Number.isInteger(added)?added+" 字节":"暂无数据"}</strong></div>${detail}
       <details><summary>${icon("ChevronRight",14)}查看用量规则</summary>
         <p>基础预算 ${esc(data.budget.toLocaleString("zh-CN"))} 字节。额外核对最多增加 512 个 UTF-8 字节，合计不超过 32768 字节。${ask?"压缩后追问多项细节，还可用核对余量补一次原话。":""}</p>
         ${ask?`<p>自适应模式下，明确追问单个旧细节，每次可另补最多 900 字节。关闭额外核对仍可使用。${data.agent==="gemini"?"紧接压缩的第一句追问只用基础预算的余量。":""}</p>`:""}
-        <p>字节数用于控制长度。实际 token 消耗和费用取决于助手与模型。</p>
+        <p>无需另配密钥。字节数用于控制长度，实际 token 消耗和费用取决于助手与模型。</p>
       </details>
     </div>`;
 }
@@ -542,12 +557,13 @@ function preferences(){
       `<strong>${esc(modeNames[m.mode])}模式</strong>`}</div>
     <p>${m.mode==="adaptive"?"按你的反馈调整取舍，重复背景留待回查。预算有限，细节可能遗漏。":"按固定规则筛选。你的反馈仍保留，切回自适应后继续生效。"}</p>
     ${assistPreference()}
-    <div class="memoryLine"><h3>本次预览</h3>${recallLink()||`<span>${esc(data.coverage.selected)} 条原话 · ${esc(data.size.toLocaleString("zh-CN"))} 字节</span>`}</div>
+    ${quotePreference()}
+    <div class="memoryLine previewLine"><h3>本次预览</h3>${recallLink()||`<span>${esc(data.coverage.selected)} 条原话 · ${esc(data.size.toLocaleString("zh-CN"))} 字节</span>`}
+      ${button("compareMemory","对比两种交接","ArrowUpRight","link",memoryStale?"disabled":"")}</div>
     <p>${m.automatic||m.learned?`重复背景 ${esc(m.automatic)} 轮，匹配个人模板 ${esc(m.learned)} 轮。`:""}${m.repeated?`另有 ${esc(m.repeated)} 个目标因省略后再次提出而提高优先级。`:""}${m.reconsidered?`你重申过省略的原话，后续 ${esc(m.reconsidered)} 轮相似内容已恢复常规筛选。`:""}${m.deferred?
       `按需回查的原话序列化后共 ${esc(m.saved_bytes.toLocaleString("zh-CN"))} 字节，实际用量见交接预览。`:""}</p>
-    <div class="trialAction">${button("compareMemory","对比两种交接","ArrowUpRight","border",memoryStale?"disabled":"")}</div>
     <div class="memoryLine"><h3>本机学习</h3><span>${esc(data.project)} · ${hostName()}</span></div>
-    <p>${m.votes?`已反馈 ${esc(m.votes)} 轮，形成 ${esc(m.patterns)} 个个人模板。`:""}对两条不同原话给出一致反馈后，同一项目和助手可沿用共同的开头或标签。反馈矛盾时暂停套用。${data.demo?"关闭演示后清除。":""}</p>
+    <p>${m.votes?`已反馈 ${esc(m.votes)} 轮，形成 ${esc(m.patterns)} 个个人模板。`:""}两条不同原话的反馈一致，就能在此项目和助手中按相同开头或标签筛选。反馈冲突时暂停。${data.demo?"演示结束后清除。":""}</p>
     ${!m.editable?`<p class="memoryGuide">${icon("LockKeyhole",15)} 当前面板只读。请在启动器选择「管理交接偏好」，或使用 <code>dashboard --manage-memory</code> 打开管理面板。</p>`:""}
     ${m.votes?`<div class="memoryEdit">${button("feedback","查看反馈","ChevronRight","border")}
       ${canEditMemory()?button("confirmMemoryReset","清除反馈","RotateCcw","link"):""}</div>`:""}
@@ -703,6 +719,9 @@ async function saveMemory(node,op,value){
   }else if(op==="assist"){
     if(manualResume()||!Object.hasOwn(assistNames,value)||value===assistMode())return;
     payload.value=value;
+  }else if(op==="quotes"){
+    if(!Object.hasOwn(quotesNames,value)||value===quotesMode())return;
+    payload.value=value;
   }else if(op!=="reset"||!m.votes||!node.matches(".clearMemory"))return;
   busy=true;
   box.setAttribute("aria-busy","true");
@@ -725,7 +744,7 @@ async function saveMemory(node,op,value){
     const fresh=result.rows[index];
     if(row&&fresh&&!dialog&&((filter==="deferred"&&!fresh.deferred)||(filter==="missing"&&fresh.included)))filter="all";
     useSnapshot(result,false,index);
-    const message=undo?`已撤销第 ${value} 轮的反馈`:op==="assist"?"":op==="reset"?"已清除反馈和个人模板":op==="mode"?`已切换到${modeNames[value]}模式`:
+    const message=undo?`已撤销第 ${value} 轮的反馈`:op==="assist"||op==="quotes"?"":op==="reset"?"已清除反馈和个人模板":op==="mode"?`已切换到${modeNames[value]}模式`:
       `第 ${row.seq} 轮${value==="undo"?"已恢复默认":"反馈已保存"}`;
     if(dialog?.open&&box.isConnected){
       if(undo)feedbackList();
@@ -979,6 +998,7 @@ document.addEventListener("click", async e=>{
     case "rate":await saveMemory(node,"rate",v);break;
     case "memoryMode":await saveMemory(node,"mode",v);break;
     case "memoryAssist":await saveMemory(node,"assist",v);break;
+    case "memoryQuotes":await saveMemory(node,"quotes",v);break;
     case "confirmMemoryReset":confirmMemoryReset();break;
     case "resetMemory":await saveMemory(node,"reset");break;
     case "refreshMemory":$("dialog").close();await load("view",data.current);break;

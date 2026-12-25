@@ -190,6 +190,7 @@ async function memoryJourney(browser) {
   assert.match(await dialog.innerText(),/本次未保存/);
   assert.ok(await action("memoryMode:classic").isDisabled());
   assert.ok(await action("memoryAssist:host").isDisabled());
+  assert.ok(await action("memoryQuotes:compact").isDisabled());
   await action("refreshMemory","dialog").click();
   await page.waitForFunction(stamp=>data.memory.stamp!==stamp,initial.stamp);
   assert.equal(await page.evaluate(()=>data.memory.mode),"adaptive");
@@ -286,6 +287,32 @@ async function memoryJourney(browser) {
   assert.equal(await dialog.locator(".assistUsage strong").innerText(),coverage.assist.added_bytes+" 字节");
   const note=await dialog.locator(".assistDetail").innerText();
   for(const n of coverage.assist.check)assert.ok(note.includes("#"+n));
+  // Shorter transport, same quotes, scope checks and allowance. Do not
+  // represent the pre-format charge as a slice of the transmitted bytes.
+  const format=dialog.getByRole("group",{name:"原话格式"});
+  const compact=format.getByRole("button",{name:"紧凑",exact:true});
+  const standard=format.getByRole("button",{name:"标准",exact:true});
+  assert.equal(await standard.getAttribute("aria-pressed"),"true");
+  const before=await page.evaluate(()=>data.brief);
+  await standard.press("Space");
+  await edit(compact,{op:"quotes",value:"compact"});
+  const after=await page.evaluate(()=>data);
+  const saved=size-after.size;
+  assert.ok(saved>0);
+  assert.deepEqual(after.coverage.projection,{before_bytes:size,saved_bytes:saved,format:"compact"});
+  assert.deepEqual(after.coverage.assist,coverage.assist);
+  assert.equal(after.coverage.selected,coverage.selected);
+  assert.equal(after.memory.quotes,"compact");
+  assert.match(after.brief,/^\{"sources":/m);
+  assert.ok(await compact.evaluate(b=>b===document.activeElement));
+  assert.ok((await dialog.locator("#quotesHelp").innerText()).includes("节省 "+saved+" 字节"));
+  assert.ok((await page.locator(".capacity strong").innerText()).includes("节省 "+saved+" B"));
+  assert.equal(await page.locator(".capacity div i").count(),0);
+  assert.match(await page.locator(".capacity .budgetParts").innerText(),/额外核对.*精简前/);
+  assert.ok((await dialog.locator(".assistUsage").innerText()).includes("精简前"));
+  await edit(standard,{op:"quotes",value:"standard"});
+  assert.equal(await page.evaluate(()=>data.brief),before);
+  assert.deepEqual(writes.filter(w=>w.op==="quotes").map(w=>w.value),["compact","standard"]);
   await edit(offline,{op:"assist",value:"off"});
   assert.equal(await dialog.locator(".assistDetail").count(),0);
   assert.equal(await page.evaluate(()=>data.size),size-coverage.assist.added_bytes);

@@ -119,6 +119,7 @@
 .capacity div i{background:var(--note);border-left:1px solid var(--panel)}
 .budgetParts{flex:1 0 100%;display:flex;gap:5px 17px;flex-wrap:wrap;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:12px;color:var(--secondary)}
 .budgetParts span{display:flex;align-items:center;gap:6px}
+.budgetParts strong{color:var(--brand);font-weight:500}
 .budgetParts span:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--action)}
 .budgetParts span+span:before{background:var(--note)}
 .capacity button{padding:3px 6px;color:var(--secondary);gap:6px;margin-left:-5px}
@@ -313,7 +314,10 @@ dialog:has(.audit){width:min(94vw,625px)}
 :root[data-theme=dark] .preferences .memoryEdit [aria-pressed=true]{background:var(--picked)}
 .preferences .memoryEdit [aria-pressed=false]:hover{background:color-mix(in srgb,var(--raised) 44%,transparent);color:var(--fg)}
 .preferences #assistHelp{margin-bottom:8px}
-.preferences .trialAction{margin-top:6px}
+.preferences .previewLine{justify-content:flex-start;margin-bottom:9px}
+.preferences .previewLine [data-do=compareMemory]{margin-left:auto;min-height:30px;padding:3px 0;font-size:13px}
+.preferences p:last-of-type{margin-bottom:0}
+.preferences p:last-of-type+.memoryEdit{margin-top:10px}
 .assistUsage{margin-bottom:15px;padding:10px 13px;border-radius:11px;background:var(--wash);color:var(--secondary);font-size:13px;line-height:1.7}
 .assistUsage>div{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;margin-bottom:3px;color:var(--fg)}
 .assistDetail{display:block;overflow-wrap:anywhere}
@@ -389,8 +393,7 @@ dialog:has(.audit){width:min(94vw,625px)}
 }
 
 /* A paired local preview. Keep it independent of the live handoff. */
-.trialAction{margin-bottom:16px}
-.trialAction button,.trial>button{font-size:13px}
+.trial>button{font-size:13px}
 .trialHead{display:flex;align-items:baseline;gap:5px 12px;flex-wrap:wrap}
 .trialHead strong{font-size:23px;letter-spacing:-.03em;font-weight:630;font-variant-numeric:tabular-nums}
 .trialHead span,.trialBars .memoryLine{color:var(--secondary);font-size:13px}
