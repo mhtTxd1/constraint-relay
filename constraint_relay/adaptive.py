@@ -421,6 +421,13 @@ def _limit_more(groups, boosted):
         row = groups[seq][0]
         if not row.get("can_rate"):
             continue
+        # "I withdraw that definition" can mean a different remark. Only
+        # pause a bonus on the immediately preceding whole observation,
+        # without inferring a target or changing the underlying vote.
+        if (seq in boosted and seq + 1 in groups
+                and groups[seq + 1][0].get("previous_withdrawal")):
+            row["memory_superseded"] = True
+            boosted.discard(seq)
         text = row["body"].casefold().rstrip(".!。！")
         scope = ""
         edit = _RETHINK.match(text)
@@ -574,6 +581,6 @@ def personalize(groups, by_id, priorities, prefs, under_pressure):
     stats.update(automatic=len(auto))
     # Keep the rated turn out of automatic deferrals even when its extra
     # priority is no longer warranted. Reassertions use a separate signal.
-    if under_pressure and boosted and (prefs.votes or prefs.learned):
+    if under_pressure and boosted:
         _limit_more(groups, boosted)
     return stats, auto | pending, (ranks, readings, boosted, local_ranks, pool)

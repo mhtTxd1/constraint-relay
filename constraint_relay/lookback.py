@@ -11,7 +11,7 @@ from .evidence_filter import risky
 from .literals import _TOKEN, _UNITS
 from .selection import _DIRECTED, _REQUEST
 from .topics import _HAN_SEP, _STOP, _features
-from .wording import NO_QUOTE
+from .wording import NO_QUOTE, PREVIOUS_WITHDRAWAL
 from .mcp import _hidden, _temporary, _visible, _within_bounds
 
 _TURN = re.compile(
@@ -216,7 +216,7 @@ _WITHDRAWAL = re.compile(
     r"(?:undecided|provisional|not (?:final|decided|valid)))\b|"
     r"全部作废|都改了|改主意|(?:这|那|前|上|刚才|所有|两个|全部)[^，。！？；,!?.;]{0,16}"
     r"(?:作废|撤[销回]|收回|取消|别[再用]|不用了|不要[用采]|不算|先别|不再|临时的|没想好)|"
-    r"全部重定|别再用了|我撤回", re.I)
+    r"全部重定|别再用了|我撤回|" + PREVIOUS_WITHDRAWAL.pattern, re.I)
 _UNSAFE = re.compile(
     r"[?\x60\"'“”‘’「」『』;；!！|$<>\\{}]|://|"
     r"\b(?:you (?:can|may)|if|unless|until|passed|done|complete[d]?|finished|verified)\b|"

@@ -26,6 +26,17 @@ SHARING_GRANT = (
 RETRACTION = (
     r"\b(?:withdraw(?:ing|n)?|withdrew|retract(?:ed|ing)?|rescind(?:ed|ing)?|revok(?:e[ds]?|ing)|"
     r"take (?:that|it|this) back)\b|收回|撤[回销]|作废")
+# A direct retraction deserves priority even if the user left its subject
+# implicit. A preceding assistant message may be what they meant, so don't
+# infer which historical quote is wrong or remove a constraint.
+PREVIOUS_WITHDRAWAL = re.compile(
+    r"\A(?:(?:i|we) (?:hereby |now )?(?:withdraw|retract|rescind|revoke|take back) "
+    r"(?:that|this|(?:my|our|the) (?:last|previous)) (?:definition|statement|description|value|claim|number|estimate)|"
+    r"(?:i|we) (?:withdraw|retract) (?:that|this)|(?:i|we) take (?:that|it|this) back|"
+    r"(?:我(?:们)?)?(?:现在)?(?:收回|撤回|撤销)(?:(?:刚才|刚刚|上(?:一)?[句条])的?|[这那]个)"
+    r"(?:定义|说法|描述|数值|数字|估计|结论|表述|话)|"
+    r"(?:我(?:们)?)?(?:收回|撤回)上(?:一)?[句条](?:话|消息)?|"
+    r"(?:刚才那[句条]|上(?:一)?[句条]|这[句条])(?:话|消息)?作废)[。!！.]?\Z", re.I)
 NO_QUOTE = (
     r"\b(?:(?:do not|don['’]t|never|must not|no longer|avoid|stop)\s+(?:ever |again )?"
     r"(?:quot(?:e|ing)|repeat(?:ing)?|echo(?:ing)?|recall(?:ing)?|cit(?:e|ing)|reproduc(?:e|ing)|"

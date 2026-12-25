@@ -101,6 +101,16 @@ class AuthorityOrder(unittest.TestCase):
             self.assertIsNone(_query(text))
         self.assertFalse(risky("We can use blue."))
 
+    def test_subsequent_lookup_abstains_after_an_unbound_withdrawal(self):
+        for later in ("我收回刚才的定义。", "上一句话作废。", "I take that back.",
+                      "I withdraw that definition."):
+            with self.subTest(later=later):
+                self.seed("The gallery sign is yellow.", directories(72))
+                self.db.pack(*self.key, 900, "compact")
+                self.db.record(*self.key, later)
+                request = dict(cwd=str(self.root), session_id=self.key[2], prompt="What did I say in turn #1?")
+                self.assertEqual(handle("codex", "UserPromptSubmit", request, self.db.home, 900), {})
+
     def test_a_withdrawn_definition_is_not_selected_as_an_extra_detail(self):
         for verb in ("withdraw", "retract", "rescind", "revoke"):
             with self.subTest(verb=verb):

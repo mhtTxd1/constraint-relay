@@ -108,6 +108,43 @@ class FeedbackPriority(unittest.TestCase):
                 self.assertEqual(self.rate(key, 2, "undo")["votes"], 0)
                 self.assertEqual(self.selected(key, "resume"), {3})
 
+    def test_explicit_adjacent_withdrawal_outweighs_feedback_under_pressure(self):
+        for i, (old, edit) in enumerate((
+            ("An amber badge means the invoice is settled.", "I withdraw that definition."),
+            ("黄色徽章表示发票已结清。", "我收回刚才的定义。"),
+            ("The accent color is blue.", "I retract my previous statement."),
+            ("The estimate is six days.", "I take that back."),
+            ("汇报时间是周六。", "上一条作废。"),
+        )):
+            with self.subTest(edit=edit):
+                key = self.project / str(i), "codex", "withdrawal"
+                self.crowded(key, old, edit)
+                view = self.db.preview(*key, 900)
+                self.assertTrue(view.rows[1].get("memory_superseded"))
+                self.assertEqual(view.rows[2]["category"], "change")
+                self.assertIn(edit, view.pack.text)
+                self.assertEqual(view.rows[1]["memory_vote"], "more")
+                for mode in ("adaptive", "classic"):
+                    update(self.db, *key, "mode", value=mode)
+                    for event in ("compact", "resume"):
+                        self.assertEqual(self.selected(key, event), {3})
+                    wide = self.db.preview(*key).pack.text
+                    self.assertIn(old, wide)
+                    self.assertIn(edit, wide)
+
+    def test_no_automatic_target_or_bonus_change_for_indirect_speech(self):
+        for i, later in enumerate(("I might withdraw that definition.",
+                                   "She said I withdraw that definition.",
+                                   "If you object, I retract my previous statement.",
+                                   "我没有收回刚才的定义。", "你要我撤回上一句吗？",
+                                   "例句：上一条作废。")):
+            with self.subTest(later=later):
+                key = self.project / str(i), "codex", "example"
+                self.crowded(key, "An amber badge means the invoice is settled.", later)
+                view = self.db.preview(*key, 900)
+                self.assertFalse(view.rows[1].get("memory_superseded"))
+                self.assertFalse(view.rows[2].get("previous_withdrawal"))
+
     def test_more_still_wins_without_clear_same_subject_revision(self):
         for i, (old, later) in enumerate((
             ("The accent color is blue.", "I was wrong about the border color, it is green."),
