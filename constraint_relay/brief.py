@@ -20,7 +20,7 @@ class Pack:
     source_ids: list[int]
     byte_count: int
     delivery_id: int | None = None
-    preference_revision: str = ""
+    supplement: str = ""
 
 
 @dataclass

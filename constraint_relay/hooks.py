@@ -108,25 +108,27 @@ def handle(agent,event,payload,home=None,budget=DEFAULT_BUDGET):
                 capture = ledger.record(project, agent, session, prompt, identity, capture=True)
                 if not capture or not capture.fresh:
                     return {}
-            pack = ledger.gemini_event(project, session, lifecycle, budget,
-                                       capture.seq if capture else None, capture=capture, event_id=identity)
-            if pack and pack.text:
-                # Gemini restores on the next prompt. A compound question
-                # may be that prompt. Do not invoke the default lookup twice.
-                text = pack.text
-                if (capture and pack.coverage.get("assist") and 0 < len(prompt) <= 240
-                        and _ASK.search(prompt) and prompt.isprintable()
-                        and (_PAST.search(prompt) or prompt.rstrip().endswith(("?", "？")))):
+
+            def supplement(draft):
+                # A compound question can be the very first prompt after
+                # compression. Only an opted-in draft may ask for a match.
+                if 0 < len(prompt) <= 240 and _ASK.search(prompt) and prompt.isprintable():
+                    past = bool(_PAST.search(prompt))
+                    if not past and not prompt.rstrip().endswith(("?", "？")):
+                        return None
                     from .question import followup
-                    extra = followup(ledger, project, agent, session, capture, prompt, budget,
-                                     bool(_PAST.search(prompt)), inline=pack)
-                    if extra:
-                        text += "\n" + extra
+                    return followup(ledger, project, agent, session, capture, prompt, budget,
+                                    past, inline=draft)
+
+            pack = ledger.gemini_event(project, session, lifecycle, budget,
+                                       capture.seq if capture else None, capture=capture, event_id=identity,
+                                       supplement=supplement if capture else None)
+            if pack and pack.text:
                 if capture:
-                    from .callbacks import deliverable
-                    if not deliverable(ledger, (project, agent, session), capture, pack):
+                    from .callbacks import same_lifetime
+                    if not same_lifetime(ledger, (project, agent, session), capture):
                         return {}
-                return {"hookSpecificOutput": {"additionalContext": text}}
+                return {"hookSpecificOutput": {"additionalContext": pack.text + pack.supplement}}
             if capture:
                 text = _look_back(ledger, project, agent, session, capture, prompt, budget)
                 if text:

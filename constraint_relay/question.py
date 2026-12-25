@@ -278,8 +278,27 @@ def _allowance(through, raw, budget):
         return None
 
 
+def _inline(db, draft, query, prompt, budget):
+    """Use the same snapshot and reconciliation as Gemini's pending restore."""
+    pack = draft.view.pack
+    seq = draft.capture.seq
+    if (not 1 < seq <= 2048 or draft.sources[-1]["body"] != prompt
+            or not _within_bounds(db, draft.sid)):
+        return None
+    detail = pack.coverage["assist"]
+    # Both blocks and their joining newline share one allowance.
+    remaining = min(detail["limit"] - detail["added_bytes"],
+                    min(32768, budget + EXTRA) - pack.byte_count) - 1
+    if remaining < len(_HEADER.encode()) + 26:
+        return None
+    prepared = {r["seq"] for r in draft.view.rows if r["included"]}
+    result = _select(query, draft.sources[:-1], draft.view.rows, pack.coverage["compacted_through"],
+                     prepared, draft.prefs, remaining)
+    return result if result and len(result[0].encode()) <= remaining else None
+
+
 def followup(ledger, project, agent, session, seq, prompt, budget, past, *, inline=None):
-    """Claim at most one supplemental lookup for the latest compaction."""
+    """Claim one lookup, or return an unclaimed candidate for an inline handoff."""
     query = unicodedata.normalize("NFKC", prompt).strip()
     # Leave single-fact questions to the existing strict lookup, including
     # its decision to abstain on old, ambiguous or hypothetical answers.
@@ -291,6 +310,10 @@ def followup(ledger, project, agent, session, seq, prompt, budget, past, *, inli
             or (not past and not query.endswith("?"))):
         return None
     db = ledger.db
+    if inline is not None:
+        if agent == "gemini" and db.in_transaction and inline.capture == seq:
+            return _inline(db, inline, query, prompt, budget)
+        return None
     version = db.execute("PRAGMA data_version").fetchone()[0]
     db.execute("BEGIN")
     try:
@@ -303,9 +326,7 @@ def followup(ledger, project, agent, session, seq, prompt, budget, past, *, inli
         if not receipt:
             return None
         delivery, end, event, raw = receipt
-        if (event != "compact" or type(end) is not int or not 0 < end <= seq <= 2048
-                or (inline and (agent != "gemini" or end != seq or inline.delivery_id != delivery))
-                or (not inline and end == seq)
+        if (event != "compact" or type(end) is not int or not 0 < end < seq <= 2048
                 or db.execute("SELECT 1 FROM assist_reads WHERE delivery=?", (delivery,)).fetchone()):
             return None
         available = _allowance(end, raw, budget)
@@ -315,10 +336,6 @@ def followup(ledger, project, agent, session, seq, prompt, budget, past, *, inli
         through = boundary(end, raw)
         if through is None or len(prepared) == end:
             return None
-        if inline:
-            # The separator and BOTH blocks are one host event. Never use
-            # leftover bytes from another preparation, even on a retry.
-            remaining = min(remaining, min(32768, budget + EXTRA) - inline.byte_count) - 1
         prefs = ledger.preferences(project, agent)
         if prefs.assist != "host" or not _within_bounds(db, sid):
             return None
@@ -340,5 +357,5 @@ def followup(ledger, project, agent, session, seq, prompt, budget, past, *, inli
         if not unchanged(ledger, (project, agent, session), capture, receipt, prefs, sources, version):
             return None
         added = db.execute("INSERT OR IGNORE INTO assist_reads VALUES(?,?,?,?)",
-                           (delivery, seq, safe_json(turns), size + int(bool(inline))))
+                           (delivery, seq, safe_json(turns), size))
         return text if added.rowcount else None

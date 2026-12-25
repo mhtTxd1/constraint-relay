@@ -147,9 +147,19 @@ class QuestionLifecycleTest(unittest.TestCase):
             self.mark(15)
 
         stale, fresh = self.questions_across_reset("gemini_event", ASK, clear)
+        self.assertFalse(stale)
         for fact in NEW:
-            self.assertNotIn(fact, stale)
             self.assertIn(fact, fresh)
+
+    def test_new_prompt_after_commit_does_not_revoke_the_only_restore(self):
+        self.start(assist=False)
+        self.seed(*FACTS)
+        self.mark(3)
+        responses = []
+        with after_once(Ledger, "gemini_event", lambda: responses.append(self.submit(5, "Another note."))):
+            text = self.submit(4, "Continue.")
+        self.assertIn(FACTS[0], text)
+        self.assertEqual(responses, [""])
 
     def test_clear_during_capture_preserves_the_new_marker(self):
         self.start()

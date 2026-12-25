@@ -28,6 +28,19 @@ def is_current(db, sid, capture):
     return bool(row and row[0] and row[0] == capture.generation and row[1] == capture.seq)
 
 
+def same_lifetime(ledger, key, capture):
+    """A just-prepared pack must not cross a forget or clear on its way out.
+
+    A new prompt in the same lifetime does not revoke a committed handoff.
+    Otherwise that prompt and the previous one could both miss the restore.
+    """
+    from .engine import project_key
+    project, agent, session = key
+    return ledger.db.execute("""SELECT 1 FROM sessions s JOIN hook_generations g ON g.session_id=s.id
+        WHERE s.project=? AND s.agent=? AND s.session=? AND g.generation=?""",
+        (project_key(project), agent, session, capture.generation)).fetchone() is not None
+
+
 def mark(project_id, agent, session, event, event_id=None):
     """An archived session name changes. Keep the pre-clear event scope."""
     identity = [project_id, agent, session, event, str(event_id) if event_id else None]
@@ -84,21 +97,60 @@ def unchanged(ledger, key, capture, receipt, prefs, sources, version):
             and ledger._history_change(sid, sources) == "unchanged")
 
 
-def deliverable(ledger, key, capture, pack):
-    """An inline lookup may have yielded to a newer prompt or a clear."""
+Draft = namedtuple("Draft", "sid capture sources view prefs")
+
+
+def _pending(db, sid, capture):
+    pending = db.execute("""SELECT b.through_seq FROM compression_pending p
+        LEFT JOIN compression_boundaries b USING(session_id) WHERE p.session_id=?""", (sid,)).fetchone()
+    if not pending or not is_current(db, sid, capture):
+        return None
+    # A marker from v0.7 did not record its watermark. Only a freshly
+    # appended head may consume it, never the retry of a previous event.
+    through = pending[0] if pending[0] is not None else capture.seq - 1
+    return through if 0 < through < capture.seq else None
+
+
+def gemini_prompt(ledger, key, capture, budget, supplement):
+    """Prepare without a write lock. Claim the boundary and any extra bytes together."""
     db = ledger.db
+    version = db.execute("PRAGMA data_version").fetchone()[0]
     db.execute("BEGIN")
     try:
         sid = ledger.session(*key)
-        if not is_current(db, sid, capture):
-            return False
-        receipt = latest(db, sid)
-        if not receipt or receipt[0] != pack.delivery_id:
-            return False
-        if pack.coverage.get("assist", {}).get("added_bytes"):
-            prefs = ledger.preferences(*key[:2], sid)
-            if prefs.assist != "host" or prefs.stamp != pack.preference_revision:
-                return False
-        return True
+        through = _pending(db, sid, capture)
+        if through is None:
+            return None
+        from .engine import render, safe_json
+        prefs = ledger.preferences(*key[:2], sid)
+        sources, rows = ledger._history(sid, False, None, snapshot=(0, None))
+        view = render(sources, rows, budget, safe_json, False, capture.seq, prefs, True)
+        view.pack.coverage["compacted_through"] = through
+        extra = None
+        if supplement and view.pack.text and prefs.assist == "host":
+            extra = supplement(Draft(sid, capture, sources, view, prefs))
     finally:
         db.execute("ROLLBACK")
+
+    with ledger._writer():
+        if db.execute("PRAGMA data_version").fetchone()[0] != version:
+            # New prompt wins and can still see the unconsumed marker. A
+            # clear or a resume may have legitimately consumed it instead.
+            if (sid != ledger.session(*key) or _pending(db, sid, capture) != through
+                    or ledger._history_change(sid, sources) != "unchanged"):
+                return None
+            fresh = ledger.preferences(*key[:2], sid)
+            if fresh.stamp != prefs.stamp or fresh.assist != prefs.assist:
+                # Keep the ordinary restore on an opt-out, but never send
+                # or charge for a supplement chosen with stale preferences.
+                db.execute("DELETE FROM compression_pending WHERE session_id=?", (sid,))
+                return ledger.pack(*key, budget, "compact", exclude_seq=capture.seq,
+                                   include_turn_only=False, compacted_through=through)
+        db.execute("DELETE FROM compression_pending WHERE session_id=?", (sid,))
+        pack = ledger._deliver(sid, "compact", view)
+        if extra:
+            text, turns = extra
+            pack.supplement = "\n" + text
+            db.execute("INSERT INTO assist_reads VALUES(?,?,?,?)",
+                       (pack.delivery_id, capture.seq, safe_json(turns), len(pack.supplement.encode())))
+        return pack

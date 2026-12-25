@@ -409,10 +409,15 @@ class Ledger:
             if owner:
                 self.db.execute("ROLLBACK")
 
-    def gemini_event(self, project, session, event, budget, seq=None, *, capture=None, event_id=None):
+    def gemini_event(self, project, session, event, budget, seq=None, *, capture=None, event_id=None,
+                     supplement=None):
         """PreCompress is advisory. Consume its marker once, on a later prompt."""
-        from .callbacks import accept, is_current, mark
+        from .callbacks import accept, gemini_prompt, mark
         key = project, "gemini", session
+        if event == "BeforeAgent":
+            if capture and capture.fresh and capture.seq == seq:
+                return gemini_prompt(self, key, capture, budget, supplement)
+            return None
         with self._writer():
             sid = self.session(*key)
             if event in ("PreCompress", "clear", "resume", "startup") and event_id:
@@ -436,21 +441,6 @@ class Ledger:
                     SELECT ?,max(seq) FROM sources WHERE session_id=? HAVING max(seq) IS NOT NULL""",
                                 (sid, sid))
                 return None
-            if event == "BeforeAgent":
-                pending = self.db.execute("""SELECT b.through_seq FROM compression_pending p
-                    LEFT JOIN compression_boundaries b USING(session_id) WHERE p.session_id=?""",
-                                          (sid,)).fetchone()
-                if (not pending or not is_current(self.db, sid, capture)
-                        or capture.seq != seq or not capture.fresh):
-                    return None
-                # A marker from v0.7 did not record its watermark. Only a
-                # freshly appended head may consume it, never a retried event.
-                through = pending[0] if pending[0] is not None else seq - 1
-                if seq <= through:
-                    return None
-                self.db.execute("DELETE FROM compression_pending WHERE session_id=?", (sid,))
-                return self.pack(*key, budget, "compact", exclude_seq=seq, include_turn_only=False,
-                                 compacted_through=through)
             self.db.execute("DELETE FROM compression_pending WHERE session_id=?", (sid,))
             if event == "clear":
                 # Archive the original scope. A retried submission can be
@@ -590,8 +580,11 @@ class Ledger:
             if self.db.execute("PRAGMA data_version").fetchone()[0] != version:
                 change = self._history_change(sid, sources)
                 current = self._expiry_state(sid, turn)
-                if change == "unchanged" and view.preference_revision != self.preferences(project, agent, sid).stamp:
-                    change = "preferences"
+                if change == "unchanged":
+                    prefs = self.preferences(project, agent, sid)
+                    if (view.preference_revision != prefs.stamp or
+                            event == "compact" and ("assist" in view.pack.coverage) != (prefs.assist == "host")):
+                        change = "preferences"
             if change == "replaced" or (turn and self._stale_turn(sid, turn, appended=change == "appended")):
                 # A stale callback must neither offer nor retire a newer turn's rules.
                 return render([], [], budget, safe_json).pack
@@ -634,7 +627,6 @@ class Ledger:
                                   "VALUES(?,?,?,?,?,?)", (sid, view.revision,
                                   event, pack.byte_count, safe_json(pack.coverage), pack.coverage["prepared_at"]))
             pack.delivery_id = cur.lastrowid
-            pack.preference_revision = view.preference_revision
             self.db.executemany("INSERT OR IGNORE INTO turn_only_offers(source_id) VALUES(?)",
                                 [(r["source_id"],) for r in view.rows if r["included"] and r["turn_only"]])
         return pack
