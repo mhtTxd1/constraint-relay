@@ -30,7 +30,7 @@ module.exports = async (browser, demo) => {
     await page.waitForLoadState("networkidle");
     assert.equal(new URL(page.url()).hash, "");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    const subject = ["changes", "handoff"].includes(name) ? page.locator("dialog[open]") : page;
+    const subject = ["changes", "handoff", "preferences"].includes(name) ? page.locator("dialog[open]") : page;
     const image = await subject.screenshot({animations: "disabled"});
     shots.set(name, image);
   }
@@ -66,6 +66,14 @@ module.exports = async (browser, demo) => {
   await page.locator(".ctx-summary").waitFor();
   await page.setViewportSize({width: 1280, height: await page.evaluate(() => document.documentElement.scrollHeight)});
   await capture("checks");
+  await page.setViewportSize({width: 1280, height: 920});
+  await page.getByRole("button", {name:"整理读书笔记",exact:true}).click();
+  await page.locator(".overviewTop .recallLink").filter({hasText:"4 轮按需回查"}).waitFor();
+  await page.locator('.overviewTop [data-do="preferences"]').click();
+  await action("compareMemory").click();
+  await page.locator("dialog .trialQuote").first().waitFor();
+  assert.equal(await page.locator("dialog .trialQuote").count(), 4);
+  await capture("preferences");
   assert.deepEqual(errors, []);
   const docs = path.resolve(__dirname, "../docs");
   const files = {};

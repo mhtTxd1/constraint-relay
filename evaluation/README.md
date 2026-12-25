@@ -1,6 +1,39 @@
 # Reproducing the evidence
 
-## 0.6 host checks
+## 0.7 local adaptation and retrieval
+
+Use a full Git clone with Python 3.10+ and the original history. Historical comparisons use `git archive` at fixed commits and current code from your checkout. The scripts below use synthetic messages. [Results and limitations](../docs/review.md#adaptive) · [中文](../docs/review.zh-CN.md#adaptive)
+
+```sh
+python -B evaluation/context_holdout.py --suite everyday --target first-compare
+python -B evaluation/context_holdout.py --suite everyday --target modes
+python -B evaluation/context_holdout.py --suite unseen --target modes
+python -B evaluation/explicit_questions.py --suite all
+python -B evaluation/topic_search.py
+python -B evaluation/paired_hooks.py --repeats 7
+```
+
+- `modes` compares 0.6, the current Classic setting and adaptive selection at each fixture's original budget. Add `--budget 900` or `--budget 3600` to hold that budget fixed. The [first](results/context-0.7-first.json) and [second](results/context-0.7-second.json) candidates were frozen separately. The [final comparisons](results/context-0.7.json) include cases used to change the policy. They are regression checks. No manual feedback was supplied.
+- `explicit_questions.py` compares the earlier lookup at `e8e79f0` with the current prompt hook after omitting a known source. [The last new set](results/questions-0.7-confirmation.json) tests abstention as well as hits. [Topic search](results/topic-0.7.json) checks a different, explicitly requested operation. It often returns leads even when no answer is available.
+- [Hook timings](results/hooks-0.7.json) include process startup on each invocation. The script alternates versions and excludes warm-up. Run on an idle machine.
+
+### Optional local Codex checks
+
+Supply a trusted standalone Codex CLI executable. The probes use an isolated home and temporary projects with scripted loopback responses, no user credentials or live model. Review the commands first. The hook probes enable the generated test hook in those disposable projects only.
+
+```powershell
+$bin = (Get-Command codex).Source
+python -IB evaluation/codex_recall_smoke.py --codex-bin $bin
+python -IB evaluation/codex_native_lookback.py --codex-bin $bin
+python -IB evaluation/codex_mcp_smoke.py --codex-bin $bin
+```
+
+- The first command seeds Relay before the submit hook. The second sends six turns through Codex app-server, invokes native compaction and checks the next outbound request. [Recorded cases](results/lookback-0.7.json) use split history. On the tested CLI, `--history short` and `--history oversized` are negative controls that fail the setup checks when the host retains the quote or a turn exceeds the capture limit.
+- The last command uses dashboard-generated TOML with hooks off. Optional `--sharing true` and `--sharing false` exercise two client paths. [Results](results/mcp-0.7.json) check the exposed tool set and the returned source. The scripted service chooses the tool. See the [MCP discovery and cache requirements](https://modelcontextprotocol.io/specification/2026-07-28/changelog).
+
+## 0.6 host checks and 0.7 rerun
+
+The [0.7 rerun](results/host-probes-0.7.json) checks every previously published field from the [0.6 client measurements](results/host-probes-0.6.json). It includes the fourth prompt of each CodeBuddy run and omits generated session IDs.
 
 Use a disposable checkout with Python 3.10+ and Node 24. First install the **test** CLIs into separate project-local folders. The plugin itself needs neither npm nor Node for basic project hooks. A package download needs network access. The probes use a scripted provider on loopback, with no model credentials.
 
@@ -17,7 +50,7 @@ python -IB -X utf8 evaluation/workbuddy_smoke.py --auto
 
 - The DSH probe requires the pinned headless CLI. It checks the actual requests, an automatic compaction, the registered manual command and seeded forks. The Web UI and the hosted chat product are outside this test.
 - The CodeBuddy probe needs a non-root Linux user, Bubblewrap, a merged `/usr`, Node and Python in `/usr/bin`, and unprivileged user namespaces. On Windows it uses WSL Ubuntu. It runs the real CLI with a separate profile in a loopback-only network namespace. The control keeps an independent observer and omits Relay. The simulated provider can omit earlier requirements on purpose. Review the source before running the optional probes.
-- `node tests/browser.cjs` checks the bilingual README demo steps as well as the inspector. With Playwright, Chromium and a Chinese font installed, `node tests/browser.cjs --screenshots` recreates the six public images and their [manifest](../docs/screenshots.json) in a temporary demonstration session. It never opens an existing ledger.
+- `node tests/browser.cjs` checks the bilingual README demo steps as well as the inspector. With Playwright, Chromium and a Chinese font installed, `node tests/browser.cjs --screenshots` recreates the seven public images and their [manifest](../docs/screenshots.json) in a temporary demonstration session. It never opens an existing ledger.
 
 ## Earlier probes
 

@@ -1,17 +1,17 @@
-# Constraint Relay 0.6.0 · Setup & troubleshooting
+# Constraint Relay 0.7 · Setup and usage
 
 [README](../README.md) · [简体中文](guide.zh-CN.md)
 
 [Setup](#install) · [Choose a host](#hosts) · [Native Codex](#native) · [DeepSeek Harness](#deepseek) · [Doubao PC](#doubao) · [WorkBuddy](#workbuddy)
 
-[Inspector & CLI](#settings) · [Privacy](#privacy) · [Removal](#remove) · [Troubleshooting](#troubleshooting)
+[Inspector & CLI](#settings) · [Adaptive memory](#memory) · [MCP](#mcp) · [Checkpoints](#checkpoint) · [Privacy](#privacy) · [Removal](#remove) · [Troubleshooting](#troubleshooting)
 
 <a name="install"></a>
 ## Set up Relay
 
-Choose **Try disposable demo** to explore sample sessions without changing a project. Before recording real prompts, review [what gets stored](#privacy).
+The launcher opens in Chinese. Click **English** or press **Ctrl+L** to switch languages. Choose **Try disposable demo** to [try adaptive memory](#memory) without changing a project. Before recording real prompts, review [what gets stored](#privacy).
 
-- **Windows x64** · [Download the 0.6.0 preview](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-windows-x64.zip) ([SHA-256](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-windows-x64.zip.sha256)). The app is unsigned. Extract the entire ZIP to a permanent folder. Run `ConstraintRelay.exe` there. Keep the whole directory together, including supporting files. Hooks need it after setup.
+- **Windows x64** · [Get the portable ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.7.0/ConstraintRelay-0.7.0-windows-x64.zip) · [SHA-256](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.7.0/ConstraintRelay-0.7.0-windows-x64.zip.sha256). The app is unsigned. Extract the entire ZIP to a permanent folder and run `ConstraintRelay.exe` there. Installed hooks need the whole folder.
 - **Source** — Extract the [source ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip) or clone the repository. Use Python 3.10+ with the standard library’s `tkinter`. From the repository root, double-click `Launch.cmd` on Windows, run `bash Launch.command` on macOS/Linux, or run `python -m constraint_relay setup` on any platform. Use `python3` where needed.
 
 Click **Browse…** and choose the exact folder where you start the agent. Select the agent and follow [its setup steps](#hosts). Keep the launcher open while using its demo or inspector. Installed hooks run independently.
@@ -21,7 +21,7 @@ Ctrl+O selects a folder, Ctrl+D opens the demo and Ctrl+L switches languages. On
 <a name="cli"></a>
 ### Terminal installation
 
-With Python 3.10+, [download the wheel](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/constraint_relay-0.6.0-py3-none-any.whl) and run `python -m pip install ./constraint_relay-0.6.0-py3-none-any.whl` from the download directory.
+If you have a matching wheel from [Releases](https://github.com/mhtTxd1/constraint-relay/releases), run `python -m pip install ./FILE.whl` with its actual filename. For unreleased features, use the current source.
 
 For a source install, run the following from the Relay repository in your chosen Python environment. Relay uses the standard library. Host tools such as `dsh` and `dbx` are separate.
 
@@ -109,7 +109,7 @@ This integration supports Doubao PC personal plugins only. It does not support w
 
 ### Desktop skill · manual handoffs
 
-[Download the desktop skill ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-workbuddy-skill.zip) ([SHA-256](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-workbuddy-skill.zip.sha256)) or choose **Build desktop skill** → **Open folder**. The CLI equivalent is `constraint-relay prepare --agent workbuddy --project .`.
+Choose **Build desktop skill** → **Open folder**, or run `constraint-relay prepare --agent workbuddy --project .`. Prebuilt skill ZIPs appear on [Releases](https://github.com/mhtTxd1/constraint-relay/releases) when available.
 
 In [Skills > Upload skill](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market), select the skill ZIP (`constraint-relay.zip` for local builds). You can share the unmodified skill ZIP. It contains only `constraint-relay/SKILL.md`. Keep handoffs private. The skill installs no hooks and records no sessions in Relay.
 
@@ -147,7 +147,7 @@ constraint-relay recall --agent codex --project . --session SESSION_ID --turn 1
 constraint-relay pack --agent codex --project . --session SESSION_ID
 ```
 
-The inspector uses Chinese labels. Copy the session ID from **面板设置**. Press Ctrl+K or ⌘K, then use the arrow keys and Enter to jump to a quote. A late Gemini CLI compression marker can delay a handoff. A clear event archives prior records under a separate ID.
+The inspector uses Chinese labels. Copy `SESSION_ID` from **面板设置 → 复制会话 ID**. Press **/** to search this session or Ctrl+K (⌘K) to search across sessions for this project and agent. Use the arrow keys and Enter to open a quote. A late Gemini CLI compression marker can delay a handoff. A clear event archives prior records under a separate ID.
 
 ### When the current agent reviews a change
 
@@ -157,23 +157,178 @@ Relay can resolve a standalone correction like “Export as PDF.” followed by 
 
 For an explicit withdrawal inside a longer request, Relay can also suggest **one comparison between already selected excerpts**. It checks up to 48 selected turns for a shared phrase. Only spare bytes can carry this hint. It cannot pull another quote into the handoff, remove an earlier restriction or grant permission. A match can be wrong, and an old request can still appear alongside its correction.
 
+<a name="memory" id="memory"></a>
+## Adaptive memory
+
+**Try it in the demo.** Open **切换会话 → 整理读书笔记** (reading notes). In **记忆清单 → 按需回查**, open turn 3 and choose **优先带入** (more). Check the next handoff preview. Choose **恢复默认** to undo your vote. The demo uses temporary data.
+
+**Within one session**, `adaptive` mode is on by default. Three or more short, incidental remarks close together or with a shared opening can be set aside for lookup. Relay can keep background that becomes relevant to the task. In `pack`, `coverage.memory.deferred` counts these searchable turns separately from budget omissions.
+
+Relay examines up to eight recent compaction or resume records that have follow-up input. Repeat an omitted goal within the next four user turns and Relay can raise the **new turn’s** priority. A short introduction such as “as I said,” can be ignored. If the original was an eligible aside, later remarks with the same distinctive opening can get ordinary consideration again. A direct rating on a turn wins. This effect expires with the observation window. Earlier instructions stay retired. Previews alone never teach a preference.
+
+**Try both modes on your own conversation.** Choose **交接偏好 → 对比两种交接** and inspect the differences at the same budget. If a missed goal came up again, the comparison links the original, the handoff and the reminder. A repeat could simply be emphasis. Byte counts measure space, and cannot establish compliance. This local read-only command returns turn numbers and counts without quotes, preference changes or model requests.
+
+```sh
+constraint-relay compare --agent codex --project . --session SESSION_ID --budget 3600
+```
+
+`observed.reassertions` uses actual preparation records. The mode comparison uses this preview. Replace `SESSION_ID` with a captured session ID. Match the recorded `--agent` and `--project`.
+
+**Across sessions**, only explicit votes can teach a preference. One vote affects one eligible turn. For example, choose **减少带入** (less) for both `Aside | The tea is warm.` and `Aside | The desk is by the window.` Two different messages with the same label and matching votes can establish a pattern for the **same project folder and agent**. Some conversational openings also match. Duplicate text counts once toward the pattern. A contrary vote suspends the pattern while individual votes stand.
+
+### Adjust or opt out
+
+**Inspect project · read only** lets you review selections. To change them, choose **Handoff preferences** in the launcher or run the following command. Only preferences are editable.
+
+```sh
+constraint-relay dashboard --manage-memory --agent codex --project .
+```
+
+In **记忆清单**, open a quote in the current preview. **优先带入** raises priority without guaranteeing inclusion. **减少带入** sets eligible background aside. You may see fewer controls for restrictions, corrections or temporary instructions. Check important details because the rules can misclassify a turn.
+
+Replace `SESSION_ID` and the turn numbers with those from a saved session. Choose one command to inspect `mode`, `votes` and `patterns`, raise or lower priority, or undo a vote. Undo restores automatic selection for that turn.
+
+```sh
+constraint-relay preferences --agent codex --project .
+constraint-relay preferences --agent codex --project . --session SESSION_ID --turn 3 --rate more
+constraint-relay preferences --agent codex --project . --session SESSION_ID --turn 4 --rate less
+constraint-relay preferences --agent codex --project . --session SESSION_ID --turn 3 --rate undo
+```
+
+**To pause or resume**, choose **交接偏好 → 经典** or **自适应**, or run one line below. Classic pauses automatic adjustments and the use of votes. It preserves feedback and keeps capture and the handoff budget in place.
+
+```sh
+constraint-relay preferences --agent codex --project . --mode classic
+constraint-relay preferences --agent codex --project . --mode adaptive
+```
+
+**To clear feedback**, choose **交接偏好 → 清除反馈** or run the command below. This permanently clears votes and derived patterns across this project’s sessions for the selected agent. It preserves the mode, prompts and checkpoints. Automatic selection still runs in adaptive mode.
+
+```sh
+constraint-relay preferences --agent codex --project . --reset
+```
+
+Relay adjusts selection locally without training a model. Feedback cannot add instructions, grant permissions or verify progress. To stop capture, [disconnect the integration](#remove). To delete a session, see [`forget`](#privacy).
+
+<a name="lookback"></a>
+### Ask about an earlier detail
+
+In adaptive mode with Codex, Claude Code or Gemini CLI, ask “What was the cache ceiling we agreed on earlier?” or “What did I say in turn #5?” No MCP setup is needed. Ordinary prompts follow the existing capture path without a lookup or user notification.
+
+- Lookup needs an indexed handoff. It considers only earlier user messages in this session that were absent from the last preparation. A full restore on the same event takes precedence.
+- A short English or Chinese question needs a turn number or a literal subject phrase. Only a unique, still active, complete short message can be quoted. The answer to the host includes its turn number and uses at most 900 UTF-8 bytes.
+- Competing matches, possible later changes, temporary instructions, sensitive text and certain operational requests suppress lookup. Common paraphrases can also miss. The quotation enters the host's model request and grants no permission.
+- **Classic mode** disables this feature. Use dashboard search or the read-only tools below for retired turns, longer entries and related changes.
+
+### Search with a sentence
+
+Press **Ctrl+K** (on macOS, **⌘K**), type “我们之前定的交付格式是什么？” (what output format did we agree on?), then choose **在当前会话找相关原话**. The option appears after three characters. No MCP configuration is needed. Open any of up to eight leads to check the source. In the guide demo, the PDF request at turn 4 is marked as superseded by turn 10.
+
+Regular project search matches text across sessions in the same project and agent. Related search stays in the open session, skips the question itself and weights uncommon shared phrases more highly. Related matches may lack the answer or be obsolete. This requires literal overlap.
+
+<a name="mcp" id="mcp"></a>
+## Connect an agent with MCP
+
+MCP provides **read-only lookup in one saved session** by default. In either project inspector, select the session and open **面板设置 → 连接 Agent**. Leave the progress-note box unchecked and choose **复制 MCP 配置**. Copying alone installs and starts nothing. Keep the paths and session ID private.
+
+**Codex** copies TOML by default. Merge the entry into [a trusted project's `.codex/config.toml`](https://learn.chatgpt.com/docs/extend/mcp?surface=cli). Replace an existing section with the same name. Substitute the absolute project path and `SESSION_ID`. Keep this private config out of shared commits. Use an absolute executable path if the command is unavailable.
+
+```toml
+[mcp_servers.constraint-relay]
+command = "constraint-relay"
+args = ["mcp", "--agent", "codex", "--project", "C:/work/book", "--session", "SESSION_ID"]
+```
+
+**Verify the connection.** Start a new Codex session in this project and ask it to call `relay_context`. Check that `through` matches the latest turn of the selected session. The default connection exposes three read tools. If you select another session or move the installation, copy the new configuration and restart the client. [See the client check](review.md#client)
+
+**Other clients** can use **通用 · mcpServers JSON**. Merge the entry into a trusted stdio client that accepts this format. Here `--agent` identifies the host that recorded the session, Codex in this example.
+
+```json
+{
+  "mcpServers": {
+    "constraint-relay": {
+      "command": "constraint-relay",
+      "args": ["mcp", "--agent", "codex", "--project", "C:/work/book", "--session", "SESSION_ID"]
+    }
+  }
+}
+```
+
+For a custom storage directory, place `--home` and its absolute path before `mcp` in `args`. For clients with separate command and argument fields, use the launch command below. Replace `.` with the project path if the client starts elsewhere. The process waits for MCP requests on standard input.
+
+```sh
+constraint-relay mcp --agent codex --project . --session SESSION_ID
+```
+
+| Ask the agent to call | What to check |
+| --- | --- |
+| `relay_context` with `{}` | Read the current selection and the latest captured user turn, `through`. |
+| `relay_search` with `{"query":"index"}` | Find literal matches, including deferred or retired quotes. |
+| `relay_search` with `{"match":"topic","query":"What was our earlier cache ceiling?","limit":3}` | Look for related phrases. Treat `evidence_only: true` as a cue to check the subject, property and later changes. |
+| `relay_turn` with `{"turn":8}` | Check the source, status and linked corrections before acting. |
+
+Try asking a connected agent “Use relay_search in topic mode to find the earlier cache ceiling. Check for later changes and say if the evidence is missing.” Queries accept up to 128 characters. Literal matching is the default. Topic ranking uses word frequencies from this session at query time and stores no extra index.
+
+Each lookup returns up to 12 filtered items. If `on_demand` is present, call `relay_turn` on a listed turn. Retrieval returns `archive_limit` above 16,384 prompts, 32,768 spans or 4 MiB in either collection. This avoids treating an incomplete tail as current evidence. If `partial`, `missing` or `unknown` leaves a gap, check the cited turns or use [local recall](#settings). Current user and host rules take precedence. Historical text grants no permission.
+
+**Optional checkpoint access** adds `relay_read_checkpoint` and `relay_save_checkpoint`. Tick the progress-note box before copying, or use this launch command. To revoke access, stop the process and reconnect without the flag. Reconnect with a new binding when switching sessions.
+
+```sh
+constraint-relay mcp --agent codex --project . --session SESSION_ID --allow-checkpoints
+```
+
+<a name="checkpoint" id="checkpoint"></a>
+## Save and verify progress
+
+A checkpoint is one **unverified progress note** per session. Read it explicitly with `relay_read_checkpoint` and `{}` or the CLI below. Hooks and `relay_context` do not inject it. Each save replaces the whole note.
+
+```sh
+constraint-relay checkpoint --agent codex --project . --session SESSION_ID
+```
+
+Set `through` to the latest user turn from a fresh CLI read (`latest`) or `relay_context` (`through`). Each `turn` cites the request the item concerns. It can be earlier and must identify one complete, active, unambiguous user request. The example assumes turn 8 is both the latest turn and the request for a glossary index.
+
+Include 1–6 items. Choose `next`, `tried`, `check` or `reported_done`. Optional notes fit on one line of up to 240 characters. Omit secrets and raw logs.
+
+Pass the object to `relay_save_checkpoint`, or pipe one UTF-8 JSON object to `--save` on standard input. For non-ASCII notes in Windows PowerShell 5.1, first set the output encoding in that window so the pipe preserves the text.
+
+```powershell
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+```
+
+For example, run the following command.
+
+```powershell
+'{"through":8,"items":[{"turn":8,"state":"check","note":"Verify the glossary index."}]}' | constraint-relay checkpoint --agent codex --project . --session SESSION_ID --save
+```
+
+**Before resuming**, compare `through` with `latest`. If a save fails or `stale`, `partial` or `recheck_tried` is true, reread the relevant turns before retrying. Relay lists invalidated citations in `stale_turns` and withholds their notes.
+
+Git HEAD is only a hint. A `git_head` of `changed` or `unknown` calls for a fresh check. Even `same` cannot reveal uncommitted edits or prove tests passed. Inspect the diff and rerun relevant checks before relying on `tried` or `reported_done`.
+
+To remove **only the note**, use the CLI. This leaves prompts and feedback intact.
+
+```sh
+constraint-relay checkpoint --agent codex --project . --session SESSION_ID --clear
+```
+
 <a name="privacy"></a>
 ## Storage and deletion
 
 To identify a live turn during Codex compaction, Relay may read the last 4 MiB of the transcript indicated by the host. A session deletion is logical and cannot guarantee secure erasure. Keep exported Markdown private.
 
-When capture is active, Relay stores new prompts in **unencrypted** `ledger.sqlite3`, scoped by working directory, agent and session. Redaction can miss secrets. Automatic and manually shared excerpts may reach your model provider. Protect CLI output, screenshots and backups too.
+When capture is active, Relay saves new prompts in **unencrypted** `ledger.sqlite3` by working directory, agent and session. The database also stores feedback, fingerprints of rated openings and optional checkpoint notes. Redaction can miss secrets. Handoffs, MCP results and shared excerpts may reach your model provider. Protect CLI output, configurations, screenshots, exports and backups.
 
 - Windows · `%LOCALAPPDATA%\ConstraintRelay`
 - macOS / Linux · `$XDG_STATE_HOME/constraint-relay` or `~/.local/state/constraint-relay` if unset
 
-End the session before deleting its local records. Confirm `forgot_session: true`.
+**To delete one session**, end it and stop its MCP server first. The following command removes that session’s local prompts, handoff records, votes and checkpoint. Any shared pattern loses those votes. The project mode and other sessions remain. Check for `forgot_session: true`.
 
 ```sh
 constraint-relay forget --agent codex --project . --session SESSION_ID
 ```
 
-To clear one storage directory’s records, disable all hooks and plugins using it, close Relay and remove `ledger.sqlite3` and its SQLite sidecars there. This affects every project sharing that database.
+Only if you intend to erase **all projects sharing a storage directory**, disable its hooks and plugins, stop its MCP servers, close Relay and remove `ledger.sqlite3` and its SQLite sidecars there.
 
 **Host history stays intact.** Neither `forget` nor deleting Relay’s local database removes DSH session history, including recall text inherited by [seeded forks](#deepseek). Manage host transcripts, uploaded plugins, provider logs and backups separately.
 
@@ -197,7 +352,9 @@ constraint-relay uninstall --agent codex --project .
 
 **WorkBuddy Desktop** — Disable or remove the skill in WorkBuddy. This leaves Code CLI hooks untouched.
 
-**Upgrade** — Close the host and Relay, back up config and data, then extract the new build or run `python -m pip install --upgrade .` from updated source. Reapply hooks or rebuild and reload the relevant package. Use a fresh directory for a native Codex bundle. Verify before retiring the old runtime. Disconnecting leaves [saved prompts](#privacy) intact.
+**Upgrade** — Close the host and Relay, back up config and data, then extract the new build or run `python -m pip install --upgrade .` from updated source. Reapply project hooks. Use a fresh directory for a native Codex bundle. Verify the upgrade before retiring the old runtime. Disconnecting leaves [saved prompts](#privacy) intact.
+
+If `prepare` reports a different local package for DeepSeek Harness, Doubao PC or WorkBuddy Desktop, **back up and move only the generated folder named in the error**. Leave the data directory in place. Run `prepare` again, review the files and reload or upload the new integration as described [above](#hosts). Relay leaves modified packages untouched.
 
 <a name="troubleshooting"></a>
 ## Troubleshooting
@@ -209,4 +366,5 @@ constraint-relay uninstall --agent codex --project .
 | `prepare` refuses to overwrite a package | Review changes and back up the whole directory before moving it aside. A personal `dbx` upload can update `project.json`. Preserve the account binding and `.dbx/` metadata. |
 | No session | Verify host approval, working directory, agent and storage path. Submit a fresh main-session prompt. Earlier messages are not imported. |
 | Session but no handoff | For automatic handoffs, resume the same session, send a new prompt and check host errors. [Doubao PC](#doubao) and [WorkBuddy Desktop](#workbuddy) require manual transfer. |
+| Feedback unavailable or refused | Open [Handoff preferences](#memory), switch to adaptive mode and return to the current preview. Refresh if the session changed. Some turns cannot be rated. |
 | Config rejected | Back up the file. Check JSON syntax, the `hooks` object and event arrays. Separate unrelated commands from managed groups. Linked configs are refused. |

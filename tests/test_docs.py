@@ -37,7 +37,7 @@ class ReadmeTests(unittest.TestCase):
         self.assertEqual(record["version"], __version__, refresh)
         self.assertEqual(record.get("dashboard"), dashboard_fingerprint(), refresh)
         self.assertEqual(set(record["files"]), {
-            "overview-light.png", "overview-dark.png", "dashboard.png", "changes.png", "checks.png", "handoff.png"})
+            "overview-light.png", "overview-dark.png", "dashboard.png", "changes.png", "checks.png", "handoff.png", "preferences.png"})
         for name, digest in record["files"].items():
             with self.subTest(image=name):
                 png = (DOCS / name).read_bytes()

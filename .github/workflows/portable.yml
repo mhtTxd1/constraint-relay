@@ -51,11 +51,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > notes.md <<'NOTES'
-          ## Keep the latest request
-          An updated demo shows the original instruction, a later correction and the handoff after compaction. Open only the sections you need. Use Ctrl+K to find the exact turn or export selected quotes as Markdown.
+          ## Local memory that adapts to your session
+          Open the reading-notes demo and compare two handoffs under the same budget. Relay can notice when you repeat an omitted request and adjust what it carries next. Cross-session preferences require your feedback. Switch to Classic or clear your feedback at any time.
 
-          ## 把最后改过的要求交回助手
-          新版总览默认收起原话、变化和轨迹。你可以在演示里修改一次交付格式并模拟压缩，再核对哪些要求仍然有效。按 Ctrl+K 查原话，或选几条导出 Markdown。
+          Ask a short question about a missing detail in Codex, Claude Code or Gemini CLI. For harder questions, search the current session with Ctrl+K or connect an agent to a saved session over read-only MCP. Progress notes are optional. [Setup](https://github.com/mhtTxd1/constraint-relay/blob/v0.7.0/docs/guide.md#memory) · [Results and misses](https://github.com/mhtTxd1/constraint-relay/blob/v0.7.0/docs/review.md#adaptive)
+
+          ## 让交接跟着你的习惯调整
+          在演示中打开「整理读书笔记 → 交接偏好 → 对比两种交接」。如果交接漏了某个目标，你很快又重提，Relay 会尝试提高新一轮的优先级。只有主动反馈才会影响其他会话。可以随时切回经典模式或清空反馈。
+
+          在 Codex、Claude Code 或 Gemini CLI 里，可以直接追问漏掉的细节。不记得原话时，按 Ctrl+K 在当前会话查找线索，也可通过只读 MCP 让助手查指定会话。进度笔记需要单独开启。[接入指南](https://github.com/mhtTxd1/constraint-relay/blob/v0.7.0/docs/guide.zh-CN.md#memory) · [效果与局限](https://github.com/mhtTxd1/constraint-relay/blob/v0.7.0/docs/review.zh-CN.md#adaptive)
 
           | Download / 下载 | How to use it / 用法 |
           | --- | --- |

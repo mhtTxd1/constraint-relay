@@ -2,6 +2,78 @@
 
 [简体中文](review.zh-CN.md) · [Reproduce](#reproduce)
 
+<a name="adaptive"></a>
+## 0.7.0 · Does adaptation keep more of the right messages?
+
+**Mixed results.** Try [both modes on your own session](guide.md#memory). The figures below measure a local handoff before the model reads it. They say nothing about how often a real user needs to repeat an instruction.
+
+### Handoff selection
+
+Each synthetic checkpoint requires the exact goals and restrictions, correct citations and formatting, no marked stale turn, no action separated from its guard and no budget overrun. A pass can still contain irrelevant text. Every arm sees the same history and budget. No user ratings were supplied. Classic uses the new parser with adaptive selection disabled.
+
+| Conversation set | Checkpoints | 0.6.0 | 0.7 classic | 0.7 adaptive | Missing excerpts, classic → adaptive |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Everyday · 32 sessions, 1,400–3,600 B | 73 | 42 | 42 | **51** | 20 → 4 |
+| Unseen · 24 sessions, 900–3,600 B | 71 | 27 | 27 | 27 | 56 → 56 |
+| Field · prior regression set | 90 | 75 | 76 | 76 | 0 → 0 |
+| Transfer · prior regression set | 92 | 85 | 86 | 86 | 0 → 0 |
+
+**First attempts matter.** Independent authors wrote the Everyday and Unseen cases without inspecting the implementation. The [first Everyday run](../evaluation/results/context-0.7-first.json) tied 0.6 at 42/73. After tuning, the [first Unseen run](../evaluation/results/context-0.7-second.json) gained two checkpoints and lost two, with guard gaps rising from 9 to 11 and checkpoints containing stale text rising from 26 to 31. That ranking was withdrawn. The current totals are [development replays](../evaluation/results/context-0.7.json).
+
+The conservative selector keeps the classic selection outside detected background streams and deferred remarks when there is no feedback. On Everyday this gained nine passes and lost none. Guard gaps fell from 2 to 1. Stale excerpts appeared 30 times instead of 28 in classic, across 19 checkpoints in each mode. At a fixed 900 B, passes went from 16 to 27, but stale occurrences also rose from 17 to 22. At 3,600 B, passes went from 52 to 54. Unseen tied at both limits. Message order, subject ambiguity and a tiny budget can still defeat selection.
+
+### One question after a real Codex compaction
+
+The [native probe](../evaluation/codex_native_lookback.py) started four independent Codex app-server threads. Each received six synthetic user turns before a real manual compact. A loopback server returned a constant response. We deliberately used long sample data so the host dropped “The cache ceiling is 147 MB.” from the replacement history. Relay also omitted it from a 769-byte handoff with a 900-byte budget.
+
+| Next message | Adaptive lookup | Classic lookup |
+| :--- | :--- | :--- |
+| What was the cache ceiling we agreed on earlier? | One exact quotation, 178 B | Silent |
+| Review the cache ceiling in the draft. | Silent | Silent |
+
+The quote appeared once in the outgoing developer context. We inspected the request, not a generated answer. Each cell represents one run. A separate [short probe](../evaluation/codex_recall_smoke.py) seeds only Relay’s ledger and checks the prompt hook. [Request counts](../evaluation/results/lookback-0.7.json) · [Reproduce locally](../evaluation/README.md)
+
+### When does automatic lookup miss?
+
+Each stored fact precedes twelve unrelated hard restrictions, forcing it out of a 900-byte handoff. We then call the production Codex prompt handler. A hit needs both the exact quote and the correct turn. Negative cases include new tasks, missing evidence, changed terms and nearly identical subjects. We expect silence on those cases. All conversations are synthetic.
+
+| Question set | Correct when needed | Unwanted context |
+| :--- | ---: | ---: |
+| Chinese development | 5 / 16 | 0 / 16 |
+| English development | 14 / 16 | 0 / 16 |
+| Near matches, replay | 10 / 20 | 0 / 20 |
+| Final independent first run | **4 / 24** | **0 / 24** |
+
+The [first run](../evaluation/results/questions-0.7-first.json) recovered only 5 / 32. Looser similarity [found 13 / 20 on new near matches](../evaluation/results/questions-0.7-transfer.json) at the cost of **7 / 20 false triggers**. A count of copies cannot answer a question about pages. [The conservative version](../evaluation/results/questions-0.7-confirmation.json) abstains more. It missed 20 answerable questions in the last set, including paraphrases, code and requests that need outside knowledge. Zero false triggers in this sample cannot establish a zero error rate.
+
+### Explicit search
+
+Each suite shares one crowded session with questions appended as we go. When given the full question, `relay_search` in `topic` mode ranked the target quote first in 75 of 76 positive cases and in the top three in all 76. A literal search for the entire sentence matched the question itself. This comparison did not test carefully chosen keywords. The questions deliberately share phrases with their targets, so the rates cannot predict real-world recall.
+
+**A lead may lack the answer.** In 70 of 76 negative cases, search also returned related material. All 19 negative cases with later turns surfaced the old statement. Check revisions before relying on an earlier quote. Topic search runs only on request in the dashboard or through MCP. Its results never trigger an automatic reminder. [Per-suite counts](../evaluation/results/topic-0.7.json) · [Retrieval test](../evaluation/topic_search.py)
+
+<a name="client"></a>
+### Can Codex use the dashboard configuration?
+
+We copied the generated TOML unchanged into a disposable trusted project. Codex CLI 0.180.0-alpha.5.1 ran with an isolated home and hooks disabled. The first attempt with connection sharing enabled exposed no tools. After adding the required cache hints to MCP discovery and tool lists, the default, explicitly enabled and disabled sharing settings each exposed three read-only tools. Each `relay_search` result matched turn 2, its exact text and character range. The checkpoint writer stayed hidden.
+
+A scripted loopback service picked the tool. This verifies transport and source delivery. A model might choose another tool, skip the search or misinterpret the result. [Client probe](../evaluation/codex_mcp_smoke.py) · [Individual results](../evaluation/results/mcp-0.7.json)
+
+### Other client checks
+
+We reran the 0.6 probes below with DeepSeek Harness 0.4.0-alpha.1 and CodeBuddy Code 2.191.6 (WorkBuddy Code CLI). [The 0.7 results](../evaluation/results/host-probes-0.7.json) matched every previously published field. The fourth CodeBuddy prompt carried all three restrictions after automatic compaction with Relay and none in the control. After manual compaction both included all three. The DeepSeek parent session and seeded fork received the expected excerpts. We ran each configuration once. This covers neither desktop clients nor automatic question lookup on every host.
+
+### Cold hook latency
+
+Windows, Python 3.12.10, synthetic histories and actual Codex project hook commands. Each sample starts a new Python process. After one warmup, we alternate versions for seven runs per arm and report the median. Routine capture got faster here. Reviewing the history on resume costs more. Timing depends on the machine and conversation.
+
+| Existing turns | Ordinary input 0.6 → 0.7 | Session resume 0.6 → 0.7 |
+| ---: | ---: | ---: |
+| 1,000 | 156.34 → 94.58 ms | 255.48 → 299.81 ms |
+| 10,000 | 157.15 → 92.62 ms | 609.69 → 699.18 ms |
+
+[Individual samples](../evaluation/results/hooks-0.7.json) · [Timing script](../evaluation/paired_hooks.py)
+
 <a name="hosts"></a>
 ## 0.6.0 · What reached the agent
 

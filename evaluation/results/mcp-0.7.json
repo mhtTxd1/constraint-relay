@@ -1,0 +1,64 @@
+{
+  "candidate": "03a084383bee92b83a2c42dbb225e008d5423952",
+  "environment": "Windows. Codex CLI with disposable home, project and synthetic session, no model. The provider selects the tool.",
+  "client": "Dashboard TOML in a trusted temporary project. UserPromptSubmit hooks disabled.",
+  "runs": [
+    {
+      "provider": "scripted loopback SSE",
+      "mcp_connection_sharing": "default",
+      "loopback_requests": 2,
+      "passed": true,
+      "checkpoint_write_listed": false,
+      "relay_tools": [
+        "relay_context",
+        "relay_search",
+        "relay_turn"
+      ],
+      "query": "What was the cache ceiling we agreed on earlier?",
+      "match": "topic",
+      "evidence_only": true,
+      "turn": 2,
+      "quote": "The cache ceiling is 147 MB.",
+      "codex_version": "0.180.0-alpha.5.1",
+      "codex_exit": 0
+    },
+    {
+      "provider": "scripted loopback SSE",
+      "mcp_connection_sharing": "true",
+      "loopback_requests": 2,
+      "passed": true,
+      "checkpoint_write_listed": false,
+      "relay_tools": [
+        "relay_context",
+        "relay_search",
+        "relay_turn"
+      ],
+      "query": "What was the cache ceiling we agreed on earlier?",
+      "match": "topic",
+      "evidence_only": true,
+      "turn": 2,
+      "quote": "The cache ceiling is 147 MB.",
+      "codex_version": "0.180.0-alpha.5.1",
+      "codex_exit": 0
+    },
+    {
+      "provider": "scripted loopback SSE",
+      "mcp_connection_sharing": "false",
+      "loopback_requests": 2,
+      "passed": true,
+      "checkpoint_write_listed": false,
+      "relay_tools": [
+        "relay_context",
+        "relay_search",
+        "relay_turn"
+      ],
+      "query": "What was the cache ceiling we agreed on earlier?",
+      "match": "topic",
+      "evidence_only": true,
+      "turn": 2,
+      "quote": "The cache ceiling is 147 MB.",
+      "codex_version": "0.180.0-alpha.5.1",
+      "codex_exit": 0
+    }
+  ]
+}

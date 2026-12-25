@@ -8,6 +8,7 @@ If your agent already carries the right instructions through compaction, skip th
 
 | What you need | Where to start |
 | --- | --- |
+| Catch an omitted instruction without a reminder every turn | Use Relay to [compare two handoffs from your session](guide.md#memory) or [look up the original turn](guide.md#lookback) when needed. Both selection and lookup run locally. |
 | Continue a straightforward session | [Codex’s native compaction prompt](https://github.com/openai/codex/blob/main/codex-rs/prompts/templates/compact/prompt.md) already asks for constraints and preferences. Try it first. |
 | Keep a rule across tasks | Put stable project conventions, such as the test command, in [AGENTS.md](https://github.com/openai/codex/blob/main/docs/agents_md.md). Keep one-off exceptions scoped to the conversation. |
 | Recover exchanges and verify citations | [Claude Recall](https://github.com/bledden/claude-recall-plugin) offers local history search and post-compaction recovery. |

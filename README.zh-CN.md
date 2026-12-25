@@ -17,9 +17,10 @@
 
 <p align="center">
   <a href="README.md">English</a> · <strong>简体中文</strong>
-  &nbsp; · &nbsp; <a href="https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-windows-x64.zip"><strong>下载 Windows 版</strong></a>
+  &nbsp; · &nbsp; <a href="https://github.com/mhtTxd1/constraint-relay/releases/download/v0.7.0/ConstraintRelay-0.7.0-windows-x64.zip"><strong>下载 Windows 版</strong></a>
   &nbsp; · &nbsp; <a href="#start">快速开始</a>
   &nbsp; · &nbsp; <a href="#agents">接入助手</a>
+  &nbsp; · &nbsp; <a href="docs/guide.zh-CN.md#memory">本机自适应</a>
   &nbsp; · &nbsp; <a href="docs/guide.zh-CN.md">使用指南</a>
 </p>
 
@@ -49,12 +50,14 @@
 
 如果报表和存档都用 CSV，而你只说“把 CSV 改成 JSON”，指的是哪一份？遇到这类歧义，Relay 会尽量保留相关原话。预算允许时，还会请当前助手核对范围。整个过程不另发模型请求。
 
+**压缩后，直接问“之前定的缓存上限是多少？”** 如果那条原话没装进上一次交接，Relay 会在本机会话里找。只有找到唯一、仍有效的短句，才尝试把原文和轮次补给助手。普通的“继续”不会触发这次回查。[适用范围和例子](docs/guide.zh-CN.md#lookback)
+
 <a name="start"></a>
 ## 快速开始
 
 **先体验一次压缩。** 演示只使用临时数据，不读你的聊天记录，不修改项目，也不调用模型。
 
-- **Windows x64**　[下载 0.6.0 预览版](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-windows-x64.zip)，完整解压，打开 `ConstraintRelay.exe`，点 **体验临时演示**。免装 Python，程序未签名。
+- **Windows x64**　[下载 0.7.0 预览版](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.7.0/ConstraintRelay-0.7.0-windows-x64.zip)，完整解压，打开 `ConstraintRelay.exe`，点 **体验临时演示**。免装 Python，程序未签名。
 - **有 Git 和 Python 3.10+**　打开终端，运行下面三行。
 
 ```sh
@@ -73,7 +76,7 @@ python -m constraint_relay dashboard --demo
 
 | 平台 | 打开启动器 |
 | :--- | :--- |
-| Windows x64 | [下载便携版 ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-windows-x64.zip) · [SHA-256](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-windows-x64.zip.sha256) · 解压到长期保留的目录，运行 `ConstraintRelay.exe`。 |
+| Windows x64 | [下载便携版 ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.7.0/ConstraintRelay-0.7.0-windows-x64.zip) · [SHA-256](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.7.0/ConstraintRelay-0.7.0-windows-x64.zip.sha256) · 解压到长期保留的目录，运行 `ConstraintRelay.exe`。 |
 | Windows 源码 | [下载源码 ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip)，解压后双击 `Launch.cmd`。需 Python 3.10+ 和 Tk。 |
 | macOS / Linux | 解压[源码 ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip)，在该目录运行 `bash Launch.command`。需 Python 3.10+ 和 Tk。 |
 | 终端 | 通过 [pip 安装](docs/guide.zh-CN.md#cli)，可在启用前预览将写入的配置。 |
@@ -93,7 +96,7 @@ python -m constraint_relay dashboard --demo
 | Gemini CLI | 恢复时，或压缩标记后的下一条消息 | [项目钩子](docs/guide.zh-CN.md#hosts) |
 | DeepSeek Harness | 本地主会话恢复或压缩成功后的下一个有效步骤 | [生成 DSH 本地补丁](docs/guide.zh-CN.md#deepseek) |
 | 豆包 PC 个人插件 | 记录新输入，恢复时在面板复制交接。网页聊天不适用 | [准备个人插件](docs/guide.zh-CN.md#doubao) |
-| WorkBuddy 桌面端 | 按需整理或接续你提供的 Markdown，没有后台记录 | [技能 ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.6.0/ConstraintRelay-0.6.0-workbuddy-skill.zip) · [导入步骤](docs/guide.zh-CN.md#workbuddy) |
+| WorkBuddy 桌面端 | 按需整理或接续你提供的 Markdown，没有后台记录 | [技能 ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.7.0/ConstraintRelay-0.7.0-workbuddy-skill.zip) · [导入步骤](docs/guide.zh-CN.md#workbuddy) |
 | WorkBuddy Code CLI | 同一项目压缩或恢复时，在 CodeBuddy Code 上验证 | [启用 Code CLI 钩子](docs/guide.zh-CN.md#workbuddy) |
 
 除 Codex 外的接入仍在测试中。[查看各助手的验证范围](docs/review.zh-CN.md)。启动器支持中英文，浏览器面板目前为中文。默认不弹窗。只有明确禁令被预算挤掉、要求直接冲突等情况，总览才显示提醒。
@@ -101,9 +104,24 @@ python -m constraint_relay dashboard --demo
 ## 需要的时候再打开面板
 
 <details>
+<summary><strong>它在学我的习惯吗？</strong> 用同一段对话试算两种交接</summary>
+
+打开演示里的 **整理读书笔记 → 交接偏好 → 对比两种交接**。这段对话里，4 条随记留在本机，交接从 557 字节缩到 334 字节。点开其中一句就能检查取舍。字节数只表示占用。
+
+如果随记恰好是你的写作素材，试试在 **模拟输入** 里发一句“我说过，随记｜桌上的茶还温着。”，再发“随记｜午饭刚吃完。”和“最后再给我一页目录。”。重新对比，你会看到第 3 轮的原话曾在第 7 轮交接中被省略，第 9 轮又被重提。第 10 轮的新随记会恢复常规筛选。
+
+![同样的 3600 字节预算下，点开只有经典模式带入的四条随记](docs/preferences.png)
+
+**默认只根据同一会话调整。** 你主动评价过的开头，才可能在同一项目、同一助手的其他会话里生效。随时可切回经典模式、撤销单条评价或清空反馈。[查看筛选与撤销规则](docs/guide.zh-CN.md#memory)
+
+</details>
+
+<details>
 <summary><strong>某条要求还在吗？</strong> 查原话、看变更、试算交接预算</summary>
 
-按 <kbd>Ctrl</kbd> + <kbd>K</kbd> 或 <kbd>⌘</kbd> + <kbd>K</kbd>，搜索同一项目、同一助手的历史原话。按 <kbd>/</kbd> 只搜当前会话。点开 **交接轨迹** 可以切回某次压缩。**交接预算** 可以试算哪些原话会被挤掉，不影响已配置的预算。
+按 <kbd>Ctrl</kbd> + <kbd>K</kbd> 或 <kbd>⌘</kbd> + <kbd>K</kbd>，搜索同一项目、同一助手的历史原话。忘了具体措辞，可以输入“我们之前定的交付格式是什么？”，点 **在当前会话找相关原话**，核对后来有没有改口。按 <kbd>/</kbd> 只搜当前会话的原文。
+
+点开 **交接轨迹** 可以切回某次压缩。**交接预算** 可以试算哪些原话会被挤掉，不影响已配置的预算。
 
 ![展开交接预览，左侧是原话，右侧是轨迹和变化](docs/dashboard.png)
 
@@ -112,7 +130,7 @@ python -m constraint_relay dashboard --demo
 <details>
 <summary><strong>摘要里有没有过时的要求？</strong> 用原话核对一份摘要</summary>
 
-在演示中点 **核对摘要 → 填入有遗漏的示例**。示例摘要还在要求 PDF，漏掉了改用 Markdown 和禁止改源码。核对在浏览器内完成，关闭弹窗即清空。文字匹配可能漏掉改写，请审阅提示再复制。
+在演示中先选 **编写双语使用指南**，再点 **核对摘要 → 填入有遗漏的示例**。示例摘要还在要求 PDF，漏掉了改用 Markdown 和禁止改源码。核对在浏览器内完成，关闭弹窗即清空。文字匹配可能漏掉改写，请审阅提示再复制。
 
 想看冲突示例，可以打开 **前端发布前检查 → 上下文体检**，检查“全程不要推送”和“推送到测试分支”的出处。
 
@@ -129,9 +147,13 @@ python -m constraint_relay dashboard --demo
 
 </details>
 
+如果希望助手自己找依据，可选择[只读 MCP 连接](docs/guide.zh-CN.md#mcp)，限定在一个已保存的会话。需要交代试过的办法或待核对事项时，再单独开启[进度笔记](docs/guide.zh-CN.md#checkpoint)。笔记不会自动塞进每轮对话。
+
 ## 效果与边界
 
-我们让真实的 CodeBuddy Code 2.191.6 连接本机测试服务。先发三条限制，压缩后再发第四条消息，检查这次请求里还能找回几条原话。
+**自适应在什么情况下有用？** 连续发背景、反复改要求或容易用完交接预算时，试试上面的两种模式对比。两批独立编写的合成对话里，一批经调整后有改善，另一批总体持平。[查看初测、退步和复测记录](docs/review.zh-CN.md#adaptive)
+
+在 [0.7 版的复测](evaluation/results/host-probes-0.7.json)中，我们让真实的 CodeBuddy Code 2.191.6 连接本机测试服务。先发三条限制，压缩后再发第四条消息，检查这次请求里还能找回几条原话。
 
 | 测试场景 | 未启用 | 启用 Relay |
 | :--- | ---: | ---: |
@@ -146,6 +168,6 @@ python -m constraint_relay dashboard --demo
 
 ## 参与开发
 
-完整克隆仓库后运行 `python -m unittest discover -s tests -v`。浏览器测试需要 Node.js、Playwright 和 Chromium。安装步骤见 [CI](.github/workflows/ci.yml)。修改面板资源或演示内容后，在有中文字体的环境运行 `node tests/browser.cjs --screenshots` 可从临时演示重新生成这六张截图。欢迎用脱敏后的最小对话[报告问题](https://github.com/mhtTxd1/constraint-relay/issues)，注明助手、预期保留的要求和实际交接结果。请勿粘贴真实聊天记录或本机面板地址。
+完整克隆仓库后运行 `python -m unittest discover -s tests -v`。浏览器测试需要 Node.js、Playwright 和 Chromium。安装步骤见 [CI](.github/workflows/ci.yml)。修改面板资源或演示内容后，在有中文字体的环境运行 `node tests/browser.cjs --screenshots` 可从临时演示重新生成这七张截图。欢迎用脱敏后的最小对话[报告问题](https://github.com/mhtTxd1/constraint-relay/issues)，注明助手、预期保留的要求和实际交接结果。请勿粘贴真实聊天记录或本机面板地址。
 
 [历史实验](evaluation/RESULTS.md) · [Lucide 图标许可](constraint_relay/static/LUCIDE-LICENSE.txt)

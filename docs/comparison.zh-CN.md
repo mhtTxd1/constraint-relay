@@ -8,6 +8,7 @@
 
 | 你想做什么 | 可以先试什么 |
 | --- | --- |
+| 摘要里缺了我说过的话，又不想每轮提醒 | 用 Relay [对比同一会话的两份交接](guide.zh-CN.md#memory)，或在需要时[按原话和轮次回查](guide.zh-CN.md#lookback)。排序和查找在本机运行。 |
 | 继续一个简单会话 | [Codex 原生压缩提示词](https://github.com/openai/codex/blob/main/codex-rs/prompts/templates/compact/prompt.md)已要求在摘要中保留限制和偏好。先看看实际效果。 |
 | 让项目规则跨任务生效 | 把测试命令等长期约定写进 [AGENTS.md](https://github.com/openai/codex/blob/main/docs/agents_md.md)。只适用于本次任务的例外留在对话里。 |
 | 压缩后找回过去对话，核对引用 | [Claude Recall](https://github.com/bledden/claude-recall-plugin) 支持本地搜索和压缩恢复。 |
