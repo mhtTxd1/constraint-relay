@@ -807,6 +807,7 @@ async function exportJourney(browser) {
 
 async function journey(browser) {
   if(process.argv[2])return hostJourney(browser, process.argv[2]);
+  await require("./first_run.cjs")(browser);
   await exportJourney(browser);
   await auditJourney(browser);
   await navigationJourney(browser);

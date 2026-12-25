@@ -211,9 +211,22 @@ textarea{resize:vertical;min-height:125px;width:100%;border:1px solid var(--hair
 :root[data-cover=on] #workspace[data-page=overview] .headingText{flex:0 0 auto;max-width:58%}
 :root[data-cover=on] #workspace[data-page=overview] h1{font-weight:690;font-size:clamp(26px,2.2vw,34px);text-wrap:balance}
 :root[data-cover=on] #workspace[data-page=overview] .meta{color:var(--secondary);margin-top:9px}
-:root[data-cover=on] #workspace[data-page=overview] .border{background:var(--frost);backdrop-filter:blur(10px);border-color:color-mix(in srgb,var(--muted) 18%,transparent);box-shadow:var(--control),inset 0 1px var(--glint)}
-:root[data-cover=on] #workspace[data-page=overview] .border:hover{background:var(--raised);box-shadow:var(--control),0 2px 7px #142e5821}
-.gettingStarted{max-width:580px;padding:22px 0}
+:root[data-cover=on] #workspace[data-page=overview] .border:not(:where(.initialPrefs *)){background:var(--frost);backdrop-filter:blur(10px);border-color:color-mix(in srgb,var(--muted) 18%,transparent);box-shadow:var(--control),inset 0 1px var(--glint)}
+:root[data-cover=on] #workspace[data-page=overview] .border:not(:where(.initialPrefs *)):hover{background:var(--raised);box-shadow:var(--control),0 2px 7px #142e5821}
+.firstRun{display:flex;flex-wrap:wrap;gap:clamp(18px,4vw,72px);align-items:flex-start;max-width:1080px}
+.gettingStarted{flex:1 1 292px;max-width:530px;padding:16px 0}
+.initialPrefs{flex:1.2 1 414px;max-width:560px}
+.initialPrefs .cardhead{justify-content:space-between;flex-wrap:wrap}
+.initialPrefs .cardhead span{color:var(--muted);font-size:12.5px}
+.initialPrefs .memoryBox{padding:0 var(--inset) 18px}
+.initialPrefs h3{font-size:14px}
+.initialPrefs .assistUsage{background:transparent;margin:0 0 10px;padding:0}
+.initialPrefs .assistUsage summary{margin-block:0}
+@media(max-width:680px){
+ .firstRun{gap:18px}
+ .initialPrefs{order:-1;max-width:100%}
+ .gettingStarted{padding-top:8px}
+}
 .gettingStarted h2{font-size:20px;margin-bottom:18px}
 .gettingStarted p{color:var(--secondary);font-size:15px;line-height:1.9;margin:12px 0}
 .gettingStarted button{margin-top:10px}

@@ -263,10 +263,14 @@ function render(readerIndex) {
     $("main").innerHTML=`<div class="heading"><div class="headingText"><h1>等待第一段会话</h1>
     <p class="meta">${esc(data.project)} · ${hostName()}</p></div>
     <div class="actions">${button("setup","查看接入步骤","PlugZap","primary")}</div></div>
-    <section class="gettingStarted"><h2>从一条真实要求开始</h2>
-    <p>在这个项目启用钩子后，给 ${hostName()} 发一条消息，新记录会自动出现在这里。</p>
-    <p>${manualResume()?"需要接续时，复制交接文本到豆包。":"下次压缩或恢复会话时，可以回看哪些原话随交接带入。"}已有会话不会自动导入。</p>
-    ${button("refresh","检查新记录","RefreshCw","border")}</section>`;
+    <div class="firstRun"><section class="gettingStarted"><h2>如何确认接入成功</h2>
+    <p>在这个项目${["deepseek","doubao"].includes(data.agent)?"启用插件":"启用钩子"}后，给 ${hostName()} 发一条不含敏感信息的消息。新记录会自动出现在这里，已有会话不会导入。</p>
+    <p>${manualResume()?"需要接续时，请把交接文本复制给豆包。":"下次压缩或恢复时，就能回看交接带入了哪些原话。"}</p>
+    ${button("refresh","检查新记录","RefreshCw","border")}</section>
+    ${canEditMemory()?`<section class="initialPrefs card" aria-label="交接偏好">
+      <div class="cardhead"><h2>交接偏好</h2><span>仅此项目 · ${hostName()}</span></div>
+      <div class="memoryBox preferences">${preferenceFields()}${memoryStatus()}</div>
+    </section>`:""}</div>`;
     return;
   }
   const overview=page==="overview";
@@ -529,11 +533,11 @@ function memoryChoice(action,choices,selected){
     "border",`aria-pressed="${value===selected}"`)).join("");
 }
 function quotePreference(){
-  const mode=quotesMode(), saved=data.coverage.projection?.saved_bytes;
+  const mode=quotesMode(), saved=data.coverage?.projection?.saved_bytes;
   const control=canEditMemory()?
     `<div class="memoryEdit" role="group" aria-label="原话格式" aria-describedby="quotesHelp">${memoryChoice("memoryQuotes",quotesNames,mode)}</div>`:
     `<strong>${quotesNames[mode]}</strong>`;
-  const tip=mode==="standard"?"六条起可合并成表格，原话和标注不变。":
+  const tip=mode==="standard"||!current()?"六条起可合并成表格，原话和标注不变。":
     saved?`本次预览保留相同原话和标注，节省 ${esc(saved.toLocaleString("zh-CN"))} 字节。`:"本次预览沿用标准格式。六条起且能缩短时才合并。";
   return `<div class="memoryLine"><h3>原话格式</h3>${control}</div>
     <p id="quotesHelp">${tip}旧版读取工具请用标准格式。</p>`;
@@ -546,15 +550,15 @@ function assistPreference(){
     `<div class="memoryEdit assistChoices" role="group" aria-label="额外核对" aria-describedby="assistHelp assistUsage">${memoryChoice("memoryAssist",assistNames,mode)}</div>`:
     `<strong>${assistNames[mode]}</strong>`;
   const line=`<div class="memoryLine"><h3>额外核对</h3>${choice}</div>`;
-  const review=mode==="host"?data.coverage.assist:null;
+  const review=mode==="host"?data.coverage?.assist:null;
   const added=mode==="host"?review?.added_bytes:0;
   const refs=ids=>ids.filter(Number.isInteger).map(n=>`#${n}`).join("、");
   const detail=added>0?`<span class="assistDetail">请助手核对 ${refs(review.check)}${review.turns.length?`，其中 ${refs(review.turns)} 为补回的原话`:"，只引用已选原话"}。</span>`:"";
   const ask=["codex","claude","gemini"].includes(data.agent);
-  const note=mode==="host"?"随当前请求核对遗漏和冲突。":"本机筛选，暂不请助手额外核对。";
+  const note=mode==="host"?"随当前请求核对遗漏和冲突。":"开启后由当前助手核对遗漏和冲突。";
   return line+`<p id="assistHelp">${note}交接仍可能发给模型并产生费用。</p>
     <div class="assistUsage" id="assistUsage">
-      <div><span>本次预览额外用量${data.coverage.projection?.saved_bytes?"（精简前）":""}</span><strong>${Number.isInteger(added)?added+" 字节":"暂无数据"}</strong></div>${detail}
+      ${current()?`<div><span>本次预览额外用量${data.coverage.projection?.saved_bytes?"（精简前）":""}</span><strong>${Number.isInteger(added)?added+" 字节":"暂无数据"}</strong></div>${detail}`:""}
       <details><summary>${icon("ChevronRight",14)}查看用量规则</summary>
         <p>基础预算 ${esc(data.budget.toLocaleString("zh-CN"))} 字节。额外核对最多增加 512 个 UTF-8 字节，合计不超过 32768 字节。${ask?"压缩后追问多项细节，还可用核对余量补一次原话。":""}</p>
         ${ask?`<p>自适应模式下，明确追问单个旧细节，每次可另补最多 900 字节。关闭额外核对仍可使用。${data.agent==="gemini"?"紧接压缩的第一句追问只用基础预算的余量。":""}</p>`:""}
@@ -562,16 +566,20 @@ function assistPreference(){
       </details>
     </div>`;
 }
-function preferences(){
+function preferenceFields(){
   const m=data.memory;
-  if(!m||!current())return;
-  modal("交接偏好",`<section class="memoryBox preferences">
-    <div class="memoryLine"><h3>交接模式</h3>${canEditMemory()?
+  return `<div class="memoryLine"><h3>交接模式</h3>${canEditMemory()?
       `<div class="memoryEdit modes" role="group" aria-label="交接模式">${memoryChoice("memoryMode",modeNames,m.mode)}</div>`:
       `<strong>${esc(modeNames[m.mode])}模式</strong>`}</div>
     <p>${m.mode==="adaptive"?"按你的反馈调整取舍，重复背景留待回查。预算有限，细节可能遗漏。":"按固定规则筛选。你的反馈仍保留，切回自适应后继续生效。"}</p>
     ${assistPreference()}
-    ${quotePreference()}
+    ${quotePreference()}`;
+}
+function preferences(){
+  const m=data.memory;
+  if(!m||!current())return;
+  modal("交接偏好",`<section class="memoryBox preferences">
+    ${preferenceFields()}
     <div class="memoryLine previewLine"><h3>本次预览</h3>${recallLink()||`<span>${esc(data.coverage.selected)} 条原话 · ${esc(data.size.toLocaleString("zh-CN"))} 字节</span>`}
       ${button("compareMemory","对比两种交接","ArrowUpRight","link",memoryStale?"disabled":"")}</div>
     <p>${m.automatic||m.learned?`重复背景 ${esc(m.automatic)} 轮，匹配个人模板 ${esc(m.learned)} 轮。`:""}${m.repeated?`另有 ${esc(m.repeated)} 个目标因省略后再次提出而提高优先级。`:""}${m.reconsidered?`你重申过省略的原话，后续 ${esc(m.reconsidered)} 轮相似内容已恢复常规筛选。`:""}${m.deferred?
@@ -713,11 +721,14 @@ function turnMemory(item){
 }
 async function saveMemory(node,op,value){
   const m=data.memory;
-  if(!canEditMemory()||!current()||past()||!m.stamp||busy)return;
+  if(!canEditMemory()||past()||!m.stamp||busy)return;
   const box=node.closest(".memoryBox"),dialog=node.closest("dialog");
-  const row=data.rows[box.dataset.index];
+  const initial=!current()&&!data.sessions.length&&box.closest(".initialPrefs");
+  if(!current()&&(!initial||!["mode","assist","quotes"].includes(op)))return;
+  const row=data.rows?.[box.dataset.index];
   const undo=op==="withdrawVote";
-  const payload={action:"memory",session:data.current,stamp:m.stamp,budget:data.budget,op};
+  const payload={action:initial?"defaults":"memory",stamp:m.stamp,budget:data.budget,op};
+  if(!initial)payload.session=data.current;
   if(undo){
     if(!Number.isInteger(value)||!m.feedback?.some(r=>r.turn===value))return;
     Object.assign(payload,{op:"rate",value:"undo",turn:value});
@@ -752,6 +763,14 @@ async function saveMemory(node,op,value){
       return;
     }
     if(!response.ok)throw Error();
+    if(initial){
+      if(!result.memory||!Array.isArray(result.sessions))throw Error();
+      useSnapshot(result);
+      if(current())return;
+      const target=document.querySelector(".initialPrefs");
+      target.querySelector(`[data-do="${node.dataset.do}"]:enabled`)?.focus({preventScroll:true});
+      return;
+    }
     if(!result.memory||result.current!==data.current||!Array.isArray(result.rows))throw Error();
     const selected=row||data.rows[document.querySelector("#reader .turnMemory")?.dataset.index];
     const index=selected?result.rows.findIndex(r=>r.seq===selected.seq&&r.body===selected.body):-1;
