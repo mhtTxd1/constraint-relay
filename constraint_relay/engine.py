@@ -498,13 +498,13 @@ class Ledger:
                 self.db.execute("ROLLBACK")
 
     def gemini_event(self, project, session, event, budget, seq=None, *, capture=None, event_id=None,
-                     supplement=None):
+                     supplement=None, question=None):
         """PreCompress is advisory. Consume its marker once, on a later prompt."""
         from .callbacks import accept, gemini_prompt, mark
         key = project, "gemini", session
         if event == "BeforeAgent":
             if capture and capture.fresh and capture.seq == seq:
-                return gemini_prompt(self, key, capture, budget, supplement)
+                return gemini_prompt(self, key, capture, budget, supplement, question)
             return None
         with self._writer():
             sid = self.session(*key)

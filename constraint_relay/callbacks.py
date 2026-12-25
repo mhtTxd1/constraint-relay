@@ -137,7 +137,7 @@ def _pending(db, sid, capture):
     return through if 0 < through < capture.seq else None
 
 
-def gemini_prompt(ledger, key, capture, budget, supplement):
+def gemini_prompt(ledger, key, capture, budget, supplement, question=None):
     """Prepare without a write lock. Claim the boundary and any extra bytes together."""
     db = ledger.db
     version = db.execute("PRAGMA data_version").fetchone()[0]
@@ -150,7 +150,12 @@ def gemini_prompt(ledger, key, capture, budget, supplement):
         from .engine import render, safe_json
         prefs = ledger.preferences(*key[:2], sid)
         sources, rows = ledger._history(sid, False, None, snapshot=(0, None))
-        view = render(sources, rows, budget, safe_json, False, capture.seq, prefs, True)
+        requested = None
+        if question and prefs.mode == "adaptive":
+            from .lookback import inline_turn
+            requested = inline_turn(db, sid, capture.seq, question, sources, rows, prefs, through)
+        view = render(sources, rows, budget, safe_json, False, capture.seq, prefs, True,
+                      requested_turn=requested)
         view.pack.coverage["compacted_through"] = through
         extra = None
         if supplement and view.pack.text and prefs.assist == "host":

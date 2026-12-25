@@ -264,6 +264,57 @@ def _query(prompt):
     return anchor
 
 
+def _match(query, prompt, seq, sources, rows, prefs, through, prepared):
+    """Resolve a single, intact quotation within the caller's snapshot."""
+    if not sources or (sources[-1]["seq"], sources[-1]["body"]) != (seq, prompt):
+        return None
+    if isinstance(query, int):
+        matches = [s for s in sources[:-1] if s["seq"] == query]
+    else:
+        # A similar spelling is a reason to withhold, never a reason
+        # to return an approximate identifier or a second declaration.
+        anchor = re.compile(re.escape(query), re.I) if isinstance(query, str) else query
+        matches = [s for s in sources[:-1] if anchor.search(unicodedata.normalize("NFKC", s["body"]))]
+    if len(matches) != 1:
+        return None
+    source = matches[0]
+    n, text = source["seq"], source["body"]
+    if n > through or n in prepared or len(text) > 240 or not text.isprintable():
+        return None
+    normalized = unicodedata.normalize("NFKC", text)
+    if isinstance(query, str):
+        if query not in text or query not in prompt or not _setting(query, normalized):
+            return None
+        normalized = normalized.replace("\x60", "")
+    if (not isinstance(query, int) and not _supports(prompt, normalized)
+            or _AUTHORITY.search(normalized) or risky(normalized) or _UNSAFE.search(normalized)
+            or _REQUEST.search(normalized) or _DIRECTED.search(normalized)
+            or _temporary(text) or prefs.votes.get(source["id"], prefs.learned.get(_form(text))) == "less"
+            or _uncertain(normalized, (s for s in sources if n < s["seq"] < seq))):
+        return None
+    group = _visible([source], [r for r in rows if r["seq"] == n])[0].get(n, ())
+    if len(group) != 1:
+        return None
+    row = group[0]
+    if (row["state"] != "active" or row["category"] not in ("goal", "rule")
+            or row["body"] != text or any(row.get(key) for key in (
+                "review_turns", "conflict_with_turn", "paused_by", "reported_done",
+                "replaced_by", "restored_by", "restores"))):
+        return None
+    return source
+
+
+def inline_turn(db, sid, seq, prompt, sources, rows, prefs, through):
+    """A Gemini question may itself release a pending compact packet."""
+    query = _query(prompt)
+    if query is None or not _within_bounds(db, sid):
+        return None
+    source = _match(query, prompt, seq, sources, rows, prefs, through, ())
+    if source:
+        return source["seq"]
+    return None
+
+
 def recall(ledger, project, agent, session, seq, prompt, budget):
     """No state change, extra model call, other session or speculative match."""
     query = _query(prompt)
@@ -289,41 +340,10 @@ def recall(ledger, project, agent, session, seq, prompt, budget):
         if prefs.mode != "adaptive" or not _within_bounds(db, sid):
             return None
         sources, rows = ledger._history(sid, False, None, snapshot=(0, None))
-        if not sources or (sources[-1]["seq"], sources[-1]["body"]) != (seq, prompt):
+        source = _match(query, prompt, seq, sources, rows, prefs, through, prepared)
+        if not source:
             return None
-        if isinstance(query, int):
-            matches = [s for s in sources[:-1] if s["seq"] == query]
-        else:
-            # A similar spelling is a reason to withhold, never a reason
-            # to return an approximate identifier or a second declaration.
-            anchor = re.compile(re.escape(query), re.I) if isinstance(query, str) else query
-            matches = [s for s in sources[:-1] if anchor.search(unicodedata.normalize("NFKC", s["body"]))]
-        if len(matches) != 1:
-            return None
-        source = matches[0]
         n, text = source["seq"], source["body"]
-        if n > through or n in prepared or len(text) > 240 or not text.isprintable():
-            return None
-        normalized = unicodedata.normalize("NFKC", text)
-        if isinstance(query, str):
-            if query not in text or query not in prompt or not _setting(query, normalized):
-                return None
-            normalized = normalized.replace("\x60", "")
-        if (not isinstance(query, int) and not _supports(prompt, normalized)
-                or _AUTHORITY.search(normalized) or risky(normalized) or _UNSAFE.search(normalized)
-                or _REQUEST.search(normalized) or _DIRECTED.search(normalized)
-                or _temporary(text) or prefs.votes.get(source["id"], prefs.learned.get(_form(text))) == "less"
-                or _uncertain(normalized, (s for s in sources if n < s["seq"] < seq))):
-            return None
-        group = _visible([source], [r for r in rows if r["seq"] == n])[0].get(n, ())
-        if len(group) != 1:
-            return None
-        row = group[0]
-        if (row["state"] != "active" or row["category"] not in ("goal", "rule")
-                or row["body"] != text or any(row.get(key) for key in (
-                    "review_turns", "conflict_with_turn", "paused_by", "reported_done",
-                    "replaced_by", "restored_by", "restores"))):
-            return None
         result = _HEADER + safe_json(dict(turn=n, quote=text))
         if len(result.encode()) > min(900, budget):
             return None

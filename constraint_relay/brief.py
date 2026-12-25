@@ -100,7 +100,8 @@ def _fit_reminder(groups, rows, chosen, omitted, priorities, sizes, available, e
     return n, rest, notice
 
 
-def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=None, allow_assist=False):
+def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=None, allow_assist=False,
+           *, requested_turn=None):
     if not isinstance(budget, int) or not 900 <= budget <= 32768:
         raise ValueError("budget must be 900..32768 UTF-8 bytes")
     by_id = {s["id"]: s for s in sources}
@@ -156,6 +157,20 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=
         if fit:
             seq, omitted, notice = fit
             chosen.add(seq)
+    recalled = None
+    if requested_turn is not None and requested_turn in omitted and not groups[requested_turn][0].get("review_turns"):
+        # An explicit historical question can coincide with the restore.
+        # Spend unused base bytes only. Never drop an existing restriction,
+        # change, supporting fact or ambiguity check to make the answer fit.
+        rest = [n for n in omitted if n != requested_turn]
+        room = budget - len((prefix + check).encode()) - sum(sizes[n] for n in chosen)
+        message = _notice(rest)
+        if rest and sizes[requested_turn] + len(message.encode()) > room:
+            message = SHORT_NOTICE
+        if sizes[requested_turn] + len(message.encode()) <= room:
+            chosen.add(requested_turn)
+            recalled = requested_turn
+            omitted, notice = rest, message
     assistance = None
     extra = ""
     if allow_assist and prefs.assist == "host":
@@ -197,6 +212,8 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=
     }
     if assistance is not None:
         coverage["assist"] = assistance
+    if recalled is not None:
+        coverage["requested_turn"] = recalled
     if review_turns:
         coverage["host_review_turns"] = review_turns
     pack = Pack(text, coverage, sorted({r["source_id"] for r in included}), size)

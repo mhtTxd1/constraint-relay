@@ -126,9 +126,13 @@ def handle(agent,event,payload,home=None,budget=DEFAULT_BUDGET):
                     return followup(ledger, project, agent, session, capture, prompt, budget,
                                     past, inline=draft)
 
+            question = None
+            if (capture and 0 < len(prompt) <= 240 and prompt.isprintable()
+                    and _ASK.search(prompt) and _PAST.search(prompt)):
+                question = prompt
             pack = ledger.gemini_event(project, session, lifecycle, budget,
                                        capture.seq if capture else None, capture=capture, event_id=identity,
-                                       supplement=supplement if capture else None)
+                                       supplement=supplement if capture else None, question=question)
             if pack and pack.text:
                 if capture:
                     from .callbacks import same_lifetime
