@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 from contextlib import ExitStack
+from functools import cache
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import stat
+from sys import version_info
 import threading
 import time
 import unicodedata
@@ -75,21 +77,37 @@ def _reserved(path):
     return os.path.isreserved(path) if hasattr(os.path, "isreserved") else path.is_reserved()
 
 
+@cache
+def _create_file_w():
+    # CPython 3.10's _winapi.CreateFile passes UTF-8 to the ANSI API.
+    # Open the exact Unicode path that lstat checks, including every parent.
+    import ctypes
+    from ctypes import wintypes as w
+
+    create = ctypes.WinDLL("kernel32").CreateFileW
+    create.argtypes = (w.LPCWSTR, w.DWORD, w.DWORD, w.LPVOID, w.DWORD, w.DWORD, w.HANDLE)
+    create.restype = w.HANDLE
+    return create
+
+
 def _git_file(path, deadline):
     if ".." in path.parts or len(path.parts) > 40:
         raise ValueError
     with ExitStack() as stack:
         if os.name == "nt":
             import _winapi as win
-            if len(path.drive) != 2 or _reserved(path):
+            if len(path.drive) != 2 or "\0" in str(path) or _reserved(path):
                 raise ValueError
+            create = win.CreateFile if version_info >= (3, 11) else _create_file_w()
             # Pin each component against replacement while opening the next.
             # FILE_SHARE_READ, OPEN_REPARSE_POINT | BACKUP_SEMANTICS.
             for part in (*reversed(path.parents), path):
                 if time.monotonic() >= deadline:
                     raise TimeoutError
-                handle = win.CreateFile(str(part), win.GENERIC_READ if part == path else 0,
-                                        1, 0, win.OPEN_EXISTING, 0x02200000, 0)
+                handle = create(str(part), win.GENERIC_READ if part == path else 0,
+                                1, 0, win.OPEN_EXISTING, 0x02200000, 0)
+                if handle == win.INVALID_HANDLE_VALUE:
+                    raise OSError
                 stack.callback(win.CloseHandle, handle)
                 info = part.lstat()
                 if info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:

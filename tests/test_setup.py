@@ -586,6 +586,27 @@ class NativeWindowTests(LauncherFixture):
             apply.assert_not_called()
         self.assertEqual(list(self.project.iterdir()), [])
 
+    def test_narrow_project_actions_stack_even_when_both_labels_fit(self):
+        root, app = self.withdrawn_launcher(self.project, scale=96 / 72)
+        reader, prefs = app.controls["inspect"], app.controls["manage"]
+        # Reproduce compact font metrics without relying on a particular system font.
+        reader.configure(text="查看")
+        prefs.configure(text="偏好")
+        for width in (343, 480, 343):
+            with self.subTest(width=width):
+                app.canvas.event_generate("<Configure>", width=width, height=344)
+                root.update_idletasks()
+                self.assertEqual(root.state(), "withdrawn")
+                self.assertLessEqual(reader.winfo_reqwidth() + app.px(8) + prefs.winfo_reqwidth(),
+                                     reader.master.winfo_width())
+                if width == 343:
+                    self.assertGreater(prefs.winfo_rooty(), reader.winfo_rooty() + reader.winfo_height())
+                    self.assertEqual(reader.winfo_width(), reader.master.winfo_width())
+                    self.assertEqual(prefs.winfo_width(), reader.master.winfo_width())
+                else:
+                    self.assertEqual(reader.winfo_rooty(), prefs.winfo_rooty())
+                    self.assertLess(reader.winfo_rootx() + reader.winfo_width(), prefs.winfo_rootx())
+
     def test_withdrawn_resize_both_languages_at_double_scale(self):
         root, app = self.withdrawn_launcher(self.project, scale=192 / 72)
         for english in (False, True):

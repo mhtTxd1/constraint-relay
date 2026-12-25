@@ -284,7 +284,21 @@ class CheckpointTests(unittest.TestCase):
             (git / "HEAD").write_bytes(head)
             self.assertIsNone(checkpoint._head(self.project))
 
-    def test_no_symlink_traversal_or_unbounded_probe(self):
+    @unittest.skipUnless(os.name == "nt", "Windows file handles")
+    def test_windows_310_unicode_head_uses_wide_paths(self):
+        import _winapi
+        git = self.project / ".git"
+        git.mkdir()
+        head = git / "HEAD"
+        head.write_bytes(b"a" * 40)
+        # Exercise the 3.10 path even on newer Windows interpreters and UTF-8 locales.
+        with patch.object(checkpoint, "version_info", (3, 10)), \
+                patch.object(_winapi, "CreateFile", side_effect=FileNotFoundError):
+            self.assertIsNotNone(checkpoint._head(self.project))
+            head.unlink()
+            self.assertIsNone(checkpoint._head(self.project))
+
+    def test_no_symlink_traversal(self):
         target = self.root / "outside"
         target.mkdir()
         (target / "HEAD").write_bytes(b"a" * 40)
@@ -298,6 +312,8 @@ class CheckpointTests(unittest.TestCase):
         git.mkdir()
         (git / "HEAD").symlink_to(target / "HEAD")
         self.assertIsNone(checkpoint._head(self.project))
+
+    def test_stalled_probe_bounds_wait_and_outstanding_work(self):
         unblock = threading.Event()
         def stalled(path, deadline):
             unblock.wait(2)

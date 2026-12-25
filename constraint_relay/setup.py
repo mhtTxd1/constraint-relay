@@ -532,11 +532,13 @@ class Launcher:
         def fits(buttons):
             return sum(int(b.winfo_reqwidth()) for b in buttons) + gap * (len(buttons) - 1) <= available
 
-        # Reflow each group independently. The two dashboard actions stay together.
+        # Short labels can fit even in a compact window. Keep the project actions
+        # full-width there, with a 320 px row minimum even when Tk reports low DPI.
+        stack_views = compact or available < 320
         for group in self.button_rows[1:]:
             buttons = group.winfo_children()
             rows = [buttons]
-            if not fits(buttons):
+            if not fits(buttons) or (stack_views and group is self.controls["manage"].master):
                 rows = ([buttons[:1], buttons[1:]] if len(buttons) == 3 and fits(buttons[1:])
                         else [[b] for b in buttons])
             columns = len(rows[-1])
