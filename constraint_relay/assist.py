@@ -10,6 +10,7 @@ import re
 
 from .adaptive import _AUTHORITY, _INCIDENTAL, _PERSONAL, _STATUS_DETAIL, _topics
 from .selection import _DIRECTED, _GOAL, _REQUEST, _STATUS, _STOP, _ranks
+from .wording import limit_text
 
 EXTRA = 512
 MAX_TURNS = 3
@@ -102,7 +103,7 @@ def _shortlist(groups, sources, chosen, omitted, sizes, priorities):
         edited = _CHANGE.search(part) or _REVISED.search(part)
         if edited and _PREVIOUS.search(part):
             uncertain.add(n - 1)
-        if edited or _STOP.search(part):
+        if edited or _STOP.search(limit_text(part)):
             for term in _topics(part):
                 revised[term] = n
 
@@ -119,9 +120,10 @@ def _shortlist(groups, sources, chosen, omitted, sizes, priorities):
         if sizes[n] >= EXTRA or (protected and n not in protected):
             continue
         text = sources[groups[n][0]["source_id"]]["body"].strip()
-        guard = bool(_STOP.search(text) or _LIMITS.search(text))
+        limits = limit_text(text)
+        guard = bool(_STOP.search(limits) or _LIMITS.search(limits))
         request = bool(_DIRECTED.search(text) or _REQUEST.search(text) or _GOAL.search(text)
-                       or _INTENT.search(text))
+                       or _INTENT.search(text) or limits != text)
         if (protected and not guard) or not (request or guard):
             continue
         if not request and (_PERSONAL.search(text) or _INCIDENTAL.search(text)

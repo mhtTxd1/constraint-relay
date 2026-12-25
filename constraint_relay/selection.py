@@ -7,6 +7,7 @@ from collections import defaultdict, deque
 import re
 
 from .scope_review import host_check
+from .wording import limit_text
 
 
 # Explicit prohibitions outrank unrelated positive preferences. Capture
@@ -141,16 +142,18 @@ def _ranks(groups, priorities):
     """Recognize a request in any clause before comparing repetitions."""
     ranks = priorities.copy()
     for seq, group in groups.items():
-        if any(row.get("hard_stop") or _STOP.search(row["body"]) for row in group):
+        limits = [limit_text(r["body"]) for r in group]
+        if any(r.get("hard_stop") or _STOP.search(s) for r, s in zip(group, limits)):
             ranks[seq] = 130
             continue
         if ranks[seq] >= 110 or any(r.get("paused_by") for r in group):
             continue
-        if any(_CONDITION.search(r["body"]) for r in group):
+        if any(_CONDITION.search(s) for s in limits):
             ranks[seq] = 108
         elif any(_GOAL.match(r["body"].lstrip()) for r in group):
             ranks[seq] = 100
-        elif any(_REQUEST.search(r["body"].lstrip()) or _DIRECTED.search(r["body"]) for r in group):
+        elif any(_REQUEST.search(r["body"].lstrip()) or _DIRECTED.search(r["body"])
+                 or s != r["body"] for r, s in zip(group, limits)):
             ranks[seq] = max(90, ranks[seq])
         elif (len(group) == 1 and _STATUS.match(group[0]["body"].lstrip())
               and not _SIGNIFICANT.search(group[0]["body"])):

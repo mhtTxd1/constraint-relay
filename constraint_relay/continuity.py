@@ -12,6 +12,7 @@ from .literals import literal_pairs
 from .progress import completion_target
 from .redirects import redirects
 from .revisions import ChoiceIndex, format_revision, is_format
+from .wording import limit_text
 
 CONTINUE = re.compile(r"(?i)(?:继续(?:吧|一下)?|接着来|continue|go on|keep going)[。.!！]*")
 REVOKE = re.compile(
@@ -88,11 +89,13 @@ def _classify(r):
     text = r["body"]
     if r["slot"]:
         return "rule"
-    if QUESTION.search(text) and not text.startswith(("如果", "If ", "if ")):
+    limits = limit_text(text)
+    if ((QUESTION.search(text) or limits != text)
+            and not text.startswith(("如果", "If ", "if "))):
         return "note"
     if CHANGE.search(text) or REPLACE.match(text) or CONFIRM.match(text):
         return "change"
-    if BOUNDARY.search(text):
+    if BOUNDARY.search(limits):
         return "rule"
     return "goal"
 
@@ -259,7 +262,7 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
     active = [r for r in rows if r["state"] == "active"]
     _conflicts(active, by_seq, counts)
     for r in active:
-        critical = r["category"] == "rule" or BOUNDARY.search(r["body"])
+        critical = r["category"] == "rule" or BOUNDARY.search(limit_text(r["body"]))
         r["priority"] = (120 if critical else 110 if r["category"] == "change"
                          else 45 if "paused_by" in r else 15 if r["category"] == "note"
                          else 80 if r["kind"] == "requirement" else 60)
