@@ -72,6 +72,37 @@ class MemoryActions(unittest.TestCase):
         self.assertNotIn(NOTE, metadata)
         return data
 
+    def test_retracted_turns_remain_visible_as_votes_until_individually_undone(self):
+        self.dashboard(manage_memory=True)
+        with closing(Ledger(self.home)) as db:
+            for text in ("Progress: 3/8.", "Progress: 5/9."):
+                db.record(*self.key, text)
+        view = self.post()
+        for turn in (4, 5):
+            view = self.post("memory", op="rate", value="more", turn=turn,
+                             stamp=view["memory"]["stamp"])
+        with closing(Ledger(self.home)) as db:
+            for text in ("Correction: 4/8, not 3/8.", "Correction: 6/9, not 5/9."):
+                db.record(*self.key, text)
+        other = Workspace(self.project, self.home, "claude", 3600).snapshot("peer")
+        self.assertFalse(other["memory"]["editable"])
+        self.assertEqual(other["memory"]["feedback"], [])
+        self.assertEqual([s["ratings"] for s in other["sessions"] if s["id"] == SESSION], [2])
+        self.assertNotIn("Progress:", json.dumps(other))
+        snap = self.post()
+        self.assertEqual(snap["memory"]["patterns"], 1)
+        self.assertEqual(snap["memory"]["feedback"], [dict(turn=i, direction="more") for i in (5, 4)])
+        self.assertEqual([row["seq"] for row in snap["rows"] if row.get("memory_vote")], [4, 5])
+        for row in snap["rows"]:
+            if row["seq"] in (4, 5):
+                self.assertEqual(row["state"], "retired")
+                self.assertFalse(row.get("can_rate"))
+        classic = self.post("memory", op="mode", value="classic", stamp=snap["memory"]["stamp"])
+        new = self.post("memory", op="rate", value="undo", turn=5, stamp=classic["memory"]["stamp"])
+        self.assertEqual(new["memory"]["feedback"], [dict(turn=4, direction="more")])
+        self.assertEqual((new["memory"]["patterns"], new["memory"]["votes"]), (0, 1))
+        self.assertEqual([row["body"] for row in new["rows"]], [row["body"] for row in snap["rows"]])
+
     def test_read_only_rejects_authenticated_feedback(self):
         self.dashboard()
         memory = self.post()["memory"]

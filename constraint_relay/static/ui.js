@@ -532,10 +532,40 @@ function preferences(){
     <div class="memoryLine"><h3>本机学习</h3><span>${esc(data.project)} · ${hostName()}</span></div>
     <p>已反馈 ${esc(m.votes)} 轮，形成 ${esc(m.patterns)} 个个人模板。对两条不同原话给出一致反馈后，才会沿用共同的开头或标签。出现相反反馈时暂停套用。自动判断只在本会话生效。</p>
     <p>偏好仅保存在本机，限同一项目和助手的会话使用。${data.demo?"关闭演示服务后清除。":""}</p>
-    ${!m.editable?`<p class="memoryGuide">${icon("LockKeyhole",15)} 当前面板只读。请在启动器选择「管理交接偏好」，或使用 <code>dashboard --manage-memory</code> 打开管理面板。</p>`:
-      canEditMemory()&&m.votes?`<div class="memoryEdit">${button("confirmMemoryReset","清除反馈","RotateCcw","border")}</div>`:""}
+    ${!m.editable?`<p class="memoryGuide">${icon("LockKeyhole",15)} 当前面板只读。请在启动器选择「管理交接偏好」，或使用 <code>dashboard --manage-memory</code> 打开管理面板。</p>`:""}
+    ${m.votes?`<div class="memoryEdit">${button("feedback","查看反馈","ChevronRight","border")}
+      ${canEditMemory()?button("confirmMemoryReset","清除反馈","RotateCcw","link"):""}</div>`:""}
     ${memoryStatus()}</section>`);
   ($("dialog").querySelector('[aria-pressed="true"]')||$("dialog").querySelector('[data-do="close"]')).focus({preventScroll:true});
+}
+function feedbackList(){
+  const m=data.memory;
+  const turns=new Map();
+  for(const row of data.rows){
+    if(!row.memory_vote)continue;
+    if(!turns.has(row.seq))turns.set(row.seq,[]);
+    turns.get(row.seq).push(row);
+  }
+  const list=(m.feedback||[]).map(({turn,direction})=>{
+    const rows=turns.get(turn)||[],active=rows.some(r=>r.state==="active");
+    const text=rows.map(r=>r.body).join(" ")||"没有可显示的摘录";
+    const title=`第 ${turn} 轮 · ${voteNames[direction]}${active?"":" · 已失效"}`;
+    const preview=`<small>${esc(title)}</small><span class="truncate">${esc(text)}</span>`;
+    return `<div class="ratingRow">${rows.length
+      ?`<button class="ratingPreview" data-do="row:${rows[0].index}">${preview}</button>`
+      :`<div class="ratingPreview">${preview}</div>`}
+      ${canEditMemory()?button("withdrawVote:"+turn,"撤销",null,"link",`aria-label="撤销第 ${turn} 轮反馈"`):""}</div>`;
+  }).join("");
+  const others=data.sessions.map((s,i)=>s!==current()&&s.ratings?
+    `<button class="trialQuote" data-do="ratedSession:${i}"><span>${s.ratings}</span>
+      <span class="truncate">${esc(s.name)}</span>${icon("ChevronRight",15)}</button>`:"").join("");
+  modal("交接反馈",`<section class="memoryBox feedback">
+    <div class="memoryLine"><h3>${esc(current().name)}</h3><span>${m.feedback?.length||0} 轮</span></div>
+    <p>原话失效后，反馈仍会参与个人模板的学习。撤销仅影响这轮反馈，保留原话和交接记录。${m.mode==="classic"?"经典模式已暂停应用反馈。":""}</p>
+    ${memoryStatus()}${list||"<p>当前会话没有反馈。</p>"}
+    ${others?`<div class="trialRows"><h3>其他有反馈的会话</h3>${others}</div>`:""}
+    ${button("preferences","返回交接偏好","SlidersHorizontal","border")}</section>`);
+  $("dialog").querySelector(".feedback button").focus({preventScroll:true});
 }
 async function compareMemory(node){
   const currentView=data, m=data.memory, dialog=$("dialog");
@@ -619,6 +649,7 @@ function turnMemory(item){
   if(item.relevant_to_turn)notes.push(`与第 ${esc(item.relevant_to_turn)} 轮提到的内容有关，保留在候选中`);
   if(item.reconsidered_after)notes.push(`第 ${esc(item.reconsidered_after)} 轮重申了相似的内容，本轮按常规筛选`);
   if(item.memory_auto)notes.push("重复出现的背景信息");
+  if(item.memory_focus)notes.push("空间有限，优先保留了这轮中的限定条件或说明");
   else if(item.memory_stream&&!item.included)notes.push("同一时段有多条相似记录，在当前预算下靠后选择");
   if(item.memory_match)notes.push(`匹配「${esc(voteNames[item.memory_match])}」模板`);
   const editable=canEditMemory()&&item.can_rate===true;
@@ -638,8 +669,12 @@ async function saveMemory(node,op,value){
   if(!canEditMemory()||!current()||past()||!m.stamp||busy)return;
   const box=node.closest(".memoryBox"),dialog=node.closest("dialog");
   const row=data.rows[box.dataset.index];
+  const undo=op==="withdrawVote";
   const payload={action:"memory",session:data.current,stamp:m.stamp,budget:data.budget,op};
-  if(op==="rate"){
+  if(undo){
+    if(!Number.isInteger(value)||!m.feedback?.some(r=>r.turn===value))return;
+    Object.assign(payload,{op:"rate",value:"undo",turn:value});
+  }else if(op==="rate"){
     if(row?.can_rate!==true||!Number.isInteger(row.seq)||value===row.memory_vote)return;
     if(value==="less"&&row.can_reduce!==true)return;
     if(value==="undo"?!row.memory_vote:!Object.hasOwn(voteNames,value))return;
@@ -673,10 +708,11 @@ async function saveMemory(node,op,value){
     const fresh=result.rows[index];
     if(row&&fresh&&!dialog&&((filter==="deferred"&&!fresh.deferred)||(filter==="missing"&&fresh.included)))filter="all";
     useSnapshot(result,false,index);
-    const message=op==="assist"?"":op==="reset"?"已清除反馈和个人模板":op==="mode"?`已切换到${modeNames[value]}模式`:
+    const message=undo?`已撤销第 ${value} 轮的反馈`:op==="assist"?"":op==="reset"?"已清除反馈和个人模板":op==="mode"?`已切换到${modeNames[value]}模式`:
       `第 ${row.seq} 轮${value==="undo"?"已恢复默认":"反馈已保存"}`;
     if(dialog?.open&&box.isConnected){
-      if(!row)preferences();
+      if(undo)feedbackList();
+      else if(!row)preferences();
       else if(fresh)describe(fresh);
       else dialog.close();
     }
@@ -899,11 +935,16 @@ document.addEventListener("click", async e=>{
     case "findTopic":await findTopic();break;
     case "findLiteral":$("findAll").focus();await findAll($("findAll").value.trim());break;
     case "hit":await visitHit(Number(v));break;
-    case "session":
+    case "ratedSession":
+    case "session":{
+      const session=data.sessions[v].id;
       $("dialog").close();setDrawer(false);
-      if(data.sessions[v].id===data.current){navigate("overview");break;}
+      if(session===data.current){navigate("overview");break;}
       filter="all";query="";page="overview";raw=false;shown=80;
-      await load("view",data.sessions[v].id); window.scrollTo(0,0); break;
+      await load("view",session); window.scrollTo(0,0);
+      if(a==="ratedSession"&&session===data.current)feedbackList();
+      break;
+    }
     case "sessionMenu":
       modal("切换会话",`<label class="search">${icon("Search")}<input id="sessionSearch" placeholder="搜索会话或 ID" type="search"></label><div id="sessionOptions"></div>`);
       menuList();break;
@@ -913,6 +954,8 @@ document.addEventListener("click", async e=>{
       break;
     case "refresh": await load("view",data.current);break;
     case "preferences":preferences();break;
+    case "feedback":feedbackList();break;
+    case "withdrawVote":await saveMemory(node,"withdrawVote",Number(v));break;
     case "compareMemory":await compareMemory(node);break;
     case "connection":connection();break;
     case "copyConnection":await copyConnection(node);break;

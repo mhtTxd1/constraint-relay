@@ -388,6 +388,12 @@ dialog:has(.audit){width:min(94vw,625px)}
 .trialQuote span:first-child,.trialQuote svg{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 .trialQuote:hover{background:var(--wash)}
 .trialQuote+.trialQuote{border-top:1px solid var(--line);border-radius:0}
+.ratingRow{display:flex;align-items:center;gap:10px;min-width:0;border-top:1px solid var(--line)}
+.ratingRow:last-of-type{margin-bottom:14px}
+.ratingPreview{display:grid;align-content:center;justify-content:stretch;grid-template-columns:minmax(0,1fr);text-align:left;min-width:0;flex:1;gap:3px;padding:10px 5px;line-height:1.5;font-size:14px;font-weight:400}
+.ratingPreview small{color:var(--secondary);font-size:12px;font-variant-numeric:tabular-nums}
+.ratingRow button.ratingPreview:hover{background:var(--wash)}
+.ratingRow .link{white-space:nowrap;min-height:36px}
 
 .connection select{max-width:100%;min-width:0;flex:1;font:inherit;color:var(--fg);background:var(--panel);padding:8px 10px;border:1px solid var(--border);border-radius:9px}
 .connection #formatHelp{font-size:13px;color:var(--secondary);overflow-wrap:anywhere}

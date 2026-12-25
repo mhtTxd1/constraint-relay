@@ -249,13 +249,18 @@ class Workspace:
             keys = ("seq", "body", "category", "state", "included", "paused_by", "replaced_by",
                     "turn_only", "scope", "repeated", "subject", "conflict_with_turn", "hard_stop", "closed_by_user", "reported_done",
                     "review_turns", "restored_by", "prior_cancellation", "cancelled_by", "reversed_by", "restores",
-                    "corrects_turn", "recovered_from_turn", "reconsidered_after", "relevant_to_turn", "memory_stream", "memory_vote", "memory_match", "memory_auto", "deferred", "can_rate", "can_reduce")
+                    "corrects_turn", "recovered_from_turn", "reconsidered_after", "relevant_to_turn",
+                    "memory_stream", "memory_vote", "memory_match", "memory_auto", "memory_focus",
+                    "deferred", "can_rate", "can_reduce")
             rows, by_span = [], {}
             for r in view.rows:
                 if r["state"] in ("filtered", "continuation"):
                     continue
                 by_span[(r["seq"], r.get("snippet_start", r["start"]), r["stop"])] = len(rows)
-                rows.append({k: r[k] for k in keys if k in r})
+                item = {k: r[k] for k in keys if k in r}
+                if vote := prefs.votes.get(r["source_id"]):
+                    item["memory_vote"] = vote
+                rows.append(item)
             for record in records:
                 spans = record.pop("spans")
                 # Legacy counts and spans removed by a parser migration cannot
@@ -270,6 +275,22 @@ class Workspace:
             view_key = hashlib.sha256(repr((self.project_id, self.agent, session)).encode()).hexdigest()[:24]
             result["memory"] = dict(view.pack.coverage["memory"], editable=self.manage_memory,
                                     stamp=session_stamp(conn, prefs.stamp, sid))
+            # Feedback belongs to an entire turn. It can outlive the active
+            # excerpts or even a parser change that hides the original span.
+            # Other sessions need only a count. Never unfilter source text.
+            if prefs.votes:
+                by_name = {s["id"]: s for s in result["sessions"]}
+                feedback = []
+                for name, seq, source in conn.execute("""
+                        SELECT s.session,t.seq,t.id FROM memory_votes v
+                        JOIN sources t ON t.id=v.source_id JOIN sessions s ON t.session_id=s.id
+                        WHERE v.project=? AND v.agent=? AND s.project=v.project AND s.agent=v.agent
+                        ORDER BY t.seq DESC""", (self.project_id, self.agent)):
+                    descriptor = by_name[name]
+                    descriptor["ratings"] = descriptor.get("ratings", 0) + 1
+                    if name == session:
+                        feedback.append(dict(turn=seq, direction=prefs.votes[source]))
+                result["memory"]["feedback"] = feedback
             result.update(current=session, viewKey=view_key, rows=rows, turns=view.revision, history=records,
                           pending=bool(next(r["pending"] for r in items if r["id"] == sid)),
                           brief=view.pack.text, size=view.pack.byte_count, coverage=view.pack.coverage)
