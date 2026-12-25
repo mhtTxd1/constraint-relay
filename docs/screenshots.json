@@ -1,0 +1,11 @@
+{
+  "version": "0.6.0",
+  "files": {
+    "overview-light.png": "22566fc25622e2bdc465c5de678a14e8ef5b61cb24d79c205e2db7d536c8e6fa",
+    "overview-dark.png": "ff45b22915dfaccdb3ae724ba22fe094f1ba3c03ed42c700338a65c53fba9183",
+    "dashboard.png": "868b55933ffc028ced13103b7319dc397ef81a186724d0b607384b7b3ae10db3",
+    "changes.png": "443d8950c1f4360dcc218965f323c6a33a17f4a676dbd30e681c84f4bd8f8fd3",
+    "handoff.png": "88609a6d17328648d7c21c90ecc89797d3080eaf9e6917e3a3639496fb693e2f",
+    "checks.png": "01e9166264dac21f8002281ce96b111e11d876995840cacec19f2cf0aabcdb88"
+  }
+}

@@ -1,67 +1,58 @@
-# Constraint Relay
+<p align="center">
+  <img src="constraint_relay/static/icon.svg" alt="" width="64" height="64">
+</p>
 
-**English** · [简体中文](README.zh-CN.md) · [Setup & troubleshooting](docs/guide.md) · [Evidence](docs/review.md) · [Compare tools](docs/comparison.md) · [Releases](https://github.com/mhtTxd1/constraint-relay/releases)
+<h1 align="center">Constraint Relay</h1>
 
-[![CI](https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml/badge.svg)](https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml) · **0.5.1 alpha** · Codex · Claude Code · Gemini CLI
+<p align="center">
+  <strong>Keep your latest instructions in reach when a coding agent compacts its context.</strong><br>
+  Original words, linked to their turns. No extra model or always-on dashboard.
+</p>
 
-**Carry the latest requirements through a long coding session.** Keep chatting normally. Constraint Relay saves new user prompts locally. On compaction or resume, it gives the same session a short set of excerpts with their original turn numbers. No extra model, account or always-on server.
+<p align="center">
+  <a href="https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml"><img src="https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/mhtTxd1/constraint-relay/releases"><img src="https://img.shields.io/github/v/release/mhtTxd1/constraint-relay?include_prereleases&amp;label=release&amp;color=2869cf" alt="GitHub release"></a>
+  <a href="docs/guide.md#install"><img src="https://img.shields.io/badge/Python-3.10%2B-376c9d" alt="Python 3.10+"></a>
+</p>
 
-> You say “Export as PDF.” Later you say “Actually, use Markdown instead.” The handoff keeps the correction and traces “Export” to its source turn. The old request remains searchable.
->
-> If both a report and an archive use CSV and you say “Replace CSV with JSON,” Relay tries to keep both targets together. With spare room it asks **the current agent** to check the scope. No second model request or automatic retirement of either target.
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+  &nbsp; · &nbsp; <a href="https://github.com/mhtTxd1/constraint-relay/releases"><strong>Windows download</strong></a>
+  &nbsp; · &nbsp; <a href="#start">Quick start</a>
+  &nbsp; · &nbsp; <a href="#agents">Integrations</a>
+  &nbsp; · &nbsp; <a href="docs/guide.md">Guide</a>
+</p>
 
-## Start here
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.png">
+  <img alt="Constraint Relay session overview with three collapsed sections for original quotes, changes and handoff history." src="docs/overview-light.png" width="100%">
+</picture>
 
-| Platform | Open the launcher |
-| --- | --- |
-| **Windows x64** | [Download portable ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.5.1/ConstraintRelay-0.5.1-windows-x64.zip). Extract the whole folder and double-click **ConstraintRelay.exe**. No Python installation needed. [SHA-256](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.5.1/ConstraintRelay-0.5.1-windows-x64.zip.sha256) |
-| **Windows from source** | [Download source ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip), extract it and double-click **Launch.cmd**. Requires Python 3.10+ with Tk. |
-| **macOS & Linux** | Extract the [source ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip). Run `bash Launch.command` from the extracted folder with Python 3.10+ and Tk. |
-| **Terminal or native Codex plugin** | [Install with pip](docs/guide.md#install) or [build a project-bound Codex plugin](docs/guide.md#native). Choose one integration per host. |
+<p align="center">
+  <a href="docs/overview-light.png">Light</a> &nbsp;·&nbsp;
+  <a href="docs/overview-dark.png">Dark</a> &nbsp;·&nbsp;
+  <a href="docs/dashboard.png">Expanded view</a> &nbsp;·&nbsp;
+  <a href="docs/changes.png">Compare handoffs</a> &nbsp;·&nbsp;
+  <a href="docs/checks.png">Context review</a> &nbsp;·&nbsp;
+  <a href="docs/handoff.png">Markdown export</a>
+</p>
 
-The Windows build is unsigned. Keep the extracted folder in place because hooks use it. The launcher has an **English** switch. The optional browser inspector currently uses Chinese labels.
+## What survives a change of plan?
 
-1. **Try it safely.** Choose **Try disposable demo**. No project selection, model or configuration change is needed.
-2. **Connect.** Choose the folder where you start the agent, select a host, then click **Enable project hooks**. The launcher merges the local configuration and checks it. Skip this step if the native Codex plugin is already enabled.
-3. **Verify.** Restart the agent in that folder and review the commands in the host. In Codex use `/hooks`. Submit a non-sensitive constraint, compact or resume the same session and send another prompt. Choose **Inspect project** and check **交接记录** for that session.
+You ask your coding agent for a bilingual guide. Twelve turns later you've changed the output format, the session has been compacted, and your next message is just “continue.” Here are three lines from the built-in demo, translated from Chinese.
 
-**Before enabling capture**, review [privacy and deletion](docs/guide.md#privacy). Prompts are stored in unencrypted SQLite. Redaction can miss secrets. Excerpts sent to your configured model use context. The demo and inspector run while the launcher stays open. Installed hooks keep working after it closes.
+| What you said | Next handoff |
+| :--- | :--- |
+| Turn 2 · Never modify the source code. | **Keep.** The format change leaves this rule intact. |
+| Turn 4 · Deliver the guide as a PDF. | **Retire.** The original is still searchable. |
+| Turn 10 · Switch from PDF to Markdown. | **Include.** Follow the link back to turn 4. |
 
-![Real demo showing the sources carried across three compact events](docs/dashboard.png)
+If the report and the archive both use CSV, which one did “switch CSV to JSON” refer to? Relay tries to keep both originals. When space permits, it asks the current agent to check the scope in the same request. No second model call.
 
-## What you can check
+<a name="start"></a>
+## Quick start
 
-- **Which target did I change?** In the **报告交付格式** example, open **助手核对范围** to compare the original quotes. The code icon shows the handoff text. Simple format changes are resolved locally. For some ambiguous changes the host gets a comparison cue and makes the final judgment.
-
-- **What changed?** Hover over a quote to highlight its path. Click **与上次交接相比**. In the first demo, two excerpts were added and one retired. Select **模拟输入**, choose the Markdown → HTML suggestion, then **加入对话**. Inspect the original text via the code icon and use **模拟压缩** to create another checkpoint.
-- **Is a summary still accurate?** In the first demo choose **核对摘要 → 填入有遗漏的示例**. The sample summary repeats the PDF request and misses the source-code restriction and the change to Markdown. Inspect and edit the suggested correction before copying it. Pasted text stays in the browser and clears when you close the dialog. This checks wording, so paraphrases may be missed.
-- **Avoid restarting finished tasks.** “The guide is done.” can retire an unambiguous “Write the guide.” The handoff identifies it as a user report. The relay has no independent proof of completion.
-- **Which instructions need clarification?** Open **前端发布前检查 → 上下文体检**. The example contains conflicting push requests, two possible targets for a CSV change and a paused goal. Click a source to review its exact wording. The checks are advisory.
-- **What was left out?** Choose **交接预算** and try 900 bytes in the same example. Inspect the omitted entries. Preview settings leave the installed hook budget unchanged.
-- **Where did the user say that?** Press `/` within a session or `Ctrl K` / `⌘ K` to search across sessions in the same project and host. Use arrow keys and Enter to open a result. Results can include outdated requests.
-- **Changing agents?** Choose **导出交接**. Select the sources, add an optional next step and copy or download a Markdown handoff. Review it before sharing. No automatic cross-session or cross-host transfer.
-
-[Source comparison](docs/changes.png) · [Context review](docs/checks.png) · [Markdown handoff](docs/handoff.png)
-
-## Host behavior
-
-| Host | Restore point | Verification |
-| --- | --- | --- |
-| Codex | `SessionStart` on compact or resume | Native plugin exercised on Windows with an isolated CLI and scripted local provider |
-| Claude Code | `SessionStart` on compact or resume | Experimental, synthetic hook events |
-| Gemini CLI | Resume, or the first `BeforeAgent` after a `PreCompress` marker | Experimental, synthetic events. Asynchronous dispatch can delay restoration |
-
-[Host configuration, trust and troubleshooting](docs/guide.md#hosts) · [Disable hooks and upgrade](docs/guide.md#remove)
-
-**Quiet by default.** No pop-up after compaction. The overview highlights only a dropped explicit prohibition at the default preview budget or a narrow action conflict such as “Never deploy.” followed by “Deploy to staging.” You can leave the inspector closed. Read [which tool to choose](docs/comparison.md).
-
-## Does it work?
-
-On 24 author-written selection cases, 0.2 passed 14, 0.3 passed 23 and both 0.4 and 0.5 passed 24. In a separate synthetic 104-turn replay with 900 bytes available, 0.5 kept both CSV targets where 0.4.3 only kept one. One other ordinary prompt was displaced. These are regression checks. In one scripted Codex probe the native request already contained all four earlier instructions. Relay highlighted the two current ones. There is no measured reduction in real-model hallucination rates. The relay cannot enforce a restriction, verify completion or recover prompts from before installation.
-
-[Measurements, baselines and limitations](docs/review.md) · [Earlier experiments](evaluation/RESULTS.md) · [Lucide icon license](constraint_relay/static/LUCIDE-LICENSE.txt)
-
-## Run from a checkout
+**Try it without connecting a project.** Run these commands with Python 3.10+. The demo uses disposable sample data. It never reads your chats, edits project settings or calls a model.
 
 ```sh
 git clone https://github.com/mhtTxd1/constraint-relay.git
@@ -69,4 +60,78 @@ cd constraint-relay
 python -m constraint_relay dashboard --demo
 ```
 
-Use `python3` if needed. Stop the demo with Ctrl+C. For development, use a full clone and run `python -m unittest discover -s tests -v`. The browser suite uses `node tests/browser.cjs` with Playwright and Chromium installed. See [CI](.github/workflows/ci.yml) and [reproduction instructions](docs/review.md#reproduce).
+Use `python3` if needed. Press Ctrl+C to stop. On Windows you can also double-click `Launch-Demo.cmd` in the source folder.
+
+1. Open **交接变化 → 与上次交接相比** (compare handoffs). Look for two additions and the retired PDF request.
+2. Click **模拟输入** (simulate a message), enter “把 Markdown 改成 HTML。” and click **加入对话** (submit).
+3. Click **模拟压缩** (simulate compaction). In **交接记录** (history), check that both HTML and the restriction on source changes survived.
+
+### Install for a real project
+
+Screenshots show the 0.6.0 source preview. Use the source download for this interface until the next portable release.
+
+| Platform | Open the launcher |
+| :--- | :--- |
+| Windows x64 | [Portable releases](https://github.com/mhtTxd1/constraint-relay/releases) · Extract the entire folder and open `ConstraintRelay.exe`. No Python required. The app is unsigned. |
+| Windows from source | Extract the [source ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip) and double-click `Launch.cmd`. Requires Python 3.10+ with Tk. |
+| macOS / Linux | Extract the [source ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip) and run `bash Launch.command` there. Requires Python 3.10+ with Tk. |
+| Terminal | [Install with pip](docs/guide.md#install) and preview configuration changes before enabling hooks. |
+
+> [!IMPORTANT]
+> Once capture is enabled, new prompts are stored in a local SQLite database without separate encryption. Redaction can miss secrets. Handoff excerpts use context and may reach your configured model provider. [Storage, deletion and removal](docs/guide.md#privacy)
+
+<a name="agents"></a>
+## Connect an agent
+
+For **Codex**, select the directory where you normally start Codex, choose **Enable project hooks**, then restart Codex and review the commands in `/hooks`. You can close the launcher. Keep the program folder in place. To check a real handoff, open **Inspect project · read only → 交接记录**.
+
+| Agent | When instructions return | Setup |
+| :--- | :--- | :--- |
+| Codex | On compaction or resume in the same session | Choose [project hooks](docs/guide.md#hosts) or the [native plugin](docs/guide.md#native) |
+| Claude Code | On compaction or resume, experimental | [Project hooks](docs/guide.md#hosts) |
+| Gemini CLI | On resume or the first prompt after a compression marker, experimental | [Project hooks](docs/guide.md#hosts) |
+
+The launcher supports English and Chinese. The browser dashboard is currently in Chinese. No pop-ups after compaction. The overview flags high-priority issues such as a direct conflict or a prohibition dropped for lack of space.
+
+## Open the dashboard when you need it
+
+<details>
+<summary><strong>Did a rule survive?</strong> Find the source, compare handoffs and try a smaller budget</summary>
+
+Press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> to search earlier sessions in the same project and agent. Use <kbd>/</kbd> for this session. Open **交接轨迹** to revisit a compaction. Use **交接预算** to preview omissions without changing the installed budget.
+
+![Original requests alongside handoff history and changes](docs/dashboard.png)
+
+</details>
+
+<details>
+<summary><strong>Is a summary out of date?</strong> Check it against your own words</summary>
+
+In the demo choose **核对摘要 → 填入有遗漏的示例**. The sample summary still requests a PDF and misses both the switch to Markdown and the source-code restriction. This check runs in the browser. Closing the dialog clears the text. Literal matches can miss paraphrases, so review the suggested follow-up before copying.
+
+For a conflict example, choose **前端发布前检查 → 上下文体检** to trace “never push” and “push to the test branch” to their respective turns.
+
+![Inspect conflicting requests and ambiguous references](docs/checks.png)
+
+</details>
+
+<details>
+<summary><strong>Switching agents?</strong> Take only the excerpts you select</summary>
+
+Choose **导出交接**, select sources and optionally write the next step. Review and copy or download Markdown to share with a new session. Relay keeps sessions separate.
+
+![Select original messages and preview the Markdown handoff](docs/handoff.png)
+
+</details>
+
+## Evidence and limits
+
+An isolated Windows test with the real Codex CLI and a scripted local provider confirmed that selected excerpts reached the request. The native request sometimes already contained them. **Delivery alone cannot establish a reduction in hallucinations.** Relay cannot recover pre-install chats, enforce restrictions or verify that work was completed.
+
+[Results and reproduction](docs/review.md) · [Compare tools](docs/comparison.md) · [Troubleshooting](docs/guide.md#troubleshooting) · [Remove or upgrade](docs/guide.md#remove)
+
+## Contributing
+
+Run `python -m unittest discover -s tests -v` in a full clone. Browser tests use Node.js, Playwright and Chromium. See [CI](.github/workflows/ci.yml) for setup. To [report a problem](https://github.com/mhtTxd1/constraint-relay/issues), include the agent, a minimal sanitized conversation, what should have survived and what actually came back. Please omit private chats and dashboard URLs.
+
+[Earlier experiments](evaluation/RESULTS.md) · [Lucide icon license](constraint_relay/static/LUCIDE-LICENSE.txt)

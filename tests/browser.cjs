@@ -20,7 +20,61 @@ async function bounded(promise, ms, message) {
   }
 }
 
+async function hostJourney(browser, agent) {
+  const page=await browser.newPage({viewport:{width:1280,height:840}});
+  const errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  page.on("request",r=>{ if(new URL(r.url()).origin!==demo.origin)errors.push("external request"); });
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,"clipboard",{value:{writeText:async value=>{window.copied=value;}}});
+  });
+  await page.goto(demo.href);
+  page.setDefaultTimeout(5000);
+  const action=key=>page.locator('[data-do="'+key+'"]');
+  const manual=agent==="doubao";
+  const label={doubao:"豆包 PC",deepseek:"DeepSeek Harness",workbuddy:"WorkBuddy Code"}[agent];
+  await page.locator(".meta").filter({hasText:label}).waitFor();
+  assert.equal(await page.locator(".foldSwitch").count(),manual?2:3);
+  assert.equal(await page.locator(".excerpt,.plot,.preview").count(),0);
+  await action("setup").click();
+  assert.ok((await page.locator("dialog").innerText()).includes("prepare --agent "+agent));
+  await action("close").click();
+  if(manual){
+    assert.equal(await action("compact").count(),0);
+    assert.equal(await action("page:history").count(),0);
+    await action("quickCopy").click();
+    const copied=await page.evaluate(()=>window.copied);
+    assert.match(copied,/全程不要修改源代码/);
+    assert.doesNotMatch(copied,/交付格式使用 PDF|example-1/);
+    await action("fold:changes").click();
+    assert.equal(await page.locator(".readout pre").textContent(),copied);
+    await action("fold:memory").click();
+    assert.equal(await action("fold:all").textContent(),"收起全部");
+  }else{
+    await action("compact").click();
+    await page.locator(".meta").filter({hasText:"4 次压缩"}).waitFor();
+    assert.equal(await page.locator(".excerpt,.plot,.preview").count(),0);
+    await action("fold:all").click();
+    assert.equal(await page.locator(".chart").count(),1);
+  }
+  await action("fold:all").click();
+  await action("compose").click();
+  const markdown=await page.locator('[data-context="output"]').inputValue();
+  assert.ok(markdown.includes("全程不要修改源代码")&&!markdown.includes("example-1"));
+  await action("close").click();
+  for(const width of [320,390,1024]){
+    await page.setViewportSize({width,height:750});
+    for(let i=0;i<2;i++){
+      await action("fold:all").click();
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),agent+" overflows at "+width);
+      if(manual)assert.equal(await page.locator(".plot,.revisionLine,[data-do='raw']").count(),0);
+    }
+  }
+  assert.deepEqual(errors,[]);
+}
+
 async function journey(browser) {
+  if(process.argv[2])return hostJourney(browser, process.argv[2]);
   const page = await browser.newPage({viewport: {width: 1440, height: 960}, acceptDownloads: true});
   page.setDefaultTimeout(10000);
   const errors = [];
@@ -369,8 +423,9 @@ async function journey(browser) {
 }
 
 let demo;
+const screenshots = process.argv[2] === "--screenshots";
 async function main() {
-  const child = spawn("python", ["-B", "-m", "constraint_relay", "dashboard", "--demo", "--no-open"], {
+  const child = spawn("python", ["-B", "-m", "constraint_relay", "dashboard", "--demo", "--no-open", "--agent", screenshots ? "codex" : process.argv[2]||"codex"], {
     cwd: path.resolve(__dirname, ".."), windowsHide: true, stdio: ["ignore", "pipe", "inherit"]
   });
   const closed = new Promise(resolve => child.once("close", resolve));
@@ -385,7 +440,8 @@ async function main() {
     if (!/^http:\/\/127\.0\.0\.1:\d+\/#[-\w]+$/.test(line)) throw new Error("Unexpected demo address");
     demo = new URL(line);
     browser = await chromium.launch({headless: true, channel: process.env.RELAY_BROWSER_CHANNEL || undefined});
-    await journey(browser);
+    if (screenshots) await require("./screenshots.cjs")(browser, demo);
+    else await journey(browser);
   } finally {
     lines.close();
     try {
@@ -405,7 +461,7 @@ async function main() {
   }
 }
 
-main().then(() => console.log("Dashboard browser journeys passed")).catch(error => {
+main().then(() => console.log(screenshots ? "Demo screenshots updated" : "Dashboard browser journeys passed")).catch(error => {
   const report = error.stack || String(error);
   console.error(demo ? report.replaceAll(demo.hash.slice(1), "[redacted]") : report);
   process.exitCode = 1;

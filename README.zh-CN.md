@@ -1,67 +1,58 @@
-# Constraint Relay
+<p align="center">
+  <img src="constraint_relay/static/icon.svg" alt="" width="64" height="64">
+</p>
 
-[English](README.md) · **简体中文** · [配置与排错](docs/guide.zh-CN.md) · [效果评测](docs/review.zh-CN.md) · [和同类怎么选](docs/comparison.zh-CN.md) · [所有版本](https://github.com/mhtTxd1/constraint-relay/releases)
+<h1 align="center">Constraint Relay</h1>
 
-[![CI](https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml/badge.svg)](https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml) · **0.5.1 测试版** · Codex · Claude Code · Gemini CLI
+<p align="center">
+  <strong>上下文压缩后，让编程助手再看到你最后的要求。</strong><br>
+  本机保存原话，按轮次追溯。无需另配模型，日常使用不用开着面板。
+</p>
 
-**长任务中途改过几次需求，压缩后也能查到你最后怎么说的。** 平时照常对话。Constraint Relay 在本机保存你新发的消息，在同一会话压缩或恢复时，把筛选后的原话和来源轮次交回编程助手。无需额外模型、账号或常驻服务。
+<p align="center">
+  <a href="https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml"><img src="https://github.com/mhtTxd1/constraint-relay/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/mhtTxd1/constraint-relay/releases"><img src="https://img.shields.io/github/v/release/mhtTxd1/constraint-relay?include_prereleases&amp;label=release&amp;color=2869cf" alt="GitHub release"></a>
+  <a href="docs/guide.zh-CN.md#install"><img src="https://img.shields.io/badge/Python-3.10%2B-376c9d" alt="Python 3.10+"></a>
+</p>
 
-> 你说“交付格式使用 PDF。”，后来又说“算了，还是用 Markdown 吧。”。交接时保留后一句，并标明原来的“交付格式”出自哪一轮。旧版要求仍可搜索。
->
-> 如果报表和存档都用 CSV，你只说“把 CSV 改成 JSON”，插件会争取把两个目标一起带回。预算允许时，交接中会请**当前助手**判断变更范围。插件不会偷偷发起第二次模型请求，也不会因为猜测而删掉其中一项。
+<p align="center">
+  <a href="README.md">English</a> · <strong>简体中文</strong>
+  &nbsp; · &nbsp; <a href="https://github.com/mhtTxd1/constraint-relay/releases"><strong>下载 Windows 版</strong></a>
+  &nbsp; · &nbsp; <a href="#start">快速开始</a>
+  &nbsp; · &nbsp; <a href="#agents">接入助手</a>
+  &nbsp; · &nbsp; <a href="docs/guide.zh-CN.md">使用指南</a>
+</p>
 
-## 下载安装
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.png">
+  <img alt="Constraint Relay 会话总览。12 轮对话、3 次压缩，按需展开原话、交接变化和轨迹。" src="docs/overview-light.png" width="100%">
+</picture>
 
-| 平台 | 打开方式 |
-| --- | --- |
-| **Windows x64 便携版** | [下载便携 ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.5.1/ConstraintRelay-0.5.1-windows-x64.zip)。完整解压，双击 **ConstraintRelay.exe**。不用安装 Python。[SHA-256 校验文件](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.5.1/ConstraintRelay-0.5.1-windows-x64.zip.sha256) |
-| **Windows 源码版** | [下载源码 ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip)，解压后双击 **Launch.cmd**。需 Python 3.10+ 和 Tk。 |
-| **macOS 和 Linux** | 下载并解压[源码 ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip)，在解压目录运行 `bash Launch.command`。需 Python 3.10+ 和 Tk。 |
-| **命令行或 Codex 原生插件** | 选择 [pip 安装](docs/guide.zh-CN.md#install) 或 [生成绑定项目的 Codex 插件](docs/guide.zh-CN.md#native)。同一助手只接入一次。 |
+<p align="center">
+  <a href="docs/overview-light.png">日间</a> &nbsp;·&nbsp;
+  <a href="docs/overview-dark.png">夜间</a> &nbsp;·&nbsp;
+  <a href="docs/dashboard.png">展开总览</a> &nbsp;·&nbsp;
+  <a href="docs/changes.png">交接对比</a> &nbsp;·&nbsp;
+  <a href="docs/checks.png">上下文体检</a> &nbsp;·&nbsp;
+  <a href="docs/handoff.png">导出预览</a>
+</p>
 
-Windows 便携版未签名。钩子会调用解压目录里的程序，请保留整个目录。启动器可切换中英文，浏览器面板目前为中文。
+## 改了格式，其他要求还算数吗？
 
-1. **先体验**。点击 **体验临时演示**。不用选择真实项目，不会调用模型或修改项目配置。
-2. **一键配置**。选择平常启动助手的项目文件夹和对应的助手，点击 **启用项目钩子**。启动器会合并配置并自动自检。已启用 Codex 原生插件时请跳过这一步。
-3. **验证接入**。在同一目录重启助手，按宿主提示审阅命令。Codex 中使用 `/hooks`。发一条无敏感信息的限制，压缩或恢复同一会话，再发一句“继续”。在启动器中点击 **只读查看项目**，检查该会话的 **交接记录**。
+请助手写一份双语使用指南，聊了十几轮，期间你换过交付格式。会话压缩后，你只说了“继续”。在内置演示里，Relay 会把下面这些原话连同轮次交回同一个助手。
 
-**启用前请先看[隐私和删除说明](docs/guide.zh-CN.md#privacy)。** 消息会写入本机未单独加密的 SQLite 数据库，自动脱敏可能遗漏。交接片段会发给你配置的模型，占用上下文。查看面板时需保持启动器打开，日常使用可关闭启动器，已安装的钩子仍会工作。
+| 你说过的话 | 下一次交接 |
+| :--- | :--- |
+| 第 2 轮　全程不要修改源代码。 | **保留**。换格式不影响这条限制。 |
+| 第 4 轮　交付格式使用 PDF。 | **移出**。仍能在历史中查到。 |
+| 第 10 轮　把 PDF 改成 Markdown。 | **带入**。可以点回第 4 轮看改动。 |
 
-![真实演示中的三次压缩、原话来源和交接预览](docs/dashboard.png)
+如果报表和存档都用 CSV，而你只说“把 CSV 改成 JSON”，指的是哪一份？遇到这类歧义，Relay 会尽量保留相关原话。预算允许时，还会请当前助手核对范围。整个过程不另发模型请求。
 
-## 可以用它做什么
+<a name="start"></a>
+## 快速开始
 
-- **判断临时改口。** 选择演示会话 **报告交付格式**，打开 **助手核对范围** 查看对应原话。点击代码图标可以看到交接内容。明确的格式改动由本地规则处理。部分模糊改动只添加轮次提示，最终判断取决于助手。
-
-- **检查压缩前后变了什么。** 悬停在一条原话上，轨迹图会高亮它经过的交接。点击 **与上次交接相比**。第一个示例新增两条，撤下一条旧的 CSV 要求。点击 **模拟输入**，选“把 Markdown 改成 HTML。”，再点 **加入对话**。用代码图标查看实际交接原文，点击 **模拟压缩** 生成新记录。
-- **核对外部摘要。** 在第一个示例中点 **核对摘要 → 填入有遗漏的示例**。摘要误用了旧的 PDF 要求，遗漏了“不要修改源代码”和改用 Markdown 的原话。插件会给出一段可编辑的核对提示，确认后再复制。粘贴的内容只在浏览器处理，关闭弹窗即清空。按文字核对可能漏掉改写。
-- **避免重新开始已完成的任务。** 对于能唯一对应的“编写安装说明。”和“安装说明已经写好了，不用再做。”，插件会撤下原任务，保留用户确认完成的原话，不会声称自行复测过。
-- **找出需要确认的要求。** 进入 **前端发布前检查 → 上下文体检**。示例里的推送要求相互冲突，CSV 变更可能指向两个目标，登录排查还在暂停。逐条点开看原话。体检只提示风险，不会自行授权。
-- **查漏。** 在同一示例点 **交接预算**，试算 900 字节，检查哪些原话没有带入。试算不改已安装的钩子预算。
-- **查原话。** 按 `/` 搜当前会话，按 `Ctrl K` 或 `⌘ K` 跨会话查同一项目、同一助手的原话。用上下键选择结果，按回车跳到原话。搜索会包含已失效的历史要求。
-- **换助手继续做。** 点击 **导出交接**，勾选需要的来源，按需补充下一步，复制或下载 Markdown。分享前先审阅。插件不会在不同会话或助手间自动传递记录。
-
-[查看交接差异](docs/changes.png) · [上下文体检](docs/checks.png) · [手动交接预览](docs/handoff.png)
-
-## 支持范围
-
-| 助手 | 何时交接 | 验证进度 |
-| --- | --- | --- |
-| Codex | 压缩或恢复时的 `SessionStart` | Windows 隔离环境，真实 Codex CLI 安装原生插件，本地服务固定回复 |
-| Claude Code | 压缩或恢复时的 `SessionStart` | 实验性，已测试模拟钩子事件 |
-| Gemini CLI | 恢复会话，或 `PreCompress` 标记后的第一次 `BeforeAgent` | 实验性，已测试模拟事件。异步调度可能导致交接延迟 |
-
-[宿主配置、授权和排错](docs/guide.zh-CN.md#hosts) · [断开连接和升级](docs/guide.zh-CN.md#remove)
-
-**默认安静运行。** 压缩后不弹窗。仅当面板默认预算漏掉明确禁令，或遇到“全程不要推送”和“推送到测试分支”这样的直接冲突时，总览会显示一处轻提示。无需在每次压缩后打开面板。[了解和同类工具怎么选](docs/comparison.zh-CN.md)。
-
-## 到底有没有效果
-
-在作者编写的 24 组原话筛选案例上，0.2 版通过 14 组，0.3 版通过 23 组，0.4 和 0.5 版均通过 24 组。另一次 104 轮合成回放中，预算限制为 900 字节，0.5 版保住了两项 CSV 原始要求，0.4.3 只保住一项。新版少带入一条普通消息。这是回归检查。一次脚本化 Codex 测试中，原生请求已经保留四条历史原话，插件额外突出其中两条仍有效的要求。真实模型的幻觉率是否下降仍待验证。插件无法强制限制操作、验证任务完成或找回安装前的对话。
-
-[测试数据、基线与局限](docs/review.zh-CN.md) · [历史实验](evaluation/RESULTS.md) · [Lucide 图标许可](constraint_relay/static/LUCIDE-LICENSE.txt)
-
-## 从 Git 仓库试跑
+**只想先看看？** 用 Python 3.10+ 在终端运行下面三行。演示使用临时数据，不读取你的聊天记录，不修改项目配置，也不调用模型。
 
 ```sh
 git clone https://github.com/mhtTxd1/constraint-relay.git
@@ -69,4 +60,78 @@ cd constraint-relay
 python -m constraint_relay dashboard --demo
 ```
 
-按需把 `python` 换成 `python3`。按 Ctrl+C 停止演示。开发者请使用完整克隆并运行 `python -m unittest discover -s tests -v`。浏览器测试需安装 Playwright 和 Chromium 后执行 `node tests/browser.cjs`。详见 [CI 流程](.github/workflows/ci.yml) 和 [评测复现步骤](docs/review.zh-CN.md#reproduce)。
+按需把 `python` 换成 `python3`。按 Ctrl+C 退出。Windows 也可在解压源码后双击 `Launch-Demo.cmd`。
+
+1. 打开 **交接变化 → 与上次交接相比**，查看新增的两条要求和移出的 PDF 要求。
+2. 点 **模拟输入**，输入“把 Markdown 改成 HTML。”，再点 **加入对话**。
+3. 点 **模拟压缩**，在 **交接记录** 检查 HTML 和“全程不要修改源代码”是否都还在。
+
+### 安装到自己的项目
+
+上图为 0.6.0 源码预览。新版便携包发布前，请用源码体验图中的界面。
+
+| 平台 | 打开启动器 |
+| :--- | :--- |
+| Windows x64 | [便携版下载页](https://github.com/mhtTxd1/constraint-relay/releases) · 完整解压后运行 `ConstraintRelay.exe`。免装 Python，程序未签名。 |
+| Windows 源码 | [下载源码 ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip)，解压后双击 `Launch.cmd`。需 Python 3.10+ 和 Tk。 |
+| macOS / Linux | 解压[源码 ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip)，在该目录运行 `bash Launch.command`。需 Python 3.10+ 和 Tk。 |
+| 终端 | 通过 [pip 安装](docs/guide.zh-CN.md#install)，可在启用前预览将写入的配置。 |
+
+> [!IMPORTANT]
+> 启用记录后，新输入会写入本机未单独加密的 SQLite 数据库。自动脱敏可能遗漏敏感信息。交接片段会占用上下文，也可能发给你配置的模型服务商。[查看保存位置、删除和卸载方法](docs/guide.zh-CN.md#privacy)
+
+<a name="agents"></a>
+## 接入助手
+
+以 **Codex** 为例，在启动器里选择你平时启动 Codex 的目录，点 **启用项目钩子**。重启 Codex，使用 `/hooks` 审阅命令。之后可以关闭启动器，请保留程序所在目录。想检查实际交接时，再打开 **只读查看项目 → 交接记录**。
+
+| 助手 | 何时交接 | 设置 |
+| :--- | :--- | :--- |
+| Codex | 同一会话压缩或恢复时 | [项目钩子](docs/guide.zh-CN.md#hosts)或[原生插件](docs/guide.zh-CN.md#native)，二选一 |
+| Claude Code | 压缩或恢复时，实验性 | [项目钩子](docs/guide.zh-CN.md#hosts) |
+| Gemini CLI | 恢复时，或压缩标记后的下一条消息，实验性 | [项目钩子](docs/guide.zh-CN.md#hosts) |
+
+启动器支持中英文，浏览器面板目前为中文。默认不弹窗。只有明确禁令被预算挤掉、要求直接冲突等情况，总览才显示提醒。
+
+## 需要的时候再打开面板
+
+<details>
+<summary><strong>某条要求还在吗？</strong> 查原话、看变更、试算交接预算</summary>
+
+按 <kbd>Ctrl</kbd> + <kbd>K</kbd> 或 <kbd>⌘</kbd> + <kbd>K</kbd>，搜索同一项目、同一助手的历史原话。按 <kbd>/</kbd> 只搜当前会话。点开 **交接轨迹** 可以切回某次压缩。**交接预算** 可以试算哪些原话会被挤掉，不影响已配置的预算。
+
+![展开交接预览，左侧是原话，右侧是轨迹和变化](docs/dashboard.png)
+
+</details>
+
+<details>
+<summary><strong>摘要里有没有过时的要求？</strong> 用原话核对一份摘要</summary>
+
+在演示中点 **核对摘要 → 填入有遗漏的示例**。示例摘要还在要求 PDF，漏掉了改用 Markdown 和禁止改源码。核对在浏览器内完成，关闭弹窗即清空。文字匹配可能漏掉改写，请审阅提示再复制。
+
+想看冲突示例，可以打开 **前端发布前检查 → 上下文体检**，检查“全程不要推送”和“推送到测试分支”的出处。
+
+![在上下文体检里查看互相冲突或指向不明的原话](docs/checks.png)
+
+</details>
+
+<details>
+<summary><strong>要换助手了？</strong> 只带走你勾选的原话</summary>
+
+点 **导出交接**，选择原话，按需写明下一步。审阅后复制或下载 Markdown，粘贴到新会话。Relay 不会自动把两个会话的记录混在一起。
+
+![按轮次选择原话，预览交接文件](docs/handoff.png)
+
+</details>
+
+## 效果与边界
+
+Windows 上的隔离测试已用真实 Codex CLI 接通本地固定回复服务，确认选中的原话进入了请求。原生请求有时已经保留这些内容。**这能验证交接是否送达，不能证明模型的幻觉率下降。** Relay 无法找回安装前的对话、强制禁止操作或替你验证任务完成。
+
+[评测数据与复现](docs/review.zh-CN.md) · [与同类工具对比](docs/comparison.zh-CN.md) · [常见问题](docs/guide.zh-CN.md#troubleshooting) · [断开与升级](docs/guide.zh-CN.md#remove)
+
+## 参与开发
+
+完整克隆仓库后运行 `python -m unittest discover -s tests -v`。浏览器测试需要 Node.js、Playwright 和 Chromium。安装步骤见 [CI](.github/workflows/ci.yml)。欢迎用脱敏后的最小对话[报告问题](https://github.com/mhtTxd1/constraint-relay/issues)，注明助手、预期保留的要求和实际交接结果。请勿粘贴真实聊天记录或本机面板地址。
+
+[历史实验](evaluation/RESULTS.md) · [Lucide 图标许可](constraint_relay/static/LUCIDE-LICENSE.txt)

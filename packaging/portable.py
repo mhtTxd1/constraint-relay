@@ -73,7 +73,9 @@ def build():
                 raise RuntimeError("Missing dashboard asset " + name)
         for name in ("README.md", "README.zh-CN.md", "docs/guide.md", "docs/guide.zh-CN.md",
                      "docs/review.md", "docs/review.zh-CN.md", "docs/dashboard.png", "docs/changes.png",
-                     "docs/checks.png", "docs/handoff.png", "docs/comparison.md", "docs/comparison.zh-CN.md"):
+                     "docs/checks.png", "docs/handoff.png", "docs/overview-light.png", "docs/overview-dark.png",
+                     "docs/comparison.md", "docs/comparison.zh-CN.md", "constraint_relay/static/icon.svg",
+                     "constraint_relay/static/LUCIDE-LICENSE.txt"):
             (package / name).parent.mkdir(exist_ok=True)
             shutil.copyfile(ROOT / name, package / name)
         for name in ("LICENSE.txt", "tcl/tcl8.6/license.terms", "tcl/tk8.6/license.terms"):
