@@ -1,4 +1,4 @@
-"""A last pass over tied, unclassified turns in a full adaptive handoff.
+"""A last pass over low-ranked turns in a crowded adaptive handoff.
 
 Trade at most two low-signal sentences for a whole qualifier, never for
 an isolated action. All eligibility checks use local, active user sources.
@@ -8,7 +8,7 @@ from collections import Counter
 import re
 
 from .adaptive import _ANCHOR, _AUTHORITY, _CLAIM, _GUARD, _INCIDENTAL, _PERSONAL, _linked, _topics
-from .assist import _CHANGE, _DEFINES, _LIMITS, _PREVIOUS, _REVISED, _RISK, _eligible
+from .assist import _CHANGE, _DEFINES, _LIMITS, _PREVIOUS, _REFERS, _REVISED, _RISK, _eligible
 from .evidence_filter import risky
 from .selection import _PAST, _SIGNIFICANT, _STATUS, _STOP
 from .streams import _COLLECT, _TECHNICAL, work
@@ -67,6 +67,51 @@ def _plain(group, sources):
             or _TENTATIVE.search(text) or any(row.get("memory_auto") or row.get("memory_stream") for row in group)):
         return None
     return text
+
+
+def last_qualifier(groups, sources, omitted, sizes, room, evidence):
+    """Recover a lone definition or qualifier among omitted observations.
+
+    A definition can itself look like telemetry ("0 means unassigned").
+    Require a single unambiguous offer. It may only use unspent space,
+    never displace a selected quote, a user preference or an explicit task.
+    """
+    _, readings, boosted, _, pool = evidence
+    if boosted or pool or len(omitted) > len(readings) + 1:
+        return None
+    others = set(omitted) - readings
+    if len(others) > 1:
+        return None
+    candidate = None
+    for seq in omitted:
+        if len(groups[seq]) == 1 and _detail(groups[seq][0]["body"][:360]) >= 3:
+            if candidate is not None:
+                return None
+            candidate = seq
+    if candidate is None or others - {candidate}:
+        return None
+    n = candidate
+    if sizes[n] > room or n in set(_linked(groups)):
+        return None
+    text = _plain(groups[n], sources)
+    if (not text or risky(text) or not _eligible(groups[n], sources)
+            or n - 1 in omitted and _REFERS.search(text)):
+        return None
+    changes = (_UPDATE, _CHANGE, _REVISED, _STOP)
+    if any(p.search(text) for p in changes):
+        return None
+    phrases, terms = set(_features(_normalize(text))), set(_topics(text))
+    for seq, group in groups.items():
+        raw = sources[group[0]["source_id"]]["body"]
+        if len(raw) > 8192 or _COLLECT.search(raw):
+            return None
+        if seq <= n or not any(p.search(raw) for p in (*changes, _TENTATIVE)):
+            continue
+        if (seq == n + 1 and _PREVIOUS.search(raw)
+                or phrases.intersection(_features(_normalize(raw)))
+                or len(terms.intersection(_topics(raw))) >= 2):
+            return None
+    return n
 
 
 def balance(groups, sources, priorities, ranks, sizes, space, chosen):

@@ -66,8 +66,9 @@ def _notice(omitted):
     return _warning(len(omitted), ",".join(map(str, omitted[:4]))) if omitted else ""
 
 
-def _fit_reminder(groups, rows, chosen, omitted, priorities, sizes, available, evidence, repeated):
-    """Trade example IDs for one complete restriction, cancellation or reassertion.
+def _fit_reminder(groups, rows, chosen, omitted, priorities, sizes, available, evidence, repeated,
+                  qualifier_sources=None):
+    """Trade example IDs for one complete restriction, correction or qualifier.
 
     All previously selected lines and scope checks have already been paid for.
     The inspector retains the missing turn numbers. Never fill around an
@@ -87,13 +88,22 @@ def _fit_reminder(groups, rows, chosen, omitted, priorities, sizes, available, e
                   and _bundle(i, groups, chosen, sizes, room) == {i}), None)
         if n is None:
             return None
-    else:
-        if not repeated or top >= 108 or any(priorities[i] >= 80 for i in omitted):
+    elif repeated:
+        if top >= 108 or any(priorities[i] >= 80 for i in omitted):
             return None
         n = next((i for i in reversed(omitted) if groups[i][0].get("recovered_from_turn")), None)
         if (n is None or sizes[n] > room or len(groups[n]) != 1
                 or groups[n][0]["recovered_from_turn"] in chosen):
             return None
+    elif (top < 80 and evidence and qualifier_sources and chosen
+          and all(priorities[i] < 80 for i in omitted)):
+        from .focus import last_qualifier
+        n = last_qualifier(groups, qualifier_sources, omitted, sizes, room, evidence)
+        if n is None:
+            return None
+        groups[n][0]["memory_focus"] = True
+    else:
+        return None
     rest = [i for i in omitted if i != n]
     notice = _notice(rest)
     if sizes[n] + len(notice.encode()) > available:
@@ -129,8 +139,6 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=
         digits = len(str(max(groups)))
         space -= len(_warning(len(groups), ",".join(["9" * digits] * 4)).encode())
     chosen = select(groups, priorities, sizes, space, evidence=evidence, sources=by_id) if partial else set(groups)
-    if partial:
-        memory["prioritized"] = sum(bool(groups[n][0].get("memory_focus")) for n in chosen)
     # Do not refill background slots with older background. In particular,
     # filtering a series before ranking could make its earlier parts look unique.
     omitted = sorted(groups.keys() - chosen)
@@ -154,11 +162,18 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=
             seq, prior = comparison
             groups[seq][0]["review_turns"] = prior
     if omitted:
+        # Keep the remaining space available for explicit recall, expiry
+        # and linked evidence. Never refill a deliberate deferral.
+        can_refill = (not (check or linked or deferred or withheld or expiry)
+                      and exclude_seq is None and requested_turn is None)
         fit = _fit_reminder(groups, rows, chosen, omitted, priorities, sizes,
-                            available - len(check.encode()), evidence, memory["repeated"])
+                            available - len(check.encode()), evidence, memory["repeated"],
+                            by_id if can_refill else None)
         if fit:
             seq, omitted, notice = fit
             chosen.add(seq)
+    if partial:
+        memory["prioritized"] = sum(bool(groups[n][0].get("memory_focus")) for n in chosen)
     recalled = None
     if requested_turn is not None and requested_turn in omitted and not groups[requested_turn][0].get("review_turns"):
         # An explicit historical question can coincide with the restore.

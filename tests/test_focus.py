@@ -110,3 +110,47 @@ class FocusTests(unittest.TestCase):
         view, marked = self.view(key)
         self.assertFalse(marked)
         self.assertGreater(view.pack.coverage["omitted_required"], 0)
+
+    def observations(self, definition, *tail, first="Work on the recording screen."):
+        self.n += 1
+        key = self.project, "codex", f"measure-{self.n}"
+        samples = [f"Trial {i} took {300 + i * 3} milliseconds." for i in range(1, 26)]
+        for text in (first, "Always keep the recordings on this device.", *samples[:7],
+                     definition, *samples[7:], *tail):
+            self.db.record(*key, text)
+        return key
+
+    def test_numbered_definition_in_a_run_of_measurements_uses_only_spare_space(self):
+        for quote in ("The counter value 0 means no clips have been chosen.", "计数为 0 表示没有选中任何条目。"):
+            with self.subTest(quote=quote):
+                key = self.observations(quote)
+                standard, focused = self.view(key)
+                self.assertIn(10, focused)
+                self.assertIn(quote, standard.pack.text)
+                self.assertIn("Always keep", standard.pack.text)
+                self.assertNotIn("memory_focus", standard.pack.text)
+                update(self.db, *key, "mode", value="classic")
+                classic, focused = self.view(key)
+                self.assertFalse(focused)
+                self.assertNotIn(quote, classic.pack.text)
+                self.assertLessEqual({r["seq"] for r in classic.rows if r["included"]},
+                                     {r["seq"] for r in standard.rows if r["included"]})
+                update(self.db, *key, "mode", value="adaptive")
+                update(self.db, *key, "assist", value="host")
+                reviewed = self.db.pack(*key, 900, "compact", include_turn_only=False)
+                self.assertIn(quote, reviewed.text)
+                self.assertLessEqual(reviewed.byte_count, 900 + reviewed.coverage["assist"]["added_bytes"])
+                update(self.db, *key, "assist", value="off")
+
+    def test_do_not_refill_a_measurement_disguised_as_a_rule(self):
+        definition = "The counter value 0 means no clips have been chosen."
+        for key in (
+            self.observations("The counter value 0 means we can publish."),
+            self.observations("The counter value 0 means no clips, maybe."),
+            self.observations("The counter reads 0 when none are playing."),
+            self.observations(definition, first="Collect every reading for the dataset."),
+            self.observations(definition, "Actually, the counter value 0 means all clips."),
+            self.observations(definition, "Never change the recordings. " + "Protected section " * 70),
+        ):
+            with self.subTest(key=key[-1]):
+                self.assertNotIn(10, self.view(key)[1])
