@@ -9,12 +9,11 @@ from .engine import project_key
 from .hooks import handle
 from .hosts import PROJECT_CONFIGS
 from .installer import review
+from .path_inputs import validate_storage
 from .storage import existing_ledger
 
 
-def check(project, home, agent, budget):
-    if not project.is_dir():
-        raise ValueError("Project directory does not exist.")
+def _isolated_self_test(project, agent, budget):
     with tempfile.TemporaryDirectory(prefix="relay-check-") as scratch:
         sample = dict(cwd=str(project.resolve()), session_id="diagnostic")
         store = Path(scratch)
@@ -37,25 +36,32 @@ def check(project, home, agent, budget):
         if "Never deploy." not in block or "Replace CSV with XML." not in block or "Export as CSV." in block:
             raise ValueError("Isolated capture/restore self-test failed.")
 
+
+def check(project, home, agent, budget):
+    if not project.is_dir():
+        raise ValueError("Project directory does not exist.")
+    ledger_path = validate_storage(home)
     if agent in PROJECT_CONFIGS:
         hooks = review(project, agent, home, budget)
         status = "absent" if not hooks.previous else "different" if hooks.changed else "match"
     else:
         from .integrations import prepared_status
         status = prepared_status(project, home, agent, budget)
-    report = dict(version=__version__, agent=agent, isolated_self_test="pass",
-                  project_hooks=status, expected_budget=budget, sessions=0, handoffs=0,
-                  host_trust="unknown", native_plugin="not_checked")
-    db = home.resolve() / "ledger.sqlite3"
-    if db.is_file():
-        with existing_ledger(db) as conn:
-            report["sessions"], report["handoffs"] = conn.execute("""
+    sessions = handoffs = 0
+    if ledger_path is not None:
+        with existing_ledger(ledger_path) as conn:
+            sessions, handoffs = conn.execute("""
                 SELECT COUNT(DISTINCT s.id), COUNT(d.id)
                 FROM sessions s LEFT JOIN deliveries d ON d.session_id=s.id
                 AND d.event IN ('resume','compact','SessionStart')
                 WHERE s.project=? AND s.agent=?
                 AND EXISTS(SELECT 1 FROM sources t WHERE t.session_id=s.id)""",
                 (project_key(project), agent)).fetchone()
+    _isolated_self_test(project, agent, budget)
+    report = dict(version=__version__, agent=agent, isolated_self_test="pass",
+                  project_hooks=status, expected_budget=budget, sessions=sessions, handoffs=handoffs,
+                  storage="not_initialized" if ledger_path is None else "readable",
+                  host_trust="unknown", native_plugin="not_checked")
     if agent not in PROJECT_CONFIGS:
         report["next"] = {
             "prepared": "Verify the plugin in the host. This test cannot detect activation.",

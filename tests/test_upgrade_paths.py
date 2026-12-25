@@ -119,6 +119,24 @@ class UpgradePaths(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "shell metacharacters"):
                     packages.prepare(self.project, self.base / f"state{char}", "doubao", 1850)
 
+    def test_package_created_during_planning_must_win(self):
+        for agent in ("deepseek", "doubao"):
+            args = self.project, self.home, agent
+            self.assertIsNone(packages.previous_package(*args))
+            plan = packages._plan
+
+            def after_check(*params):
+                with patch.object(packages, "_plan", plan):
+                    packages.prepare(*args, 2350, upgrade=True)
+                return plan(*params)
+
+            with patch.object(packages, "_plan", side_effect=after_check):
+                with self.assertRaisesRegex(ValueError, "changed"):
+                    packages.prepare(*args, 3600, upgrade=True, expected=None)
+            self.assertEqual(packages.previous_budget(*args), 2350)
+            folder = packages.destination(*args)
+            self.assertEqual(list(folder.parent.iterdir()), [folder])
+
     def test_new_budget_wins_even_if_it_matches_the_requested_target(self):
         for agent in ("deepseek", "doubao"):
             args = self.project, self.home, agent

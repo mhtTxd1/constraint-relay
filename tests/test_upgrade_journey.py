@@ -156,6 +156,24 @@ class UpgradeJourney(unittest.TestCase):
                 self.assertTrue(Path(changed["backup"]).is_dir())
                 self.assertEqual(integrations.previous_budget(self.project, self.home, host), 2900)
 
+    def test_confirmation_does_not_overwrite_an_intervening_budget_change(self):
+        for host in ("deepseek", "doubao"):
+            with self.subTest(host=host):
+                self.app.agent = host
+                with patch.object(sys, "executable", str(self.base / "old" / "python")):
+                    result = integrations.prepare(self.project, self.home, host, 1740)
+                folder = Path(result["directory"])
+
+                def upgrade_elsewhere(*args, **kwargs):
+                    integrations.prepare(self.project, self.home, host, 2350, upgrade=True)
+                    return True
+
+                self.box.askyesno.side_effect = upgrade_elsewhere
+                with self.assertRaisesRegex(ValueError, "changed"):
+                    self.app.perform("prepare")
+                self.assertEqual(integrations.previous_budget(self.project, self.home, host), 2350)
+                self.assertEqual(len(list(folder.parent.glob(folder.name+".backup-*"))), 1)
+
     def test_modified_package_is_not_replaced_or_implicitly_repaired(self):
         self.app.agent = "deepseek"
         package = integrations.prepare(self.project, self.home, self.app.agent, 1800)

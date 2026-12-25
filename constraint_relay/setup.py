@@ -12,7 +12,8 @@ import webbrowser
 
 from . import __version__, dashboard, diagnostics, installer
 from .hosts import HOSTS, PACKAGED, PROJECT_CONFIGS
-from .integrations import PackageChanged, destination, prepare, prepared_status, previous_budget
+from .integrations import PackageChanged, destination, prepare, prepared_status, previous_package
+from .path_inputs import validate_storage
 
 
 PAPER, INK, MUTED = "#fcfbf9", "#202734", "#57657c"
@@ -328,15 +329,17 @@ class Launcher:
         return None if choice is None else old if choice else current
 
     def build_package(self, params):
+        validate_storage(params[1])
         try:
             return self.prepared_message(prepare(*params))
         except PackageChanged:
             pass
         from tkinter import messagebox
         t = self.tr
-        old = previous_budget(self.project, self.home, self.agent)
-        if old is None:
+        snapshot = previous_package(*params[:3])
+        if snapshot is None:
             raise ValueError(t("插件目录已变更，请重试。", "Plugin directory changed. Try again."))
+        old = snapshot.budget
         budget = self.budget if self.explicit_budget else old
         if budget == old and prepared_status(*params[:3], old) == "prepared":
             result = prepare(*params[:3], old)
@@ -348,7 +351,7 @@ class Launcher:
         if not messagebox.askyesno(t("更新本地插件", "Update local plugin"), message,
                                    parent=self.root, default=messagebox.NO):
             return t("已取消，文件未更改。", "Cancelled. Files unchanged.")
-        result = prepare(*params[:3], budget, upgrade=True)
+        result = prepare(*params[:3], budget, upgrade=True, expected=snapshot)
         self.use_settings(installer.Binding(self.home, budget))
         return self.prepared_message(result)
 
@@ -368,6 +371,7 @@ class Launcher:
             if settings is None:
                 return t("已取消，配置未更改。", "Cancelled. Configuration unchanged.")
             if action == "enable":
+                validate_storage(settings.home)
                 installer.apply(self.project, self.agent, settings.home, settings.budget, expected=previous)
             self.use_settings(settings)
         params = self.project, self.home, self.agent, self.budget

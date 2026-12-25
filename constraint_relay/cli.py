@@ -10,6 +10,16 @@ from pathlib import Path
 from .engine import Ledger, DEFAULT_BUDGET, redact, storage_home
 from .hooks import hook_main
 from .hosts import HOSTS, PACKAGED, PROJECT_CONFIGS
+from .path_inputs import validate_storage
+
+
+def _path(value):
+    # Path("") and an explicit "." otherwise become indistinguishable.
+    if not value.strip():
+        raise argparse.ArgumentTypeError("path cannot be empty")
+    if "\0" in value:
+        raise argparse.ArgumentTypeError("path cannot contain a null character")
+    return Path(value)
 
 
 def _previous_binding(binding):
@@ -48,7 +58,7 @@ def _install(args, home, explicit_budget):
 
 def main():
     parser = argparse.ArgumentParser(allow_abbrev=False, description="Recover user goals after coding-agent compaction")
-    parser.add_argument("--home", type=Path, default=None)
+    parser.add_argument("--home", type=_path, default=None)
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name in ("hook", "recall", "status", "forget", "pack", "page", "install", "uninstall",
                  "dashboard", "bundle", "doctor", "setup", "prepare", "preferences", "compare", "checkpoint", "mcp"):
@@ -59,7 +69,7 @@ def main():
             p.add_argument("--agent", choices=agents, default=None if name == "prepare" else "codex",
                            required=name not in ("dashboard", "setup"))
         if name != "hook":
-            p.add_argument("--project", type=Path, default=None if name == "setup" else Path.cwd(),
+            p.add_argument("--project", type=_path, default=None if name == "setup" else Path.cwd(),
                            required=scoped or name == "preferences")
         if scoped:
             p.add_argument("--session", required=True)
@@ -98,7 +108,7 @@ def main():
                                  help="Read one JSON object with through and items from standard input")
             options.add_argument("--clear", action="store_true", help="Remove just this session's checkpoint")
         if name == "bundle":
-            p.add_argument("--output", type=Path, required=True, help="New local marketplace folder")
+            p.add_argument("--output", type=_path, required=True, help="New local marketplace folder")
         if name == "recall":
             p.add_argument("--query", default="")
             p.add_argument("--limit", type=int, default=12000)
@@ -127,6 +137,8 @@ def main():
         from .dashboard import run
         return run(args, home)
     try:
+        if args.cmd in ("install", "bundle"):
+            validate_storage(home)
         if args.cmd == "mcp":
             from .mcp import serve
             return serve(args.project, home, args.agent, args.session, args.budget,
@@ -167,12 +179,19 @@ def main():
             from .diagnostics import check
             output = check(args.project, home, args.agent, args.budget)
         elif args.cmd == "prepare":
-            from .integrations import prepare, previous_budget
+            from .integrations import UNREVIEWED, _upgrade_path, prepare, previous_package
+            snapshot = UNREVIEWED
             if args.upgrade:
                 args.project, home = args.project.absolute(), home.absolute()
-                if not explicit_budget:
-                    args.budget = previous_budget(args.project, home, args.agent) or DEFAULT_BUDGET
-            output = prepare(args.project, home, args.agent, args.budget, upgrade=args.upgrade)
+                if explicit_budget:
+                    # Without a package review, enforce local-only paths before probing storage.
+                    _upgrade_path(home)
+                else:
+                    snapshot = previous_package(args.project, home, args.agent)
+                    args.budget = snapshot.budget if snapshot else DEFAULT_BUDGET
+            validate_storage(home)
+            output = prepare(args.project, home, args.agent, args.budget,
+                             upgrade=args.upgrade, expected=snapshot)
             if args.upgrade:
                 output["budget"] = args.budget
         elif args.cmd == "bundle":

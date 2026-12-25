@@ -250,6 +250,9 @@ class PackageSnapshot(NamedTuple):
 
 
 _RETRY = "Local package changed. Review it again before upgrading."
+# A review of a missing package returns None. Keep this distinct from an
+# explicit command that did not read a prior package to infer its budget.
+UNREVIEWED = object()
 
 
 def _review_package(root, original, old, files, agent, project, home):
@@ -440,7 +443,8 @@ def _restore(root, backup, parent, original):
 
 def _upgrade(root, files, agent, project, home, expected):
     # Check the volume before creating anything under plugins/ or the host.
-    if expected is None:
+    replacing = isinstance(expected, PackageSnapshot)
+    if not replacing:
         home.mkdir(parents=True, exist_ok=True)
     parent = _directory(home)
     if parent is None:
@@ -448,19 +452,21 @@ def _upgrade(root, files, agent, project, home, expected):
     device = parent.st_dev
     for path in (root.parent.parent, root.parent):
         _unchanged(path.parent, parent)
-        if expected is None:
+        if not replacing:
             path.mkdir(exist_ok=True)
         parent = _plain(path, directory=True, device=device)
     original = _directory(root)
-    if expected is not None and (original is None or (original.st_dev, original.st_ino) != expected.identity):
+    if expected is None and original is not None:
+        raise ValueError(_RETRY)
+    if replacing and (original is None or (original.st_dev, original.st_ino) != expected.identity):
         raise ValueError(_RETRY)
     if original is not None:
         old = _snapshot(root, files, device)
         # Compare the same bytes that will be verified again before and after
         # the backup rename, even if another writer already built our target.
-        if old != files or expected is not None:
+        if old != files or replacing:
             current = _review_package(root, original, old, files, agent, project, home)
-            if expected is not None and current != expected:
+            if replacing and current != expected:
                 raise ValueError(_RETRY)
         if old == files:
             return False, None
@@ -498,22 +504,26 @@ def _upgrade(root, files, agent, project, home, expected):
         raise
 
 
-def prepare(project, home, agent, budget, *, upgrade=False, expected=None):
+def prepare(project, home, agent, budget, *, upgrade=False, expected=UNREVIEWED):
     """Stage a local package. Explicit upgrades require absolute local paths.
 
     Only recognized DeepSeek/Doubao packages can be moved to a sibling backup.
-    Pass the snapshot from previous_package to bind an upgrade to a review.
+    Pass the result of previous_package to bind an upgrade to a review.
+    Passing None explicitly means the destination must still be absent.
     No host is contacted or activated.
     """
     if type(upgrade) is not bool or (upgrade and agent not in _V070):
         raise ValueError("Only DeepSeek and Doubao packages support explicit upgrade.")
-    if expected is not None and (not upgrade or not isinstance(expected, PackageSnapshot)):
+    valid_snapshot = expected is None or isinstance(expected, PackageSnapshot)
+    if expected is not UNREVIEWED and (not upgrade or not valid_snapshot):
         raise ValueError("A package snapshot requires an explicit upgrade.")
     if upgrade:
         project, home = _upgrade_path(project), _upgrade_path(home)
         planned = destination(project, home, agent)
         original = _directory(planned)
-        if expected is not None and (original is None or planned != expected.directory):
+        if expected is None and original is not None:
+            raise ValueError(_RETRY)
+        if isinstance(expected, PackageSnapshot) and (original is None or planned != expected.directory):
             raise ValueError(_RETRY)
     root, files, entry, hint = _plan(project, home, agent, budget)
     changed = not root.exists()

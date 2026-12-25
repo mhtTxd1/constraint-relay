@@ -218,6 +218,17 @@ class LauncherTests(LauncherFixture):
             confirm.assert_not_called()
         self.assertEqual(list(self.project.iterdir()), [])
 
+    def test_launcher_checks_the_selected_ledger_before_writing_config_or_plugins(self):
+        app = self.app
+        app.project = self.project.resolve()
+        self.home.mkdir()
+        (self.home / "ledger.sqlite3").mkdir()
+        for app.agent, action in (("deepseek", "prepare"), ("codex", "enable")):
+            with self.subTest(host=app.agent), self.assertRaisesRegex(ValueError, "ledger.sqlite3"):
+                app.perform(action)
+        self.assertFalse((self.home / "plugins").exists())
+        self.assertFalse((app.project / ".codex").exists())
+
     def test_accepting_code_cli_storage_keeps_the_desktop_zip_in_place(self):
         app = self.app
         app.project, app.agent, app.english = self.project.resolve(), "workbuddy", True
