@@ -117,7 +117,9 @@ class LauncherTests(unittest.TestCase):
             root.update_idletasks()
             self.assertIs(app.path, path)
             self.assertEqual(app.host_choice.get(), "gemini")
-            self.assertIn(str(installer.config_path(self.project, "gemini")), app.config_label["text"])
+            # Windows CI can expose an 8.3 alias in TEMP. The launcher expands it.
+            expected = installer.config_path(self.project.resolve(), "gemini")
+            self.assertEqual(app.config_label["text"], "Config    " + str(expected))
             self.assertIn("PreCompress", " ".join(label["text"] for label in app.labels))
             actions = app.button_rows[-1].winfo_children()
             self.assertTrue(all(str(b["state"]) == "normal" for b in actions))
