@@ -1,5 +1,26 @@
 # Reproducing the evidence
 
+## 0.6 host checks
+
+Use a disposable checkout with Python 3.10+ and Node 24. First install the **test** CLIs into separate project-local folders. The plugin itself needs neither npm nor Node for basic project hooks. A package download needs network access. The probes use a scripted provider on loopback, with no model credentials.
+
+```sh
+npm install --prefix .cache/dsh-run --ignore-scripts --no-audit --no-fund @deepseek-ai/dsh@0.4.0-alpha.1
+npm install --prefix .cache/codebuddy-run --ignore-scripts --no-audit --no-fund @tencent-ai/codebuddy-code@2.191.6
+node --test tests/deepseek.mjs
+python -IB -X utf8 evaluation/dsh_smoke.py
+python -IB -X utf8 evaluation/workbuddy_smoke.py --control
+python -IB -X utf8 evaluation/workbuddy_smoke.py
+python -IB -X utf8 evaluation/workbuddy_smoke.py --auto --control
+python -IB -X utf8 evaluation/workbuddy_smoke.py --auto
+```
+
+- The DSH probe requires the pinned headless CLI. It checks the actual requests, an automatic compaction, the registered manual command and seeded forks. The Web UI and the hosted chat product are outside this test.
+- The CodeBuddy probe needs a non-root Linux user, Bubblewrap, a merged `/usr`, Node and Python in `/usr/bin`, and unprivileged user namespaces. On Windows it uses WSL Ubuntu. It runs the real CLI with a separate profile in a loopback-only network namespace. The control keeps an independent observer and omits Relay. The simulated provider can omit earlier requirements on purpose. Review the source before running the optional probes.
+- `node tests/browser.cjs` checks the bilingual README demo steps as well as the inspector. With Playwright, Chromium and a Chinese font installed, `node tests/browser.cjs --screenshots` recreates the six public images and their [manifest](../docs/screenshots.json) in a temporary demonstration session. It never opens an existing ledger.
+
+## Earlier probes
+
 Run these from the repository root with Python 3.10+ and Git. No install into your normal coding-agent profile is required. The dependency-selector probe also needs Node with TypeScript stripping support.
 
 ```powershell

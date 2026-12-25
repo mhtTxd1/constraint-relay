@@ -2,6 +2,32 @@
 
 [简体中文](review.zh-CN.md) · [Reproduce](#reproduce)
 
+<a name="hosts"></a>
+## 0.6.0 · What reached the agent
+
+We started a conversation with three restrictions, compacted it, then sent a fourth prompt. We searched **all message content in the actual CodeBuddy Code 2.191.6 request** for each of the first three prompts verbatim. The control kept an independent observer without Relay. Both configurations used the same synthetic prompts and a scripted loopback provider.
+
+| Request for the fourth user prompt | Without Relay | With Relay |
+| :--- | ---: | ---: |
+| Automatic compaction, scripted summary deliberately omitted all three | 0 / 3 | **3 / 3** |
+| Manual `/compact`, original text already available | 3 / 3 | 3 / 3 |
+
+Simulated token usage triggered automatic compaction. In this run the control also sent a separate internal continuation request. It had none of the three quotes. The table aligns the **fourth user prompt** across both groups. Manual compaction saw no coverage gain. In both modes, Relay prepared 169 bytes on resume and 303 bytes after compaction. Ordinary prompts carried no new handoff.
+
+These are four controlled runs, one per configuration. **The 0 / 3 case was deliberately constructed.** It cannot tell us how often a native summary loses requirements or whether a model follows them. A handoff can repeat information already available to the agent.
+
+| Integration | What we verified |
+| :--- | :--- |
+| Codex | Codex CLI `0.180.0-alpha.5.1` on Windows, disposable marketplace and scripted loopback provider. Checked the post-compaction request. |
+| DeepSeek Harness | Real `0.4.0-alpha.1` headless runtime, four prompts, eight local requests. Resume, automatic compaction and a test driver calling native `/compact` delivered 201, 283 and 364 bytes. No Web UI test. Seeded forks skipped new hooks but inherited prior excerpts. |
+| WorkBuddy Code CLI | CodeBuddy Code `2.191.6` in an isolated Linux environment as shown above. Other versions remain unverified. |
+| Claude Code / Gemini CLI | Simulated events and local command tests only. |
+| Doubao PC | Local personal-plugin layout, dispatch, main-session capture, project boundaries and manual copy. No upload or live account activation. |
+| WorkBuddy Desktop | Skill ZIP contents and manual handoff flow. No desktop import test. |
+
+[Request counts and observations](../evaluation/results/host-probes-0.6.json) · [Reproduce](../evaluation/README.md) · [Codex](../evaluation/plugin_smoke.py) · [DeepSeek](../evaluation/dsh_smoke.py) · [CodeBuddy](../evaluation/workbuddy_smoke.py)
+
+
 ## 0.5.0 revisions and budget
 
 Run `python -X utf8 evaluation/replay_changes.py` in a full clone to compare the excerpts and handoff text for [seven synthetic conversations](../evaluation/replay_changes.py). The script uses 0.4.3 from Git and the checkout. It makes no model calls.

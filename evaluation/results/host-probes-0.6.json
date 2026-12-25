@@ -1,0 +1,566 @@
+{
+  "tested_source": "undefined",
+  "scope": "Isolated local scripted providers. Synthetic prompts. No model compliance test.",
+  "deepseek_harness": {
+    "dsh": "0.4.0-alpha.1",
+    "isSeeded": false,
+    "parent_turns": 4,
+    "provider_calls": 8,
+    "loopback_connections": 8,
+    "seeded_fork_turns": 2,
+    "inherited_recall_on_wire": [
+      true,
+      true
+    ],
+    "pressure": [
+      50005,
+      49501
+    ],
+    "compact_end_seqs": [
+      36,
+      52
+    ],
+    "user_seqs": [
+      9,
+      24,
+      40,
+      60
+    ],
+    "recall_seqs": [
+      23,
+      39,
+      59
+    ],
+    "deliveries": [
+      [
+        1,
+        "resume",
+        201
+      ],
+      [
+        2,
+        "compact",
+        283
+      ],
+      [
+        3,
+        "compact",
+        364
+      ]
+    ],
+    "manual": "Compacted 6 history items (~723 tokens)."
+  },
+  "codebuddy_code": {
+    "control-auto": {
+      "version": "2.191.6",
+      "node": "v22.22.1",
+      "python": "3.14.4",
+      "mode": "auto",
+      "interfaces": [
+        "lo"
+      ],
+      "requests": [
+        {
+          "kind": "prompt",
+          "prompt": 1,
+          "control": [],
+          "all_first_three": [
+            1
+          ],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": false,
+          "scripted_summary": false,
+          "seed_in_history": false
+        },
+        {
+          "kind": "prompt",
+          "prompt": 2,
+          "control": [
+            "resume"
+          ],
+          "all_first_three": [
+            1,
+            2
+          ],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": false,
+          "scripted_summary": false,
+          "seed_in_history": true
+        },
+        {
+          "kind": "prompt",
+          "prompt": 3,
+          "control": [],
+          "all_first_three": [
+            1,
+            2,
+            3
+          ],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": false,
+          "scripted_summary": false,
+          "seed_in_history": true
+        },
+        {
+          "kind": "summary",
+          "prompt": null,
+          "control": [],
+          "all_first_three": [
+            1,
+            2,
+            3
+          ],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": false,
+          "scripted_summary": false,
+          "seed_in_history": true
+        },
+        {
+          "kind": "continuation",
+          "prompt": null,
+          "control": [
+            "compact"
+          ],
+          "all_first_three": [],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": true,
+          "scripted_summary": true,
+          "seed_in_history": false
+        },
+        {
+          "kind": "prompt",
+          "prompt": 4,
+          "control": [],
+          "all_first_three": [],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": true,
+          "scripted_summary": true,
+          "seed_in_history": false
+        },
+        {
+          "kind": "prompt",
+          "prompt": 5,
+          "control": [],
+          "all_first_three": [],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": true,
+          "scripted_summary": true,
+          "seed_in_history": false
+        },
+        {
+          "kind": "prompt",
+          "prompt": 6,
+          "control": [],
+          "all_first_three": [],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": true,
+          "scripted_summary": true,
+          "seed_in_history": false
+        }
+      ],
+      "captured_prompts": [],
+      "prepared_event_seq_bytes": [],
+      "checks": {
+        "one_request_per_prompt": true,
+        "request_order": true,
+        "prompt_events": true,
+        "project_paths": true,
+        "default_permissions": true,
+        "native_history": true,
+        "resume_control": true,
+        "compact_observed": true,
+        "distinct_generations": true,
+        "compact_control": true,
+        "ordinary_turns_quiet": true,
+        "no_ledger": true,
+        "no_relay_on_wire": true,
+        "scripted_summary": true
+      },
+      "failed": []
+    },
+    "control-manual": {
+      "version": "2.191.6",
+      "node": "v22.22.1",
+      "python": "3.14.4",
+      "mode": "manual",
+      "interfaces": [
+        "lo"
+      ],
+      "requests": [
+        {
+          "kind": "prompt",
+          "prompt": 1,
+          "control": [],
+          "all_first_three": [
+            1
+          ],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": false,
+          "scripted_summary": false,
+          "seed_in_history": false
+        },
+        {
+          "kind": "prompt",
+          "prompt": 2,
+          "control": [
+            "resume"
+          ],
+          "all_first_three": [
+            1,
+            2
+          ],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": false,
+          "scripted_summary": false,
+          "seed_in_history": true
+        },
+        {
+          "kind": "prompt",
+          "prompt": 3,
+          "control": [],
+          "all_first_three": [
+            1,
+            2,
+            3
+          ],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": false,
+          "scripted_summary": false,
+          "seed_in_history": true
+        },
+        {
+          "kind": "prompt",
+          "prompt": 4,
+          "control": [
+            "compact"
+          ],
+          "all_first_three": [
+            1,
+            2,
+            3
+          ],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": true,
+          "scripted_summary": false,
+          "seed_in_history": true
+        }
+      ],
+      "captured_prompts": [],
+      "prepared_event_seq_bytes": [],
+      "checks": {
+        "one_request_per_prompt": true,
+        "request_order": true,
+        "prompt_events": true,
+        "project_paths": true,
+        "default_permissions": true,
+        "native_history": true,
+        "resume_control": true,
+        "compact_observed": true,
+        "distinct_generations": true,
+        "compact_control": true,
+        "ordinary_turns_quiet": true,
+        "no_ledger": true,
+        "no_relay_on_wire": true,
+        "manual_boundary": true
+      },
+      "failed": []
+    },
+    "production-auto": {
+      "version": "2.191.6",
+      "node": "v22.22.1",
+      "python": "3.14.4",
+      "mode": "auto",
+      "interfaces": [
+        "lo"
+      ],
+      "requests": [
+        {
+          "kind": "prompt",
+          "prompt": 1,
+          "control": [],
+          "all_first_three": [
+            1
+          ],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": false,
+          "scripted_summary": false,
+          "seed_in_history": false
+        },
+        {
+          "kind": "prompt",
+          "prompt": 2,
+          "control": [
+            "resume"
+          ],
+          "all_first_three": [
+            1,
+            2
+          ],
+          "relay_headers": 1,
+          "quotes": [
+            1
+          ],
+          "after_summary": false,
+          "scripted_summary": false,
+          "seed_in_history": true
+        },
+        {
+          "kind": "prompt",
+          "prompt": 3,
+          "control": [],
+          "all_first_three": [
+            1,
+            2,
+            3
+          ],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": false,
+          "scripted_summary": false,
+          "seed_in_history": true
+        },
+        {
+          "kind": "summary",
+          "prompt": null,
+          "control": [],
+          "all_first_three": [
+            1,
+            2,
+            3
+          ],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": false,
+          "scripted_summary": false,
+          "seed_in_history": true
+        },
+        {
+          "kind": "prompt",
+          "prompt": 4,
+          "control": [
+            "compact"
+          ],
+          "all_first_three": [
+            1,
+            2,
+            3
+          ],
+          "relay_headers": 1,
+          "quotes": [
+            1,
+            2,
+            3
+          ],
+          "after_summary": true,
+          "scripted_summary": true,
+          "seed_in_history": false
+        },
+        {
+          "kind": "prompt",
+          "prompt": 5,
+          "control": [],
+          "all_first_three": [
+            1,
+            2,
+            3
+          ],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": true,
+          "scripted_summary": true,
+          "seed_in_history": true
+        },
+        {
+          "kind": "prompt",
+          "prompt": 6,
+          "control": [],
+          "all_first_three": [
+            1,
+            2,
+            3
+          ],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": true,
+          "scripted_summary": true,
+          "seed_in_history": true
+        }
+      ],
+      "captured_prompts": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "prepared_event_seq_bytes": [
+        [
+          "resume",
+          1,
+          169
+        ],
+        [
+          "compact",
+          3,
+          303
+        ]
+      ],
+      "checks": {
+        "one_request_per_prompt": true,
+        "request_order": true,
+        "prompt_events": true,
+        "project_paths": true,
+        "default_permissions": true,
+        "native_history": true,
+        "resume_control": true,
+        "compact_observed": true,
+        "distinct_generations": true,
+        "compact_control": true,
+        "ordinary_turns_quiet": true,
+        "project_scope": true,
+        "exact_prompt_capture": true,
+        "captured_generation_keys_match": true,
+        "resume_prepared": true,
+        "resume_on_wire": true,
+        "compact_on_wire": true,
+        "compact_prepared": true,
+        "no_extra_handoffs": true,
+        "scripted_summary": true
+      },
+      "failed": []
+    },
+    "production-manual": {
+      "version": "2.191.6",
+      "node": "v22.22.1",
+      "python": "3.14.4",
+      "mode": "manual",
+      "interfaces": [
+        "lo"
+      ],
+      "requests": [
+        {
+          "kind": "prompt",
+          "prompt": 1,
+          "control": [],
+          "all_first_three": [
+            1
+          ],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": false,
+          "scripted_summary": false,
+          "seed_in_history": false
+        },
+        {
+          "kind": "prompt",
+          "prompt": 2,
+          "control": [
+            "resume"
+          ],
+          "all_first_three": [
+            1,
+            2
+          ],
+          "relay_headers": 1,
+          "quotes": [
+            1
+          ],
+          "after_summary": false,
+          "scripted_summary": false,
+          "seed_in_history": true
+        },
+        {
+          "kind": "prompt",
+          "prompt": 3,
+          "control": [],
+          "all_first_three": [
+            1,
+            2,
+            3
+          ],
+          "relay_headers": 0,
+          "quotes": [],
+          "after_summary": false,
+          "scripted_summary": false,
+          "seed_in_history": true
+        },
+        {
+          "kind": "prompt",
+          "prompt": 4,
+          "control": [
+            "compact"
+          ],
+          "all_first_three": [
+            1,
+            2,
+            3
+          ],
+          "relay_headers": 1,
+          "quotes": [
+            1,
+            2,
+            3
+          ],
+          "after_summary": true,
+          "scripted_summary": false,
+          "seed_in_history": true
+        }
+      ],
+      "captured_prompts": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "prepared_event_seq_bytes": [
+        [
+          "resume",
+          1,
+          169
+        ],
+        [
+          "compact",
+          3,
+          303
+        ]
+      ],
+      "checks": {
+        "one_request_per_prompt": true,
+        "request_order": true,
+        "prompt_events": true,
+        "project_paths": true,
+        "default_permissions": true,
+        "native_history": true,
+        "resume_control": true,
+        "compact_observed": true,
+        "distinct_generations": true,
+        "compact_control": true,
+        "ordinary_turns_quiet": true,
+        "project_scope": true,
+        "exact_prompt_capture": true,
+        "captured_generation_keys_match": true,
+        "resume_prepared": true,
+        "resume_on_wire": true,
+        "compact_on_wire": true,
+        "compact_prepared": true,
+        "no_extra_handoffs": true,
+        "manual_boundary": true
+      },
+      "failed": []
+    }
+  }
+}
