@@ -3,7 +3,7 @@
 This is a read-time ordering policy. Never retire a quote, infer completion,
 grant permission, or rewrite the user's words based on these features.
 """
-from collections import Counter
+from collections import defaultdict, deque
 import re
 
 from .scope_review import host_check
@@ -25,11 +25,15 @@ _GOAL = re.compile(
     r"(?:(?:our|my|the|your) )?(?:(?:main|primary|original|overall|final) )?"
     r"(?:goals?|objectives?|deliverables?|tasks?|requirements?)\b|(?:i|we) (?:want|need|would like)\b)", re.I)
 _REQUEST = re.compile(
-    r"^(?:(?:please |also |then |(?:could|can|would) you ){0,3}"
-    r"(?:add|build|create|deliver|design|document|draft|ensure|export|fix|generate|implement|"
-    r"include|keep|make|preserve|produce|provide|refactor|support|update|write)\b|"
+    r"(?:^|[.,;:!?。，；：！？]\s*)(?:(?:please |also |then |(?:could|can|would) you ){0,3}"
+    r"(?:(?:build|run|test)(?! results?\b|\s*#?\d+\b(?:$|[.,:]|"
+    r"\s+(?:is|was|has|took|ran|finished|completed|passed|failed)\b))|"
+    r"add|archive|check|create|deliver|design|document|draft|ensure|export|fix|generate|implement|"
+    r"include|keep|leave|make|preserve|produce|provide|refactor|retry|show|start|support|"
+    r"treat|update|use|validate|verify|wait|write)\b|"
     r"(?:能不能|可以|请|请你|帮我|把|也|还要|另外|记得|需要|再|先){0,4}"
-    r"(?:完成|制作|做|增加|加上|添加|保留|整理|提供|实现|支持|编写|写|生成|改进|修复|导出|设计|优化|输出|补充|交付))", re.I)
+    r"(?:完成|制作|做|增加|加上|添加|保留|整理|提供|实现|支持|编写|写|生成|改进|修复|修一下|"
+    r"检查|测试(?!结果)|验证|导出|设计|优化|输出|补充|交付))", re.I)
 _NUMBERS = re.compile(r"\d+")
 _STATUS = re.compile(
     r"^(?:进度(?:更新|记录)?|状态(?:更新|记录)?|检查点|耗时|测量|运行结果|测试结果|日志|"
@@ -37,95 +41,129 @@ _STATUS = re.compile(
     r"(?: (?:report|update|sample))?\b)", re.I)
 
 
-# A run number is often repeated in very different natural-language status
-# messages. A stable (counter - turn) identifies a real sequence without
-# relying on a fixed prefix, a specific tool, or a learned vocabulary.
-_SAMPLE = re.compile(r"(?<![a-zA-Z0-9_./-])[0-9]{1,9}(?![a-zA-Z0-9_-]|\.\d)")
+# Keep the number separate from identifiers and paths. Decimal timings
+# can be written with or without a space before the unit.
+_SAMPLE = re.compile(r"(?<![a-zA-Z0-9_./-])[0-9]{1,9}(?:\.[0-9]{1,6})?"
+                     r"(?:(?=[munµμ]?s\b)|(?![a-zA-Z0-9_-]|\.\d))")
 _RUN_COUNT = re.compile(
-    r"\b(?:run|trial|batch|sample|pass|round|iteration|test|attempt|cycle|build)\s*#?\d+|"
+    r"\b(?:run|trial|batch|sample|pass|round|iteration|test|attempt|cycle|build)\s*#?\d+\b|"
     r"第\s*\d+\s*(?:轮|批|遍|次|组)|(?:编号|样本)\s*\d+", re.I)
+_READING = re.compile(
+    r"(?:^|[=:：]\s*|\b(?:was|in|about) )\d+(?:\.\d+)?\s*(?:[munµμ]?s\b|milliseconds?|seconds?|毫秒|秒)|"
+    r"\b(?:counter|latency|elapsed|readout|timer|measured|counted|observed|recorded|finished|took|"
+    r"reached|saw|clocked|reads|reports|reported|showed)\b|"
+    r"耗时|用时|用了|计数|读数|测得|测到|看到|看了|跑完|计时", re.I)
+# Weaker evidence than a measurement. A personal progress update can
+# accompany a series, but first-person wording alone cannot establish one.
+_PROGRESS = re.compile(
+    r"\b(?:i|we)(?:['’]ve| (?:was|were|had|have|can see|[a-z]+ed)|"
+    r"(?:['’](?:m|re)| am| are) (?:at|on|watching|looking|seeing|scrolling))\b|"
+    r"(?:我|刚|这边|现在|当前).{0,20}(?:在|了|看到|有|能|是)|第\s*\d+\s*[\u4e00-\u9fff].{0,18}了", re.I)
+_PAST = re.compile(r"\b(?:was|were|had|[a-z]{3,24}ed)\b|了", re.I)
 _SIGNIFICANT = re.compile(
-    r"\b(?:error|exception|failed|failure|broken|crash|warning|regression|deadline|blocker|"
-    r"instead|change|replace|set|limit|please|expect|need|want|require|should|must)\b|"
-    r"报错|异常|失败|出错|回退|告警|警告|阻塞|超时|崩溃|修复|请|希望|需要|目标|上限|至少|最多|改成|要求|换成",
+    r"\b(?:errors?|exception|failed|failure|broken|crash(?:ed)?|warning|regression|deadline|blocker|"
+    r"missing|stuck|timeouts?|timed out|instead|change|replace|set|limit|please|expect(?:ed)?|needs?|want|"
+    r"default|threshold|intervals?|minimum|maximum|"
+    r"require[ds]?|requirements?|requests?|should|must|target|budget|at (?:least|most)|exactly|prefer|avoid)\b|"
+    r"报错|异常|失败|出错|回退|告警|警告|阻塞|超时|崩溃|为空|修复|请|希望|需要|目标|上限|至少|最多|"
+    r"改成|要求|换成|应该|默认|每隔|重试|别再",
     re.I)
 
 
 def _serial_reports(groups, ranks):
     """Return turns belonging to a dense run of numbered measurements.
 
-    Look for multiple measurements, or an explicit trial number. Preserve
-    requests, linked evidence, failed runs, changes and restrictions.
+    Four observations in seven turns allow other work between readings.
+    Match individual turns only. Never fill the gaps between matches.
     """
-    offsets = {}
+    recent = deque(maxlen=7)
     reports = set()
     for seq, group in groups.items():
-        if (ranks[seq] >= 90 or any(r.get("paused_by") or r.get("review_turns")
-                                    or r["category"] != "goal" for r in group)):
-            offsets = {}
+        if ranks[seq] >= 90 or any(
+                r["category"] != "goal" or r.get("turn_only") or r.get("paused_by")
+                or r.get("review_turns") or r.get("restores") or r.get("restored_by")
+                or r.get("conflict_with_turn") for r in group):
             continue
-        text = "".join(r["body"] for r in group)
+        text = group[0]["body"] if len(group) == 1 else " ".join(r["body"] for r in group)
         nums = _SAMPLE.findall(text) if len(text) <= 320 else []
-        if (not nums or len(nums) > 6 or (len(nums) == 1 and not _RUN_COUNT.search(text))
-                or _SIGNIFICANT.search(text)
-                or any(_REQUEST.match(r["body"].lstrip()) for r in group)):
-            offsets = {}
+        if not nums or len(nums) > 6 or _SIGNIFICANT.search(text):
             continue
-        current = {}
-        for n in set(nums):
-            key = int(n) - seq
-            start, last = offsets.get(key, (seq, seq - 1))
-            if last != seq - 1:
-                start = seq
-            current[key] = (start, seq)
-            if seq - start == 3:
-                reports.update(range(start, seq + 1))
-            elif seq - start > 3:
-                reports.add(seq)
-        offsets = current
+        # A shared (counter - turn) still identifies an unfamiliar series.
+        # Explicit readings can rotate through unrelated counters and clocks.
+        reading = bool(_READING.search(text) or _SAMPLE.fullmatch(text.strip())
+                       or _RUN_COUNT.fullmatch(text.strip(" .。")))
+        if not (reading or _PROGRESS.search(text) or _RUN_COUNT.search(text)
+                or len(nums) > 1 and _PAST.search(text)):
+            continue
+        while recent and seq - recent[0][0] >= recent.maxlen:
+            recent.popleft()
+        offsets = {int(n) - seq for n in nums if n.isdigit()}
+        recent.append((seq, offsets, reading))
+        if len(recent) < 4:
+            continue
+        if any(measured for _, _, measured in recent):
+            reports.update(i for i, _, _ in recent)
+            continue
+        for offset in offsets:
+            matches = [i for i, prior, _ in recent if offset in prior]
+            if len(matches) >= 4:
+                reports.update(matches)
     return reports
 
 
 def _ranks(groups, priorities):
-    """Diversity before repetition. Repeated requests remain independent.
-
-    Give the first active work item a place alongside recent work, so that
-    long runs of increasingly numbered progress updates don't erase it.
-    Neither guards nor corrections are subject to this downranking.
-    """
+    """Recognize a request in any clause before comparing repetitions."""
     ranks = priorities.copy()
-    shapes = {}
-    first = None
     for seq, group in groups.items():
         if any(row.get("hard_stop") or _STOP.search(row["body"]) for row in group):
             ranks[seq] = 130
             continue
         if ranks[seq] >= 110 or any(r.get("paused_by") for r in group):
             continue
-        text = group[0]["body"].lstrip()
-        if _GOAL.search(text):
+        if any(_GOAL.match(r["body"].lstrip()) for r in group):
             ranks[seq] = 100
-        elif _REQUEST.search(text):
+        elif any(_REQUEST.search(r["body"].lstrip()) for r in group):
             ranks[seq] = max(90, ranks[seq])
-        elif _STATUS.search(text) and len(group) == 1:
+        elif (len(group) == 1 and _STATUS.match(group[0]["body"].lstrip())
+              and not _SIGNIFICANT.search(group[0]["body"])):
             ranks[seq] = 10
-        if len(group) == 1 and len(text) <= 512:
-            shapes[seq] = _NUMBERS.sub("#", text.casefold())
+    return ranks
+
+
+def _diversify(groups, ranks, samples):
+    """Prefer distinct work without imposing a sample limit on numbered tasks."""
+    shapes = defaultdict(list)
+    first = None
+    for seq, group in groups.items():
+        if seq in samples:
+            ranks[seq] = 5
+            continue
+        if ranks[seq] >= 110 or any(r.get("paused_by") for r in group):
+            continue
         if first is None and ranks[seq] >= 60:
             first = seq
-    counts = Counter(shapes.values())
-    seen = set()
-    for seq in reversed(shapes):
-        shape = shapes[seq]
-        if counts[shape] >= 2:
-            # Multiple rounds of telemetry can rotate between templates.
-            # Let independent requests win ties against *every* member of a
-            # repeated shape, even if the latest sample appeared just now.
-            ranks[seq] = min(ranks[seq], 50 if shape in seen else 55)
-        seen.add(shape)
+        if sum(len(r["body"]) for r in group) <= 512:
+            shape = tuple(_NUMBERS.sub("#", r["body"].casefold()) for r in group)
+            shapes[shape].append(seq)
+    for turns in shapes.values():
+        if len(turns) < 2:
+            continue
+        for seq in turns:
+            # Keep the original and latest parameters of a repeated request
+            # competitive, without letting a long list crowd out distinct work.
+            if ranks[seq] >= 90 and seq in (turns[0], turns[-1]):
+                ranks[seq] = 70
+            else:
+                ranks[seq] = min(ranks[seq], 55 if seq == turns[-1] else 50)
+    # Anchor the first active work item only after identifying telemetry.
     if first is not None:
         ranks[first] = max(98, ranks[first])
-    return ranks
+    if samples:
+        # A terse qualifier may sit directly before or after a request or
+        # rule. Break ties with distant prose without inferring a dependency.
+        for seq in groups:
+            if ranks[seq] == 60 and max(ranks.get(seq - 1, 0), ranks.get(seq + 1, 0)) >= 80:
+                ranks[seq] = 65
 
 
 def _bundle(seq, groups, chosen, sizes, space):
@@ -152,8 +190,7 @@ def _bundle(seq, groups, chosen, sizes, space):
 def select(groups, priorities, sizes, space):
     ranks = _ranks(groups, priorities)
     samples = _serial_reports(groups, ranks)
-    for seq in samples:
-        ranks[seq] = 5
+    _diversify(groups, ranks, samples)
     chosen = set()
     blocked = 0
     reserved = False

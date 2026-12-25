@@ -258,9 +258,9 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
         r["priority"] = (120 if critical else 110 if r["category"] == "change"
                          else 45 if "paused_by" in r else 15 if r["category"] == "note"
                          else 80 if r["kind"] == "requirement" else 60)
-    # Classify trimmed clauses, then include the original horizontal separator
-    # between adjacent surviving excerpts. Never bridge a removed clause, a
-    # newline or filtered text. Preserve the stable snippet key for receipts.
+    # Keep short spaces and line breaks between adjacent surviving excerpts
+    # of the same prompt. JSON-escape them on the wire. Never bridge removed
+    # snippets, Markdown markers or filtered text. Receipt keys stay stable.
     for i in range(1, len(rows)):
         prior, row = rows[i - 1], rows[i]
         gap = row["start"] - prior["stop"]
@@ -268,7 +268,7 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
                 or row["state"] != "active" or prior["state"] != "active"):
             continue
         separator = by_seq[row["seq"]]["body"][prior["stop"]:row["start"]]
-        if not separator.strip(" \t"):
+        if not separator.strip(" \t\r\n"):
             row["snippet_start"] = row["start"]
             row["start"] = prior["stop"]
             row["body"] = separator + row["body"]

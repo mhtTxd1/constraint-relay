@@ -3,15 +3,17 @@
 These are derived links. A match never updates the original ledger, and
 undo can only follow a link to an ordinary, non-operational deliverable.
 """
-from collections import defaultdict, deque
+from collections import defaultdict, deque, namedtuple
 import re
 
 # First isolate the withdrawn part of a request. Never match words in the
 # *new* task against earlier instructions (e.g. "ditch A and put B there").
 _CUE = re.compile(
     r"\b(?:cancel|cancellation|withdraw|ditch|drop|discard|forget|kill|scrap|remove|"
-    r"abandon|undo|reinstate|restore|replace|reverse|cross|throw|take|bring)\b|"
-    r"砍|取消|撤|划掉|删掉|作废|不用|不要了|放弃|恢复|收回", re.I)
+    r"abandon|undo|reinstate|restore|replace|reverse|cross|throw|take|bring|scratch)\b|"
+    r"砍|取消|撤|划掉|删掉|作废|不用|不要了|放弃|恢复|收回|换掉", re.I)
+# Treat apostrophes inside words as contractions, not quotation marks.
+_QUOTED = re.compile(r"""["“”‘「」『』《》«»]|(?<![a-z])['’]|['’](?![a-z])""", re.I)
 _UNCERTAIN = re.compile(
     r"[?？\x60<>]|(?:^|\s)(?:if|unless|after|before|until|once|maybe|perhaps|might|"
     r"assuming|example|hypothetical|instead of cancelling|don't|do not|not|never|"
@@ -54,7 +56,7 @@ _WINDOW = 128
 
 def _intent(text):
     """Require either a direct control or an explicit correction plus new scope."""
-    if len(text) > 360 or not _CUE.search(text):
+    if len(text) > 360 or not _CUE.search(text) or _QUOTED.search(text):
         return None
     text = text.casefold().strip()
     # "Don't just pause ... Cancel it" is an explicit correction to a
@@ -225,6 +227,7 @@ def _match(target, options, together, undo=False):
 
 def _standalone(group, source):
     if (len(group) != 1 or len(source) > 360 or _PROTECT.search(source)
+            or _QUOTED.search(source)
             or (re.search(r"\band\b", source, re.I)
                 and not re.search(r"\b(?:that|which) [^.]+\band [a-z]+s\b", source, re.I))
             or re.search(r"^[^，,。]*[与和、]", source)
@@ -233,6 +236,290 @@ def _standalone(group, source):
     return all(r["state"] == "active" and r["category"] == "goal"
                and not any(r.get(k) for k in ("slot", "turn_only", "paused_by", "review_turns",
                                                "subject", "conflict_with_turn")) for r in group)
+
+
+# These frames name a single deliverable. Keep the topic of a change of
+# plan as additional evidence, never discard a location in the preamble.
+_Withdrawal = namedtuple("_Withdrawal", "name topic tail", defaults=("", ""))
+_NAME = r"[a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*){0,7}?"
+_PLAN = re.compile(
+    r"^(?:change of plans?|i(?:'ve| have)? changed my mind)"
+    rf"(?: (?:for|about) (?:the |that |our )?({_NAME}))?[.!,:] +")
+_RETHINK = re.compile(
+    rf"i(?:'ve| have)? (?:gone off|decided against|changed my mind about) (?:the |that |our )?({_NAME})[.!] +"
+    r"(?:please )?(?:cancel|drop|scratch|scrap) (?:it|that(?: (?:whole|entire) "
+    r"(?:task|idea|feature|widget|addition|request))?)(?: entirely| completely| altogether)?[.!]?")
+_WITHDRAW = re.compile(
+    r"(?:please )?(scratch|drop|scrap|cancel|ditch|discard) (?:the |that |our )?"
+    rf"(?:whole |entire )?({_NAME})( entirely| completely| altogether| for good)?")
+_CN_PLAN = re.compile(
+    r"([\w-]{2,24})(?:那条|这条|这项|那项)改一?下[，,] *(?:取消([\w-]{2,24})|([\w-]{2,24})取消)"
+    r"[，,] *((?:换成|改成|改为|改用).+)")
+_CN_RETHINK = re.compile(
+    r"(?:我(?:们)?改主意了|计划有变|计划变了)[。！!，,：:] *请?(?:取消|撤掉|砍掉|放弃)"
+    r"([\w -]{2,48}?)(?:这项任务|这个需求)?(?:[。！!，,] *(.*))?")
+_CN_WHOLE = re.compile(
+    r"(?:我改主意了[，,：:] *)?请?(?:把|将)?(?:前面|之前|原来)?(?:那个|那项|那条|的)?"
+    r"([\w -]{2,48}?)(?:这项任务|这个需求)?也?(?:整个|整项|彻底)(?:换掉|撤掉|取消|砍掉|删掉)(?:了|吧)?"
+    r"(?:[。！!，,] *(.*))?")
+_REMAINDER = re.compile(
+    rf"(?:deliver|ship|show|provide|include|output) only (?:the |our )?({_NAME})[.!]?|"
+    r"只(?:交付|提供|显示|输出|做)(?:那|这)?(?:一?[个项条行份])?([\w-]{2,24}?)(?:就行|即可)?[。！!]?")
+_DOUBT = re.compile(
+    r"\b(?:if|unless|when|or|for now|temporarily|subject to|provided|assuming|except|only|"
+    r"not|maybe|may|might|pending|example|quote|says?|said|wrote|suggest\w*|propos\w*|means?|"
+    r"hypothetical|depending|instead of|on condition|as long as)\b|n't\b|"
+    r"若|假如|建议|提议|提到|原话|示例|引用|据说|暂|要看|确定后|等我|再决定|除非|否则|不|别|才|只|吗|呢", re.I)
+_GUARD = re.compile(
+    r"\b(?:no|never|always|only|should|cannot|require\w*|ensure|prevent|forbid|restrictions?|constraints?|"
+    r"guard\w*|rules?|limits?|consent|permissions?|polic(?:y|ies)|verification|validation|"
+    r"credentials?|passwords?|access|encrypt\w*|backups?|audit\w*|checks?|approvals?|"
+    r"private|internal|approved|local[- ]only|offline|confidential|sensitive|tokens?)\b|"
+    r"需[要经]|要求|先问|征得|等我|再动|允许|严禁|避免|始终|规则|防止|上限|口令|密码|限制|离线|私密|敏感", re.I)
+
+# Require the named work to be the direct object of an ordinary request.
+# Matching a phrase after "add a label to ..." would erase a different task.
+_EN_REQUEST = re.compile(
+    r"(?:while you(?:'re| are) (?:at it|(?:in )?there|here), )?(?:(?:please|also|then) )*"
+    r"(?:(?:add|build|create|make|design|write|draft|implement|develop|put|work on) (?:a |an |the |our )?|"
+    r"give (?:the |my |our )?[\w-]+(?: [\w-]+){0,4} (?:a|an) )"
+    r"(?:(?:new|small|little|simple|basic|compact|larger|large) )?"
+    r"(?:(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)-)?")
+_LOCATION = re.compile(r" (?:on|in|to|next to|for|at|under|above|below) (?:[\w-]+ ){0,3}[\w-]+")
+_CN_REQUEST = re.compile(
+    r"(?:(?:给|为|在)[\w-]{1,16})?(?:做|加|添加|增加|开发|实现|创建|设计|生成|写|编写)"
+    r"(?:一?[个项])?(?:按(?!钮)[\w-]{0,6})?")
+_CN_TRANSFORM = re.compile(
+    r"(?:(?:做|写|建|开发|创建)一?个小?(?:工具|脚本|程序|命令|插件)[，,])?(?:把|将)[\w-]{1,20}")
+
+
+def _clear_change(text):
+    """Separate the old name, its topic and any follow-up before matching."""
+    text = text.casefold().replace("’", "'")
+    if m := _CN_WHOLE.fullmatch(text) or _CN_RETHINK.fullmatch(text):
+        return _Withdrawal(m[1].strip(), tail=m[2] or "")
+    if m := _CN_PLAN.fullmatch(text):
+        return _Withdrawal(m[2] or m[3], m[1], m[4])
+    if m := _RETHINK.fullmatch(text):
+        return _Withdrawal(m[1])
+    plan = _PLAN.match(text)
+    core = (text[plan.end():] if plan else text).removeprefix("let's ")
+    cut = _CUT.search(core)
+    head = core[:cut.start()] if cut else core
+    tail = core[len(head):].lstrip(" .!;,").removeprefix("and ")
+    m = _WITHDRAW.fullmatch(head)
+    if not m or (m[1] != "scratch" and core == text and not m[3]):
+        return None
+    return _Withdrawal(m[2], (plan and plan[1]) or "", tail)
+
+
+def _specific_name(name):
+    generic = {"widget", "thing", "stuff", "control", "item", "element", "version", "option"}
+    return any(len(w) >= 4 and w not in _GENERIC and w not in generic
+               for w in (token.removesuffix("s") for token in _TERM.findall(_FILLER.sub(" ", name))))
+
+
+def _remaining_goal(change, seq, groups, sources):
+    """Recognize 'Deliver only A' when A is a distinct, existing goal."""
+    m = _REMAINDER.fullmatch(change.tail)
+    if not m:
+        return None
+    name = m[1] or m[2]
+    if (_PROTECT.search(name) or _GUARD.search(name) or _DOUBT.search(name)
+            or _UNCERTAIN.search(name) or not _terms(name) or _terms(name) & _terms(change.name)
+            or re.search(r"\b(?:on|in|by|for|at|to|from|during|under|via|with|and)\b|[在向给和与]", name)):
+        return None
+    # Never withdraw this source. A goal may mention protected work and
+    # still corroborate what remains, so do not consult the removal list.
+    phrase = re.compile(r"\b" + re.escape(name) + r"\b" if name.isascii() else re.escape(name))
+    found = None
+    for n in range(seq - 1, 0, -1):
+        if found is None and seq - n > _WINDOW:
+            break
+        if n not in groups:
+            continue
+        body = sources[n]["body"].strip()
+        source = body.casefold()
+        if not (match := phrase.search(source)):
+            continue
+        row = groups[n][0]
+        if (found or len(groups[n]) != 1 or row["state"] != "active" or row["category"] != "goal"
+                or row.get("paused_by") or row.get("turn_only") or row.get("slot")
+                or len(body) > 360 or row["body"] != body or _QUOTED.search(body)
+                or _DOUBT.search(body) or _UNCERTAIN.search(body) or _GUARD.search(body)):
+            return None
+        if name.isascii():
+            if not _requested_object(source, match, "", True, False):
+                return None
+        elif (not re.fullmatch(r"[\w-]{0,20}(?:加|做|写|添加|增加|实现|生成|显示|输出)(?:一?[个项条行份])?",
+                               source[:match.start()])
+              or not re.fullmatch(r"[\u4e00-\u9fff]{0,3}[。！!]?", source[match.end():])):
+            return None
+        found = n
+    return found
+
+
+def _clear_scope(text, name, topic, tail):
+    # Allow an inline command only in a separate, explicit new task.
+    if tail.startswith(("改成", "改为", "改做", "换成", "改用")):
+        text = text.removesuffix(tail) + re.sub(r"\x60[\w ./-]+\x60", "", tail)
+    if (_QUOTED.search(text) or _UNCERTAIN.search(text) or _PARTIAL.search(text)
+            or _DOUBT.search(text) or "\n" in text or "\r" in text
+            or _PROTECT.search(name + " " + topic) or _GUARD.search(name + " " + topic)
+            or not _terms(name) or _ALL.search(name)):
+        return False
+    if not tail:
+        return True
+    if (name in tail or (re.search(r"\b(?:keep|continue|still|remains)\b|继续|保留", tail)
+                         and _terms(name) & _terms(tail))
+            or re.search(r"\b(?:it|its|that|this|them|their|those|both|one|ones|existing)\b|"
+                         r"^keep .+ (?:on|in|for) |它|^(?:这个|那个)", tail)):
+        return False
+    if m := re.match(r"(?:the |our )(.{1,48}) (?:is still|remains) ", tail):
+        return _specific_name(m[1])
+    return bool(re.match(
+        r"(?:instead[ ,]+|now )?(?:add|build|make|put|write|start|use|switch|continue|fix|keep)\b|"
+        r"(?:改成|换成|改为|改用|改做).+|[\w-]{1,12}就负责[\w-]{2,32}[。！!]?$|"
+        r"[^，,。]{2,36}继续(?:做|修|写|开发)?[。！!]?$", tail))
+
+
+def _object_pattern(name, topic):
+    if name.isascii():
+        if not _specific_name(name):
+            return None
+        return re.compile(r"\b" + re.escape(name) + r"(?![\w-])")
+    if topic:
+        # A named setting and its cancelled value must be related in the
+        # same instruction. A shared noun by itself cannot select a setting.
+        values = [name] + [name[:i] for i in range(2, len(name) - 1) if topic.endswith(name[i:])]
+        return re.compile(re.escape(topic) + r"(?:改成|改为|设为|设置为|换成)(?:按|用)?"
+                          + "(?:" + "|".join(map(re.escape, values)) + ")")
+    # Chinese modifiers can omit 的. A format can also follow the action.
+    parts = re.fullmatch(r"([\u4e00-\u9fff]{2,}?)的? *([a-z][a-z0-9-]+) *([\u4e00-\u9fff]{2,})", name)
+    pattern = re.escape(name.replace("的", "").replace(" ", ""))
+    if parts:
+        pattern += rf"|(?P<format>{parts[1]}{parts[3]}(?:成|为|生成){parts[2]})(?![a-z0-9-])"
+    return re.compile(pattern)
+
+
+def _requested_object(source, match, topic, english, direct):
+    before = source[:match.start()]
+    after = source[match.end():].rstrip("。.！!")
+    if english:
+        # A direct withdrawal may shorten a unique compound noun. Require
+        # an article and a single modifier, never a preposition or clause.
+        if direct:
+            before = re.sub(r" (an?|the) [a-z]+ $", r" \1 ", before)
+        if not _EN_REQUEST.fullmatch(before) or re.search(r"\b(?:plus|as well as)\b", source):
+            return False
+        if direct and re.fullmatch(r" (?:that|which) [\w -]+", after):
+            return not re.search(r"\band (?:\w+ (?:a|an|another)|adds?|builds?|creates?|makes?|writes?|fixes?)\b", after)
+        if re.search(r"\band\b", source):
+            return False
+        if topic:
+            if not re.search(r"\b" + re.escape(topic) + r"\b", source):
+                return False
+            after = after.removeprefix(" " + topic)
+        return not after or bool(_LOCATION.fullmatch(after))
+    if direct and not before and re.match(r"也?(?:做|写|实现|开发)(?:一下|出来)?[，,]", after):
+        return not any(_ACTION.match(part) or re.match(r"另|还|再|并|顺带", part)
+                       for part in re.split("[，,]", after)[1:])
+    if re.search(r"和|与|及|并|、|同时|然后|还要|顺便|再加", source):
+        return False
+    before = re.sub(r"^(?:另外)?(?:请|先|帮我)*", "", before)
+    if topic:
+        return bool(re.fullmatch(r"(?:把|将)[\w-]{0,20}", before)
+                    and re.fullmatch(r"(?:从\w{1,5}到\w{1,5})?", after))
+    request = _CN_TRANSFORM if match.lastgroup == "format" else _CN_REQUEST
+    return not after and bool(request.fullmatch(before))
+
+
+def _description(name):
+    """A purpose can precede the object in a short reference to it."""
+    if name.isascii():
+        return re.fullmatch(r"([a-z][a-z-]{2,}) ([a-z][a-z-]+(?: [a-z-]+)?)", name)
+    return re.fullmatch(r"([\w-]{2,20}?)(?:的|[这那][个条项份套段种])([\w-]{2,16})", name)
+
+
+def _described_request(parts, source):
+    """Corroborate the relationship, not just the presence of both words."""
+    action, noun = parts.groups()
+    if action.isascii():
+        # "rotate action" -> "add a toolbar action to rotate the canvas".
+        purpose = re.search(r"\b" + re.escape(noun + " to " + action) + r"\b", source)
+        if not purpose or re.search(r"\b(?:and|plus|as well as)\b", source):
+            return False
+        prefix = source[:purpose.start()]
+        return (not re.search(r"\b(?:of|to|for|in|on|with|about|from)\b", prefix)
+                and re.fullmatch(r"(?:please |also )*(?:add|create|implement|build|make|design) "
+                                 r"(?:an? |the )?(?:[a-z-]+ ){0,2}", prefix)
+                and re.fullmatch(r"[\w -]*[.!]?", source[purpose.end():]))
+    # A Chinese request may introduce the component and then state its
+    # purpose in a single clause, with the verb after its object.
+    clauses = re.split("[，,]", source)
+    if len(clauses) != 2:
+        return False
+    head, detail = clauses
+    if (not re.search(r"加|写|做|创建|开发|生成|设计|实现", head)
+            or re.search(r"并|还要|以及|顺便|再|、|和|与", detail)):
+        return False
+    component = noun in head or (noun[-1] in "项条" and noun[:-1] in head
+                                 and head.endswith(noun[-1]))
+    return component and (action in detail or
+                          (len(action) >= 3 and detail.find(action[1:]) >= 0
+                           and detail.rfind(action[0]) > detail.find(action[1:])))
+
+
+def _clear_match(change, direct, remaining, seq, groups, sources):
+    """Count mixed and paused mentions as competitors, never as targets."""
+    name, topic, tail = change
+    text = sources[seq]["body"].strip().casefold()
+    if remaining:
+        text, tail = text.removesuffix(tail), ""
+    if not _clear_scope(text, name, topic, tail):
+        return []
+    phrase = _object_pattern(name, topic)
+    if not phrase:
+        return []
+    description = _description(name) if direct else None
+    found = []
+    for n in range(seq - 1, 0, -1):
+        # Only a recent turn can be withdrawn. Once one matches, an older
+        # live namesake still vetoes it, even across a long gap.
+        if not found and seq - n > _WINDOW:
+            break
+        if n not in groups or not any(r["state"] == "active" or (r.get("replaced_by") or 0) >= seq
+                                      for r in groups[n]):
+            continue
+        body = sources[n]["body"].strip()
+        source = body.casefold().replace("’", "'")
+        if not name.isascii():
+            source = source.replace("的", "").replace(" ", "")
+        match = phrase.search(source)
+        # The original direct-command grammar also supports descriptive
+        # names whose words occur in a different order in the request.
+        if not match:
+            if not description:
+                continue
+            a, b = description.groups()
+            anchors = (a, b) if name.isascii() else (a[1:], b[:-1])
+            if not all(word in source for word in anchors):
+                continue
+            if len(body) > 360:
+                return []
+            if not _match(direct, [(n, body)], False):
+                continue
+            if not _described_request(description, source):
+                return []
+        if (found or n == remaining or groups[n][0]["body"] != body
+                or not _standalone(groups[n], body.removeprefix("另外"))
+                or _GUARD.search(source) or _DOUBT.search(source) or _UNCERTAIN.search(source)):
+            return []
+        if match and (phrase.search(source, match.end())
+                      or not _requested_object(source, match, topic, name.isascii(), direct)):
+            return []
+        found.append(n)
+    return found
 
 
 def _retire(group, turn, key):
@@ -293,6 +580,7 @@ def redirects(rows, sources):
     resolved = {r["replaced_by"] for r in rows if r.get("replaced_by")}
     history = deque(maxlen=_WINDOW)
     links = {}
+    named_only = set()
     cancelled = defaultdict(list)
     for r in rows:
         if r.get("cancelled_by"):
@@ -310,7 +598,15 @@ def redirects(rows, sources):
                 if _standalone([{**old, "state": "active"}], old["body"]):
                     links[seq] = (old["body"], [old["seq"]])
             continue
-        intent = _intent(text)
+        clear = intent = direct = remaining = None
+        if _CUE.search(text):
+            intent = _intent(text)
+            clear = _clear_change(text)
+            if clear:
+                if intent and intent[0] == "drop":
+                    direct = intent[1]
+                    remaining = _remaining_goal(clear, seq, groups, sources)
+                intent = ("drop", clear.name, False)
         if not intent:
             if _standalone(group, text) and (not re.search(r"\d+\D+\d+", text) or _ACTION.match(text)):
                 history.append((seq, text))
@@ -321,6 +617,8 @@ def redirects(rows, sources):
             if undo is None or _PROTECT.search(text):
                 continue
             name, earlier = links[undo]
+            if undo in named_only and name not in target:
+                continue
             if any(n > undo and (_terms(name) & _terms(body)) for n, body in history):
                 continue
             if _PROTECT.search(sources[undo]["body"].replace("不要了", "")):
@@ -339,7 +637,8 @@ def redirects(rows, sources):
                     history.append((n, sources[n]["body"]))
         else:
             options = ((n, body) for n, body in history if groups[n][0]["state"] == "active")
-            earlier = _match(target, options, together)
+            earlier = (_clear_match(clear, direct, remaining, seq, groups, sources) if clear
+                       else _match(target, options, together))
             if not earlier:
                 continue
             if kind == "done":
@@ -350,11 +649,17 @@ def redirects(rows, sources):
             else:
                 for n in earlier:
                     _retire(groups[n], seq, "cancelled_by")
-                links[seq] = (target, earlier)
+                # Reversing a scope reduction requires naming the excluded
+                # deliverable. An independent follow-up never becomes an undo link.
+                if remaining:
+                    named_only.add(seq)
+                if (not clear or remaining or
+                        (not clear.tail and all(r["category"] in ("goal", "change") for r in group))):
+                    links[seq] = (target, earlier)
                 # A later cancellation can name the new task in an explicit
                 # replacement. Match only that task, never the old subject.
                 rest = re.split(r"[。.!！] *|[，,] *(?=改做|改为|换个)", text, maxsplit=1)
-                if len(rest) == 2 and rest[1] and not _PROTECT.search(text) and re.match(
+                if not clear and len(rest) == 2 and rest[1] and not _PROTECT.search(text) and re.match(
                         r"(?:compare|switch to|instead |new task|now |现在|换个|改做|改为)", rest[1], re.I):
                     history.append((seq, rest[1]))
         for r in group:
