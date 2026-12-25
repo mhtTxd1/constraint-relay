@@ -1,7 +1,8 @@
 from __future__ import annotations
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -11,6 +12,7 @@ import tempfile
 from .hosts import EVENTS, PROJECT_CONFIGS
 
 MARKER='constraint-relay-v1'
+_WINDOWS_UNSAFE = '"\r\n%&|<>^!'
 
 
 def config_path(project, agent):
@@ -19,10 +21,14 @@ def config_path(project, agent):
     return Path(project) / PROJECT_CONFIGS[agent]
 
 
+def _hook_options(agent,event,home,budget):
+    return ['--home',str(home),'hook','--agent',agent,'--event',event,'--budget',str(budget),'--managed-hook',MARKER]
+
+
 def hook_argv(agent,event,home,budget,only_project=None):
     launcher = Path(__file__).resolve().with_name("runner.py")
     args = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, "-I", str(launcher)]
-    args += ['--home',str(Path(home).resolve()),'hook','--agent',agent,'--event',event,'--budget',str(budget),'--managed-hook',MARKER]
+    args += _hook_options(agent,event,Path(home).resolve(),budget)
     if only_project:
         from .engine import project_key
         args += ["--only-project", project_key(only_project)]
@@ -34,33 +40,113 @@ def command(agent,event,home,budget,only_project=None):
     if os.name == "nt":
         # A host may pass the command through cmd.exe. Refuse paths with
         # expansion / control characters that list2cmdline alone won't quote.
-        if any(any(ch in arg for ch in '"\r\n%&|<>^!') for arg in args):
+        if any(any(ch in arg for ch in _WINDOWS_UNSAFE) for arg in args):
             raise ValueError("Move Relay and its state to a path without shell metacharacters.")
         return subprocess.list2cmdline(args)
     return shlex.join(args)
 
 
-def ours(item):
+def _command_args(text, path):
+    """Accept only a command that round-trips through the installer's quoting."""
+    try:
+        args = shlex.split(text, posix=path is PurePosixPath)
+    except ValueError:
+        return []
+    if path is PureWindowsPath:
+        # Embedded quotes are forbidden by command(). list2cmdline doubles
+        # trailing backslashes before a closing quote, e.g. a UNC share root.
+        for i, arg in enumerate(args):
+            if arg.startswith('"'):
+                value = arg[1:-1]
+                end = len(value.rstrip('\\'))
+                args[i] = value[:end] + value[end::2]
+        if (any(ch in arg for arg in args for ch in _WINDOWS_UNSAFE)
+                or subprocess.list2cmdline(args) != text):
+            return []
+    elif shlex.join(args) != text:
+        return []
+    return args
+
+
+def _managed(handler, agent, event, mixed):
+    if not isinstance(handler, dict) or handler.get('type', 'command') != 'command':
+        return False
+    text = handler.get('command')
+    if not isinstance(text, str) or MARKER not in text or '\0' in text:
+        return False
+    # Copied configurations may use either platform. Never resolve old paths.
+    path = PurePosixPath if text.startswith(("/", "'/")) else PureWindowsPath
+    args = _command_args(text, path)
+    if len(args) >= 2 and args[-2] == '--only-project' and re.fullmatch('[0-9a-f]{64}', args[-1]):
+        args = args[:-2]
+    if args[-2:] != ['--managed-hook', MARKER]:
+        return False
+    exe = path(args[0])
+    frozen = getattr(sys, 'frozen', False)
+    python = ((not frozen and args[0] == sys.executable) or
+              re.fullmatch(r'(?:pythonw?|pypy)(?:\d+(?:\.\d+)*t?d?)?(?:-32|-64|_d)?(?:\.exe)?',
+                           exe.name, re.I))
+    # Ambiguous legacy invocations in a shared group still need manual review.
+    if mixed and python and (args[1:2] == ['constraint_relay'] or args[1:3] == ['-m', 'constraint_relay']):
+        return True
+    if not exe.is_absolute():
+        return False
+    if python and args[1] == '-I':
+        runner = path(args[2])
+        if not runner.is_absolute() or runner.parts[-2:] != ('constraint_relay', 'runner.py'):
+            return False
+        args = args[3:]
+    elif exe.name.lower() in ('constraintrelay.exe', 'constraintrelay') or (frozen and args[0] == sys.executable):
+        args = args[1:]
+    else:
+        return False
+    if len(args) != 11:
+        return False
+    home, host, trigger, size = args[1], args[4], args[6], args[8]
+    return (path(home).is_absolute() and trigger in EVENTS.get(host, ())
+            and re.fullmatch('[0-9]{3,5}', size) and 900 <= int(size) <= 32768
+            and args == _hook_options(agent or host, event or trigger, home, int(size)))
+
+
+def ours(item,agent=None,event=None):
     if not isinstance(item,dict):return False
     hooks=item.get('hooks',[])
-    return isinstance(hooks,list) and any(isinstance(x,dict) and isinstance(x.get('command'),str) and MARKER in x['command'] and '--managed-hook' in x['command'] for x in hooks)
+    return isinstance(hooks,list) and any(_managed(x,agent,event,len(hooks)>1) for x in hooks)
+
+
+def _original_hooks(backup):
+    # The first backup can distinguish explicit empty containers from missing
+    # ones. Never restore commands or other settings from this older snapshot.
+    try:
+        if backup.is_file():
+            data=json.loads(backup.read_text(encoding='utf-8-sig'))
+            if isinstance(data,dict) and isinstance(data.get('hooks'),dict):
+                return data['hooks']
+    except (OSError,ValueError,RecursionError):
+        pass
+    return None
 
 
 def plan(project,agent,home,budget=3600,remove=False):
     if agent not in EVENTS:raise ValueError('unsupported agent')
     if not isinstance(budget,int) or not 900<=budget<=32768:raise ValueError('budget must be 900..32768 bytes')
     target=config_path(project,agent)
+    if not remove and not Path(project).is_dir():raise ValueError("Project directory does not exist.")
+    backup=target.with_name(target.name+'.constraint-relay-backup')
     if (not target.resolve().is_relative_to(Path(project).resolve()) or target.is_symlink()
-            or target.with_name(target.name + '.constraint-relay-backup').is_symlink()):
+            or backup.is_symlink()):
         raise ValueError('Refusing a linked or out-of-project hook configuration.')
     data=json.loads(target.read_text(encoding='utf-8-sig')) if target.exists() else {}
     if not isinstance(data,dict) or not isinstance(data.get('hooks',{}),dict):raise ValueError('existing config must contain an object hooks map')
-    original=json.dumps(data,ensure_ascii=False,sort_keys=True);mapping=data.setdefault('hooks',{})
+    original=json.dumps(data,ensure_ascii=False,sort_keys=True);mapping=data.get('hooks',{})
+    emptied=[]
     for event in EVENTS[agent]:
         existing=mapping.get(event,[])
         if not isinstance(existing,list):raise ValueError('existing event must be a hook list')
-        if any(ours(x) and len(x.get('hooks',[]))!=1 for x in existing):raise ValueError('managed command mixed with another command; manual resolution required')
-        preserved=[x for x in existing if not ours(x)]
+        preserved=[]
+        for group in existing:
+            if not ours(group,agent,event):preserved.append(group)
+            elif len(group['hooks'])!=1:raise ValueError('managed command mixed with another command; manual resolution required')
         if not remove:
             matcher='resume|compact' if event=='SessionStart' else ''
             scope = project if agent == "workbuddy" else None
@@ -74,15 +160,22 @@ def plan(project,agent,home,budget=3600,remove=False):
             if matcher:group['matcher']=matcher
             preserved.append(group)
         if preserved:mapping[event]=preserved
-        else:mapping.pop(event,None)
-    if not mapping:data.pop('hooks',None)
+        elif existing:
+            emptied.append(event)
+            del mapping[event]
+    if emptied:
+        previous=_original_hooks(backup)
+        for event in emptied:
+            if previous and previous.get(event)==[]:mapping[event]=[]
+        if not mapping and previous!={}:data.pop('hooks',None)
+    if mapping:data['hooks']=mapping
     return target,data,original!=json.dumps(data,ensure_ascii=False,sort_keys=True)
 
 
 def apply(project,agent,home,budget=3600,remove=False):
     target,data,changed=plan(project,agent,home,budget,remove);backup=None
     if changed:
-        target.parent.mkdir(parents=True,exist_ok=True)
+        target.parent.mkdir(exist_ok=True)
         if target.exists():
             backup=target.with_name(target.name+'.constraint-relay-backup')
             if not backup.exists():shutil.copy2(target,backup)

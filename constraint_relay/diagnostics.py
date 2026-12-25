@@ -43,7 +43,8 @@ def check(project, home, agent, budget):
         target = config_path(project, agent)
         cfg = json.loads(target.read_text("utf-8-sig")) if target.exists() else {}
         _, _, changed = plan(project, agent, home, budget)
-        counts = [sum(ours(group) for group in cfg.get("hooks", {}).get(event, [])) for event in EVENTS[agent]]
+        counts = [sum(ours(group, agent, event) for group in cfg.get("hooks", {}).get(event, []))
+                  for event in EVENTS[agent]]
         status = "absent" if not any(counts) else "different" if changed else "match"
     else:
         from .integrations import prepared_status
