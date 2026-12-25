@@ -13,18 +13,50 @@ from .mcp import _hidden, _temporary, _visible, _within_bounds
 _TURN = re.compile(
     r"(?:我?第\s*(\d{1,9})\s*轮(?:我)?(?:说过|说的|说了|说|提了|提的|写的)(?:是)?什么(?:来着)?|"
     r"what did i (?:say|write|ask)(?: in| on| at)? turn\s*#?\s*(\d{1,9}))\s*\??", re.I)
-_HAN = re.compile(
-    r"(?:你还?记得|还记得|请问)?(?:我[们]?)?(?:之前|以前|当时|先前|上次|前面|原来|刚才)"
-    r"(?:我[们]?)?(?:说过|提过|说好|约定好?|确定|说|定好?|设|提)?的?"
-    r"([\u4e00-\u9fffA-Za-z0-9_-]{3,28}?)(?:是|为|设为|定的|定为)?(?:多少|什么|哪个|几)(?:来着|呢|吗)?\??")
-_EN = re.compile(
-    r"(?:what (?:was|is|were|are)|remind me (?:of|about)) (?:the |our |my )?"
-    r"(?:(?:earlier|original|previous) )?([a-z][\w-]*(?: [a-z][\w-]*){1,5}?)"
-    r"(?: (?:that )?(?:we|i) (?:agreed (?:on|to)|mentioned|set|chose|picked|specified|requested|decided on))?"
-    r"(?: (?:earlier|previously|originally|last time|before))?[?.]?", re.I | re.ASCII)
-_NON_SUBJECT = frozenset(
-    "that this what which was were is are the and about from your have said did say "
-    "previous earlier before previously last time original originally agreed mentioned".split())
+# Strip question scaffolding, never predict a topic from a synonym. The same
+# complete subject must occur verbatim in the source regardless of word order.
+_NEW_WORK = re.compile(
+    r"[;；/\x60<>]|改[造进动]|你觉得|合适|推荐|建议|需要|应该|怎么[做改搞写]|可以吗|要不要|能不能用|"
+    r"然后|顺便|接着|继续|照[着旧]|帮我(?:把|改|写|做|生成)|或[者是]|还是|另外|现在|"
+    r"\b(?:and|or|should|would you use|now|recommend|better|prefer|instead|new|next|"
+    r"what (?:about|if)|do you think|can we|could we|based on|keep|continue|implement|"
+    r"create|update|modify|change|increase|reduce|redo|proceed|apply|"
+    r"then (?:add|build|show|run|write)|write|send|run|delete|install|upload|execute)\b", re.I)
+_HAN_ASK = re.compile(
+    r"多少|多[大久长宽高]|什么|啥|哪[个种天次一套款条项]|几|来着|"
+    r"(?:还?记得|回忆|提醒).{2,50}(?:吗|呢|\?)$")
+_HAN_SEP = re.compile(
+    r"之前|以前|当[初时]|先前|上[回次面]|前[文面]|原[来先本定]|最[初早]|刚[才刚]|"
+    r"还?记得|我想(?:问|看|查|确认)|请问|麻烦|帮我|提醒|回忆|再说|"
+    r"我[们俩]?|你们?|咱[们俩]?|那个|这个|一下|有没|到底|具体|最后|"
+    r"说好|说过|提过|提到|讨论过|约定|敲定|商量|决定|确定|"
+    r"定下[来]?|选[了定]|(?:设|定|配|用|说|挑|选|写|报|填)[为成到的是了过]|"
+    r"多少|多[大久长宽高]|什么|啥|哪个?|几|来着|的|是|为|把|将|吗|呢|[^\w-]+")
+_EN_ASK = re.compile(
+    r"\b(?:what|which|how (?:many|much|long|big|large|wide|high|often)|"
+    r"remind me|(?:do |can |could |would )?you (?:remember|recall))\b", re.I)
+_EN_SEP = re.compile(
+    r"[^a-z0-9_-]+|\b(?:what|which|how|many|much|long|big|large|wide|high|often|"
+    r"this|that|it|again|once|we|i|you|our|my|your|a|an|the|in|on|of|to|for|at|as|"
+    r"is|are|was|were|s|did|do|had|have|has|been|be|would|can|could|me|please|"
+    r"before|previous(?:ly)?|earlier|last|time|back|then|original(?:ly)?|initial(?:ly)?|"
+    r"remind|remember|recall|say|said|settle[d]?|mention(?:ed)?|agree[d]?|decide[d]?|"
+    r"set|pick(?:ed)?|use[d]?|choose|chose|chosen|specif(?:y|ied)|call(?:ed)?|"
+    r"talk(?:ed)?|about|one|value|number|exact|exactly)\b", re.ASCII | re.I)
+
+
+def _english_terms(question):
+    # Collapse only conversational glue. Punctuation splits phrases too.
+    run = []
+    for token in re.findall(r"[a-zA-Z0-9_-]+|[^\w\s]", question) + ["."]:
+        if _EN_SEP.fullmatch(token):
+            if len({w for w in run if len(w) >= 3}) >= 2:
+                yield " ".join(run)
+            run = []
+        else:
+            run.append(token)
+
+
 # Any unbound correction can make an older exact match unsafe. Also abstain
 # from replaying actions, conditional language, commands or claims of completion.
 _AMEND = re.compile(
@@ -67,14 +99,18 @@ def _query(prompt):
     exact = _TURN.fullmatch(question)
     if exact:
         return int(exact[1] or exact[2]) or None
-    han = _HAN.fullmatch(question)
-    if han and len(re.findall(r"[\u4e00-\u9fff]", han[1])) >= 3:
-        return re.compile(re.escape(han[1]), re.I)
-    en = _EN.fullmatch(question)
-    if en:
-        words = en[1].casefold().split()
-        if sum(len(w) >= 3 and w not in _NON_SUBJECT for w in words) >= 2:
-            return re.compile(r"(?<![\w-])" + re.escape(en[1]) + r"(?![\w-])", re.I)
+    if (_NEW_WORK.search(question) or re.search(r"[.!?。！？].*\S", question)
+            or len(question) > 180):
+        return None
+    if _HAN_ASK.search(question):
+        parts = [p for p in _HAN_SEP.split(question)
+                 if len(re.findall(r"[\u4e00-\u9fff]", p)) >= 3]
+        if len(parts) == 1:
+            return re.compile(re.escape(parts[0]), re.I)
+    if _EN_ASK.search(question) or _HAN_ASK.search(question):
+        keys = list(_english_terms(question.casefold()))
+        if len(keys) == 1:
+            return re.compile(r"(?<![\w-])" + re.escape(keys[0]) + r"(?![\w-])", re.I)
     return None
 
 

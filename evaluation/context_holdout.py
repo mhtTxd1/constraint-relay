@@ -227,7 +227,8 @@ def snapshot(target, directory):
             shutil.copyfile(path, package / path.name)
     else:
         ref = {"first": FIRST, "candidate": CANDIDATE, "transfer": TRANSFER,
-               "pre-field": PRE_FIELD, "baseline": TAG, "v06": V06, "first07": FIRST07}[target]
+               "pre-field": PRE_FIELD, "baseline": TAG, "v06": V06, "first07": FIRST07,
+               "lookback0": "e8e79f0c88f924cefa7d1f5d6cc2d1c8e36b57df"}[target]
         revision = git("rev-parse", "--verify", ref + "^{commit}").decode().strip()
         if revision != (COMMIT if target == "baseline" else ref):
             raise ValueError("Unexpected benchmark commit")

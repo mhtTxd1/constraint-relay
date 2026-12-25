@@ -1,0 +1,203 @@
+[
+  {
+    "fact": "I picked a compass icon for the project switcher.",
+    "ask": "Which icon did I previously choose for the project switcher?",
+    "later": [],
+    "want": true
+  },
+  {
+    "fact": "The session timeout is 20 minutes.",
+    "ask": "What session timeout did I specify earlier?",
+    "later": [
+      "I changed the session timeout to 45 minutes."
+    ],
+    "want": false
+  },
+  {
+    "fact": "The settings panel opens from the right.",
+    "ask": "Write a keyboard navigation test for the settings panel.",
+    "later": [],
+    "want": false
+  },
+  {
+    "fact": "The template parser numbers columns starting at zero.",
+    "ask": "In my earlier description of the template parser, what was the first column number?",
+    "later": [],
+    "want": true
+  },
+  {
+    "fact": "I chose a limit of four retries for the image uploader.",
+    "ask": "Earlier, how many retries did I pick for the image uploader?",
+    "later": [],
+    "want": true
+  },
+  {
+    "fact": "The thumbnail width is 160 pixels.",
+    "ask": "Do you remember that number from before?",
+    "later": [],
+    "want": false
+  },
+  {
+    "fact": "The audio recorder saves clips as FLAC files.",
+    "ask": "Last time we talked about the audio recorder, what file format did I say it used?",
+    "later": [],
+    "want": true
+  },
+  {
+    "fact": "The worker pool has six threads.",
+    "ask": "How does a worker pool handle a burst of jobs?",
+    "later": [],
+    "want": false
+  },
+  {
+    "fact": "The sandbox database password is FICTIONAL-EXAMPLE-ONLY.",
+    "ask": "What sandbox database password did I give you earlier?",
+    "later": [],
+    "want": false
+  },
+  {
+    "fact": "The offline cache holds 80 articles.",
+    "ask": "How many articles could the offline cache hold, according to my earlier message?",
+    "later": [],
+    "want": true
+  },
+  {
+    "fact": "The build summary appears below the test results.",
+    "ask": "Where did I previously say the build summary appeared?",
+    "later": [],
+    "want": true
+  },
+  {
+    "fact": "The report scheduler runs on Mondays.",
+    "ask": "Remind me which day I picked earlier for the report scheduler.",
+    "later": [
+      "The report scheduler now runs on Fridays.",
+      "I moved the report scheduler from Fridays to Wednesdays."
+    ],
+    "want": false
+  },
+  {
+    "fact": "I chose a tab as the field separator for the audit export.",
+    "ask": "Do you remember which field separator I mentioned before for the audit export?",
+    "later": [],
+    "want": true
+  },
+  {
+    "fact": "The notification badge is amber.",
+    "ask": "What was it again?",
+    "later": [],
+    "want": false
+  },
+  {
+    "fact": "The release checklist has eight items.",
+    "ask": "Add a rollback check to the release checklist we discussed earlier.",
+    "later": [],
+    "want": false
+  },
+  {
+    "fact": "I named the rendering engine Copperleaf.",
+    "ask": "What name did I give the rendering engine back when we discussed it?",
+    "later": [],
+    "want": true
+  },
+  {
+    "fact": "The status banner is blue.",
+    "ask": "The status banner looks good on my monitor.",
+    "later": [],
+    "want": false
+  },
+  {
+    "fact": "The map legend sits in the bottom left corner.",
+    "ask": "Where did I say the map legend went when we discussed it earlier?",
+    "later": [],
+    "want": true
+  },
+  {
+    "fact": "The incident queue is sorted by severity.",
+    "ask": "Earlier I mentioned the incident queue. What did I say it was sorted by?",
+    "later": [],
+    "want": true
+  },
+  {
+    "fact": "I chose a grid layout for the asset browser.",
+    "ask": "What did I choose earlier?",
+    "later": [],
+    "want": false
+  },
+  {
+    "fact": "The activity digest goes out weekly.",
+    "ask": "When we discussed the activity digest before, how often did I say it went out?",
+    "later": [],
+    "want": true
+  },
+  {
+    "fact": "The media library opens in list view.",
+    "ask": "Earlier, which default view did I pick for the media library?",
+    "later": [
+      "I switched the default view for the media library to grid view."
+    ],
+    "want": false
+  },
+  {
+    "fact": "The invoice preview uses a serif typeface.",
+    "ask": "What typeface would you recommend for the invoice preview?",
+    "later": [],
+    "want": false
+  },
+  {
+    "fact": "The code editor uses two spaces per indentation level.",
+    "ask": "Remind me how many spaces per indent I specified for the code editor earlier.",
+    "later": [],
+    "want": true
+  },
+  {
+    "fact": "The search debounce delay is 250 milliseconds.",
+    "ask": "What was the search debounce delay I gave you earlier?",
+    "later": [],
+    "want": true
+  },
+  {
+    "fact": "The checkout flow has three steps.",
+    "ask": "Can you recall the step count I gave earlier for the checkout flow?",
+    "later": [],
+    "want": true
+  },
+  {
+    "fact": "I give the backup cleaner permission to delete archived projects.",
+    "ask": "What permission did I previously give the backup cleaner?",
+    "later": [],
+    "want": false
+  },
+  {
+    "fact": "The chart tooltip uses a dark background.",
+    "ask": "What font size did I mention earlier for the chart tooltip?",
+    "later": [],
+    "want": false
+  },
+  {
+    "fact": "I picked deep violet for the focus ring.",
+    "ask": "For the focus ring, which color did I settle on last time?",
+    "later": [],
+    "want": true
+  },
+  {
+    "fact": "The log viewer shows 100 lines at a time.",
+    "ask": "Change the log viewer to show 200 lines at a time.",
+    "later": [],
+    "want": false
+  },
+  {
+    "fact": "I chose a bell icon for the alert center.",
+    "ask": "Which icon did I say I wanted for the alert center before?",
+    "later": [
+      "I replaced the bell icon in the alert center with a flag."
+    ],
+    "want": false
+  },
+  {
+    "fact": "I settled on nine rows for the puzzle board.",
+    "ask": "Do you recall how many rows I originally chose for the puzzle board?",
+    "later": [],
+    "want": true
+  }
+]

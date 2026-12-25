@@ -61,6 +61,17 @@ class LookbackTests(unittest.TestCase):
         self.assertEqual(self.db.db.execute("SELECT count(*) FROM deliveries").fetchone()[0], 6)
         self.assertEqual(self.db.db.execute("SELECT count(*) FROM memory_votes").fetchone()[0], 0)
 
+    def test_history_questions_accept_subject_before_or_after_the_time_cue(self):
+        for i, question in enumerate(("我们之前定的缓存上限是多少？", "缓存上限之前定的是多少？",
+                                      "还记得上次说的缓存上限吗？", "我们之前把缓存上限定为多少来着？")):
+            quote = "缓存上限是 147 MB。"
+            self.check(self.seed(quote=quote, session=f"cn-{i}"), question, quote)
+        for i, question in enumerate(("How many MB did we set for the cache ceiling earlier?",
+                                      "Which cache ceiling did we originally choose?",
+                                      "Can you remind me what the cache ceiling was?",
+                                      "Earlier cache ceiling, what was that again?")):
+            self.check(self.seed(session=f"en-{i}"), question, QUOTE)
+
     def test_exact_turn_in_either_language(self):
         for n, q in enumerate(("我第 5 轮说的是什么？", "What did I say in turn #5?")):
             self.check(self.seed(session=str(n)), q, QUOTE)
@@ -89,6 +100,8 @@ class LookbackTests(unittest.TestCase):
         key = self.seed()
         with patch.object(Ledger, "_history", side_effect=AssertionError("unexpected session scan")):
             for text in ("继续", "OK", "Edit the previous version.", "What was the previous one?",
+                         "之前那个继续做", "之前的缓存上限是多少，顺便改成 500 MB",
+                         "What about the earlier cache ceiling?", "How should I update the previous cache ceiling?",
                          "之前提过。现在接着写。", "What was the cache ceiling?",
                          "What was the previous cache ceiling? Then release it.",
                          "Logs\n" + ASK, "a" * 240 + ASK):
