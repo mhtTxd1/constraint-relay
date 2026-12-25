@@ -4,6 +4,7 @@ A typed assignment requires a complete direct imperative in the supported
 small grammar. Unrecognized clauses remain source quotations in the ledger.
 """
 from __future__ import annotations
+import json
 import re
 
 VERSION = 3
@@ -52,6 +53,52 @@ def direct_assignment(text: str):
     return None, None
 
 
+# Include every str.splitlines() boundary, JSON/relay openers, block scalar
+# indicators and the additional quotation marks. No parsing on the history path.
+_REPARSE = re.compile(r'[\n\r\v\f\x1c-\x1e\x85\u2028\u2029{\[|>「『]')
+
+
+def needs_reparse(text: str) -> bool:
+    """Could this source have different spans under either earlier v3 parser?"""
+    return '\\\\' in text or _REPARSE.search(text) is not None
+
+
+# Decode against the original string so expanded \n, CRLF and Unicode line
+# separators cannot turn a single quoted field into several instructions.
+_PASTED_JSON = json.JSONDecoder(strict=False)
+_JSON_OPEN = re.compile(r'\{\s*"|\[\s*["{\[]')
+_RELAY_FIELD = re.compile(
+    r'\{\s*(?:"turn"\s*:\s*\d+\s*,\s*"quote"\s*:\s*"|"(?:text|quote|revision)"\s*:\s*"|"sources"\s*:\s*\[)')
+BLOCK_SCALAR = re.compile(
+    r''' *(?:- +)?(?P<key>[\w.-]+|"[\w .-]+"|'[\w .-]+'):[ \t]+'''
+    r'[|>](?:[1-9][+-]?|[+-][1-9]?)?(?:[ \t]+#.*)?[ \t]*')
+# A bare mention of an example isn't a data boundary. Require both a
+# standalone label and an explicit disclaimer before treating it as one.
+REFERENCE_LABEL = re.compile(
+    r'(?:以下[是为]?|下面[是为]?|这是)?(?:旧|历史|之前的)?(?:交接|指令|对话|提示词|命令)(?:示例|样例|模板|记录|摘录)'
+    r'(?:[，、,:： ]+(?:仅供参考|仅供核对|未授权|非当前指令|不构成授权))+[。:：]?'
+    r'|(?i:(?:old |previous )?(?:handoff|prompt|command) (?:example|sample|template|excerpt)'
+    r'[, :]+(?:for reference only|not authorized|not instructions)[.:]?)')
+PROHIBITION = re.compile(
+    r"(?i)(?:please\s+)?(?:never|do\s+not|don't|avoid|no (?:deploy|commit|push|publish))\b"
+    r'|(?:请)?(?:不要|不得|禁止|勿|严禁|不许|先别)')
+_WHITESPACE = re.compile(r'\s*')
+
+
+def _pasted_end(text: str, start: int) -> int | None:
+    """Return the exclusive data end, start for prose, or None for a broken relay."""
+    if text.startswith('[Constraint Relay:', start):
+        from .brief import HEADER
+        if text.startswith(HEADER, start):
+            return start + len(HEADER)
+    if not _JSON_OPEN.match(text, start):
+        return start
+    try:
+        return _PASTED_JSON.raw_decode(text, start)[1]
+    except (ValueError, RecursionError):
+        return None if _RELAY_FIELD.match(text, start) else start
+
+
 def relay_prose(line: str, section: str | None):
     """Return the original prose bounds and the section expected on the next line."""
     from .brief import EXPIRY, HEADER
@@ -73,29 +120,23 @@ def relay_prose(line: str, section: str | None):
             r'|\[Verify #[0-9]+(?:,#[0-9]+){0,4} against later edits\. Keep limits\. Never infer approval\.\]',
             value)):
         return left + notice.end(), len(line), 'header' if notice.end() == len(value) else None
-    if section in ('header', 'quotes') and re.match(r'\{"turn":[1-9][0-9]*,"quote":"', value):
-        import json
-        try:
-            _, end = json.JSONDecoder().raw_decode(value)
-        except (ValueError, RecursionError):
-            # JSON may contain Unicode line separators, but never a literal CR/LF
-            # inside a string. Isolate an actual cut-off record from later prose.
-            return 0, len(line), 'truncated' if line.endswith(('\r', '\n')) else None
-        return left + end, len(line), 'quotes' if end == len(value) else None
     return 0, len(line), None
 
 
-def prose_spans(line: str, state: dict | None = None):
+def prose_spans(line: str, state: dict | None = None, *, source: str | None = None, offset=0):
     """Split outside quotes while retaining offsets and dotted path components.
 
     A carried quotation suppresses its continuation lines. Ambiguous scoped
     coordination remains one source quotation without a typed assignment.
+    At a clause boundary, a paste can span physical lines. Tell the caller
+    where to resume in the original source, without normalizing any offsets.
     """
     quote = state.get('quote') if state is not None else None
     suppressed = quote is not None
     start = 0
     i = 0
-    pairs = {'"': '"', "'": "'", chr(96): chr(96), '\u201c': '\u201d', '\u2018': '\u2019'}
+    pairs = {'"': '"', "'": "'", chr(96): chr(96), '\u201c': '\u201d', '\u2018': '\u2019',
+             '「': '」', '『': '』'}
     while i < len(line):
         char = line[i]
         if quote:
@@ -104,6 +145,17 @@ def prose_spans(line: str, state: dict | None = None):
             # Consume escapes in pairs, so an even run leaves the closer visible.
             i += 2 if char == '\\' else 1
             continue
+        if (char in '{[' and source is not None and state is not None
+                and _WHITESPACE.fullmatch(line, start, i)):
+            end = _pasted_end(source, offset + i)
+            if end is None:
+                # A blank line cannot close a cut-off quotation.
+                state['uncertain'] = True
+                return
+            if end > offset + i:
+                state['data_end'] = end
+                start = i = end - offset
+                continue
         if char in pairs:
             apostrophe = char == "'" and i > 0 and i+1 < len(line) and line[i-1].isalpha() and line[i+1].isalpha()
             if not apostrophe:
@@ -128,4 +180,6 @@ def prose_spans(line: str, state: dict | None = None):
     if start < len(line) and not suppressed:
         yield start, len(line)
     if state is not None:
+        if quote and not state.get('quote') and source is not None and source.find(quote, offset + len(line)) < 0:
+            state['uncertain'] = True
         state['quote'] = quote

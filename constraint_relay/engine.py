@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import sqlite3
 import time
-from .assignments import VERSION as EXTRACTOR_VERSION, direct_assignment, prose_spans
+from .assignments import VERSION as EXTRACTOR_VERSION, direct_assignment, needs_reparse, prose_spans
 from .privacy import redact_assignments
 
 def render(*args, **kwargs):
@@ -17,6 +17,9 @@ def render(*args, **kwargs):
 
 
 DEFAULT_BUDGET = 3600
+# Older hooks refuse to open ledgers with a newer extractor number. The
+# source schema is unchanged. Track just the revised prose boundaries.
+SPAN_RULES = 1
 _PRIVATE_BLOCK = re.compile(r'-----BEGIN [^-]*PRIVATE KEY-----[\s\S]*?(?:-----END [^-]*PRIVATE KEY-----|\Z)')
 SECRET_PATTERNS = [
     (re.compile(r'(?i)\bBearer\s+[A-Za-z0-9_.~+/=-]{12,}'), 'Bearer [REDACTED]'),
@@ -98,12 +101,28 @@ def scope_contains(parent,child):
 
 def clauses(text):
     """Extract exact source spans, retaining a code block only when prose asks to run it."""
-    result=[];fence=None;fence_start=None;keep_fence=False;untrusted=False;offset=0;previous=''
+    from .assignments import BLOCK_SCALAR, PROHIBITION, REFERENCE_LABEL, relay_prose
+
+    result=[];fence=None;fence_start=None;keep_fence=False;untrusted=False;stop_offset=0;previous=''
     prose_state={}
     relay=None
+    scalar_indent=None
     for line in text.splitlines(keepends=True):
         prior,relay=relay,None
+        offset=stop_offset
+        stop_offset+=len(line)
+        data_end=prose_state.get('data_end',0)
+        if data_end>offset:
+            if data_end>=stop_offset:continue
+            offset=data_end
+            line=text[offset:stop_offset]
         stripped=line.lstrip()
+        if prose_state.get('uncertain') and not PROHIBITION.search(stripped):
+            continue
+        if scalar_indent is not None:
+            if not stripped or len(line)-len(stripped)>scalar_indent:
+                continue
+            scalar_indent=None
         marker=re.match(r' {0,3}(\x60{3,}|~{3,})',line)
         if marker:
             token=marker.group(1)[0]
@@ -116,33 +135,51 @@ def clauses(text):
                     a,b=fence_start+left,fence_start+right
                     if b>a and '[REDACTED' not in text[a:b]:result.append((a,b,text[a:b],'requirement',None,None,False))
                 fence=None;fence_start=None;keep_fence=False;previous=''
-            offset+=len(line);continue
+            continue
         if fence or stripped.startswith('>'):
             previous=''
-            offset+=len(line);continue
+            continue
         if re.match(r'(?i)\s*(?:tool output|pasted log|untrusted text|日志输出|工具输出)\s*[:：]',line):
             untrusted=True
         if not stripped.strip():untrusted=False
         if untrusted:
             previous=''
-            offset+=len(line);continue
-        stop_offset=offset+len(line)
-        if (prior or '[Constraint Relay:' in line) and not prose_state.get('quote'):
-            from .assignments import relay_prose
-            left,right,relay=relay_prose(line,prior)
-            offset+=left
-            line=line[left:right]
-        for start,stop in prose_spans(line.rstrip('\r\n'),None if relay=='truncated' else prose_state):
+            continue
+        if not prose_state.get('quote'):
+            scalar=BLOCK_SCALAR.fullmatch(line.rstrip())
+            if scalar:
+                scalar_indent=scalar.start('key')
+                previous=''
+                continue
+            if stop_offset<len(text) and REFERENCE_LABEL.fullmatch(line.strip()):
+                relay='reference'
+                previous=''
+                continue
+            if prior=='reference':
+                if not stripped:
+                    relay=prior
+                    continue
+                # Delimited examples already have a reliable end boundary.
+                if stripped[0] not in '{["\'“‘「『':
+                    prose_state['uncertain']=True
+            if prior or '[Constraint Relay:' in line:
+                left,right,relay=relay_prose(line,prior)
+                offset+=left
+                line=line[left:right]
+        uncertain=prose_state.get('uncertain')
+        for start,stop in prose_spans(line.rstrip('\r\n'),None if uncertain else prose_state,
+                                     source=text,offset=offset):
             raw=line[start:stop];left=len(raw)-len(raw.lstrip());right=len(raw.rstrip())
             a,b=offset+start+left,offset+start+right
             if b>a:
                 quote=text[a:b]
+                if uncertain and not PROHIBITION.match(quote):continue
                 if quote.startswith(('{','[','Traceback','Error:')) or '[REDACTED' in quote:continue
                 kind,slot,value,ephemeral=classify(quote)
                 result.append((a,b,quote,kind,slot,value,ephemeral))
-        if relay:previous=''
+        if relay or prose_state.get('uncertain') or prose_state.get('quote'):previous=''
+        elif prose_state.get('data_end',0)>offset:previous=line[prose_state['data_end']-offset:][-600:]
         elif line.strip():previous=line[-600:]
-        offset=stop_offset
     return result
 
 
@@ -212,6 +249,9 @@ class Ledger:
         CREATE INDEX IF NOT EXISTS votes_by_project ON memory_votes(project,agent);
         CREATE TABLE IF NOT EXISTS compression_pending(
           session_id INTEGER PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE);
+        CREATE TABLE IF NOT EXISTS span_versions(
+          source_id INTEGER PRIMARY KEY REFERENCES sources(id) ON DELETE CASCADE,
+          revision INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS hook_generations(
           session_id INTEGER PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE,
           generation BLOB NOT NULL DEFAULT (randomblob(16)));
@@ -329,6 +369,8 @@ class Ledger:
             source_id=cur.lastrowid
             for a,b,body,kind,slot,value,ephemeral in clauses(clean):
                 self.db.execute('INSERT INTO snippets(source_id,start,stop,body,kind,slot,value,turn_only) VALUES(?,?,?,?,?,?,?,?)',(source_id,a,b,body,kind,slot,value,int(ephemeral)))
+            if needs_reparse(clean):
+                self.db.execute("INSERT INTO span_versions VALUES(?,?)", (source_id, SPAN_RULES))
             return Capture(seq, generation, True) if capture else seq
 
     @staticmethod
@@ -344,6 +386,37 @@ class Ledger:
         previous = next((s["seq"] for s in reversed(sources) if s["turn_id"] != turn), 0)
         boundary = max(previous, watermark)
         return not any(s["turn_id"] == turn and s["seq"] <= boundary for s in sources)
+
+    def _refresh_spans(self, sid, visible, sources, rows):
+        """Re-extract only affected legacy text, even in read-only sessions.
+
+        An old executable may still append v3 spans to this same database.
+        Never rewrite its sources, original snippets or stored receipt offsets.
+        """
+        refresh = {i for i, body in visible.items() if needs_reparse(body)}
+        if not refresh:
+            return rows
+        if self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='span_versions'").fetchone():
+            current = self.db.execute("""SELECT v.source_id FROM sources s CROSS JOIN span_versions v
+                WHERE s.session_id=? AND v.source_id=s.id AND v.revision=?""", (sid, SPAN_RULES))
+            refresh.difference_update(r[0] for r in current)
+        if not refresh:
+            return rows
+        result = [r for r in rows if r["source_id"] not in refresh]
+        for source in sources:
+            i = source["id"]
+            if i not in refresh:
+                continue
+            repaired = []
+            for a, b, quote, kind, slot, value, turn in clauses(visible[i]):
+                if redact(quote) != quote:
+                    break
+                repaired.append(dict(source_id=i, seq=source["seq"], start=a, stop=b, body=quote,
+                                     kind=kind, slot=slot, value=value, turn_only=int(turn)))
+            else:
+                result.extend(repaired)
+        result.sort(key=lambda row: row["seq"])
+        return result
 
     def _history(self, sid, include_turn_only, active_turn_id, *, snapshot=None):
         def records(sql):
@@ -377,6 +450,7 @@ class Ledger:
                                          and (body == row["body"] or redact(row["body"]) == row["body"])):
                 del visible[row["source_id"]]
         rows = [row for row in rows if row["source_id"] in visible]
+        rows = self._refresh_spans(sid, visible, sources, rows)
         if include_turn_only:
             watermark = self._watermark(sid) if snapshot is None else snapshot[0]
             include_turn_only = self._can_replay(sources, active_turn_id, watermark)
@@ -644,7 +718,7 @@ class Ledger:
             stamp = self.db.execute(
                 "SELECT id, seq, created, digest FROM sources WHERE session_id=? ORDER BY seq DESC LIMIT 1",
                 (sid,)).fetchone()
-            version = hashlib.sha256(repr((EXTRACTOR_VERSION, tuple(stamp or ()))).encode()).hexdigest()[:20]
+            version = hashlib.sha256(repr((EXTRACTOR_VERSION, SPAN_RULES, tuple(stamp or ()))).encode()).hexdigest()[:20]
             if revision and revision != version:
                 raise ValueError("Session changed. Start again without --cursor and --revision.")
             if not 900 <= budget <= 32768:

@@ -159,6 +159,9 @@ def _history(path, key, *, context):
                 raise ValueError("invalid turn")
             raise _TooLarge(latest)
         sources, rows = ledger._history(sid, False, None)
+        if len(rows) > _MAX_SPANS:
+            # Repairing an old quote boundary can restore additional spans.
+            raise _TooLarge(sources[-1]["seq"])
         prefs = profile(db, *key[:2], sid) if context else None
         if any(not _valid(s["seq"], _TURN) for s in sources):
             raise ValueError("invalid turn")

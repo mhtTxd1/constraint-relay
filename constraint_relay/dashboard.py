@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import hashlib
 import json
 from pathlib import Path
+import re
 import secrets
 import sqlite3
 import sys
@@ -14,7 +15,8 @@ from urllib.parse import urlsplit
 import webbrowser
 
 from . import __version__
-from .engine import Ledger, project_key, redact
+from .engine import Ledger, clauses, project_key, redact
+from .assignments import needs_reparse
 from .adaptive import ChangedMemory, profile, session_stamp, update as update_memory
 from .continuity import SENSITIVE, CONTINUE
 from .hooks import handle
@@ -107,20 +109,38 @@ class Workspace:
             return {"matches": []}
         query = query.strip()
         results = []
+        # Match SQLite lower() on the original characters. Python lower()
+        # would expand e.g. dotted I, shifting the start of the excerpt.
+        match = re.compile(re.escape(query), re.I | re.ASCII).search
+        remaining = 150
         with existing_ledger(self.database) as conn:
-            for session, seq, body, original, position in conn.execute("""
-                SELECT s.session,t.seq,n.body,t.body,instr(lower(n.body),lower(?))
-                FROM sessions s JOIN sources t ON t.session_id=s.id JOIN snippets n ON n.source_id=t.id
-                WHERE s.project=? AND s.agent=? AND instr(lower(n.body), lower(?)) > 0
-                ORDER BY t.created DESC, t.id DESC, n.start LIMIT 150""", (query, self.project_id, self.agent, query)):
-                if (redact(original) != original or redact(body) != body
-                        or SENSITIVE.search(body) or CONTINUE.fullmatch(body.strip())):
+            # Search the source first: an old extractor may have skipped the
+            # real instruction after a pasted handoff, or indexed its header.
+            for session, seq, source_id, original in conn.execute("""
+                SELECT s.session,t.seq,t.id,t.body
+                FROM sessions s JOIN sources t ON t.session_id=s.id
+                WHERE s.project=? AND s.agent=? AND instr(lower(t.body), lower(?)) > 0
+                ORDER BY t.created DESC, t.id DESC LIMIT 150""", (self.project_id, self.agent, query)):
+                if redact(original) != original:
                     continue
-                start = max(0, position - 1 - 60)
-                text = ("…" if start else "") + body[start:start+210] + ("…" if len(body)>start+210 else "")
-                results.append(dict(session=session, seq=seq, body=text))
-                if len(results) == 40:
-                    break
+                if needs_reparse(original):
+                    candidates = (row[2] for row in clauses(original))
+                else:
+                    candidates = (body for start, stop, body in conn.execute(
+                        "SELECT start,stop,body FROM snippets WHERE source_id=? ORDER BY start", (source_id,))
+                        if original[start:stop] == body)
+                for body in candidates:
+                    hit = match(body)
+                    if not hit:
+                        continue
+                    remaining -= 1
+                    if (redact(body) == body and not SENSITIVE.search(body)
+                            and not CONTINUE.fullmatch(body.strip())):
+                        start = max(0, hit.start() - 60)
+                        text = ("…" if start else "") + body[start:start+210] + ("…" if len(body)>start+210 else "")
+                        results.append(dict(session=session, seq=seq, body=text))
+                    if not remaining or len(results) == 40:
+                        return {"matches": results}
         return {"matches": results}
 
     def connection(self, session, checkpoints):
