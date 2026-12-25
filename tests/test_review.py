@@ -90,6 +90,8 @@ class ReviewTests(unittest.TestCase):
             db.record(*self.key, "Export as CSV.")
             db.record(self.project, "codex", "other", "Other project task.")
             state = self.ws.snapshot("s")
+            self.assertNotIn("Other project task.", json.dumps(state))
+            self.assertEqual([s["turns"] for s in state["sessions"]], [1, 1])
             stamp = state["revision"]
             self.assertEqual(self.ws.snapshot("s", stamp), {"unchanged": True, "revision": stamp})
             self.assertEqual(self.ws.snapshot("other", stamp)["current"], "other")
@@ -112,10 +114,15 @@ class ReviewTests(unittest.TestCase):
         with closing(Ledger(self.home)) as db:
             db.record(*self.key, "Always use Python.")
             db.restore_for_turn(*self.key, 3600, "compact")
-            for extra in ({}, {"spans": [[1, 100, 200]]}):
+            for extra in ({}, {"spans": [[1, 100, 200]]}, {"spans": []},
+                          {"spans": [[True, 0, 18]]}, {"spans": [["1", 0, 18]]},
+                          {"spans": [[[], 0, 18]]}, {"spans": [None]}):
                 db.db.execute("UPDATE deliveries SET coverage=?", (json.dumps(
                     dict(selected=1, omitted=0, **extra)),))
                 self.assertNotIn("indexes", self.ws.snapshot()["history"][0])
+            db.db.execute("UPDATE deliveries SET coverage=?", (json.dumps(
+                dict(selected=2, omitted=0, spans=[[1, 0, 18], [1, 0, 18]])),))
+            self.assertNotIn("indexes", self.ws.snapshot()["history"][0])
 
     def test_doctor_does_not_initialize_or_expose_user_state(self):
         for agent in ("codex", "claude"):

@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
 const icon = (name, size=17) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
-const brand = `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h6c7 0 7 16 14 16h6M3 24h6c3 0 4-2 5.2-4.2M17.8 12.2C19 10 20 8 23 8h6"/><path d="M3 16h6m14 0h6"/></g></svg>`;
+const brand = '<img src="/icon.svg" width="30" height="30" alt="">';
 const hostName=()=>({codex:"Codex",claude:"Claude Code",gemini:"Gemini CLI"})[data.agent];
 const types = {goal:["任务目标","Target"], rule:["约束条件","ShieldCheck"], change:["要求变更","ArrowRightLeft"],note:["对话备注","TextQuote"]};
 const pages = {overview:["会话总览","LayoutDashboard"], list:["记忆清单","Layers"], review:["上下文体检","ScanLine"], history:["交接记录","History"]};
@@ -14,6 +14,7 @@ if (location.hash) {
   history.replaceState(null,"","/");
 }
 document.documentElement.dataset.theme=localStorage.getItem("relayTheme") || "light";
+document.documentElement.dataset.cover=localStorage.getItem("relayCover")==="off"?"off":"on";
 const button = (action, name, symbol, css="", attrs="") => `<button type="button" class="${css}" data-do="${action}" ${attrs}>${symbol?icon(symbol):""}${esc(name)}</button>`;
 const tool = (action, name, symbol, extra="") => button(action,"",symbol,"tool "+extra,`title="${name}" aria-label="${name}" ${extra==="off"?"disabled":""}`);
 const current = () => data.sessions.find(s=>s.id===data.current);
@@ -47,8 +48,11 @@ async function load(action="view", session="", prompt="", budget=null, silent=fa
       return;
     }
     if(silent && ($("dialog").open||document.activeElement=== $("query")))return;
+    if(switching||action!=="view")shown=80;
+    if(switching||action!=="view"||selectedReceipt()?.time!==result.history?.[atReceipt]?.time)atReceipt=null;
     data=result;
     data.rows?.forEach((r,index)=>r.index=index);
+    sessionLabels();
     render();
     if(switching&&!silent)animatePage();
     if(action!=="view") toast(action==="compact" ? (data.pending?"已标记，模拟下一条输入后交接":"已模拟压缩，交接记录已更新") : action==="input" ? "已加入一轮用户输入" : "已恢复初始示例");
@@ -58,98 +62,122 @@ async function load(action="view", session="", prompt="", budget=null, silent=fa
   } finally { busy=false; }
 }
 
+function sessionLabels(){
+  if(data.demo)return;
+  for(const s of data.sessions){
+    const date=new Date(s.updated*1000);
+    const pad=n=>String(n).padStart(2,"0");
+    s.name=pad(date.getMonth()+1)+"/"+pad(date.getDate())+" "+pad(date.getHours())+":"+pad(date.getMinutes())+" · "+s.turns+" 轮";
+  }
+  // Stay inside the opened session. Never prefetch or store the content of
+  // other sessions to make labels. Exclude commands, addresses and logs.
+  const first=data.rows?.find(r=>r.state==="active"&&!r.paused_by&&!r.turn_only&&r.category==="goal"&&
+    r.body.length>=5&&r.body.length<=180&&!/[<>{}\[\]@\\/\n\x60]|(?:token|password|secret|密钥|密码)|[\da-f]{18,}/i.test(r.body));
+  if(first&&current()){
+    const title=Array.from(first.body.trim().replace(/[.!?。？！]+$/g,""));
+    current().name=title.slice(0,28).join("")+(title.length>28?"…":"");
+  }
+}
 function frame(){
+  const recent=data.sessions.slice(0,16);
+  // Always leave a path back to a selected older session, without
+  // rendering every historical session on each silent refresh.
+  if(current()&&!recent.includes(current()))recent.unshift(current());
+  const scroll=$("rail").querySelector(".sessions")?.scrollTop||0;
   $("rail").innerHTML=`
     <div class="brand">${brand}<b>Constraint Relay</b></div>
-    <button class="project" data-do="sessionMenu">
-      <span class="projectLogo">${icon("Folder",18)}</span>
-      <span class="truncate"><strong>${esc(data.project)}</strong><small>${hostName()} · ${data.demo?"示例项目":"本地项目"}</small></span>${icon("ChevronsUpDown",15)}
-    </button>
     <button class="projectSearch" data-do="findAll">${icon("Search",16)}搜索项目原话 <kbd>${/Mac/.test(navigator.platform)?"⌘ K":"Ctrl K"}</kbd></button>
-    <nav>${Object.entries(pages).map(([id,[name,s]])=>button("page:"+id,name,s,id===page?"selected":"")).join("")}${button("audit","核对摘要","TextQuote")}</nav>
-    <section class="recent"><div class="caps">最近会话${tool("sessionMenu","搜索会话","Search")}</div>
-      <div class="sessions">${data.sessions.map((s,i)=>`<button data-do="session:${i}" class="${s===current()?"chosen":""}"><span class="truncate">${esc(s.name)}</span></button>`).join("") || '<span class="muted">暂时没有会话</span>'}</div>
+    <nav aria-label="工作区">${Object.entries(pages).map(([id,[name,s]])=>button("page:"+id,name,s,id===page?"selected":"",id===page?'aria-current="page"':"")).join("")}${button("audit","核对摘要","TextQuote")}</nav>
+    <section class="recent"><div class="caps">最近会话${data.sessions.length>16?button("sessionMenu",`全部 ${data.sessions.length}`,"ChevronRight","link"):tool("sessionMenu","搜索会话","Search")}</div>
+      <div class="sessions">${recent.map(s=>`<button data-do="session:${data.sessions.indexOf(s)}" class="${s===current()?"chosen":""}" title="${esc(s.name)}" ${s===current()?'aria-current="true"':""}><span class="truncate">${esc(s.name)}</span></button>`).join("") || '<span class="muted">暂时没有会话</span>'}</div>
     </section>
-    <footer>${data.demo?button("setup","接入我的项目","PlugZap","connect"):""}
+    <footer>${data.demo?button("setup","接入我的项目","Plug","connect"):""}
       ${button("help","使用指南","BookOpen")}${button("settings","面板设置","Settings")}
-      <div class="local">${icon("HardDrive",14)} 本地存储<span>v0.5.1</span></div>
+      <div class="local">${icon("HardDrive",15)} 本地存储<span>v${esc(data.version)}</span></div>
     </footer>`;
-  $("bar").innerHTML=`${tool("menu","切换侧栏","PanelLeft")}<i></i>${icon("Folder",16)}<span class="truncate">${esc(data.project)}</span>${icon("ChevronRight",14)}<b>${pages[page][0]}</b><div class="spacer"></div>
-    <span class="status"><em></em>${data.demo?"演示模式":"本地只读"}</span><i></i>
-    ${tool("refresh","刷新会话","RefreshCw")}${tool("theme","切换主题",document.documentElement.dataset.theme==="dark"?"Sun":"Moon")}`;
+  const list=$("rail").querySelector(".sessions");
+  list.scrollTop=scroll;
+  const selected=list.querySelector(".chosen");
+  if(selected&&list.clientHeight){
+    const top=selected.offsetTop-list.offsetTop;
+    if(top<scroll||top+selected.offsetHeight>scroll+list.clientHeight)
+      list.scrollTop=Math.max(0,top-list.clientHeight/2);
+  }
+  $("bar").innerHTML=`${tool("menu","切换侧栏","PanelLeft")}<i></i><button class="switch" data-do="sessionMenu" aria-label="切换会话" title="切换会话">${icon("Folder",16)}<span class="truncate">${esc(data.project)}</span></button>
+    ${icon("ChevronRight",13)}<b>${pages[page][0]}</b><div class="spacer"></div>
+    <div class="utilities"><span class="status"><em></em>${data.demo?"演示模式":"本地只读"}</span><i></i>
+    ${tool("refresh","刷新会话","RefreshCw")}${tool("theme","切换主题",document.documentElement.dataset.theme==="dark"?"Sun":"Moon")}</div>`;
 }
+// Small, self-contained chapter illustrations. No text or data is encoded in them.
+function chapterMark(name){
+  const motifs={
+    list:`<g stroke-linejoin="round">
+      <path fill="#6357b7" d="m6 39 26 13 26-13v4L32 57 6 43z"/>
+      <path fill="#957ce1" d="M32 26 58 39 32 52 6 39z"/>
+      <path fill="#b6a4ff" d="M6 29h52v4L32 46 6 33z"/>
+      <path fill="#ede8ff" d="M32 16 58 29 32 42 6 29z"/>
+      <path fill="#7965da" d="m6 19 26 13 26-13v4L32 36 6 23z"/>
+      <path fill="url(#sheets)" d="M32 6 58 19 32 32 6 19z"/>
+      <path fill="none" stroke="#fff" opacity=".95" stroke-width="2.2" stroke-linecap="round" d="m24 16 12 6m-17-3 8 4"/>
+      <path fill="#ffbc73" d="m43 11 7 3-13 7v-5l-6 1z"/>
+    </g>`,
+    review:`<circle cx="32" cy="32" r="26" fill="#148c80"/>
+      <circle cx="32" cy="30.5" r="25.8" fill="url(#radar)"/>
+      <g stroke="#d5fff7" fill="none" opacity=".62">
+        <circle cx="32" cy="30.5" r="20"/><circle cx="32" cy="30.5" r="13"/><circle cx="32" cy="30.5" r="6"/>
+        <path d="M12 30.5h40M32 10.5v40"/>
+      </g>
+      <path d="M32 31V9a22 22 0 0 1 19 11z" fill="#e4fff3" opacity=".52"/>
+      <path stroke="#ecfff9" stroke-linecap="round" stroke-width="2.5" d="m32 31 18-11"/>
+      <circle cx="32" cy="31" r="2.8" fill="white"/><circle cx="22" cy="39" r="3.5" fill="#fded94"/>
+    `,
+    history:`<circle cx="32" cy="33.5" r="25.5" fill="#cd692d"/>
+      <circle cx="32" cy="31.5" r="25.5" fill="url(#clockFace)"/>
+      <circle cx="32" cy="31.5" r="20.5" fill="#fff9ee" stroke="#e99b5b" stroke-width="1"/>
+      <g stroke-linecap="round" fill="none">
+      <path stroke="#c39769" stroke-width="2" d="M32 14v2m0 31v2M15 31h2m30 0h2"/>
+      <path d="M32 20v12l8 5" stroke="#503e38" stroke-width="3.4"/>
+      <path stroke="#e26b42" stroke-width="1.6" d="m22 41 12-11"/></g>
+      <circle cx="32" cy="32" r="2.8" fill="#ef723e"/>`
+  };
+  return `<svg class="chapterMark" aria-hidden="true" width="54" height="54" viewBox="0 0 64 64">
+    <defs><linearGradient id="sheets" x2=".7" y2="1"><stop stop-color="#c6afff"/><stop offset="1" stop-color="#8f78eb"/></linearGradient>
+    <linearGradient id="radar" x2=".5" y2="1"><stop stop-color="#7ee1bc"/><stop offset="1" stop-color="#129a8e"/></linearGradient>
+    <linearGradient id="clockFace" x2=".5" y2="1"><stop stop-color="#ffd499"/><stop offset="1" stop-color="#f18b43"/></linearGradient></defs>
+    ${motifs[name]}</svg>`;
+}
+
 function render() {
+  if(!current())page="overview";
+  $("workspace").dataset.page=page;
+  $("workspace").classList.toggle("onboard",!current());
   frame();
   document.title=pages[page][0]+" · Constraint Relay";
   if(!current()){
-    $("main").innerHTML=`<div class="empty big">${brand}<h1>还没有会话记录</h1>
-    <p>在这个项目启用钩子后，新提交的用户消息会出现在这里。</p>
-    ${button("setup","查看接入步骤","PlugZap","primary")}</div>`;
+    $("main").innerHTML=`<div class="heading"><div class="headingText"><h1>等待第一段会话</h1>
+    <p class="meta">${esc(data.project)} · ${hostName()}</p></div>
+    <div class="actions">${button("setup","查看接入步骤","PlugZap","primary")}</div></div>
+    <section class="gettingStarted"><h2>从一条真实要求开始</h2>
+    <p>在这个项目启用钩子后，给 ${hostName()} 发一条消息，新记录会自动出现在这里。</p>
+    <p>下次压缩或恢复会话时，可以回看哪些原话随交接带入。已有会话不会自动导入。</p>
+    ${button("refresh","检查新记录","RefreshCw","border")}</section>`;
     return;
   }
   const overview=page==="overview";
   const title=overview?current().name:pages[page][0];
   $("main").innerHTML=`<div class="heading"><div class="headingText">
-    <h1${overview?' class="sessionLabel"':""}>${esc(title)}</h1>
-    <div class="meta">${overview?"":`<span class="sessionLabel">${esc(current().name)}</span><s></s>`}${hostName()}<s></s>${data.turns} 轮对话<s></s>${data.history.filter(e=>e.event==="compact").length} 次压缩<s></s>${data.coverage.selected} 条将带入</div></div>
-    <div class="actions">${data.demo?button("input","模拟输入","Plus","border")+button("compact","模拟压缩","ChevronsDownUp","border"):""}${button("compose","导出交接","ArrowUpRight","primary")}</div></div>`+
-    (data.pending?'<p class="pending">Gemini CLI 已请求压缩。下一次用户输入时将尝试交接。</p>':"")+
-    (page==="review"?reviewPage():page==="overview"?chart()+`<div class="columns">${memory()}${preview()}</div>`:page==="list"?memory():historyPage());
-}
-
-// Each line is a specific source span. Historical membership comes from receipts.
-function chart(){
-  const frames=data.history.slice(-3).map((h,i)=>({...h,i:i+Math.max(0,data.history.length-3)}));
-  frames.push({turn:data.turns, selected:data.coverage.selected,indexes:nowSet(), live:true});
-  const keys=[...new Set(frames.flatMap(p=>p.indexes||[]))];
-  const top=keys.slice(0,14);
-  if(frames.length===1||!top.length)return "";
-  const x=i=>frames.length===1?50:9+82*i/(frames.length-1);
-  const coords=frames.map(p=>{
-    const members=new Set(p.indexes||[]);
-    const ids=top.filter(id=>members.has(id));
-    const step=Math.min(10,90/Math.max(1,ids.length-1));
-    return new Map(ids.map((v,i)=>[v,50+(i-(ids.length-1)/2)*step]));
-  });
-  const paths=[],pins=[];
-  coords.forEach((members,i)=>{
-    const a=x(i)*10,b=x(i+1)*10;
-    for(const [id,y] of members){
-      const row=data.rows[id],next=coords[i+1]?.get(id),prev=coords[i-1]?.has(id);
-      const color=row.category;
-      if(!prev){
-        const start=i===0?0:a-(b-a)*.48;
-        paths.push(`<path data-source="${id}" d="M${start} ${y} H${a}" class="${color} inlet"/>`);
-      }
-      if(next!==undefined){
-        const m=(a+b)/2;
-        paths.push(`<path data-source="${id}" class="${color}" d="M${a} ${y} C${m} ${y} ${m} ${next} ${b} ${next}"/>`);
-      }else if(i===frames.length-1){
-        paths.push(`<path data-source="${id}" class="${color}" d="M${a} ${y} H1000"/>`);
-      }else{
-        paths.push(`<path data-source="${id}" class="${color} outlet" d="M${a} ${y} h${(b-a)*.43}"/>`);
-      }
-      pins.push(`<i data-source="${id}" class="pin ${color}" style="left:${x(i)}%;top:${y}%"></i>`);
-    }
-  });
-  const seen=Object.keys(types).filter(k=>top.some(i=>data.rows[i].category===k));
-  return `<section class="card chart">
-    <div class="cardhead"><h2>交接轨迹</h2>${tool("chartHelp","轨迹图说明","CircleHelp","tiny")}
-    <div class="spacer"></div><div class="legend">${seen.map(k=>`<button data-do="type:${k}" class="${k}"><i></i>${types[k][0]}</button>`).join("")}</div></div>
-    <div class="plot">
-      <div class="wires"><svg aria-hidden="true" viewBox="0 0 1000 100" preserveAspectRatio="none" fill="none">${paths.join("")}</svg>${pins.join("")}</div>
-      ${frames.map((p,i)=>`<button class="checkpoint ${p.live?"now":""}" style="left:${x(i)}%" data-do="${p.live?(frames.length>1?"compare:"+data.history.length:"page:list"):"record:"+p.i}" title="${p.selected} 个片段">
-      <span>${p.live?"当前预览":kinds[p.event].replace("交接","") + " · #" + p.turn}</span>
-      <small>${p.selected} 条${!p.indexes?" · 仅统计":""}</small></button>`).join("")}
-    </div>
-        ${keys.length>top.length?`<small class="plotLimit">仅显示前 ${top.length} 段原话</small>`:""}
-  </section>`;
+    ${overview?"":chapterMark(page)}<h1${overview?' class="sessionLabel"':""}>${esc(title)}</h1>
+    <div class="meta">${overview?"":`<span class="sessionLabel">${esc(current().name)}</span><s></s>`}${icon("SquareTerminal",15)}${hostName()}<s></s>${data.turns} 轮对话<s></s>${data.history.filter(e=>e.event==="compact").length} 次压缩</div></div>
+    <div class="actions">${past()?button("time:"+data.history.length,"返回当前预览","ArrowLeft","primary"):
+      (data.demo?button("input","模拟输入","Plus","border")+button("compact","模拟压缩","ChevronsDownUp","border"):"")+button("compose","导出交接","ArrowUpRight","primary",page==="review"?'data-context="open"':"")}</div></div>`+
+    (data.pending&&!past()?'<p class="pending">Gemini CLI 已请求压缩，等待下一条用户消息。</p>':"")+
+    (page==="review"?reviewPage():overview?overviewPage():page==="list"?listPage():historyPage());
+  if(page==="list")updateReader();
 }
 function changeButton(){
   const previous=data.history.at(-1);
   if(!previous)return button("page:list","查看记忆清单","ArrowRight","link");
-  const delta=compare(previous.indexes,nowSet());
-  return `<button class="compare" data-do="compare:${data.history.length}">与上次交接相比 ${deltaLabels(delta)}${icon("ChevronRight",14)}</button>`;
+  return `<button class="compare" data-do="compare:${data.history.length}">与上次交接相比 ${icon("ArrowRight",14)}</button>`;
 }
 const nowSet=()=>data.rows.flatMap((r,i)=>r.included?[i]:[]);
 function compare(a,b){
@@ -197,46 +225,74 @@ function openBudget(){
 }
 function memory(){
   const list=page==="list";
+  const rows=matchingRows();
   const filters={all:"全部",goal:"目标",rule:"约束",change:"变更"};
   if(data.rows.some(r=>r.category==="note"))filters.note="备注";
   if(list)filters.retired="已失效";
   if(filter==="source")filters.source="来源轮次";
   if(list && data.coverage.omitted)filters.missing="未带入";
   return `<section class="card memories">
-    <div class="cardhead"><h2>${list?"全部原话":"当前要求"}</h2><div class="spacer"></div>${list?"":button("page:list","查看全部", "ArrowUpRight","link")}</div>
-    <div class="filters">${Object.entries(filters).map(([k,v])=>button("filter:"+k,v,null,k===filter?"picked":"")).join("")}
-    <div class="spacer"></div>${list?"":tool("search","搜索记忆","Search")}</div>
+    <div class="cardhead"><h2>${list?"会话原话":past()?"当时带入的原话":"下次交接"}</h2><span class="counter">${rows?.length??selectedReceipt().selected}</span><div class="spacer"></div>${list||past()?"":button("page:list","查看全部", "ArrowUpRight","link")}</div>
+    <div class="filters">${Object.entries(filters).map(([k,v])=>button("filter:"+k,v,null,k===filter?"picked":"",`aria-pressed="${filter===k}"`)).join("")}
+    <div class="spacer"></div>${list||past()?"":tool("search","搜索记忆","Search")}</div>
     ${list?`<label class="search">${icon("Search")}<input id="query" type="search" placeholder="搜索内容或来源轮次" value="${esc(query)}"></label>`:""}
-    <div id="results">${results()}</div>
+    <div id="results">${results(rows)}</div>
   </section>`;
 }
-function results(){
-  let rows=data.rows.filter(r=>filter==="source"?String(r.seq)===query:(filter==="retired"?r.state!=="active":filter==="missing"?r.state==="active"&&!r.included:r.state==="active"&&(filter==="all"||r.category===filter))
-    &&(!query||r.body.toLowerCase().includes(query.toLowerCase())||String(r.seq)===query));
-  if(!rows.length)return `<div class="empty">${icon("Inbox",26)}没有匹配的记忆</div>`;
-  const all=page==="list";
+function matchingRows(){
+  if(past()&&!selectedReceipt().indexes)return null;
+  const term=query.toLowerCase();
+  if(page==="list")return data.rows.filter(r=>{
+    if(filter==="source")return String(r.seq)===term;
+    const match=filter==="retired"?r.state!=="active":filter==="missing"?r.state==="active"&&!r.included:
+      r.state==="active"&&(filter==="all"||r.category===filter);
+    return match&&(!term||r.body.toLowerCase().includes(term)||String(r.seq)===term);
+  });
+  return (past()?selectedReceipt().indexes:nowSet()).map(i=>data.rows[i]).filter(r=>filter==="all"||r.category===filter);
+}
+function updateResults(next=filter,reset=true){
+  if(reset)shown=80;
+  if(filter==="source"&&next!=="source"){
+    if(query===$("query").value.trim())query=$("query").value="";
+    document.querySelector('[data-do="filter:source"]')?.remove();
+  }
+  filter=next;
+  document.querySelectorAll('.filters [data-do^="filter:"], .legend [data-do^="type:"]').forEach(b=>{
+    const chosen=b.dataset.do.split(":")[1]===filter;
+    b.classList.toggle("picked",chosen);
+    b.setAttribute("aria-pressed",String(chosen));
+  });
+  const rows=matchingRows();
+  document.querySelector(".memories .counter").textContent=rows?.length??selectedReceipt().selected;
+  $("results").innerHTML=results(rows);
+  if(page==="list")updateReader();
+}
+function results(rows){
+  if(!rows)return '<div class="empty">这次交接只有统计记录。</div>';
+  if(!rows.length)return `<div class="empty">${icon("Inbox",26)}${page==="overview"&&filter==="all"?(past()?"这次没有带入原话。":"当前没有可带入的原话。"):"没有匹配的记忆"}</div>`;
+  const all=page==="list"||past();
   const origins=new Map();
   for(const r of data.rows){
     if(r.replaced_by&&!r.repeated&&!r.closed_by_user&&!origins.has(r.replaced_by))origins.set(r.replaced_by,r.seq);
   }
-  const cap=all?shown:9;
+  const cap=all?shown:9+(shown-80);
   return rows.slice(0,cap).map(r=>{
-    const annotation=r.paused_by||r.reported_done||!r.included?label(r):
+    const annotation=past()?(r.replaced_by>selectedReceipt().turn?"后来在第 "+r.replaced_by+" 轮更新":""):r.paused_by||r.reported_done||!r.included?label(r):
       origins.has(r.seq)?"更新了第 "+origins.get(r.seq)+" 轮":"";
     return `<button class="row excerpt" data-do="row:${r.index}" title="查看第 ${r.seq} 轮原话">
       <small class="turnNo" aria-label="第 ${r.seq} 轮">${String(r.seq).padStart(2,"0")}</small>
       <span class="bodyText"><span class="${all?"":"shortQuote"}">${esc(r.body)}</span>
       ${annotation?`<small class="annotation">${annotation}</small>`:""}</span>${icon("ArrowUpRight",15)}</button>`;
   }).join("")
-    +(all&&rows.length>shown?button("more","再显示 80 条","ChevronDown","link more"):"")
-    +(rows.length>cap&&!all?button("page:list",`另有 ${rows.length-cap} 段原话`,"ArrowRight","link more"):"");
+    +(rows.length>cap?button("more",`再显示 ${Math.min(rows.length-cap,80)} 条`,"ChevronDown","link more"):"");
 }
-function changes(){
-  const before=data.history.at(-1);
-  const delta=compare(before?.indexes,nowSet());
-  const checks=data.coverage.host_review_turns||[];
+function changes(index=data.history.length){
+  const before=data.history[index-1], prior=index<data.history.length;
+  const after=prior?data.history[index].indexes:nowSet();
+  const delta=compare(before?.indexes,after);
+  const checks=prior?[]:data.coverage.host_review_turns||[];
   const review=checks.length?`<button class="scopeLink" data-do="scope">${icon("ArrowRightLeft",15)}助手核对范围 · 第 ${checks.join("、")} 轮${icon("ChevronRight",13)}</button>`:"";
-  if(!delta)return review+`<p class="subtle">${before?"上次交接没有保留来源位置。":"首次压缩后，这里会列出与上次交接的差异。"}</p>`;
+  if(!delta)return review+`<p class="subtle">${prior?(before?"没有完整的来源记录可供对比。":"这是最早一次交接。"):before?"上次交接没有保留来源位置。":"首次压缩后，会在这里列出交接内容的变化。"}</p>`;
   const oldByTurn=new Map(),linked=new Set();
   for(const i of delta.removed){
     const row=data.rows[i];
@@ -261,7 +317,7 @@ function changes(){
     lines+=line(i,"new");
   }
   for(const i of delta.removed)if(!linked.has(i))lines+=line(i,"missing");
-  return review+`<div class="diffTitle">自第 ${before.turn} 轮交接以来</div>`+(lines||'<p class="subtle">这次带入的原话没有变化。</p>');
+  return review+`<div class="diffTitle">自第 ${before.turn} 轮交接以来 ${deltaLabels(delta)}</div>`+(lines||'<p class="subtle">这次带入的原话没有变化。</p>');
 }
 function preview(){
   return `<section class="card preview">
@@ -286,12 +342,6 @@ function showScope(){
   });
   modal("交给当前助手核对",`<p>交接时会请助手判断改动适用于哪一项。无法确认时先保留原要求，并继续其他工作。插件不会另起模型，也不记录助手的判断。</p>${sections.join("")}`);
 }
-function historyPage(){
-  return `<section class="card"><div class="cardhead"><h2>${icon("History",18)}已生成的交接</h2><span class="counter">${data.history.length}</span></div>
-  <p class="caption">点击记录对比原话。记录仅表示插件已生成内容，无法确认模型是否采纳。</p>${data.history.map((r,i)=>`<button class="row historyRow" data-do="record:${i}">
-    ${icon("FileText")}<strong>${kinds[r.event]}</strong><span>第 ${r.turn} 轮</span><span>${r.selected} 个片段</span><div class="spacer"></div><small>${formatTime(r.time)}</small><b>${r.size} B</b>${icon("ChevronRight")}</button>`).reverse().join("")||'<div class="empty">暂时没有交接记录</div>'}</section>`;
-}
-
 function modal(title,body){
   $("dialog").innerHTML=`<div class="cardhead"><h2 id="dialogTitle">${esc(title)}</h2><div class="spacer"></div>${tool("close","关闭","X")}</div><div class="dialogBody">${body}</div>`;
   $("dialog").setAttribute("aria-labelledby","dialogTitle");
@@ -300,37 +350,64 @@ function modal(title,body){
   $("dialog").querySelector("input,textarea")?.focus();
 }
 function navigate(target){
-  page=target;shown=80; filter="all";query="";
+  atReceipt=null;page=target;shown=80; filter="all";query="";
   $("dialog").close(); document.body.classList.remove("opened");
   render(); window.scrollTo(0,0);
 }
 function menuList(term=""){
-  $("sessionOptions").innerHTML=data.sessions.map((s,i)=>s.name.toLowerCase().includes(term.toLowerCase())?`<button class="row" data-do="session:${i}">${icon("MessageSquare")}<span class="truncate">${esc(s.name)}</span><div class="spacer"></div>${icon(s===current()?"Check":"ChevronRight")}</button>`:"").join("")||'<div class="empty">没有匹配的会话</div>';
+  $("sessionOptions").innerHTML=data.sessions.map((s,i)=>(s.name+" "+s.id).toLowerCase().includes(term.toLowerCase())?`<button class="row" data-do="session:${i}">${icon("MessageSquare")}<span class="truncate">${esc(s.name)}</span><div class="spacer"></div>${data.demo?"":`<small>${esc(s.id.slice(-8))}</small>`}${icon(s===current()?"Check":"ChevronRight")}</button>`:"").join("")||'<div class="empty">没有匹配的会话</div>';
 }
 async function copy(text) {
   if(!text)return toast("没有可复制的内容");
   try {await navigator.clipboard.writeText(text);toast("已复制到剪贴板");}
   catch{modal("手动复制",`<textarea readonly>${esc(text)}</textarea>`);$("dialog").querySelector("textarea").select();}
 }
-function describe(item) {
-  modal("记忆详情",`<div class="detail ${item.category}"><span class="badge">${icon(types[item.category][1],16)}${types[item.category][0]}</span>
-    <span>第 ${item.seq} 轮 · ${label(item)}</span></div><blockquote>${esc(item.body)}</blockquote>
+function quoteDetails(item,allowCopy=true) {
+  return `<div class="detail ${item.category}"><span class="badge">${icon(types[item.category][1],16)}${types[item.category][0]}</span>
+    <span>第 ${item.seq} 轮 · ${past()?"当前状态为":""}${label(item)}</span></div><blockquote>${esc(item.body)}</blockquote>
     <p>摘自脱敏后的用户输入。${item.scope&&item.scope!=="project"?"范围为 "+esc(item.scope):""}${item.turn_only?"只在指定轮次有效。":""}</p>
     ${item.subject?`<p>原目标摘自第 ${item.subject.turn} 轮 · ${esc(item.subject.quote)}</p>`:""}
     ${data.rows.filter(r=>r.replaced_by===item.seq&&!r.repeated).map(r=>`<h3>${item.reported_done?"原任务":"更新前"} · 第 ${r.seq} 轮</h3><button class="hit predecessor" data-do="row:${r.index}">${esc(r.body)} ${icon("ArrowUpRight",14)}</button>`).join("")}
     ${item.replaced_by?`<h3>第 ${item.replaced_by} 轮的更新</h3>${data.rows.filter(r=>r.seq===item.replaced_by).map(r=>`<blockquote>${esc(r.body)}</blockquote>`).join("")}`:""}
-    ${button("copyRow:"+data.rows.indexOf(item),"复制原句","Copy","border")}`);
+    ${allowCopy?button("copyRow:"+item.index,"复制原句","Copy","border"):""}`;
+}
+function describe(item){
+  modal("记忆详情",quoteDetails(item)+quoteHistory(item));
 }
 let findTimer, findSeq=0, hits=[];
 function projectSearch(){
-  modal("搜索项目原话",`<label class="search">${icon("Search")}<input id="findAll" type="search" placeholder="搜索当前助手的全部会话" maxlength="128" autocomplete="off"></label>
-    <div id="matches"><p>只查找当前项目的用户原话。历史要求可能已经失效。</p></div>`);
+  clearTimeout(findTimer);findSeq++;hits=[];
+  modal("搜索项目原话",`<label class="search">${icon("Search",21)}
+    <input id="findAll" aria-label="搜索项目原话" type="search" placeholder="搜索项目里的用户原话…" maxlength="128" autocomplete="off"></label>
+    <div id="matches">${quickChoices()}</div>
+    <div class="shortcuts"><span>${icon("Folder",14)}${esc(data.project)} · ${hostName()}</span>
+    <kbd>↑</kbd><kbd>↓</kbd>选择 <kbd>↵</kbd>打开 <kbd>Esc</kbd>关闭</div>`);
+}
+function quickChoices(){
+  const shortcuts=current()?[
+    ["search","搜索当前会话","Search","/"],
+    ["page:review","检查哪些要求会带入","ScanLine",""],
+    ["page:history","对比两次交接","History",""],
+    ["audit","用原话核对摘要","TextQuote",""],
+    ["compose","导出 Markdown 交接","ArrowUpRight",""]
+  ]:[["setup","查看接入步骤","PlugZap",""]];
+  const option=(a,text,symbol,hint="")=>`<button data-do="${a}" class="quick">${icon(symbol,17)}<span class="truncate">${esc(text)}</span>
+    ${hint?`<kbd>${hint}</kbd>`:""}</button>`;
+  const others=data.sessions.map((s,i)=>({s,i})).filter(({s})=>s!==current()).slice(0,3);
+  return '<h3>常用操作</h3>'+shortcuts.map(s=>option(...s)).join("")+
+      (others.length?'<h3>切换会话</h3>'+others.map(({s,i})=>option("session:"+i,s.name,"MessageSquare")).join(""):"");
+}
+function highlightHit(text,term){
+  const start=text.toLowerCase().indexOf(term.toLowerCase());
+  if(start<0)return esc(text);
+  const end=start+term.length;
+  return esc(text.slice(0,start))+"<mark>"+esc(text.slice(start,end))+"</mark>"+esc(text.slice(end));
 }
 async function findAll(term){
   const ticket=++findSeq;
   const box=$("matches");
   if(!box)return;
-  if(!term){box.innerHTML="<p>请输入关键词。</p>";return;}
+  if(!term){box.innerHTML=quickChoices();return;}
   try{
     const resp=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json","X-Relay":key},body:JSON.stringify({action:"find",query:term})});
     if(!resp.ok)throw Error();
@@ -339,9 +416,9 @@ async function findAll(term){
     hits=json.matches;
     box.innerHTML=hits.length?`<p>最近 ${hits.length} 条，包含已失效的原话</p>`+hits.map((h,i)=>{
       const s=data.sessions.find(s=>s.id===h.session);
-      return `<button class="hit" data-do="hit:${i}"><small>${esc(s?.name||h.session.slice(0,12))} · #${h.seq}</small><span>${esc(h.body)}</span></button>`;
+      return `<button class="hit" data-do="hit:${i}"><small>${esc(s?.name||h.session.slice(0,12))} · #${h.seq}</small><span>${highlightHit(h.body,term)}</span></button>`;
     }).join(""):"<p>没找到匹配的原话。</p>";
-  }catch{box.textContent="搜索失败，请稍后再试。";}
+  }catch{if(ticket===findSeq)box.textContent="搜索失败，请稍后再试。";}
 }
 async function visitHit(i){
   const h=hits[i];
@@ -358,7 +435,8 @@ function guides(action){
     <h3>喜欢命令行？</h3><p>在插件源码目录安装后，切换到目标项目执行第二行。</p><pre>${setup}</pre>
     <p>在宿主中审阅钩子。启用后会在本机保存新输入，脱敏可能不完整。交接片段将发给宿主所用的模型。</p>`);
   if(action==="settings") modal("面板设置",`
-    <h3>外观</h3>${button("theme","切换浅色 / 深色","Sun","border")}
+    <h3>外观</h3><div class="appearance">${button("theme","切换浅色 / 深色","Sun","border")}
+    ${button("cover",document.documentElement.dataset.cover==="off"?"显示封面插画":"隐藏封面插画","PanelsTopLeft","border")}</div>
     <h3>工作区</h3><p>${esc(data.project)} · ${data.demo?"隔离演示，关闭服务后清除":"真实项目，仅查看"} · 面板默认预算 ${data.defaultBudget} B</p>
     ${current()?`<h3>会话 ID</h3><pre>${esc(data.current)}</pre>${button("copyId","复制会话 ID","Copy","border")}`:""}<p>面板仅读取本机数据，不向外部请求资源。${data.demo?"重置只会清除当前示例会话里新加入的消息。":"可通过命令行的 forget 操作移除指定会话。"}</p>
     ${data.demo?button("confirmReset","重置当前示例","RotateCcw","border")+" "+button("confirmStop","关闭演示服务","X","border"):""}`);
@@ -370,8 +448,9 @@ function guides(action){
     ${button("setup","查看接入步骤","PlugZap","primary")}`);
   if(action==="previewHelp") modal("交接预览",`<p>将下一次交接预览与上次记录对比。减号表示没有带入，点击原话查看原因。点击代码图标可查看实际生成的文本。复制按钮始终复制原文。</p>
     <p>用量按 UTF-8 字节计算。预览没有活动轮次信息，会排除仅限单轮的规则。打开面板不会触发交接。</p>`);
-  if(action==="chartHelp") modal("如何读这张图",`<p>每一列是一份交接，最右侧是预览。一个点对应一段用户原话，实线连接两次均带入的片段。将指针悬停在下方原话或交接变化上，即可查看它经过了哪几次压缩。虚线表示带入或撤下，颜色按现在的类别区分。</p>
-    <p>最多展示最近三次交接和前 14 段来源。仅有统计的旧记录没有连线。图中间距不代表时间，用量和历史请点开各列核对。</p>`);
+  if(action==="chartHelp") modal("回看一次交接",`<p>点选一次压缩或恢复，查看当时带入的原话。使用左右键切换，按 Esc 回到当前预览。</p>
+    <p>每个点代表一段原话。实线表示连续带入，虚线表示新加入或不再带入。悬停原话可高亮对应轨迹，点击曲线可以查看原话。首次交接前，起点按来源轮次排列。颜色使用今天的分类，曲线只用于区分路线。</p>
+    <p>每次展示最多四个节点、十六段来源。仅有统计的旧记录不会补画。轨迹记录插件生成的内容，无法确认模型是否采纳。</p>`);
 }
 document.addEventListener("click", async e=>{
   if(e.target===$("dialog")){
@@ -381,9 +460,10 @@ document.addEventListener("click", async e=>{
   const node=e.target.closest("[data-do]");
   if(!node||node.classList.contains("off")||busy||!data)return;
   const [a,v]=node.dataset.do.split(":");
+  if(node.closest("#matches,nav,footer"))document.body.classList.remove("opened");
   switch(a){
-    case "page":navigate(v);animatePage();break;
-    case "audit":openAudit();break;
+    case "page":if(!current()){guides("setup");break;}navigate(v);animatePage();break;
+    case "audit":if(current())openAudit();else guides("setup");break;
     case "sampleAudit":
       $("summary").value="帮我把这个项目的 README 写一下。中文英文各一版吧。交付格式使用 PDF。所有示例必须可以离线运行。不要在示例中暴露真实密钥。";
       auditNow();break;
@@ -397,22 +477,39 @@ document.addEventListener("click", async e=>{
     case "session":
       $("dialog").close();document.body.classList.remove("opened");
       if(data.sessions[v].id===data.current){navigate("overview");break;}
-      filter="all";query="";page="overview";raw=false;
+      filter="all";query="";page="overview";raw=false;shown=80;
       await load("view",data.sessions[v].id); window.scrollTo(0,0); break;
     case "sessionMenu":
-      modal("切换会话",`<label class="search">${icon("Search")}<input id="sessionSearch" placeholder="搜索会话" type="search"></label><div id="sessionOptions"></div>`);
+      modal("切换会话",`<label class="search">${icon("Search")}<input id="sessionSearch" placeholder="搜索会话或 ID" type="search"></label><div id="sessionOptions"></div>`);
       menuList();break;
     case "menu": document.body.classList.toggle(matchMedia("(max-width: 900px)").matches?"opened":"collapsed"); break;
     case "refresh": await load("view",data.current);break;
-    case "filter":if(filter==="source"&&v!=="source"){query="";filter=v;render();break;}filter=v;node.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("picked",b===node));$("results").innerHTML=results();break;
+    case "filter":updateResults(v);break;
     case "search":navigate("list"); $("query").focus();break;
-    case "row":describe(data.rows[v]);break;
-    case "record":case "compare":compareRecord(Number(v));break;
-    case "type":navigate("list");filter=v;render();break;
+    case "row":
+      if(page==="list"&&node.closest("#results")&&matchMedia("(min-width: 741px)").matches)updateReader(Number(v));
+      else describe(data.rows[v]);
+      break;
+    case "visit":$("dialog").close();selectTime(Number(v),true);break;
+    case "older":shown+=80;$("archiveRows").innerHTML=archiveRows();break;
+    case "expand":expandChart();break;
+    case "record":case "time":selectTime(Number(v),e.detail===0);break;
+    case "compare":compareRecord(Number(v));break;
+    case "seeType":navigate("list");filter=v;render();break;
+    case "type":
+      if(v==="missing"){navigate("list");filter=v;render();break;}
+      updateResults(filter===v?"all":v);
+      if(!matchMedia("(min-width:741px)").matches)document.querySelector(".memories").scrollIntoView({block:"nearest"});
+      break;
     case "scope":showScope();break;
     case "openBudget":openBudget();break;
     case "budget":$("range").value=v;$("val").textContent=v;break;
-    case "more":shown+=80;$("results").innerHTML=results();break;
+    case "more":{
+      const n=$("results").querySelectorAll(".excerpt").length;
+      shown+=80;updateResults(filter,false);
+      if(e.detail===0)$("results").querySelectorAll(".excerpt")[n]?.focus();
+      break;
+    }
     case "raw":raw=!raw;document.querySelector(".preview").outerHTML=preview();break;
     case "copyId":await copy(data.current);break;
     case "copy":await copy(data.brief);break;
@@ -420,6 +517,13 @@ document.addEventListener("click", async e=>{
     case "theme":
       document.documentElement.dataset.theme=document.documentElement.dataset.theme==="dark"?"light":"dark";
       localStorage.setItem("relayTheme",document.documentElement.dataset.theme);frame();break;
+    case "cover":{
+      const root=document.documentElement;
+      root.dataset.cover=root.dataset.cover==="on"?"off":"on";
+      localStorage.setItem("relayCover",root.dataset.cover);
+      node.innerHTML=icon("PanelsTopLeft")+(root.dataset.cover==="on"?"隐藏封面插画":"显示封面插画");
+      break;
+    }
     case "close":$("dialog").close();break;
     case "suggest":$("dialog").querySelector("textarea").value=node.textContent;$("dialog").querySelector("textarea").focus();break;
     case "input":
@@ -435,12 +539,20 @@ document.addEventListener("click", async e=>{
 });
 document.addEventListener("input",e=>{
   if(e.target.id==="summary")$("auditResult").replaceChildren();
-  if(e.target.id==="findAll"){const term=e.target.value.trim();findSeq++;$("matches").replaceChildren();clearTimeout(findTimer);findTimer=setTimeout(()=>findAll(term),150);}
+  if(e.target.id==="findAll"){
+    const term=e.target.value.trim();
+    findSeq++;hits=[];clearTimeout(findTimer);
+    $("matches").innerHTML=term?'<p>正在搜索…</p>':quickChoices();
+    if(term)findTimer=setTimeout(()=>findAll(term),150);
+  }
   if(e.target.id==="range")$("val").textContent=e.target.value;
-  if(e.target.id==="query"){if(filter==="source"&&!/^\d+$/.test(e.target.value)){
-    filter="all";document.querySelector('[data-do="filter:source"]')?.remove();
-    document.querySelector('[data-do="filter:all"]')?.classList.add("picked");
-  }query=e.target.value.trim();$("results").innerHTML=results();}
+  if(e.target.id==="query"){
+    query=e.target.value.trim();
+    if(filter==="source"&&!/^\d+$/.test(query)){
+      filter="all";document.querySelector('[data-do="filter:source"]')?.remove();
+    }
+    updateResults();
+  }
   if(e.target.id==="sessionSearch")menuList(e.target.value);
 });
 document.addEventListener("submit",e=>{
@@ -455,7 +567,7 @@ document.addEventListener("submit",e=>{
 });
 document.addEventListener("keydown",e=>{
   if($("dialog").open && $("findAll") && !e.isComposing && ["ArrowDown","ArrowUp","Enter"].includes(e.key)){
-    const choices=[...$("matches").querySelectorAll(".hit")];
+    const choices=[...$("matches").querySelectorAll("button")];
     if(!choices.length)return;
     if(e.key==="Enter"){
       if(e.target===$("findAll")){e.preventDefault();choices[0].click();}
@@ -471,10 +583,13 @@ document.addEventListener("keydown",e=>{
   if(e.key==="/" && !$("dialog").open && data?.current && !e.target.matches("input,textarea")){
     e.preventDefault();navigate("list");$("query").focus();
   }
-  if(e.key==="Escape")document.body.classList.remove("opened");
+  if(e.key==="Escape"&&!$("dialog").open){
+    if(document.body.classList.contains("opened"))document.body.classList.remove("opened");
+    else if(past()&&!e.defaultPrevented)selectTime(data.history.length,true);
+  }
 });
 setInterval(()=>{
-  if(data && !data.demo && !busy && !document.hidden && !$("dialog").open && document.activeElement!==$("query"))
+  if(data && !past() && !data.demo && !busy && !document.hidden && !$("dialog").open && document.activeElement!==$("query"))
     load("view",data.current||"","",null,true);
 },10000);
 // Deliberately manual. Summary text stays in this dialog and never goes to /api.
@@ -503,6 +618,8 @@ function auditNow(){
 }
 function animatePage(){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const wires=$("main").querySelector(".wires");
+  if(wires)wires.animate([{clipPath:"inset(0 98% 0 0)"},{clipPath:"inset(0)"}],{duration:320,easing:"cubic-bezier(.18,.75,.25,1)"});
   const blocks=[...$("main").children];
   blocks.forEach((block,i)=>block.animate([{opacity:.3,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],
       {duration:165,delay:i*12,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"}));
@@ -514,22 +631,8 @@ function quietReview(){
   return `<button class="auditLink" data-do="audit">${icon("ScanLine",16)}核对一份摘要${icon("ChevronRight",13)}</button>`;
 }
 document.addEventListener("close",e=>{
-  if(e.target===$("dialog")&&!e.target.open&&$("summary"))e.target.replaceChildren();
+  if(e.target!==$("dialog")||e.target.open)return;
+  if($("findAll")){clearTimeout(findTimer);findSeq++;hits=[];}
+  e.target.replaceChildren();
 },true);
-// Draw attention to the provenance of a single quote. No pointer tracking
-// or layout reads are needed while the cursor moves inside a row.
-function traceSource(event){
-  const button=event.target.closest(".excerpt,.revisionLine");
-  if(!button||button.contains(event.relatedTarget))return;
-  const wires=document.querySelector(".wires");
-  if(!wires)return;
-  const entering=event.type==="pointerover"||event.type==="focusin";
-  const id=button.dataset.do.split(":")[1];
-  const sources=wires.querySelectorAll('[data-source="'+id+'"]');
-  if(!sources.length)return;
-  wires.classList.toggle("tracing",entering);
-  for(const node of sources)node.classList.toggle("traced",entering);
-}
-for(const name of ["pointerover","pointerout","focusin","focusout"])
-  document.addEventListener(name,traceSource);
 document.addEventListener("DOMContentLoaded",()=>load());

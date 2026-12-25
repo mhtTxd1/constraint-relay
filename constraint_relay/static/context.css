@@ -7,24 +7,37 @@
 .ctx-review {display:grid;gap:16px}
 .ctx-review p,.ctx-compose p {color:var(--secondary);margin:0;font-size:13px}
 .ctx-review small,.ctx-compose small {font-size:12px;color:var(--muted);font-weight:500}
-.ctx-summary,.ctx-group {
-  display:flex;
-  gap:24px;
-  padding:clamp(16px,2.4vw,28px);
-  border:1px solid var(--border);
-  border-radius:16px;
-  background:var(--panel);
-}
-.ctx-summary {
-  flex-wrap:wrap;
-  align-items:center;
-  justify-content:space-between;
-  background:linear-gradient(110deg,var(--picked),var(--panel));
-}
-.ctx-summary h2,.ctx-group h3 {margin:4px 0;font-size:clamp(20px,2vw,26px);line-height:1.45}
-.ctx-summary small,.ctx-group>div:first-child small {color:var(--brand);letter-spacing:.08em}
-.ctx-group {display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr)}
-.ctx-group h3 {font-size:17px;margin-bottom:8px}
+.ctx-summary {display:grid;align-items:center;gap:clamp(24px,6vw,78px);grid-template-columns:minmax(260px,.78fr) minmax(0,1fr);
+ padding:clamp(20px,2.25vw,32px)}
+.ctx-total h2{font-size:clamp(21px,1.78vw,26px);line-height:1.5;letter-spacing:-.035em;margin-bottom:6px}
+.ctx-total p{margin-bottom:20px}
+.ctxBands{display:grid;gap:5px}
+.ctxBand{display:grid;align-items:center;grid-template-columns:auto 1fr 66px;text-align:right;font-size:13px;gap:16px;
+ color:var(--secondary);padding:6px 9px}
+.ctxBand i{display:flex;background:var(--hairline);height:10px;border-radius:3px;overflow:hidden;min-width:6px;
+ mask-image:linear-gradient(90deg,#000 calc(100% - 3px),transparent 0);mask-size:calc(100% / var(--steps)) 100%}
+.ctxBand b{background:var(--color)}
+.ctxBand span{font:13px var(--mono);color:var(--secondary)}
+.ctx-review .checks{margin-top:0}
+.checks>div{display:grid;gap:16px;min-width:0}
+.ctx-group>div:first-child{padding:18px var(--inset) 12px}
+.ctx-group h3{font-size:16px;margin-bottom:6px}
+.ctx-group p,.reviewTools p{color:var(--secondary);line-height:1.8}
+.checkList,.ctx-group{padding-bottom:10px}
+.checkCategory summary{display:flex;align-items:center;gap:9px;margin-inline:var(--inset);border-top:1px solid var(--line);
+ padding:13px 0;list-style:none;cursor:pointer}
+.checkCategory summary::-webkit-details-marker{display:none}
+.checkCategory summary svg{color:var(--muted);transition:transform .16s}
+.checkCategory[open] summary svg{transform:rotate(90deg)}
+.checkCategory summary:hover{color:var(--brand)}
+.checkCategory small{margin-left:auto}
+.checkCategory p{padding:0 var(--inset) 15px}
+.reviewTools{padding:0 var(--inset) var(--inset)}
+.reviewTools .cardhead{padding-inline:0}
+.reviewTools p{margin-bottom:12px}
+.reviewTools button{display:flex;min-height:32px}
+.reviewTools .border{margin-top:13px}
+.ctx-evidence{margin:0 calc(var(--inset) - 10px)}
 .ctx-evidence,.ctx-list {max-height:38vh;overflow:auto;overscroll-behavior:contain}
 .ctx-evidence button,.ctx-list label {
   display:flex;
@@ -35,7 +48,7 @@
   text-align:left;
   line-height:1.65;
   cursor:pointer;
-  border-radius:8px;
+  border-radius:0;
 }
 .ctx-evidence button+button,.ctx-list label+label {border-top:1px solid var(--line)}
 .ctx-evidence small,.ctx-list small {display:block;margin-bottom:3px}
@@ -52,7 +65,7 @@ dialog:has(.ctx-compose) {width:min(94vw,940px);max-height:90vh}
 .ctx-bar .link {font-size:12px;min-height:32px;color:var(--brand)}
 .ctx-list {max-height:30vh;border:1px solid var(--border);border-radius:10px}
 .ctx-list label {justify-content:flex-start;align-items:flex-start;gap:10px}
-.ctx-list label:has(:checked) {background:var(--picked)}
+.ctx-list label:has(:checked) {background:color-mix(in srgb,var(--picked) 39%,var(--panel))}
 .ctx-list input {flex:none;accent-color:var(--brand);width:16px;height:16px;margin:2px 0}
 .ctx-next {display:block;margin-top:14px;font-weight:600}
 .ctx-next textarea {display:block;margin-top:6px;min-height:84px;font-weight:400}
@@ -69,7 +82,7 @@ dialog:has(.ctx-compose) {width:min(94vw,940px);max-height:90vh}
 .ctx-compose summary {cursor:pointer}
 .ctx-compose pre {max-height:24vh;overflow:auto}
 @media(max-width:760px){
-  .ctx-group,.ctx-layout {grid-template-columns:minmax(0,1fr);gap:12px}
+  .ctx-summary,.ctx-layout {grid-template-columns:minmax(0,1fr);gap:12px}
   .ctx-summary {gap:14px}
   .ctx-evidence button {padding-inline:6px}
   .ctx-bar {gap:8px}

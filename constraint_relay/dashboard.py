@@ -12,12 +12,15 @@ import tempfile
 from urllib.parse import urlsplit
 import webbrowser
 
+from . import __version__
 from .engine import Ledger, project_key
 from .continuity import SENSITIVE, CONTINUE
 from .hooks import handle
 
 STATIC = Path(__file__).with_name("static")
-FILES = {"/audit.js": ("audit.js", "text/javascript"), "/workspace.css": ("workspace.css", "text/css"),
+FILES = {"/coast-night.webp": ("coast-night.webp", "image/webp"),
+         "/coast.webp": ("coast.webp", "image/webp"),
+         "/timeline.js": ("timeline.js", "text/javascript"), "/audit.js": ("audit.js", "text/javascript"), "/workspace.css": ("workspace.css", "text/css"),
          "/context.js": ("context.js", "text/javascript"), "/context.css": ("context.css", "text/css"),
          "/icon.svg": ("icon.svg", "image/svg+xml"), "/": ("index.html", "text/html"), "/ui.css": ("ui.css", "text/css"),
          "/ui.js": ("ui.js", "text/javascript"), "/icons.js": ("icons.js", "text/javascript")}
@@ -112,7 +115,7 @@ class Workspace:
         budget = self.budget if budget is None else budget
         if type(budget) is not int or not 900 <= budget <= 32768:
             raise ValueError("Invalid preview budget")
-        result = dict(project=self.project.name, demo=self.demo, agent=self.agent,
+        result = dict(version=__version__, project=self.project.name, demo=self.demo, agent=self.agent,
                       budget=budget, defaultBudget=self.budget, sessions=[])
         path = self.home / "ledger.sqlite3"
         if not path.is_file():
@@ -141,7 +144,7 @@ class Workspace:
                 return {"unchanged": True, "revision": stamp}
             for r in items:
                 name = self.titles.get(r["session"], "会话 " + r["session"][:12])
-                result["sessions"].append(dict(id=r["session"], name=name, updated=r["updated"]))
+                result["sessions"].append(dict(id=r["session"], name=name, updated=r["updated"], turns=r["seq"]))
             if not items:
                 return result
             if self.demo:
@@ -172,7 +175,11 @@ class Workspace:
                 spans = record.pop("spans")
                 # Legacy counts and spans removed by a parser migration cannot
                 # establish the exact historical set. Do not guess from today's pack.
-                if spans is not None and all(tuple(pos) in by_span for pos in spans):
+                if (isinstance(spans, list) and len(spans) == record["selected"]
+                        and all(isinstance(pos, list) and len(pos) == 3
+                                and all(type(v) is int for v in pos) and tuple(pos) in by_span
+                                for pos in spans)
+                        and len({tuple(pos) for pos in spans}) == len(spans)):
                     record["indexes"] = [by_span[tuple(pos)] for pos in spans]
             result.update(current=session, rows=rows, turns=view.revision, history=records,
                           pending=bool(next(r["pending"] for r in items if r["id"] == sid)),
@@ -189,7 +196,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def send_data(self, status, body=b"", mime="text/plain"):
         self.send_response(status)
-        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Type", mime if mime == "image/webp" else mime + "; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("Referrer-Policy", "no-referrer")

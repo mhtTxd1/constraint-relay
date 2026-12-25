@@ -71,23 +71,52 @@ const relayContext = (() => {
   }
 
   function page(snapshot) {
-    const risks = issues(snapshot), rows = sources(snapshot);
-    const indexes = new Map(snapshot.rows.map((r,i) => [r,i]));
-    const count = rows.filter(r => r.included).length;
+    const rows=sources(snapshot), risks=issues(snapshot).filter(item=>item.title!=="目标仍在暂缓");
+    const count=rows.filter(r=>r.included).length;
+    const guards=rows.filter(restricted);
+    const covered=guards.filter(r=>r.included);
+    const paused=rows.filter(r=>r.paused_by);
+    const replaced=snapshot.rows.filter(r=>r.replaced_by&&!r.repeated);
+    const byIndex=new Map(snapshot.rows.map((r,i)=>[r,i]));
+    const evidence=items=>`<div class="ctx-evidence">${items.slice(0,60).map(r=>`<button type="button" data-do="row:${byIndex.get(r)}">
+          <span><small>第 ${esc(r.seq)} 轮 · ${esc(r.state==="active"?status(r):label(r))}</small>${esc(r.body)}</span>${icon("ChevronRight",15)}
+        </button>`).join("")}${items.length>60?button("page:list","在记忆清单中查看其余原话","ArrowUpRight","link"):""}</div>`;
+    const details=(title,items,sub,open=false)=>`<details class="checkCategory" ${open&&items.length?"open":""}>
+        <summary>${icon("ChevronRight",15)}<strong>${title}</strong><small>${sub}</small></summary>
+        ${items.length?evidence(items):'<p>当前会话没有这类记录。</p>'}</details>`;
+    const keys=[["goal","任务目标"],["rule","约束条件"],["change","要求变更"],["note","对话备注"]];
+    const max=Math.max(1,...keys.map(([k])=>rows.filter(r=>r.category===k).length));
+    const bands=keys.map(([type,title])=>{
+      const items=rows.filter(r=>r.category===type);
+      if(!items.length)return "";
+      const n=items.filter(r=>r.included).length;
+      return `<button class="ctxBand ${type}" data-do="seeType:${type}">${title}
+        <i style="width:${100*items.length/max}%;--steps:${Math.min(24,items.length)}"><b style="width:${100*n/items.length}%"></b></i>
+        <span>${n} / ${items.length}</span></button>`;
+    }).join("");
+    const title=risks.length?risks.length+" 组内容可核对":rows.length?"暂未发现明显风险":"暂无有效记忆";
     return `<div class="ctx-review">
-      <section class="ctx-summary">
-        <div><small>上下文体检 · 当前预览</small>
-          <h2>${risks.length ? risks.length+" 组提示待核对" : rows.length ? "暂未发现明显风险" : "暂无有效记忆"}</h2>
-          <p>已带入 ${count} / ${rows.length} 条 · 预算省略 ${esc(snapshot.coverage?.omitted ?? rows.length-count)} 条</p>
-        </div>${control("open","编写手动交接","primary")}
+      <section class="card ctx-summary"><div class="ctx-total">
+        <h2>${title}</h2>
+        <p>已带入 ${count} / ${rows.length} 条 · 预算省略 ${snapshot.coverage?.omitted??rows.length-count} 条</p>
+        <div>${button("audit","核对一份摘要","ScanLine","border")}</div></div>
+        <div class="ctxBands">${bands||'<p>新的用户要求将出现在这里。</p>'}</div>
       </section>
-      <p>根据原话和预览状态提示可能的遗漏与冲突。点击片段查看来源。体检不会修改记忆或授予操作权限。</p>
-      ${risks.map((risk,i) => `<section class="ctx-group">
-        <div><small>核对 ${String(i+1).padStart(2,"0")}</small><h3>${esc(risk.title)}</h3><p>${esc(risk.hint)}</p></div>
-        <div class="ctx-evidence">${risk.rows.map(r => `<button type="button" data-do="row:${indexes.get(r)}">
-          <span><small>第 ${esc(r.seq)} 轮 · ${esc(status(r))}</small>${esc(r.body)}</span><span aria-hidden="true">›</span>
-        </button>`).join("")}</div>
-      </section>`).join("")}
+      <div class="columns checks"><div>
+        ${risks.map(risk=>`<section class="card ctx-group"><div><h3>${esc(risk.title)}</h3><p>${esc(risk.hint)}</p></div>
+          ${evidence(risk.rows)}</section>`).join("")}
+        <section class="card checkList"><div class="cardhead"><h2>核对原话</h2></div>
+          ${details("仍有效的限制",guards,covered.length+" / "+guards.length+" 条带入",!risks.length)}
+          ${details("已替换或完成",replaced,replaced.length+" 条")}
+          ${details("暂缓的目标",paused,paused.length+" 条")}
+        </section></div>
+        <aside class="card reviewTools"><div class="cardhead"><h2>交接范围</h2></div>
+        <p>对照本次预览与当前会话中的用户原话。这里能查到被替换、未带入的内容，以及部分互相矛盾的操作要求。</p>
+        <p>插件无法判断助手是否执行。核对时不会改写记忆或授予操作权限。</p>
+        ${snapshot.coverage.host_review_turns?.length?button("scope","查看待助手核对的改动","ArrowRightLeft","link"):""}
+        ${button("openBudget","试算交接预算","SlidersHorizontal","link")}
+        ${button("page:list","查看全部原话","Layers","link")}</aside>
+      </div>
     </div>`;
   }
 
@@ -173,9 +202,6 @@ const relayContext = (() => {
     });
   }
 
-  document.addEventListener("click", event => {
-    if (event.target.closest('[data-context="open"]') && data?.current) openComposer();
-  });
   document.addEventListener("close", event => {
     if (event.target.id === "dialog" && !event.target.open && event.target.querySelector(".ctx-compose")) event.target.replaceChildren();
   }, true);

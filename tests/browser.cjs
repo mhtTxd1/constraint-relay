@@ -24,6 +24,13 @@ async function journey(browser) {
   const page = await browser.newPage({viewport: {width: 1440, height: 960}, acceptDownloads: true});
   page.setDefaultTimeout(10000);
   const errors = [];
+  const localRequests=[];
+  page.on("request", request=>{
+    const target=new URL(request.url());
+    if(target.protocol==="blob:"||target.protocol==="data:")return;
+    if(target.origin!==new URL(demo.href).origin) errors.push("unexpected external resource");
+    if(target.pathname==="/api")localRequests.push(target.pathname);
+  });
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", msg => {
     if (msg.type() === "error") errors.push(msg.text());
@@ -45,6 +52,109 @@ async function journey(browser) {
   await visible("#main h1", "编写双语使用指南");
   assert.equal(new URL(page.url()).hash, "");
   assert.equal(await page.locator(".auditLink.notice").count(), 0);
+  // Empty command palette uses only already-loaded metadata. It never
+  // triggers a project-wide search or a new delivery in the background.
+  const requestsBeforeCommands=localRequests.length;
+  await page.keyboard.press("Control+k");
+  await visible("#matches .quick","检查哪些要求会带入");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await visible(".ctx-summary","已带入");
+  assert.equal(localRequests.length,requestsBeforeCommands);
+  await page.locator("nav [data-do='page:overview']").click();
+  await action("settings").click();
+  await action("cover").click();
+  assert.equal(await page.locator("html").getAttribute("data-cover"),"off");
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await visible("h1.sessionLabel","编写双语使用指南");
+  assert.equal(await page.locator("html").getAttribute("data-cover"),"off");
+  await action("settings").click();
+  await action("cover").click();
+  await action("close").click();
+  await page.locator("#bar [data-do=theme]").click();
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector("#workspace"),"::before").backgroundImage.includes("coast-night.webp"));
+  await page.locator("#bar [data-do=theme]").click();
+  assert.equal(await page.locator("html").getAttribute("data-cover"),"on");
+  await action("filter:rule").click();
+  assert.equal(await action("type:rule").getAttribute("aria-pressed"),"true");
+  assert.equal(await page.locator(".memories .counter").textContent(),"3");
+  await action("type:rule").click();
+  assert.equal(await page.locator(".memories .counter").textContent(),"9");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.keyboard.press("/");
+  await page.locator("#query").fill("Markdown");
+  assert.equal(await page.locator(".memories .counter").textContent(),"1");
+  assert.equal(await page.locator("#main").evaluate(el=>el.getAnimations({subtree:true}).length),0);
+  await page.locator("nav [data-do='page:overview']").click();
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.waitForFunction(()=>document.getAnimations().length===0);
+  // Follow one strand back to its source. The checkpoint wins the
+  // hit-test when a line and a time marker share the same coordinates.
+  const linePosition=await page.locator(".fiber .hitPath").first().evaluate(el=>{
+    const box=el.ownerSVGElement.getBoundingClientRect();
+    for(let i=1;i<80;i++){
+      const p=el.getPointAtLength(el.getTotalLength()*i/80);
+      const x=box.left+box.width*p.x/1000, y=box.top+box.height*p.y/120;
+      if(document.elementFromPoint(x,y)===el)return {x,y};
+    }
+  });
+  assert.ok(linePosition, "no clickable segment of an actual source");
+  await page.mouse.move(linePosition.x,linePosition.y);
+  await visible(".traceHint","第 1 轮");
+  await page.mouse.click(linePosition.x,linePosition.y);
+  await visible("#dialog blockquote","README");
+  await action("close").click();
+  await page.locator(".checkpoint").nth(1).click();
+  await visible(".chartHead","第 6 轮交接");
+  await visible(".retrospective","第 6 轮");
+  assert.equal(await page.locator(".excerpt").count(),6);
+  assert.equal(await page.locator(".excerpt").filter({hasText:"Markdown"}).count(),0);
+  await visible(".excerpt","交付格式使用 PDF");
+  assert.equal(await action("compact").count(),0);
+  await action("type:rule").click();
+  assert.equal(await page.locator(".excerpt").count(),2);
+  await page.locator(".checkpoint.chosen").press("ArrowLeft");
+  await visible(".chartHead","第 3 轮交接");
+  await page.keyboard.press("ArrowRight");
+  await visible(".chartHead","第 6 轮交接");
+  await page.keyboard.press("Escape");
+  await visible(".chartHead","交接轨迹");
+  await action("expand").click();
+  assert.ok(await page.locator(".overview.expanded .chart").count());
+  await action("expand").click();
+  await action("page:history").click();
+  await visible(".pairDiff .minus","交付格式使用 PDF");
+  await page.locator("#baseRecord").selectOption("0");
+  await page.locator("#endRecord").selectOption("2");
+  assert.equal(await page.locator(".pairDiff .diffGroup.plus .diffRow").count(),5);
+  assert.equal(await page.locator(".pairDiff .diffGroup.minus").count(),0);
+  await action("record:1").click();
+  await visible(".retrospective","第 6 轮");
+  await page.keyboard.press("Escape");
+  await page.locator("nav [data-do='page:list']").click();
+  await page.locator(".excerpt").filter({hasText:"全程不要修改源代码"}).click();
+  await visible("#reader blockquote","全程不要修改源代码");
+  assert.equal(await page.locator("#reader .taken").count(),3);
+  await page.locator("#reader .taken").first().click();
+  await visible(".chartHead","第 3 轮交接");
+  await page.keyboard.press("Escape");
+
+  // Test a count-only legacy receipt and a five-digit turn number without
+  // creating fictitious persistent history or making a request to a model.
+  await page.evaluate(()=>{
+    delete data.history[1].indexes;
+    data.history[1].turn=10023;
+    render();
+  });
+  await page.locator(".checkpoint").nth(1).click();
+  await visible("#results","只有统计");
+  assert.equal(await page.locator(".excerpt").count(),0);
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await visible("h1.sessionLabel","编写双语使用指南");
+
   const changed = page.locator(".revisionLine.new").filter({hasText:"把 PDF 改成 Markdown"});
   await changed.hover();
   assert.ok(await page.locator(".wires.tracing .traced").count());
@@ -80,11 +190,15 @@ async function journey(browser) {
   await page.locator("#findAll").fill("生产环境");
   const hit = page.locator("#matches .hit").filter({hasText: "不要访问生产环境"});
   assert.match(await hit.innerText(), /重构支付回调 · #4/);
+  assert.equal(await hit.locator("mark").innerText(),"生产环境");
   await page.locator("#findAll").press("ArrowDown");
   assert.ok(await hit.evaluate(el=>el===document.activeElement));
   await page.keyboard.press("Enter");
   await visible("#results .row", "不要访问生产环境");
   assert.equal(await page.locator("#query").inputValue(), "4");
+  await action("filter:all").click();
+  assert.equal(await page.locator("#query").inputValue(),"");
+  assert.equal(await action("filter:source").count(),0);
 
   await action("session:0").click();
   await visible("h1.sessionLabel","编写双语使用指南");
@@ -137,6 +251,10 @@ async function journey(browser) {
   const bytes = Buffer.byteLength(await page.locator(".readout pre").textContent());
   assert.ok(bytes > 0 && bytes <= 900);
   await visible(".preview .warning", "未带入");
+  await page.locator(".preview .warning").click();
+  assert.ok(await page.locator(".filters .picked").filter({hasText:"未带入"}).count());
+  assert.ok(await page.locator("#results .excerpt").count());
+  await page.locator("nav [data-do='page:overview']").click();
   await action("openBudget").click();
   await page.getByRole("button", {name: "试算全部带入"}).click();
   await page.locator("#budgetForm [type=submit]").click();
@@ -152,6 +270,15 @@ async function journey(browser) {
   await composer("output").waitFor();
   assert.ok(await page.locator("#dialog").evaluate(el => el.scrollWidth <= el.clientWidth));
   await action("close").click();
+  for(const w of [320,510,741,902,1130,1920]){
+    await page.setViewportSize({width:w,height:740});
+    for(const section of ["overview","list","review","history"]){
+      if(w<=900)await page.getByRole("button",{name:"切换侧栏"}).click();
+      await page.locator("nav [data-do='page:"+section+"']").click();
+      const extra=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+      assert.ok(extra<=0,section+" overflows "+extra+"px at "+w);
+    }
+  }
   assert.deepEqual(errors, []);
 }
 

@@ -6,7 +6,8 @@ import tempfile
 import threading
 import unittest
 
-from constraint_relay.dashboard import Workspace, server
+from constraint_relay import __version__
+from constraint_relay.dashboard import FILES, Workspace, server
 from constraint_relay.engine import Ledger
 from constraint_relay.installer import apply, bundle
 
@@ -34,6 +35,8 @@ class InspectorTests(unittest.TestCase):
         version = ledger.db.execute("PRAGMA data_version").fetchone()[0]
         state = self.ws.snapshot()
         self.assertEqual([s["id"] for s in state["sessions"]], ["one"])
+        self.assertEqual(state["version"], __version__)
+        self.assertEqual(state["sessions"][0]["turns"], 1)
         self.assertEqual(state["history"], [])
         self.assertIn("alpha", state["brief"])
         with self.assertRaises(ValueError):
@@ -41,6 +44,29 @@ class InspectorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.ws.mutate("input", "one", "unsafe")
         self.assertEqual(ledger.db.execute("PRAGMA data_version").fetchone()[0], version)
+
+    def test_historical_citations_require_exact_unchanged_positions(self):
+        ledger = Ledger(self.state)
+        self.addCleanup(ledger.close)
+        key = self.project, "codex", "one"
+        ledger.record(*key, "Write a local guide.")
+        ledger.record(*key, "Keep it offline.")
+        ledger.restore_for_turn(*key, 3600, "compact")
+        row = ledger.db.execute("SELECT coverage FROM deliveries").fetchone()
+        coverage = json.loads(row[0])
+        self.assertEqual(self.ws.snapshot()["history"][0]["indexes"], [0, 1])
+        first, last = coverage["spans"]
+        # A partial match, duplicate position, bool or untyped list cannot
+        # be used to manufacture a historical list from today's content.
+        for spans in ([first], [last, last], [[True, *first[1:]], last], [None, last],
+                      [[1, 0, 999999], last], 2, None):
+            with self.subTest(spans=spans):
+                ledger.db.execute("UPDATE deliveries SET coverage=?",
+                                  (json.dumps({**coverage, "spans": spans}),))
+                ledger.db.commit()
+                receipt = self.ws.snapshot()["history"][0]
+                self.assertEqual(receipt["selected"], 2)
+                self.assertNotIn("indexes", receipt)
 
     def test_browser_boundary_and_packaged_assets(self):
         httpd = server(self.ws, 0)
@@ -58,7 +84,7 @@ class InspectorTests(unittest.TestCase):
                 client.close()
 
         auth = {"Origin": "http://" + httpd.authority, "X-Relay": httpd.key}
-        for url in ("/", "/ui.css", "/ui.js", "/icons.js", "/icon.svg"):
+        for url in FILES:
             status, body = request(url)
             self.assertEqual(status, 200)
             self.assertTrue(body)
