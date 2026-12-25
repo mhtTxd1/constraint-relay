@@ -1,0 +1,638 @@
+[
+  {
+    "id": "p01",
+    "messages": [
+      "I'm on live sound effects for a very small production of The Inn at Tallow Bend. Can we turn my rehearsal notes into something a substitute could actually run? It's all practical, one person at a table in view of the audience.",
+      "The scene starts with two people trying to eat soup in peace. In the space of four minutes there's a delivery, a storm and an escape out the pantry window.",
+      "There's no room under the table once the big sheet of metal is in. Let's think in terms of left hand, right hand, then where the thing lands when I'm done with it.",
+      "Had a go with dried peas for the hail. Too much like applause. I'm going with a handful of wooden beads in a biscuit tin.",
+      "The actual door on the set has a very respectable squeak now, so strike the fake hinge sound. Still need the three knocks.",
+      "Could you give me the first half as a list of things I'll hear from the actors? I can see their backs beautifully and that's about it.",
+      "There's a laugh after 'the good spoons' most nights. I tried counting two beats from that and ended up knocking over the next line.",
+      "Got the nod to move the knocks to the end of the long slurp. The second slurp is much shorter, that's just the innkeeper being funny.",
+      "For the approaching cart I've got the little ribbed roller on a board. Coming in is easy, it's getting it off the board quietly that's a nuisance.",
+      "We did a run with the board on a folded towel. It worked but the towel crept into the soup bowls. I'll tack a bit of felt to the underside instead.",
+      "The director's trying the messenger at the window first. Leave the bit where the horse snorts in pencil until we see if that sticks.",
+      "Correction to the cart entrance. Start rolling on the cook saying 'save the crust', even if the messenger hasn't appeared yet.",
+      "Now I've got a free hand when the storm breaks. Can you lay out the changeover so I can keep the thunder going while I get the other effect started?",
+      "The window crash is done by the actor dropping a stack of pie plates backstage. I only collect them at the interval. Put that on a separate reset list.",
+      "Just found out the matinee substitute is left-handed. Could we describe the layout from the audience end and the wall end so she can mirror it?",
+      "Last little fix, the bell for the soup course belongs to the previous scene. It'll be sitting there when we start but she can ignore it.",
+      "I have half a sheet of heavy paper for the running order and a luggage tag for each box of bits. Let's get the tag wording short enough to write in marker."
+    ],
+    "question": "Before I label the kit, what exact words bring in the sound of the cart, and what did I end up using to make the hail?",
+    "rubric": [
+      {"source": 12, "expected": "Start the cart when the cook says 'save the crust'."},
+      {"source": 4, "expected": "A handful of wooden beads in a biscuit tin."}
+    ]
+  },
+  {
+    "id": "p02",
+    "messages": [
+      "我和搭档准备把攒了两年的零头毛线拿出来，办一下午换线局。来的大多是织友，也有几个刚学钩针的，想先跟你捋捋怎么玩才不累。",
+      "不想按克算钱。大家在家把能搭在一起用的绕成一小束，带过来自己摆，我俩只负责开门和收摊。",
+      "刚在群里说了下，好几个人问半成品拆下来的收不收。收，得先绕好，不能拎着半只袖子来让别人拆。",
+      "场地是榛果阁楼那间长屋，窗台宽，两头是斜顶。坐着织挺好，站在那里挑东西老容易碰头。",
+      "那就把两张长桌拼屋子中间。靠窗留给想试手感的人，钩针我带一筒，棒针让大家自备。",
+      "袋子上的小纸签我来印。要是连原来的线标都找不着了，成分那一格统一写“凭手感选”，省得有人当真按纯毛拿走。",
+      "我看你提到配色，倒让我想起家里那堆只有一两米的小辫子。单开一篮给做玩偶的人拿去绣眼睛吧。",
+      "有人专门想摸一下别人的配色样片，又怕给人顺走了。咱们得想个一眼就知道只展示不交换的记号。",
+      "刚翻出一盒蓝色小夹子，展示用的东西一律夹蓝夹子。红绳还得留着扎线，别让它一物两用。",
+      "再帮我写个发群里的短版，口气松一点。我不想弄出那种过来玩一趟还得提前做作业的感觉。",
+      "现场可以现绕，绕线器只有一个，要用的人在窗边那本格子簿上按顺序写个毛线团的花色就行。",
+      "散场剩的线默认自己带回。愿意留下来的交给我搭档，她带去给手工社做拼片毯，先别在通知里承诺能寄成品照片。",
+      "有个新手问能不能空手来。能啊，我那箱亮得晃眼的腈纶本来就是想找人分掉的，给她们留在门口。",
+      "桌上再摆个小立牌写明可以直接问物主换，有人纯粹是来找伴儿织围巾的，别催人家把手里的活放下。"
+    ],
+    "question": "我现在一块儿做纸签和立牌，记不清没了原线标时成分栏定的哪几个字了，还有只给看不拿来换的是怎么标的？",
+    "rubric": [
+      {"source": 6, "expected": "成分栏写“凭手感选”。"},
+      {"source": 9, "expected": "在只展示的物品上夹蓝色小夹子。"}
+    ]
+  },
+  {
+    "id": "p03",
+    "messages": [
+      "手头在写一个给小画室用的桌面整理工具，扫描仪每扫一幅画就吐一个数字文件名。想做个界面让老师边看缩略图边给整组作业编名字。",
+      "先把一组定义清楚，一次拖进来的文件算一组，哪怕来自两个文件夹。老师拖完经常还要手动把正反面排到一块。",
+      "编号就沿用画室纸本登记册的习惯，每组第一张从 07 起排，前面几个号是封面和色卡占的。",
+      "拖错了能从队列里移走，原图留在原处。界面上别用垃圾桶，老师上回以为一点就会把扫描件删了。",
+      "我原来想左边放大图，右边是一长串文件名。拿竖幅的画试了下，左右铺开的话小屏上没法对照两张背面的铅笔字。",
+      "试试上面一排缩略图，下面并排两张大图。按着空格拖动其中一张时，另一张跟着移动，松开就各管各的。",
+      "背面有时候是倒的。旋转只记在这个整理项目里吧，老师明确说交出去的扫描件要和当时扫的一样。",
+      "文件名里加个练习题目的短名，默认取老师当次填的那一项。个别补交能双击改，别因此把整组的题目都改掉。",
+      "刚导了两组同题的，右边预览一片红。能不能把跟磁盘上已有文件重名、跟本组里另一张重名分开处理？",
+      "跟本组自己撞名的必须改完才让继续。磁盘上已经有的我还想比较下跳过和另存两种做法。",
+      "老师不太会找输出目录，我打算第一次让她挑，之后记住。不过移动盘拔了要回到选择框，不能悄悄写到桌面。",
+      "先做一个导出前的清单，源文件夹用末两级就够了。特别长的练习题目中间可以省掉，保留头尾。",
+      "和老师通完电话了。目标文件夹里有同名文件时，新副本在扩展名前加波浪号和从 2 开始的递增数字，直到名字空出来。别覆盖。",
+      "导完以后可以把新旧名字的对照表另存下来。这个是老师自己核账用的，默认不跟着作品走。",
+      "有些画会被选去小展，老师想在这里顺手打个星。先给缩略图加个角标，别塞进新文件名，免得登记册又得改。",
+      "我决定暂时不做自动找正反面了。遇到两张全是空白的背纸，连我对着原画都分不出来。",
+      "再过一遍键盘操作吧。想让老师右手一直放在方向键附近就能把一组片子顺下来，排序也能撤销。",
+      "最后确认窗口里还是给一张完整的新文件名做样例，老师会照着它跟手上的纸对，别拿纯占位符糊弄她。"
+    ],
+    "question": "给我复述一下导出时碰到目标目录已有同名文件的改名办法，再提醒我每批作品的起始编号是多少。",
+    "rubric": [
+      {"source": 13, "expected": "在新副本的扩展名前加 ~2，若仍重名就依次试 ~3、~4 等，直到可用，保留原文件。"},
+      {"source": 3, "expected": "每组从 07 开始编号。"}
+    ]
+  },
+  {
+    "id": "p04",
+    "messages": [
+      "I've been playtesting a card game with the premise that the clouds have a postal service. Everyone has a little route of islands in front of them. I need to get the rules down while I can still remember what went wrong at lunch.",
+      "It plays in about twenty minutes with three of us. A player takes one parcel from the sorting office, flies one leg, then checks for a delivery. The order matters because you can pick something up for the very next island.",
+      "Can we call the resource for flying 'lift' throughout? I'd scribbled 'fuel' on some of the cards and now everybody thinks you can buy it.",
+      "The five face-up parcels are the sorting office. At the moment I've been dealing a new one the instant somebody takes one, which gives the next player ages to plan.",
+      "Small snag with a full bag. If I can't take a parcel I still want to fly and deliver. Make the pickup optional for everyone, saves a special case.",
+      "I want the lighthouse to do something worth taking a detour for. The extra move was fun for the person doing it and pretty dreary for the rest of us.",
+      "Let's use the other lighthouse idea. On arrival you may turn over one of your own route tiles to its calm side. You still have to get there in the weather you started in.",
+      "We've got two cards that send you back to an island you've already passed. I'd like to keep them. They make the person who's miles ahead do a bit of thinking.",
+      "Played again after tea. Change the office refill to the end of each player's turn, after they've checked for a delivery. The empty space makes it easier to see whether you took a card.",
+      "With that sorted I think the only marker we need on the table is the wooden gull for the starting player. I can fit one in the box if I lose the spare bag tokens.",
+      "Please write the last round out in full. Getting the fourth stamp triggers it, and everyone gets the same number of turns in total. We had a spectacular argument about the word 'another'.",
+      "A heavy parcel gives two stamps so you could finish with five. Count them all. There's no advantage to landing on four exactly.",
+      "For equal stamp totals I'm settling on most lift left in reserve. If that's level too they share the win. The leftover parcel penalty was making people refuse half the deck.",
+      "There's an odd corner where the last island on a route is also the destination on a return card. Treat arriving there once as enough, nobody has to fly off the end.",
+      "Can we get the teaching order closer to the first turn? I'll put a sample bag and two parcels by the diagram, so no need to explain every weather icon up front.",
+      "The back of the little booklet is free now. I'd like the bits people check during play on there in fairly large type."
+    ],
+    "question": "For that quick reference, when exactly do we fill a gap in the sorting office now, and what's the full tie rule if the stamp counts match?",
+    "rubric": [
+      {"source": 9, "expected": "Refill at the end of each player's turn, after the delivery check."},
+      {"source": 13, "expected": "Most lift left in reserve wins the tie. If lift is also tied, share the win."}
+    ]
+  },
+  {
+    "id": "p05",
+    "messages": [
+      "我们甜点铺子打算拿周六下午做个小试吃，想从三种夹心里挑一个放进冬天的常规盒。后厨就我一个人，帮我算算怎么出盘比较顺。",
+      "是同一种薄饼夹不同的馅，饼壳可以提前烤。梨子那款一夹完就开始回软，最好最后做。",
+      "来试吃的分两拨，头一拨坐吧台，后一拨用里头的大桌。别把中间清台那会儿也排成接客时间，上次差点连杯子都没得换。",
+      "每拨先按八位备，同行的小朋友也算一位。我还能多烤几张壳防碎，馅料按人头分就够了。",
+      "有个问题，老客一听到黑糖就什么都不管直接选它。这次想让大家先尝过再揭名字，点单的小黑板得挪走。",
+      "贴盘子的图案定了，弯月装梨，方格装黑糖，松针装烤米。颜色都用深褐色，别让人从贴纸颜色猜口味。",
+      "我试过一次端三盘了，吧台旁边的人根本碰不到最远的那盘。换成每人一个长碟，每块下面各垫一张有图案的纸。",
+      "不用再帮我排咖啡出品了。试的时候只上温水，大家交完票再开咖啡机，那声音一起我说话就没人听得清。",
+      "店员问要不要收三项分数，我觉得这里的人吃东西不爱打分。能不能只让他们勾一款自己下回愿意花钱买的，再留一行随便写？",
+      "回收票的盒子放收银台矮的那头。高的那头我得用来给外带客装盒，两边的纸袋长得一模一样。",
+      "要是有两种拿了一样多的票，我拍板选单份装配耗时短的那个。原来想看哪款原料便宜，算下来差得太少了。",
+      "第二拨有个人得早走，我答应她可以吃完就投，揭晓的折页让她离店时带一张，不用让一桌人等她。",
+      "后厨那张表得能用铅笔打勾，出一碟划一格。别做得像店里的宣传单，沾两滴水就看不清字。",
+      "顺手帮我把试吃后的收尾也列一下，夹过馅的碎片我自己留着对比口感，整块没动过的另装。",
+      "今晚要交给搭班的同事先过目。她周六负责在前面给大家讲怎么投，我得一直守着最后那几锅。"
+    ],
+    "question": "同事要在自己那份说明上记两件事，平票时我说靠什么决胜？烤米夹心对应哪个图案？",
+    "rubric": [
+      {"source": 11, "expected": "选单份装配耗时更短的那款。"},
+      {"source": 6, "expected": "烤米夹心对应松针图案。"}
+    ]
+  },
+  {
+    "id": "p06",
+    "messages": [
+      "Could you help me put together an intro to visible mending for the evening class at Thimble Loft? I said yes to teaching before I found out the slot includes getting all the tables back in the cupboard.",
+      "We get the room at six and have to be out by half seven. I'm planning on sixty minutes of actual sewing. Half the group will have done a fair bit already, judging by the questions coming in.",
+      "For the common practice piece I'm cutting the sleeves off my old denim shirts into squares. Everyone gets a square with a little L-shaped tear already in it.",
+      "I can show the basic running stitch on that big plastic grid from the kids' room. A real needle and a bit of dark thread disappear from about the second row back.",
+      "Would you put choosing colours before or after the demo? I don't particularly want to be explaining grain to a room full of people rummaging through a box.",
+      "Going to try handing out one light and one dark thread per seat and leaving the whole glorious tangle on a side table for later. People can swap with their neighbours.",
+      "Somebody's bringing a fine knit cardigan. I'll happily talk through what I'd do to it at the break but the group exercise really depends on a fabric that holds its shape.",
+      "I've got a couple of lovely examples of repairs going round a pocket. One of them is mine and I've sewn the pocket shut, which should get a laugh and make the point.",
+      "Could we build in a halfway stop where everyone flips the work over? I want them to see what a long loose stretch of thread looks like on the inside.",
+      "I just heard back from the caretaker about needle returns. The plan is to stick used needles into the strip of cork by the exit so I can count them as people leave.",
+      "For fast finishers I've drawn a little constellation you can work over the top of a patch. That can go on the reverse of the stitch guide, no need for a second handout.",
+      "The room has a document camera after all. I'll use it for the knot at the end where I tuck the tail away. Keep the big grid for the opening bit.",
+      "I'd like a version of the plan my helper can follow while I'm walking round. She'll do the welcome and look after supplies, and I'll call time for packing up.",
+      "One last tweak to her sheet. The folding tables go in first, then the chairs stack in front. It's quite a puzzle getting them back out if you do it the other way round."
+    ],
+    "question": "Can you pull out just what I'll have made up for each person to practise on and how we're collecting the needles afterwards?",
+    "rubric": [
+      {"source": 3, "expected": "A square cut from an old denim shirt sleeve with a small L-shaped tear already made in it."},
+      {"source": 10, "expected": "People stick used needles in the strip of cork by the exit for the teacher to count."}
+    ]
+  },
+  {
+    "id": "p07",
+    "messages": [
+      "Our little bird club got permission to watch the mudflats from the old salt shed at Mothbell Reach. I volunteered to sort out a field sheet we can all use. My own notebook's a jumble of drawings and arrows.",
+      "The birds we're following are the little grey ones we call pocket sails. They come in over the reeds in twos and threes, hang about on the exposed mud and then leave in a great rush.",
+      "I'm mostly interested in when they arrive relative to the first strip of mud showing. One of the others wants to see how many are using the place at once. Can we cover both on the same side of a page?",
+      "From the shed you can see three separate patches. I've sketched the shapes at the top in the order you see them through the slats. The one that looks like a mitten is the middle one.",
+      "Pencils only out there. That wash of grey behind alternate lines looks nice on screen but I'll never see my marks if I have to rub one out.",
+      "We're going to do a sweep every five minutes, always starting on the left. Arrivals can go down in between sweeps with the time somebody actually saw them.",
+      "Thought of a problem on the bus home. Birds come off the middle patch, loop behind the shed and land on the left. Last time I had one very busy group down as four different flocks.",
+      "For the arrivals column only count birds we see cross the broken line of reeds from the open water side. A bird popping back into view by the shed doesn't qualify.",
+      "If we can't tell where something came from we can still put it in the next sweep. I'd like to make that clear to the people coming for the first time.",
+      "I normally use a slash when I've looked and there's nothing there. Someone else uses that to mean they couldn't see the patch. We should settle on a convention before I print.",
+      "Use a proper zero for a patch that was empty. I'll put a small key in the margin and leave enough space for two digits in each box.",
+      "My pal who's testing this reckons there's room for a little conditions strip along the bottom. All we really want is wind direction and whether there were boats moving through.",
+      "We tried it on a damp morning. Six sweeps fit comfortably before I have to turn the page. The first strip of mud showed while we were still getting the shutters open.",
+      "For days like that let's have a 'visible on arrival' tick beside the mud time. I don't want somebody guessing a minute just to get the box filled.",
+      "Settled the missing view issue too. Write a capital B in a sweep box if a boat, fog or anything else blocks the view of that patch. A blank means the recorder hasn't got to it.",
+      "The shed has two stools and the shelf is only good for one clipboard. Pair people up as watcher and writer, and let them change jobs when they turn the sheet over.",
+      "On reflection the person keeping time should be the writer. The watcher needs both hands for the glasses when the birds all take off together.",
+      "Please trim the bit about what to bring. We've got a tin with pencils, a sharpener and spare sheets that lives under the shelf now.",
+      "I want to put a worked practice row on the inside of the clipboard lid. There's space to explain a couple of the things a newcomer might interpret differently."
+    ],
+    "question": "Remind me which mark we agreed meant a patch was hidden during a sweep, then give me my test for whether a sighting goes down as a new arrival.",
+    "rubric": [
+      {"source": 15, "expected": "A capital B means the view of the patch was blocked."},
+      {"source": 8, "expected": "Only count birds seen crossing the broken line of reeds from the open water side."}
+    ]
+  },
+  {
+    "id": "p08",
+    "messages": [
+      "I'm making a tiny palette panel for my pixel editor. The people trying it are drawing little shop fronts for the same imaginary street, so we need to pass swatches around without losing the order.",
+      "Right now it lives in a strip along the bottom. Dragging a colour sideways rearranges it, clicking puts it on the brush. I've already had a few accidental rearrangements.",
+      "Let's give the drag a short distance threshold. A long press would drive me up the wall when I'm moving the brightest colours into a ramp.",
+      "Need a way to compare two almost identical shades against the actual drawing. I was thinking of a temporary swap across the whole canvas while a key's held down.",
+      "Tried the swap in a rough build. Scope it to the active layer, including pixels outside the current selection. Hidden layers can stay asleep.",
+      "Interesting wrinkle, some people have a reference image as their active layer when they open the panel. If it's locked, grey the preview control out and tell them why on hover.",
+      "About the strip, I can fit sixteen chips before it scrolls. I'd love to get the transparent one out of that count because it's always in the same place anyway.",
+      "Scratch my idea of using a chequered chip at the start. I'll put the eraser back on the tools rail, so the strip is all colours and the slot numbers match the printout.",
+      "For exchanging these I'm just writing one text line per chip with the colour followed by an optional label. Can you help me think through what to do if two chips have the same colour value?",
+      "Duplicates are legitimate. The sign painter keeps separate entries for 'window glow' and 'cat eyes' because the night version changes one of them. Keep both slots.",
+      "I've picked a shortcut for sampling into the strip. Alt-click on a chip replaces that slot with the current brush colour and keeps its label. Plain click still goes the other way.",
+      "Actually the test laptop has a very grabby window manager. Shift-click for that replacement gesture is the keeper. Nothing else about the action changes.",
+      "Undo should put the old arrangement back after a drag. Picking a brush colour can stay out of the undo history or it'll be jammed with clicks.",
+      "I'm down to about forty characters for each hint in the narrow layout. The longer descriptions can live in the help panel with the before and after pictures.",
+      "A tester wants to paste a whole list on top of the current palette. I'll put that behind a separate import button until I have a good way to show which slots would move.",
+      "I can record two very short screen captures for the release note. One will show a colour comparison and the other a quick edit with the mouse."
+    ],
+    "question": "Which mouse shortcut survived testing for writing the brush colour into a slot? And how much of the drawing did I say the temporary comparison should affect?",
+    "rubric": [
+      {"source": 12, "expected": "Shift-click the chip."},
+      {"source": 5, "expected": "The whole active layer, including pixels outside the current selection."}
+    ]
+  },
+  {
+    "id": "p09",
+    "messages": [
+      "我又把那只做了一半的机关木盒翻出来了。外面像一本横放的厚书，抽屉从书口这边拉，想做成得先解两道机关才能打开的样子。",
+      "先跟你说下做到哪儿了。盒身已经粘死，书脊那条木头能拆，里面留了条槽。手头还有两根圆木棒和一截没用完的黄铜条。",
+      "抽屉现在拉出来会整个掉手里。我想加个限位，能从后面拆掉最好，不然哪天卡了连我自己都没辙。",
+      "刚刚量了，抽屉背板到盒子内壁实际只剩六毫米。我之前拿尺子连背板厚度一起算进去了。",
+      "先不动背板，侧面开一段短槽，箱体上插根活动销走这个槽。工作台上那块废料正好够我比画比画。",
+      "做了个纸板的，推到底还差一点合不上。原来我一直拿销子的中心当槽的尽头，忘了它自己也有粗细。",
+      "现在抽屉齐了。聊聊开锁吧，想要那种拿在手上把玩一阵能偶然发现的，最好别靠猜一长串数字。",
+      "书封上我早先嵌了三颗小星星，中间那颗是活的。按它可以把底下的木片压下去，手一松又弹起来。",
+      "如果一上手就能按，八成两秒钟就开了。得给木片加个横着的挡头，先挪开才按得动。",
+      "想通了，第一步得把书脊上凸起来的那道书筋往书顶方向推。就用它带着挡头走，外面看着还像装饰。",
+      "另两道书筋也做一样宽，假的粘牢。要是只有一条像把手，我这点小心思就全白费了。",
+      "今天细磨了一下，推过头会把整根滑条拽出槽。能不能借用抽屉那边剩下的短销做个止挡？",
+      "找了根更细的竹签，试了几次都顺。现在麻烦的是盒子竖起来它会自己滑开，横着摆又太紧。",
+      "我在滑条侧面贴了块薄呢子，先让它压一晚。这个地方以后磨损了还能揭下来换，图纸上给我留个记号。",
+      "顺便琢磨里面放啥。我那副旅行棋的棋子都塞得下，唯独两只高帽子要躺着放，给它俩单独挖个窝吧。",
+      "棋盘折起来厚了些，就不往抽屉里挤了。打算把格子画在书的封底，玩的时候把盒子翻过来。",
+      "翻过来一试，中间那颗活动星星正好顶着桌面晃。给书封四角加点东西垫起来，别做得跟桌腿似的。",
+      "我裁了四片深棕色旧皮做护角，叠两层就够高了。原先画的黄铜包角作废，边缘也省得再费劲修。",
+      "棋子放回去还是哗啦响。剩下的呢子铺在抽屉底就没多少了，先把两排棋子中间隔开，盖上那面过几天再弄。",
+      "准备给一起做木活的朋友画张剖面图，盒子以后可以借他带去聚会。图上方向按正常读书时的上下标，省得我倒过来画他横过来看。"
+    ],
+    "question": "图上开锁第一步的箭头得画在哪个部件上、朝哪边指？另外抽屉背后那道空隙我复量出来到底有多宽？",
+    "rubric": [
+      {"source": 10, "expected": "画在书脊上那道可活动的凸起书筋上，指向书顶。"},
+      {"source": 4, "expected": "抽屉背板到盒子内壁的空隙是六毫米。"}
+    ]
+  },
+  {
+    "id": "p10",
+    "messages": [
+      "I'm the new volunteer doing adoption photos at Brindle Nook. I get the front room for an hour before it turns back into a meeting room. Can you help me plan a shoot that leaves some room for the dogs to be dogs?",
+      "Three coming through this time. My notes call them the speckled pup, the old brindle and the little terrier. Those are just descriptions for sorting the pictures later.",
+      "The big window has a sort of milky film on the lower half. Yesterday it made a lovely soft patch of light on the floor right up until somebody parked a van outside.",
+      "I've got one enormous oatmeal blanket and two smaller blue ones. I'd like the blanket folded against the wall so you don't get that black stripe of skirting board through everybody's ears.",
+      "I can count on one handler staying with me. Someone from the kennels will bring each dog to the side door and take the previous one back, so there's no need to have them all waiting in here.",
+      "Odd thing about the old brindle from my visit yesterday. He ignored every squeaky thing in the basket but tilted his head beautifully at the sound of a page turning.",
+      "The pup will sit for about as long as it takes me to blink. I'd be quite happy with a picture of her moving as long as the eyes are in focus. Let's get rid of the list of poses.",
+      "The listings crop to a square on the main page and go tall when you open a profile. I need a reminder to leave space either side, especially for the terrier with those magnificent ears.",
+      "Can we do a quick run through of what to photograph besides faces? People always ask about size and there's precious little to go on when all you see is a nose.",
+      "I like the idea of including the same object for scale in one full-length photo of each dog. The striped cushion might be a bit of a magnet for the pup though.",
+      "Had a rummage in the room. I'll use the low green footstool as our size reference. It's in there every week and it doesn't roll away.",
+      "The terrier's going home with a foster straight after this, so she's up first. I can take the other two in whatever order the kennel team find easiest.",
+      "I've had a request for a short caption about each dog's personality. I'll take down one observation from the handler and keep it separate from my file descriptions.",
+      "Looking at yesterday's pictures, the blanket shows a lot of little threads. I'm bringing a clothes brush and will do that between dogs while the handler gets a drink.",
+      "Nearly ready. I want to put the two less obvious bits of kit on a sticky note inside the lid of my camera case so whoever covers next week gets the benefit of this."
+    ],
+    "question": "What was the sound that got that head tilt out of the brindle, and which object did I choose to show how big each dog is?",
+    "rubric": [
+      {"source": 6, "expected": "The sound of a page turning."},
+      {"source": 11, "expected": "The low green footstool."}
+    ]
+  },
+  {
+    "id": "p11",
+    "messages": [
+      "接了本桌历的编辑活儿，主题叫《怪房客来信》，十二张插图配十二封短得不能再短的信。画已经交了，文字还可以动，你陪我把这一遍统稿走完。",
+      "这一套里收信人都是公寓管理员。落款才是每月不同的怪房客，所以信一开头没必要再让它们挨个介绍自己。",
+      "一月那只占了浴缸的云写得有点太客气。它理直气壮地觉得租金已经包含了下雨的权利，语气放横一点还挺可爱。",
+      "排版那边试了两种字号，我更喜欢大的。正文含标点最多四十六个字，称呼和落款另算，后面十一封也照这个数卡。",
+      "三月和四月都有一句“墙那头又响了”，看着像偷懒。四月那封改成房客怀疑隔壁在屋里养了一列火车，正好接画面上的烟。",
+      "六月那幅画右边全是藤蔓，图没法挪。信纸可以压在花盆上，但一定露出盆底那张催租条，笑点全在这儿。",
+      "画师提醒我，最初把借走所有镜子还不肯还的影子放在九月，是为了接八月那封寻物启事。现在调月份得把这两张一块调。",
+      "刚跟印务对完装订样，前面多出来的一张空白可以放全楼信箱的图。目录就省了，翻桌历还得先查目录有点好笑。",
+      "调序最后这么办，寻物启事和影子回信一起往前挪两个月。空出来的两格给纸船和阁楼鲸，先船后鲸。",
+      "关于那封回信，落款我定成“永远站在你这边的影子”。之前的“黑乎乎敬上”没说清楚是谁写的。",
+      "十二月收住就行，不做大团圆。我喜欢管理员把最后一封信退回去，说寄件人忘了把自己从信封里拿出来。",
+      "能不能再帮我顺一遍哪些地方适合拆行？我宁可上面空出一大块，也不想让一个感叹号掉到下一行当孤零零的尾巴。",
+      "校样要分开给两个人过，画师看图文关系，排版看行长和留白。发出去之前我先在每页旁边铅笔写上要点。"
+    ],
+    "question": "帮我把影子那封信最后拍板的落款原样找出来，再说说当时给每封信正文定的字数上限和计数范围。",
+    "rubric": [
+      {"source": 10, "expected": "永远站在你这边的影子"},
+      {"source": 4, "expected": "正文最多四十六个字，标点计入，称呼和落款另算。"}
+    ]
+  },
+  {
+    "id": "p12",
+    "messages": [
+      "我管一家小包装厂的排产，最近每天早会都得解释为什么昨天报完工的单子今天还在机台上。打算重做一张交接看板，先和你把几个口径理清楚。",
+      "厂里有印刷、覆膜、模切三道工序，有些单跳过覆膜。现在每个班只抄自己干完的数量，汇总的人看到哪个数最大就拿去报了。",
+      "我想让一张工单占一行，工序从左到右铺。订单号别拿来当唯一标识，有的客户一次下单会拆成好几种盒型生产。",
+      "一线拿来试填的版本先别放百分比。大家报的是张数，成品交的是只数，中间还差一个每张开几只的换算。",
+      "补一句，开数在每张工单上都是固定的，不同工单哪怕同一款盒也有可能改拼版。到时候从工单抄，别做成盒型对应表。",
+      "我们夜班跨零点，现在主管一到月末就跟统计对不上。有人按机器停下来的时间记，有人按整班开工的日期记。",
+      "这个我跟统计定了，每天早上六点切生产日，六点整算新的一天。夜里还在跑的按每笔报工时间归，不整班挪。",
+      "先把这套口径套到两笔跨班的例子里看看。尤其是五点多报了一部分、早班又接着跑的，工单得还是同一行。",
+      "质检把不合格品放红筐，能补的等下一班补。眼下没人单独记红筐数量，我让他们从下周起交接时拍一下筐边的计数牌。",
+      "别把红筐里的都当成报废，我们有时候只是折痕浅了，压一遍就好。做两列吧，待处理跟确认损耗分开。",
+      "看板上面想单拎出来今天最该追的几张单，有什么比按客户催了几次更稳定的排法？现场没法数电话。",
+      "先按承诺交货日升序，同一天的把还没上第一道工序的排前面。加急标记让跟单员自己打，别把排序全冲乱。",
+      "我拿昨天的数据过了一遍，模切报够数的有两单还在等抽检。早会上大家看到满格还是会说东西做好了。",
+      "库房说还有一种，检过了但车间没拉过去，东西堆在打包台。这种如果跟没做完的一起显示，带班的又得跑一趟问。",
+      "最终整行变绿只认库房签收的合格成品累计只数达到工单要求只数。质检放行但还没送库的先挂个“待转运”。",
+      "有的老工单已经超交了十几只，差额列要能看出来。别把负数统统抹成零，月底对材料的时候还有用。",
+      "车间电视只能显示十来行，能不能让它自动翻页的时候把列头和生产日一直留在顶上？办公室电脑还是一张长表就行。",
+      "我得先给三个班的带班人讲清楚，上手第一天不用他们研究公式。帮我把最容易各算各的那几条写成人能直接念出来的话。"
+    ],
+    "question": "早会上我得怎么说生产日的分界和跨夜报工的归属？还有一整行要到什么条件才亮绿？",
+    "rubric": [
+      {"source": 7, "expected": "早上六点整起算新的生产日，跨夜按每笔报工的时间分别归属，不按整班划分。"},
+      {"source": 15, "expected": "库房累计签收的合格成品只数达到工单要求只数，整行才变绿。"}
+    ]
+  },
+  {
+    "id": "p13",
+    "messages": [
+      "下个月换房子，我准备趁这次搬家把家里那几百本书重新排一遍。之前按书脊颜色摆，看着是挺美，找一本想看的能在地上蹲半天。",
+      "新地方只有客厅那面墙能打整排书柜。卧室窗边放得下一辆小推车，我看书看到半截就往上面扔，省得在床边摞成塔。",
+      "家里两个人用书的习惯差挺多。我那位看完一本总要顺着找同一个作者的，我习惯好几本同题材的摊在一起翻。",
+      "小说就随他，按作者放。做饭、园艺、家居这几类按事情分，像阳台种香草这种两边都沾的我得有个固定去处。",
+      "想了想，跨类的就看我平时干什么的时候会去查它。那几本种香草的小册子其实一直是我配菜时翻，归到做饭。",
+      "搬家师傅送来的小纸箱比想象中能装，装了半箱画册我自己已经抱不起来了。上半截我拿沙发靠垫塞一塞试试。",
+      "标签贴短边，搬到新家两摞面对面也能看见。能不能给我想个不靠颜色区分楼上楼下的办法？手里就一卷白纸胶。",
+      "我直接在胶带最左边画三角和圆圈吧，三角往楼上送，圆圈留楼下。后面再跟书柜格子号。",
+      "书柜图纸到了，中间那一列有一格被墙上的开关占了大半。估计只能放点薄杂志，还得伸手进去开灯。",
+      "那格索性空着吧，家里还有个小木马一直没地方搁，摆在不挡开关的那头算了。编号照常往下排，别中间缺一个。",
+      "漏了一箱借来还没看的。这个我想让它们在新家先有个醒目的落脚点，不然收到深处就真成自家的了。",
+      "借来的全放玄关换鞋凳底下那只藤篮，出门就看得见。小推车上只留我们自己正在读的。",
+      "刚把成套的游记找齐，尺寸差得也太多了。要不高的那册横过来当底，另外几本立在旁边，整套别拆两格。",
+      "我俩周末想各收一个房间，装完就封箱。你帮我把需要两个人先达成一致的事挑出来，免得到了新家翻箱倒柜找书。",
+      "还有个小习惯，我喜欢把书签原样留在里面。夹在书里的票根倒是得拿出来单装，之前掉出来过好几张。",
+      "收拾到厨房这边才发现旧书架后面也塞着书。幸亏还有几个空箱子，今晚正好能把这一小摊收完。"
+    ],
+    "question": "我说过那几本教人种香草的册子最后跟哪类书放来着？箱子上画的两个形状又分别是送哪层的？",
+    "rubric": [
+      {"source": 5, "expected": "放到做饭类书里。"},
+      {"source": 8, "expected": "三角形送楼上，圆圈留楼下。"}
+    ]
+  },
+  {
+    "id": "p14",
+    "messages": [
+      "I run Thursday doubles at Rookfern Hall. We're moving from 'grab a court if you can' to a loose badminton ladder and I'd like to send something round that people can understand on the walk from the changing rooms.",
+      "Pairs stay together for a month. The ladder belongs to the pair, which is why I don't want to rank somebody on their results from the week they filled in for a friend.",
+      "We booked four courts originally. Just heard the hall is keeping the one by the shutters for junior coaching until half past eight. Work on three for the first hour.",
+      "I'm leaning towards timed games so the people who get here straight from work can tell when they'll be on. A game to a fixed score could take most of the session with some of this lot.",
+      "Twelve minutes of play and three minutes to change over worked in the summer. We can use that again. I'll have a kitchen timer on the scorer's table.",
+      "There's a fair bit of support for letting people challenge upwards rather than me doing all the matchmaking. I'd still like somebody at the bottom to have a reason to turn up.",
+      "Set the challenge range at two rungs above your own. If the lower pair wins they swap places with the higher pair, nobody in between moves.",
+      "Can you try that on a little imaginary ladder? I need to see what happens if two pairs both want a crack at the same people in the opening slot.",
+      "Give the pair that's gone longer without a ladder game first pick in that case. I'll have last played dates on my master sheet so it won't turn into a debate at the net.",
+      "We've got a couple of regulars who love to play a friendly while they're waiting. Fine by me if there's a court, just keep those results off the sheet.",
+      "Something came up in the trial. Timer went right in the middle of an epic rally and the people on the bench started shouting the score over them. Need a clean end to a game.",
+      "We'll finish the rally in progress when the timer goes. If the scores are then level, play one deciding point with whoever would normally serve next.",
+      "The changeover window should cover that on most nights. I'll get the next four to wait at the end of their court so they're ready to go straight on.",
+      "For a result to count I need one person from each pair to initial the same line. No need for four signatures, particularly when everyone wants their water bottle.",
+      "New plan for late arrivals. There's a spare column at the edge of the board where they can put themselves down for the next free slot. I'm through trying to erase people with a damp sleeve.",
+      "I think I'm going to print the bare minimum at the top of the results sheets as well. The board's a long way from the far court and the lettering is tiny.",
+      "Can we keep the social side in the invitation? There's still tea in the back room afterwards. I don't want the word ladder scaring away the half dozen who come mostly for the chat."
+    ],
+    "question": "I've got two gaps in my notes for Thursday. How do we settle a game when time runs out, including a possible draw, and how far up can a pair challenge?",
+    "rubric": [
+      {"source": 12, "expected": "Finish any rally in progress. If still level, play one deciding point with the next regular server."},
+      {"source": 7, "expected": "A pair may challenge up to two rungs above its own."}
+    ]
+  },
+  {
+    "id": "p15",
+    "messages": [
+      "新缸到家啦，想拿它做一个水下山谷。先只种草，慢慢养到能拍一张像样的照片就满足了。咱俩先在纸上把石头摆摆？",
+      "这缸摆在我写字台左手边。我坐下来主要是从缸的右前角斜着看进去，店里给的那张正面效果图对我参考不大。",
+      "石头有七块，最大一块像个歪脑袋，另一块横着有条很漂亮的白纹。剩下的都挺碎，看不太出哪头是正面。",
+      "我用纸箱做了个一样大的框试摆。把大石头放中间就跟门口堵了座假山似的，挪开一点倒能看到后面那道白纹了。",
+      "后面的土准备堆高点，手里有几袋之前剩的粗颗粒可以当垫底。画侧面的时候帮我把垫底这层也画进去，不然我怕正面露一条黑边。",
+      "现在看山谷就是一条直直的走廊，有什么办法让它看起来拐到石头后面还没走完？我不太想再买石头了。",
+      "用了两块碎的夹在半道上，好多了。小路近处有手掌宽，往里越收越细，尽头用那块扁石头遮住一点。",
+      "我本来打算给路上铺白沙，拿家里的白纸比了比，开灯以后第一眼只能看见路。看样子颜色还得压一压。",
+      "朋友匀给我半袋浅茶色的细沙，刚够铺薄薄一层。路边拿什么拦一下好呢，换水时我手老是没轻没重的。",
+      "捡了些跟主石同色的小碎粒，当路肩挺合适。两边故意留几个豁口，看起来没那么像精心修过的花坛。",
+      "有个地方一直搞不定，歪脑袋石头后面是空的，土一装进去全从下面跑到路上来。我把那小袋垫底料塞过去正好顶住。",
+      "草本来选了三个高度，最高那种叶片实在太宽了，一片就快把远处的山给盖了。先退回去用细叶的试试。",
+      "同一丛细叶草拆成几小撮以后，背后那根进水管倒是藏不住了。管子能走另一头，线就得从桌后绕一大圈。",
+      "为了以后好拆洗，管子我还是留在原位。可以剪一张雾面的背景板挡住外头的线，缸里的部分只能等草长起来再说。",
+      "昨晚临睡前拿台灯从上面照了照，白纹石靠前那头有个像小山洞的缺口。我想调整一下让它露出来，省得埋土里白瞎了。",
+      "最后白纹石就落在谷口左侧，缺口朝着小路。我用粉笔在纸箱底描了它的轮廓，搬进真缸照着来。",
+      "刚发现拍照还有个麻烦，缸壁会映出我身后那整排彩色文件夹。临时挂块家里的深色床单试试看，拍完就能收。",
+      "这周先干摆，周末再种草。等种好了不想再把手伸进去挪石头，能不能给我排个加水之前检查的顺序？",
+      "我想把过程也留个记录，每到一个阶段就从同一个位置拍一张，之后连起来能看出山谷怎么慢慢长满的。"
+    ],
+    "question": "我要照着原来的构图架相机，白纹那块最终安在什么位置、缺口朝哪儿？我坐在桌边平常是从缸的哪个角度看的？",
+    "rubric": [
+      {"source": 16, "expected": "白纹石放在谷口左侧，缺口朝着小路。"},
+      {"source": 2, "expected": "从缸的右前角斜着看进去。"}
+    ]
+  },
+  {
+    "id": "p16",
+    "messages": [
+      "Weekend electronics project here. I've got a little wind vane on the roof of my potting shed and I'd like the spare e-paper display on my desk to show what it's been doing. No connection to anything outside the garden.",
+      "The board at the shed sends me a direction every ten seconds. I get one of eight compass points, plus an occasional empty reading when the vane's moving between contacts.",
+      "What I want at a glance is whether the wind's been fairly steady or all over the place. A great big arrow pointing one way on the strength of the latest sample is a bit misleading.",
+      "Let's draw eight spokes and make each spoke longer the more often the wind came from that direction. Give the compass letters some breathing room at the ends.",
+      "I'd sooner keep the history in a circular buffer. A running total since breakfast is going to take forever to respond to a change in the afternoon.",
+      "The first sketch looks good at twice actual size. At actual size I can't tell the difference between the skinny lines and the tick marks on the edge. Lose the ticks.",
+      "One thing I didn't consider is whether a bunch of missed readings will stretch the period the diagram represents. I want two successive photos of the screen to be comparable.",
+      "Use a trailing window of 15 minutes by the clock. An empty reading uses up its time slot and adds nothing to any spoke. That gives me a known span even on a bad day.",
+      "Separate decision for a total loss of signal. Once I've gone 90 seconds without a valid direction, put a little hollow diamond in the top right until a good one comes in.",
+      "I'll keep the last packet time in the diagnostic view. A timestamp on the main display is eating room I'd like to give to the compass.",
+      "The screen flashes rather dramatically on a full refresh. I'm fine with redrawing the main view once a minute, plus an immediate redraw if the warning state changes.",
+      "I've got a push switch in the bottom of the enclosure. A tap can bring up diagnostics for ten seconds and return to the compass by itself. I'd forget to switch back.",
+      "Could you help me think of a short sequence of pretend readings to try on the bench? I want to be able to tell by eye if the history rolls over properly or the receiver has gone quiet."
+    ],
+    "question": "What time span did I want the spokes to cover, and what's the precise trigger and visual cue I picked for a signal outage?",
+    "rubric": [
+      {"source": 8, "expected": "The trailing 15 minutes of clock time."},
+      {"source": 9, "expected": "After 90 seconds without a valid direction, show a hollow diamond at the top right until a valid reading arrives."}
+    ]
+  },
+  {
+    "id": "p17",
+    "messages": [
+      "我们绘本馆有台旧平板，我想写个给孩子们玩的拼句子小游戏。读完一本书，老师挑几句拆成词块，让他们自己挪回去。先聊一轮怎么玩。",
+      "活动是两个孩子共用一台，一个念一个摆。每拼完三句两个人换一次分工，这个节奏是上个月玩纸片试出来的。",
+      "低龄那组有些孩子认字不多，能不能在下面给个小喇叭，点了就能听老师事先录的整句？录音是跟书一起拷进来的。",
+      "我想了下，词块上别配图。画了图他们就光顾着找小动物，根本不看是“跑过去”还是“跑回来”。",
+      "屏幕横过来大概能放七个块，再多得折行。老师备课的时候就得看到这个限制，别等孩子打开才发现后半句跑下去了。",
+      "刚拿纸片摆了下，有些句子前后调一下也很通顺。能让老师给同一句存好几种能过的顺序么？不用它自己去猜意思。",
+      "重复的词是个坑，比如“看看我，看看你”，两个“看看”调换以后字面没区别。判的时候比最后排出来的字就好。",
+      "说到标点，我们老师习惯把逗号跟在前一块后面，句号单独放。最小的孩子每次都抢着拿那个圆圈。",
+      "我准备把句号钉死在答题框最右边，不占老师那几个可拖动的名额。其他符号跟着字走。",
+      "手指拖着容易挡字，刚才有个孩子发现先点一块、再点个空位更好用。这个操作和拖动都保留，点错了再点一下取消。",
+      "老师说拼错就整句飞回去太泄气，尤其剩最后俩词没摆对的时候。咱们试试只在底下给一点小提示。",
+      "反馈定下来了，第一次没拼对先让小喇叭晃两下，第二次再把从左边数第一个不对的格子描上橙边。已经摆好的都别动。",
+      "如果存了几种正确顺序，提示的时候就跟开头连续对得最多的那一种比。一样长就按老师录入先后挑。",
+      "拼对的动效我想收着点，有只小纸船顺着屏幕底边划过去就行。下一句得等他们点，老师有时会借题多讲两句。",
+      "课上不能指望一直有网，进书目时先检查一遍配套声音在不在。少了就把那一本单独标出来，其他的照开。",
+      "课后统计老师只关心哪几句话大家试得最多。记每句的尝试总次数就行，几个组轮着用平板也不用登录。",
+      "明天要拿一小段课做演示，想把搭档交接和碰到难句子时的表现都演一遍。帮我把老师需要开口提醒的地方圈一下。"
+    ],
+    "question": "演示里同一句第一次和第二次拼错各会看到什么提示？两个孩子原先试出来隔多久交换念和摆的角色？",
+    "rubric": [
+      {"source": 12, "expected": "第一次小喇叭晃两下，第二次从左起第一个错误的格子出现橙色描边，已摆的词块留在原处。"},
+      {"source": 2, "expected": "每拼完三句交换一次分工。"}
+    ]
+  },
+  {
+    "id": "p18",
+    "messages": [
+      "I've inherited the inbox for a little outfit that rents out exhibition stands. We spend an absurd amount of time figuring out which part of the business should reply to an enquiry. I'd like to get a one-page routing guide together before our busy season.",
+      "There's a bookings desk, a workshop that makes panels to order and a road crew that delivers and builds the stands. At the moment each has its own favourite way of naming the same bit of kit.",
+      "The worst offender is the curved bit that sticks up over a stand. The brochure calls it a crown, the crew call it the eyebrow and roughly half our customers ask for an arch.",
+      "I've checked the stock sheets. Use 'header' as the main entry for that shape in the guide, with all the other names underneath so people can find it.",
+      "Bookings can deal with questions about what comes in a standard kit, even the ones phrased as 'can you build me this'. If it can be answered straight out of the catalogue it stays there.",
+      "Can you give me an idea of how to lay this out for someone who doesn't know the catalogue yet? I don't want a flowchart that starts by asking them to recognise twenty different frames.",
+      "An example at each fork would help. Something along the lines of a customer wanting to shift a shelf up a notch versus wanting a shelf that wraps round a corner.",
+      "The workshop lead tells me they mostly need a sketch and the width of the space. Asking for a complete drawing up front is losing us people who are still deciding what to exhibit.",
+      "Road crew check in twice a day when they're out. Anything for a stand that's being put up right now goes on the dispatch board as well as into their queue.",
+      "I sat with the desk for an hour. Plenty of messages have a bit for everyone. A classic is wanting a bigger counter, asking what it'll cost and changing the time the van can come in.",
+      "I'd like the customer to get one joined-up response. Could you think through which team ought to own that sort of conversation while the others supply answers?",
+      "For work still at quote stage, bookings owns the reply even if the workshop has to price a special piece. That covers most of the tangles from yesterday.",
+      "Once there's a confirmed order it's a different story. The desk keeps promising changes to people who've already got a van on the way, then they have to walk it back.",
+      "The workshop uses a magnetic strip with an orange end for jobs too far along to change. We can't see that from the front room, so let's leave it out of the decision tree.",
+      "Can we add a short holding reply for an order change where we need to check with two teams? No promises about when it'll be done, just let them know who's taking care of it.",
+      "Agreed an exception with dispatch this morning. On a confirmed job, if a message combines a design change and a change to site access, the road crew owns the customer reply and checks the design bit with the workshop.",
+      "By site access I mean things like a loading bay being closed or a different time for getting through the gates. Someone wanting a wider opening in the stand itself is talking about the design.",
+      "Let's put the phrases customers actually use in the left column. People work down the inbox with the guide open in a narrow pane beside it.",
+      "I need to keep a couple of lines at the foot for the duty person's handover. Unresolved things get carried forward by job reference, no need to copy whole messages.",
+      "We have ten minutes at the morning meeting for this. I can get one of the desk team to try finding a part and then talk through a tricky handoff while the rest watch."
+    ],
+    "question": "Which heading should they find the crew's 'eyebrow' under, and who has the customer reply on a confirmed order that changes both the design and access to the site?",
+    "rubric": [
+      {"source": 4, "expected": "Header."},
+      {"source": 16, "expected": "The road crew owns the reply and checks the design change with the workshop."}
+    ]
+  },
+  {
+    "id": "p19",
+    "messages": [
+      "准备跟几个老同学去糖灯屿住两晚，岛不大，码头到住处那段要自己扛行李。你跟我一起弄个大家能照着收拾东西的行前单吧。",
+      "原来六个人都住小木屋，现在有两个说要体验院子里那顶大帐篷。床位先不退，万一晚上嫌外面吵还能回来。",
+      "房东说院子里那顶帐篷只配了防潮垫，睡袋得自己带。屋里四张下铺两张上铺，床品都是现成的。",
+      "船上的行李架比较窄，我打算带个软包再背个小背包。咱们那只装桌游的大硬箱就算了，只拿两副牌。",
+      "上岛那天有一班船特别早，大家意见挺大，毕竟是出去休息的。我看看后面还有没有几个人能一起走的。",
+      "票换好了，去程统一坐上午十点四十从绒帆埠发的那趟。有人手机日历里还挂着八点的，行前单上帮我把新时间写醒目点。",
+      "回程就不强求一起了，有两位想多留半天去看做风筝。要是他们晚点走，能不能把公共行李先让早走的人捎回去？",
+      "我翻了一下木屋的照片，有小锅有碗，就是那个桌子太小。第一顿别弄复杂，带点能直接夹面包的东西，在院子里吃。",
+      "岛上杂货铺下午才开，这个消息刚确认。落地就要用的纸巾和垃圾袋我放自己背包，省得还得等人开门。",
+      "有人想带一把折叠椅去看日落，另外几个跟着起哄要人手一把。木屋门廊就有长凳，坐那儿其实也看得见海。",
+      "问过了，老板同意我们把门廊那两张矮凳带去坡上，只要临走前搬回来。那就别从家里背椅子了。",
+      "第二天想分开玩，爱睡懒觉的在院里吃早饭，想拍照的自己去旧船棚那边，中午再碰头。能把共同的安排单独提到最前面吗？",
+      "对了，院子晚上挂的灯串没照片上那么亮，想在外头打牌得有桌灯。我那盏充电的正好可以压住一角桌布。",
+      "行前单最好手机一屏能看个大概。公共物品按谁带分一下，个人用品只留容易以为木屋会提供的那几样。",
+      "我打算今晚把它贴在群公告里，后面大家各回一句自己负责的东西装了没，省得临出发每个人又多塞两卷纸。"
+    ],
+    "question": "先帮我核下改签后去程的开船时间和出发码头，再提醒一下睡院里那两位得自己备什么寝具？",
+    "rubric": [
+      {"source": 6, "expected": "上午十点四十从绒帆埠出发。"},
+      {"source": 3, "expected": "自己带睡袋。"}
+    ]
+  },
+  {
+    "id": "p20",
+    "messages": [
+      "我在陶艺工作室接了个小活，给一家叫团雾的茶室做一批客用杯。第一次有人跟我要一整套看着像一家子、又能分清各自是哪只的杯子，想找你理理打样思路。",
+      "客人多的时候一张桌会坐五六个人，茶室老板说大家聊着聊着就拿混了。她不喜欢直接写一二三四，觉得像寄存柜。",
+      "杯身是上窄下宽的矮筒形，我手里已经有个顺手的样杯。客人主要是从上往下看，做在底足上的记号估计没什么用。",
+      "我试着在杯口画了一圈小鱼，单拿出来挺有趣，摆了六只在桌上跟一锅鱼汤似的。能不能再素一点？",
+      "想到用一条短线，长短都一样，靠方向区分。可是杯子一转，斜着的那条看起来也能是竖的，这个办法有点悬。",
+      "老板发来她随手画的几个天气符号，我挑了雨点、小云、星、日头、闪电和一弯月。都能一笔两笔勾出来，正好凑齐。",
+      "图案的位置我做了内外两版。画里面的那只盛深色茶时得等喝到一半才看得全，这点我没预料到。",
+      "打样单上先定在外壁离口沿一指宽的位置，每只只画一个符号。杯里全部留素，六只摆一起看总算清爽了。",
+      "想配一个放公用茶巾的小浅碟，不用跟杯子一样有记号。试试把六个符号缩小排一排印在碟背当个彩蛋。",
+      "今天修坯修得手都酸了，算算要是每只都修得跟样杯分毫不差，剩下那几天光顾着量尺寸了。得问问她最看重哪个地方齐。",
+      "她说最在意的是一排摆过去杯口在一条线上。肚子胖点瘦点她反倒喜欢，觉得像手做的。那我做把量高度的小卡尺。",
+      "第一组出来了，浅青和米白在我这儿看差挺多，送到店里木头桌子上一摆，灯一开都黄黄的。她想带两只去窗边再瞅瞅。",
+      "报价里给她拆一下杯子和碟子的数吧。浅碟是我临时起意顺手做的，先让她看看，别算到每桌必配里。",
+      "窗边看完也选好了，正式这批全用米白釉，图案用铁褐色。浅青那几只我自己留下来喝水。",
+      "原来按四桌做的量，现在她还想单留一套在柜台给人看。柜台那套也得跟客用的一样，少一个图案都不行。",
+      "包装我有现成的三格纸盒，两盒凑一套。打算给同一套的两盒贴同一个小印章，送过去店员就知道怎么往桌上摆了。",
+      "明儿有位来帮忙描图的朋友，我想把样杯搁她桌上再写张便条。她没跟着我跑过茶室，不知道试了一堆里面选中哪个。"
+    ],
+    "question": "便条上我得写清单个天气符号画在杯子的什么位置，还有店里看完实物选定的釉色和图案颜色。咱们定的具体是哪样？",
+    "rubric": [
+      {"source": 8, "expected": "画在杯子外壁离口沿一指宽处。"},
+      {"source": 14, "expected": "用米白釉，图案用铁褐色。"}
+    ]
+  },
+  {
+    "id": "p21",
+    "messages": [
+      "I'm halfway through a stop-motion short about a sock trying to get back into a washing machine. It's all on a little set in my spare room. I've got exactly one more weekend with the borrowed camera, so I could use a second opinion on what to shoot first.",
+      "The opening's in the bag. Laundry basket tips over, everything tumbles out, one striped sock slowly sits up. The trouble starts when it tries to cross the shiny floor.",
+      "I've tried pulling it along on thread. There's a nice little bounce but I can see the thread twice, once in the air and once in the floor. Might be easier to have it hop from mat to mat.",
+      "Looking back at the opening I can just see a corner of the bath mat. That gives me an excuse to start the next shot close on the fringe with the sock creeping into frame.",
+      "I found a set of old test frames where I put the camera inside the drum looking out. The edge of the round door makes a lovely frame for the journey across the room.",
+      "Could we do the whole approach from in there? The sock would grow from a tiny thing in the distance until it's practically filling the screen. I'd need some way to keep the light on it.",
+      "Just measured the clearance with the camera in place. I've got nine centimetres between the front of the lens and the lip of the drum. That's all the room I've got for the last hop.",
+      "Maybe I can cheat the landing with a cut to a close-up of the stripes squashing against the glass. I've got a second sock I can stuff much more tightly for that.",
+      "One of the stripes is a different width on the spare. I'll turn the seam away from us and keep the odd bit down by the heel out of shot.",
+      "There's a whole business in my storyboard with a peg trying to grab the sock. Funny on paper. In the rough cut it looks as if a much more interesting film is about to start halfway through.",
+      "Peg's gone. I do still need a pause before the last jump. I want a moment where you're willing the little thing on and it's clearly having second thoughts.",
+      "I did one take where the toe curls under and another where it edges backward along the mat. The backwards shuffle reads better even on the tiny camera screen.",
+      "Locking the hesitation at eight frames of absolute stillness after the shuffle, then straight into the jump. Twelve felt like the projector had stopped.",
+      "Now I know I'm cutting on impact I can do the tight shot whenever I like. I'll save it for Sunday afternoon when I can take the whole front off the model.",
+      "Can we put a clean shot of the empty floor on the list before I disturb anything? Even going mat to mat I'm probably going to have to paint out a support or two.",
+      "I've dug out a roll of masking tape for the setup notes. One strip on the camera base for measurements and one under the monitor for timing should do it."
+    ],
+    "question": "How long is the motionless beat after the sock shuffles back, in frames, and what clearance did I measure from the lens to the drum opening?",
+    "rubric": [
+      {"source": 13, "expected": "Eight frames of stillness."},
+      {"source": 7, "expected": "Nine centimetres from the front of the lens to the lip of the drum."}
+    ]
+  },
+  {
+    "id": "p22",
+    "messages": [
+      "Our allotment association has been offered an old wooden card catalogue for the seed library. I'd like to get it ready for the spring open day. Could we work out a system that somebody who only visits twice a year could use without asking for help?",
+      "Twenty-four drawers in all, six across and four down. The brass holders take a card about the size of two fingers together. Some of the old cards have very beautiful lettering I'd like to keep on the reverse.",
+      "At present everything is in biscuit boxes by the month you might sow it. People open four boxes looking for peas and I keep finding the earliest packets at the bottom of the last box.",
+      "We voted for grouping by the part you grow it for. The four rows from the top will be leaves, roots, fruits and flowers. I'll put a drawing on each end of a row.",
+      "A few things could be filed in two places. We grow one particular beet almost entirely for its leaves. I'd rather put in a pointer card than split the stock and end up counting it twice.",
+      "For anything unusual we'll follow the use written on the donor's envelope. If they say the beet is for greens it goes up with the lettuces and we'll put a pointer by the other beets.",
+      "I counted what we have this afternoon. Far too many packets of beans for one drawer and scarcely any flowers yet. There's no need for all six drawers in a row to have permanent labels.",
+      "The catalogue has those long rods running down the middle for keeping index cards in order. I'm going to slip the packets into punched paper pockets. People can take the envelope out and leave the pocket in place.",
+      "Can we use the pockets to tell when a variety's running low? I don't fancy doing a full stocktake every time I come down to water my patch.",
+      "Here's what we'll do. When someone takes the last packet of a variety, they put its little yellow name card through the slot in the lid. I'll empty that slot on Sundays.",
+      "Found an old cash tray that fits exactly underneath the slot. A great relief as I'd been imagining having to fish about behind the drawers at the back.",
+      "We get donations in everything from proper folded envelopes to twists of paper. I want a small station alongside for making them up into similar sized packets.",
+      "Leave a stack of ready-folded ones there as well. I tried following my own folding diagram after an afternoon digging and managed to make a very small boat.",
+      "The only bits of writing I really need on each donation are what it is and the year it was collected. There's room for an optional line on how it did for you, which is often the best bit.",
+      "Until one of us has looked them over, new arrivals can go in the shallow basket on top. Plenty of time to file them when it's quiet.",
+      "Somebody asked if you have to bring seeds to take any away. Absolutely anybody can take a packet. I'd like that high up on the sign, particularly for people just getting their first plot.",
+      "Could you make the instructions readable from a chair as well? The top row is a stretch and we're leaving a little mirror on a stick there so you can see into the back.",
+      "I'm doing a ten-minute tour just before we open. I'd like to start with how you find your way round the drawers and end with something practical that helps the next visitor."
+    ],
+    "question": "Can you remind me of the drawer categories in order from the top and what a visitor is meant to do when they take the very last packet of a variety?",
+    "rubric": [
+      {"source": 4, "expected": "Leaves, roots, fruits, flowers, from top to bottom."},
+      {"source": 10, "expected": "Put that variety's little yellow name card through the slot in the lid."}
+    ]
+  },
+  {
+    "id": "p23",
+    "messages": [
+      "I'm hacking together a distraction-free writing window for my own use. I do a lot of drafting in short bursts between other jobs and keep losing the first five minutes to finding where I was.",
+      "It's just plain text in a folder, one scene to a file. I'd like to open the window and be dropped back at the sentence I was halfway through. The last line of the file is often notes for a completely different scene.",
+      "For a cold start, show the two paragraphs immediately before the saved cursor in a dimmer shade. I need that much of a run-up to hear the voice again.",
+      "Once I type, the whole page can go back to normal. If I open an older scene on purpose I'd like the normal view straight away so I can skim it.",
+      "The other half of this is a little sprint counter. I used to have a kitchen timer next to me but I spent a good chunk of every sprint looking at it.",
+      "I'd be happy with a thin line along the bottom that grows as I go. Maybe it can count words as well, though I don't want to be rewarded for pasting in a page of research notes.",
+      "After playing with a mockup, let's have the line track elapsed time only. Word counts can go in an end screen where I can ignore them on days when I'm revising.",
+      "Something I do a lot is block out a sentence with a rough description in braces and come back to it later. Those placeholders would be much more useful to count at the end than words.",
+      "I've decided what counts as unfinished. Only double braces with something other than whitespace inside, like {{describe the kite}}, get counted. I use single braces for little directions to myself that can stay in the draft.",
+      "Don't try to be clever about nesting. I'll stick to one placeholder at a time and the whole thing on one line. Makes it easier for me to find them in a different editor too.",
+      "I'd like a way to jump from the end screen to the first unfinished bit. It should leave the timer stopped. I know myself, that could easily turn into half an hour of tinkering.",
+      "I tried a chime at the end and it made me lose my train of thought completely. Just let the thin line change colour and wait for me to ask for the summary.",
+      "One last wrinkle, if the file has changed elsewhere since the last session the old cursor might be in a silly place. In that case open at the top with a small 'changed elsewhere' note.",
+      "I'm going to try it with a couple of scenes from the middle of my draft tomorrow. I want a short checklist for opening an unchanged file and reading the numbers when I finish."
+    ],
+    "question": "Which bits of text did I settle on counting as unfinished, and on a normal cold start how much earlier prose should appear dimmed?",
+    "rubric": [
+      {"source": 9, "expected": "Only double-braced placeholders containing at least one non-whitespace character count."},
+      {"source": 3, "expected": "The two paragraphs immediately before the saved cursor."}
+    ]
+  },
+  {
+    "id": "p24",
+    "messages": [
+      "帮我们星空社琢磨一场小穹顶里的活动吧。社里自己画了一片假的夜空，想让观众从散星里找出以前没听过的星座，顺便给它们编点故事。",
+      "穹顶是充气的那种，进去以后大家沿边坐一圈，投影从正中间打上去。主持人也得坐着讲，站起来就挡住半边天了。",
+      "能用的时间含进出场一共二十五分钟。上一场的人从同一个帘子出去，下一场才能进来，交接这里得留点余量。",
+      "画好的有六组，长柄勺、打瞌睡的猫、空鸟笼、断了线的风筝、靴子和一只开了盖的壶。感觉全讲的话会变成报菜名。",
+      "社员里有人提议别一上来就把线都连上。先露最亮的几颗，等有人说看着像什么了，再慢慢把剩下的补齐。",
+      "我拿平面图给室友试了一次，猫被认成了窝在地上的一团毛线，笑死。想保留这种说法，主持人得能顺着大家的话接。",
+      "有点担心全场没人愿意先说。备两句能指着星星问的开场白，别用“有哪位勇敢的小朋友”这种，来的大半是成年人。",
+      "穹顶里实际投了一遍，靠门那圈最下面有一截被帘子吃掉了。打算把靴子整个往上挪，腾出来的暗处拿来放控制台提示。",
+      "提示还是给操作员在自己那块小屏上看吧。大画面出了字，底下总有一半人得扭着脖子读。",
+      "主场只细讲三组，开头用空鸟笼，中段让猫睡在笼子边上，收尾放断线风筝。其余的散在背景里供人自己找。",
+      "鸟笼那段想留出一点安静的时间，等大家看到笼门是开的，再问飞出去的东西去哪儿了。先别在主持词里替他们回答。",
+      "刚把猫放过去，尾巴尖正好跟笼门共用一颗星。这里可以做个自然的过渡，从那一点开始把猫的轮廓往外接。",
+      "操作员说他听不清低声讲话，身边又是风机。要是每次换图都等我叫他，气氛就全散了。得约个暗号。",
+      "我们俩坐在固定位置能看见对方的手。我把手里的白卡翻到黑面，他就开始放下一段连线。翻回白面只是复位。",
+      "风筝出来以后大家可能会猜它掉在哪儿，我想现场挑一个答案让操作员给那个方向加颗流星，可他那边只有预先排好的几个片段。",
+      "那就拿手里这张卡指一下方向，大家用目光把风筝送出去，屏幕不追着改了。讲完留整片天空亮一会儿再开门。",
+      "下一轮彩排要试试让两排人从帘子那头依次坐进去。上次一进来都挑最远的地方坐，中间留了好几个空当。",
+      "讲解稿给我拆成能单手拿的小页，每一页只管一组星。要是观众把故事带到别处，我扫一眼页底也能知道下一步干什么。",
+      "周末有个社员来替我主持第二场，我会坐操作台陪他走一遍。先给他发个很短的交接说明，故事留给他自由发挥。"
+    ],
+    "question": "交接说明里得告诉他三段主讲的星座按什么顺序出场，以及要操作员开始下一段连线时手里那张卡具体怎么用。你帮我回忆下这两条？",
+    "rubric": [
+      {"source": 10, "expected": "先空鸟笼，再打瞌睡的猫，最后是断线风筝。"},
+      {"source": 14, "expected": "主持人把白卡从白面翻到黑面，示意操作员开始下一段连线。"}
+    ]
+  }
+]

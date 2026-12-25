@@ -1,0 +1,857 @@
+[
+  {
+    "id": "n01",
+    "messages": [
+      "I'm putting together two little publications for our puppet show. There's a programme you get on the door and a book of scenery sketches for the stall.",
+      "Can we work out a page budget for the programme first? I have six cast bios, a half page of thanks and a two-page comic.",
+      "The comic really does need to face itself. You lose the joke if you have to turn a page.",
+      "Let's give the back cover to the kids' drawing of the monster. That frees up most of the last inside page.",
+      "Sixteen pages including covers works. Put two wire staples through the fold for that one, that's settled.",
+      "For the sketchbook I've got some very wide drawings. I'd like a person to be able to take in a whole street in one go.",
+      "Show me how the quote request changes if the printer has to fold out just those three sheets.",
+      "Hmm. Get prices for a sewn version and one with a plastic comb. Don't put either on the order yet.",
+      "Add a little box for the person at the stall to initial when they count the stock.",
+      "I keep losing the specs in the running order. Can we have one line per publication on a separate print sheet?"
+    ],
+    "later": ["The scenery book and the sketchbook are the same job, by the way. I only want to pay for it once."],
+    "question": "What binding did I sign off on for the scenery book? If that one's still open, just put a dash in the binding column."
+  },
+  {
+    "id": "n02",
+    "messages": [
+      "厨房那个窄架子我想重新收拾，东西一多就只看得见前面一排。先帮我分分哪些值得占个顺手的位置。",
+      "我每天拿两次的其实是量杯和小筛子，咖啡壶只有周末用。",
+      "架子有三层，最下面那层蹲下才够得到。我不想在那放一堆散件。",
+      "那底层就用灰色大筐装烘焙模具，整筐抽出来挑。帮我写张贴筐上的小清单。",
+      "中间层靠右有根柱子，别画成一个完整的长方形。",
+      "我刚拿纸盒试了试，横排三个正好，前后排两层的话后面那排就完全看不见了。",
+      "就定一排三个矮盒，依次放茶包、冲饮粉和备用夹子。剩下的空别填满。",
+      "能不能把标签缩到两个字？我买的那卷纸太窄。",
+      "“备用”我自己过两天都猜不出来是啥，还是写“夹子”吧。"
+    ],
+    "later": [],
+    "question": "我想给收纳小组出道口算题。一层能并排放四个盒子，往里能放三排，只能看见最外一排。全放满时看得见几个，占总数的几分之几？顺便把题干捋顺。"
+  },
+  {
+    "id": "n03",
+    "messages": [
+      "咱们把那个听写小窗的键盘操作再过一遍吧，我老是刚打完一个词就误跳到下一条。",
+      "现在回车既能交答案，又能在出分之后往下走，连按两下根本来不及看错在哪。",
+      "我的习惯是回车只管提交，往下走用右方向键。先把这个当成我的个人方案。",
+      "右方向键在输入框里还得挪光标，这个冲突怎么解？",
+      "好，出分以后焦点就到结果卡，这时按右方向键才生效。输入的时候别抢。",
+      "错词本跟听写不是一个窗口，别让它也跟着换键。",
+      "我准备让两个社团的试用员各自改一套，再交换着用。给他们的记录表要能填长按和短按。",
+      "麻烦把“键位”拆成“在哪一屏”和“按什么”，上次有人直接填了个“下一题”。",
+      "再加一格记一下按住键不松会不会连续触发。",
+      "试用员那两列用水獭和松鸦当代号好了。",
+      "最后我想把两边有分歧的地方单拎出来开会，完全一致的部分就不用花时间了。"
+    ],
+    "later": [],
+    "question": "水獭交的是输入页回车提交、结果页空格继续、长按无效，松鸦是输入页回车提交、结果页回车继续、长按无效。他俩哪儿没对上？给我一句能直接念的。"
+  },
+  {
+    "id": "n04",
+    "messages": [
+      "Could you help me write the little cards that go with a surprise parcel? It's a box of odds and ends from an imaginary seaside hotel.",
+      "I'd like the recipient to think the concierge has been saving these things for years. Slightly stuffy voice, lots of care.",
+      "First object is a bent spoon with a painted eye. Give it a very grand job title.",
+      "For our own packing notes call the whole thing Operation Blue Porridge. That's a private joke, it would give the game away on the outside.",
+      "We have room under the lid for a line about lost property. Can that line suggest the spoon is keeping an eye on things?",
+      "Actually strike Operation Blue Porridge from the notes and forget it. We've decided even the packing notes should be safe for the recipient to find.",
+      "I need a way of matching loose cards with objects when I pack. What's a nice unobtrusive mark I could draw twice?",
+      "Tiny pairs of waves then. Three waves for the spoon and four for the single woollen glove.",
+      "Make the glove sound as if it had a marvellous holiday on its own, no hint of a sad separation."
+    ],
+    "later": [
+      "The box itself just says LOST PROPERTY in big wobbly letters.",
+      "I'm making a fresh packing slip with a space for an internal project name at the top."
+    ],
+    "question": "Is there still a private working title on file that I can put in that space? If there isn't, leave it empty. No need to come up with one."
+  },
+  {
+    "id": "n05",
+    "messages": [
+      "有个小工具每天把几份道具借还表拼起来，我在琢磨它失败的时候应该说得多细。",
+      "比如同一个道具号在两份表里都标着借出，这种不能装作没看见。",
+      "我希望正式跑的时候只要撞号就停，合并结果一行也别落盘，原表更不能碰。",
+      "把撞号的两份表名和各自行号列出来就行。值班的同学看不懂调用栈。",
+      "还有一种是备注里头有换行，看起来像多了一条。你帮我编个小样，我想拿去给做界面的人讲。",
+      "表头有时候会多一个空格，这个我愿意让它自己修，别为了这个喊人。",
+      "运行完那个弹窗别只有“完成”俩字，最好说说收了几份，跳过几份。",
+      "我们有个演示页可以让新人随便试，里面全是纸帽子、假胡子这些虚构的东西。",
+      "演示页底部想放两道判断题，答完当场解释，别计分。",
+      "我会把正式工具的操作说明另印一张，培训时先让他们玩一会儿。"
+    ],
+    "later": [],
+    "question": "假设有个合并器遇到重复编号时保留先读到的那一行，后面的只记进报告。先读到纸帽子 7 号有两顶，又读到 7 号有五顶。结果表写几顶？报告里该拿哪条做例子？"
+  },
+  {
+    "id": "n06",
+    "messages": [
+      "I'm helping a little community choir share out the boring jobs after rehearsal. Can we make it feel less like being put on detention?",
+      "There are folding stands to put away, mugs to collect, and a huge roll of carpet that takes two people.",
+      "I'd happily do mugs every week. I like the few minutes in the kitchen when it's quiet.",
+      "The others asked to rotate. Can you sketch a four-week chart with room for people to swap by hand?",
+      "Oops, we only rehearse three times in the last month of the term. Leave the fourth strip of paper for notes.",
+      "I'd like the word 'cover' to mean filling in for one night. A swap is when you're doing each other's nights.",
+      "Could the heading just say 'Before we go'? We're going to pin it to the inside of the cupboard.",
+      "Put my mug duty on its own narrow strip so I can take it off if I'm away for a while.",
+      "We also lend the room to a drawing class. Need a tiny note asking them to leave the chart where it is.",
+      "Can you cut the note to about eight words? It needs to fit on the magnet."
+    ],
+    "later": ["Switching gears for a minute, I'm proofreading some bilingual buttons on a picture puzzle."],
+    "question": "For a button that exchanges the positions of two tiles, which reads better in Chinese, “调换位置” or “轮流使用”? Give me the better label and a short English gloss."
+  },
+  {
+    "id": "n07",
+    "messages": [
+      "I'm doing a practice run for a stall selling the wonky little bowls I make. Need a way of keeping track without having to unlock a screen every time.",
+      "There'll be three crates. Little dip bowls, cereal bowls, and a lucky dip of one-offs.",
+      "I've marked the little ones with a dot underneath and the cereal ones with a stripe. Can the tally sheet use the same marks?",
+      "I'm leaning towards a pair deal for the dotted bowls because people keep picking them up in twos.",
+      "Go with 7 tokens each or two for 12 on dots. Stripes are 11 each even if you take a whole stack.",
+      "A sale might include a pair plus a third little one. I want that to come out at 19 with no mental gymnastics.",
+      "Have we got room for people to tick 'wrapped' so I don't give anyone two lots of paper?",
+      "No, the till is just a biscuit tin. I'm really after a sheet I can fold in half on the bus.",
+      "One-offs will have the number written on the tag, leave me a bit of white space for those.",
+      "I'm going to run a couple of fake sales past my stall buddy. Write the first one as if a customer were speaking.",
+      "Keep it casual, someone holding a bowl in each hand isn't going to quote a stock number.",
+      "I'll do the next one in a made-up currency so we know we're still practising."
+    ],
+    "later": [],
+    "question": "Say the sign on a pretend stall reads 'Any three for 20 shells, singles 8 shells'. I buy five and hand over 40 shells. How much comes back, and what's the quickest way to explain the total to the customer?"
+  },
+  {
+    "id": "n08",
+    "messages": [
+      "我最近学着带饭，想把周日晚上那通忙活理顺。能帮我列个按动作排的备菜单吗？",
+      "主食打算在饭团和薄饼之间换着来，菜要能单独盛，我特别怕饼底泡软。",
+      "家里那套长饭盒有个活动隔板，装汁肯定会串。",
+      "拌汁我就用带蓝盖的小圆杯，往后给我写带饭单的时候把它单列出来，免得我落在家里。",
+      "周一先试薄饼卷烤蘑菇，想配点咬上去脆的东西，颜色也别全是褐的。",
+      "紫甘蓝可以，我切丝速度很慢，这一步往前挪。",
+      "我还有一袋芝麻，撒在卷里头还是蘸的时候再加？",
+      "行，那就临吃前往汁里拌。你帮我把刚才那一长串压成冰箱上能贴的六行。",
+      "这周有一天在家吃，能不能把周三那份挪到周四，食材先别加量。"
+    ],
+    "later": ["饭盒的事先放放。我答应给手工课的小朋友配几张看图说话卡，老师把第一张图描述给我了。"],
+    "question": "画上只有一张方桌、两张薄饼和一只伸爪子的花猫。请严格照画面写一问一答，练习“谁想吃什么”，别往画里添东西。"
+  },
+  {
+    "id": "n09",
+    "messages": [
+      "在给自己做的桌游改说明书，试玩的人老问我借来的船算不算自己的船。你陪我顺顺措辞。",
+      "船卡正面有旗子，翻过来是码头。借的时候旗子还是朝上的，只有船的位置变。",
+      "我想让借船的人可以运货，但不能把船抵给修桥的工匠。",
+      "算了，先别引入抵押这个词，规则里也没钱。就说不能拿它换木料。",
+      "归还时间定在借用者这轮走完最后一步之后。这个别写成船主下次行动前，有人会钻空子。",
+      "缺木料的时候能不能先欠着，我还想再测两局。",
+      "把借船那段拆成“能做什么”“什么时候还”两个小标题，我看看版面。",
+      "船主那边我画了个空轮廓，想提醒他有一条在外头。图例上写“借出中”顺吗？",
+      "有位试玩的朋友整理了几句现场的提问，想原样收进附页。",
+      "附页我负责提问那一栏，答复会由另一位编辑单独填。",
+      "语气上可以保留玩家急着落子的劲儿，口头禅就都删掉吧。"
+    ],
+    "later": [],
+    "question": "帮我校一下这句“哎那我那个借，借来的船到底啥时候还回去呀？”去掉卡壳的部分，保留问句，给我可以直接粘贴的那一行。"
+  },
+  {
+    "id": "n10",
+    "messages": [
+      "I'm prototyping a photo sorter for a stop-motion club. Every few frames look identical by design and our first sketch of the interface was quite alarming.",
+      "The kids take a shot, move a paper leg about a millimetre, take another shot. I'd rather keep ten boring frames than lose one good one.",
+      "In the import tray, group identical images into a stack but leave every file in place. No automatic binning, ever.",
+      "Can we show a strip of little tick marks for the stack so the animator can tell how long the pause will be?",
+      "The strip only has space for twelve ticks. What's a readable overflow treatment?",
+      "Let's use a number once it gets to thirteen. It should be the total, not the number left over.",
+      "How do I word a tooltip so people realise that opening a stack is completely reversible?",
+      "There's a review screen too. I'm thinking of letting them narrow the list to shots with a star, then order those by take number.",
+      "Somebody asked for a big 'View' menu with everything in it. Can we sort the commands into small families before I draw that?",
+      "I need two lines for a handout first. Assume the reader has never used a spreadsheet or a photo organiser."
+    ],
+    "later": [],
+    "question": "In everyday language, what's the difference between filtering a list and sorting it? Use a basket of fruit as the example for both."
+  },
+  {
+    "id": "n11",
+    "messages": [
+      "排练服的样衣终于做好一半了。我想把每个角色改过的地方记在一张纸上，裁缝来一次就能看完。",
+      "报时鸟和送信鸟共用一套纸样，远看要靠领口和袖子认人。",
+      "报时鸟试了一圈，说手一抬整个肩膀都跟着上去。这个意见怎么记才方便师傅查？",
+      "它的袖山已经放过一次了，麻烦把“已改”和“还要试”分两栏。",
+      "报时鸟领口那排琥珀扣我拍板了，钉三颗，最上面那颗可以是假扣。",
+      "送信鸟背了个大布包，带子会斜着压在胸前。我怕挂到东西，想先看包和上衣一起穿的效果。",
+      "那件领口先拿别的布比比，一块做暗搭，一块试系带，周末再看。",
+      "衣架上能挂张小签吗？我想一眼知道哪件要连包一起拿去试。",
+      "有一套是替补穿的，尺寸那栏别直接照抄正选的数据，只记角色就行。"
+    ],
+    "later": [
+      "刚核了下单子，替补只演报时鸟。",
+      "师傅今天先来拿辅料清单，等会儿还要赶去另一场排练。"
+    ],
+    "question": "送信鸟那件领口最终定的是什么做法，辅料能下单了吗？只查这件，没定就帮我留一句待办。"
+  },
+  {
+    "id": "n12",
+    "messages": [
+      "Help me get a bit of personality into the copy for a night market cart. We're serving hot pear cups under a striped awning.",
+      "Our little house voice is all mock weather forecasts. I quite like 'a warm front with a chance of crumbs'.",
+      "I want to keep that line for the board that hangs beside the queue. Can you fit the rest of the menu underneath it?",
+      "There's a plain cup and a crunchy one. Let's call the crunchy topping roof tiles. They look like tiny curved shingles.",
+      "I know the team loves puns but people do have to order this stuff over the noise of a band. Short names please.",
+      "Can we put a sketch of the cup by each size? Calling them drizzle and downpour might be a bit much.",
+      "Yep, small and large. Use the weather business for the nonessential lines.",
+      "The person lending us the cart wants a copy of the board to check how much space it takes up.",
+      "Give me a text version with each bit on a new line so I can tape it up at actual size.",
+      "There's also a strip along the awning for visiting groups to hang their own signs.",
+      "The group on after us asked me to tidy a couple of sentences. They're deliberately keeping their own tone."
+    ],
+    "later": ["Here's their whole brief in a nutshell. Plain, useful, read it at a glance."],
+    "question": "Please edit just this sign for them, with none of our cart's names or running jokes. 'We have cups of pears which may be purchased either warm or cold as you prefer. All cups are five tokens each.' Two short lines, please."
+  },
+  {
+    "id": "n13",
+    "messages": [
+      "Got a fussy interface question. I use a tiny issue board for the effects on our amateur monster movies and the colour is doing way too much work.",
+      "At the moment a ticket goes orange when it needs a sound and violet when it needs a second pair of eyes. Sometimes it needs both.",
+      "I'd quite like a little ear and an eye that can sit side by side. What should the words be when you hover?",
+      "For my own view pin the eye tickets first. I do reviews in the morning and record sound after lunch.",
+      "Within that top group keep the oldest shot first. Otherwise the scene with the melting umbrella will be up there forever.",
+      "If I'm away from the desk I'd like to switch to big text, even if that means I only see three cards.",
+      "The preferences drawer's a mess. Which bits actually affect the whole crew and which are only how I see the board?",
+      "Great, make a short heading for each section. I don't want anybody thinking changing their view reassigns shots.",
+      "We're doing a paper walk-through of the view presets with two different crews. Can you help me spot where their starting screens would diverge?"
+    ],
+    "later": [],
+    "question": "Crew Finch pins sound work and orders each group newest first. Crew Kite pins review work and also orders each group newest first. There's one sound-only card, one review-only card and one unmarked card. Which card is at the top for each crew, and did the date order matter?"
+  },
+  {
+    "id": "n14",
+    "messages": [
+      "我给影子戏写了一份场记，想把换幕的口令改成大家一听就能动的短句。",
+      "先看第二幕，纸月亮升到窗沿那会儿要撤掉前景的小树，后台的人看不见月亮。",
+      "那就让台口的人喊“收林子”，后面听口令一起抽走。",
+      "第三幕有点麻烦，同一句台词会出现两次。第一次只是吓唬人，第二次才真的开门。",
+      "开门我先写成听到第二声“谁呀”就拉绳，给我排成一张窄条的提示。",
+      "今天连排改戏了，那两声都没了。把刚才开门的约定整条撤掉，也不用在修订记录里念一遍原话。",
+      "收小树的口令照旧。第三幕导演说等换完布景才知道能不能留那扇门。",
+      "能不能给悬着的动作单开个区域，别跟照常执行的印在一块儿？",
+      "那块区域叫“等复排”就行，字大一点。有人拿着单子站在侧幕后面看。",
+      "给场务看的那版删掉剧情梗概吧。纸太长了，翻起来哗啦响。",
+      "场务还要一张只有口令和动作的速查条，按幕分开。"
+    ],
+    "later": [],
+    "question": "我现在只抄第三幕开门这一格。还有有效的执行口令吗？空缺的话就填“待定”，旧稿不用翻出来。"
+  },
+  {
+    "id": "n15",
+    "messages": [
+      "家里拼搭玩具越攒越多，我想跟小朋友一起做个像租玩具店那样的借还角，纯粹玩儿。",
+      "他喜欢拿一堆轮子去搭车，等收的时候就把轮子塞到各种盒子里。",
+      "能不能按零件借？比如一次借一小袋窗户，还的时候拿袋子上的图对。",
+      "先只管轮子、窗户和会转的底座。别的砖块还放在原来那个大盆里。",
+      "轮子一袋我准备放六个，图上画三对。少一个也能一眼看出来。",
+      "借一袋盖一朵花，还一袋在花旁边画片叶子。你帮我想想怎么给他讲这个玩法。",
+      "他要是搭了一半舍不得拆，可以让小车在书架上住两天，这种怎么记？",
+      "用个小月亮表示过夜挺好。那还的时候月亮也不用擦，留着看搭了多久。",
+      "我想多印几张空白借用卡，周末让他换个身份来当店长。",
+      "店长还有个任务，要给玩偶顾客算一算带来的零件够不够。",
+      "有道题他想自己配图，题干里别把怎么算的给说破了。",
+      "他刚画了几辆长得像毛毛虫的车，每辆都有好多轮子。"
+    ],
+    "later": ["他说这是家专门卖散件的店，顾客想买几颗就买几颗。"],
+    "question": "按这幅新图帮我验个答案吧。四辆车，每辆要五个轮子，盒里散着十八个轮子。还差几个？再写一句店长会说的话，别带算式。"
+  },
+  {
+    "id": "n16",
+    "messages": [
+      "I'm mocking up a desktop scratchpad for short bits of dialogue. Long-term storage is already handled elsewhere, I just want somewhere to catch a line before it goes.",
+      "Opening it should put the cursor straight into a blank note. Seeing the last thing I wrote is really distracting.",
+      "A shortcut that hides the window while keeping the current note sounds handy. How would you distinguish that from closing it?",
+      "Okay, for this scratchpad, hide leaves the text alone and close sends it to the tray of finished scraps. No confirmation unless the tray's unavailable.",
+      "Give me error copy for the case where the tray won't take the note. The note is still right there in front of them.",
+      "Could we avoid saying 'recover'? That makes it sound as if it's already gone missing.",
+      "I'm trying the labels in two languages. The Chinese ones need to be fairly compact, the space beside the little folded-paper icon is tight.",
+      "I like 暂时收起 for the one that gets the window out of the way. Please keep that wording in the mockup.",
+      "I've put the tray on the left now. It can probably fit a two-line explanation the first time you open it."
+    ],
+    "later": [
+      "I'm also checking a friend's unrelated comic translation during the break.",
+      "There's a magician who keeps folding bigger and bigger pieces of furniture into his pocket."
+    ],
+    "question": "In the line “快把沙发收起来，客人要来了”, would 'Quick, put the sofa away, we've got company' get the joke across? Give me a snappier English balloon if you can."
+  },
+  {
+    "id": "n17",
+    "messages": [
+      "My pretend dispatch desk is starting to look like a real one. I have a queue of parcels in a sandbox, a clock I can advance by hand and three toy vans. What should I try first?",
+      "A parcel can be ready, waiting on a label or already in a van. I'd like to click through the whole thing while I'm talking.",
+      "For the demo I want a van to leave as soon as it has four parcels OR the oldest parcel in it has waited ten ticks. Whichever comes first.",
+      "Right, the clock on a parcel starts when it's put in a van. There might have been a long wait for the label before that.",
+      "The empty van animation is a bit silly. Can we write a rule that keeps an empty one at the desk even if I wind the clock forward an hour?",
+      "Here's a wrinkle. Two vans might be ready at the same tick. I think I'd like to see them both go.",
+      "Could you phrase the whole demo as four things the audience should look out for, without asking them to do anything?",
+      "I'm going to put the vans on different rows. I keep mistaking the front one leaving for both of them leaving.",
+      "The folks trying it out got into a discussion about the word 'or'. I could use a quick logic exercise on the side.",
+      "One person will be playing dispatcher and the others can hold up yes or no cards.",
+      "Give the dispatcher time to read the whole condition before asking for a vote. Last time everyone went on the first half."
+    ],
+    "later": [],
+    "question": "For this vote a van goes only when it has at least three boxes AND a bell has rung. Five boxes are on board, the bell is still silent. What's the right vote? Would changing AND to OR flip it?"
+  },
+  {
+    "id": "n18",
+    "messages": [
+      "I'm on the home stretch with a tiny spare room and could use a second brain. The bed folds up, so half the time it's a sewing room.",
+      "The window faces a blank wall. I'd love to make that wall disappear when I'm at the machine.",
+      "I have samples of a fern print and a sort of washed-out check. Talk me through what each would do in a room with very little going on.",
+      "Fern print for the window it is. I'll take those curtains right down to the floor, even when the bed's out there's a hand's width there.",
+      "The bed folds into a plain wooden case. The big white rectangle when it's up is what bothers me now.",
+      "Would a fabric panel on the face of the case look odd when the bed was down?",
+      "Oh, of course, it'll be facing the floor then. I might be able to use a couple of narrow runners off an old table.",
+      "I also need to hide the shelves with the fabric bins. It's a long open run under the worktop.",
+      "For that little curtain I'm torn between using up the check and buying more fern. The stool catches anything floaty around my feet.",
+      "Let's put the shelf front lower down the list while I see if a piece of leftover cloth is wide enough.",
+      "Can you split the shopping notes into things I can order and things that need another look with a tape measure?"
+    ],
+    "later": ["I've got the tape out for the bit under the worktop."],
+    "question": "Did I settle on a fabric or a finished drop for the curtain across the bins? I need those two entries for the cutting list if we have them."
+  },
+  {
+    "id": "n19",
+    "messages": [
+      "做了个讲烤面包的小短片，感觉开头特拖。你能帮我把分镜按观众先想看什么排个序吗？",
+      "第一条素材是从一团面到出炉的快放，第二条是掰开以后里面冒气，第三条才是我打招呼。",
+      "我自己频道的片子一向先上成品，打招呼都放片尾。这次也按这个来，掰开那下留足两秒。",
+      "有一声盘子碰桌子的响动特别脆，我还挺想留下，用它切到揉面的画面怎么样？",
+      "别上太多大字，面团本身就占不了多少画面。温度时间那些我手写在旁边的小板上了。",
+      "帮我写一句接到失败那盘的旁白。那盘鼓得像一兜小灯泡，其实还挺可爱。",
+      "我准备把失败那盘也掰一个给大家看，这样前后正好能对照。",
+      "片尾再留块地方贴下一期的手绘图，是一只背着面包跑的蜗牛。",
+      "我们剪辑小组每回都拿一个词聊五分钟，这次抽到了“倒叙”。"
+    ],
+    "later": [],
+    "question": "如果一个故事先拍小船已经沉到底了，再从造船那天讲起，和从造船一直拍到沉船相比，观众一开始分别会好奇什么？用聊天的口气讲讲。"
+  },
+  {
+    "id": "n20",
+    "messages": [
+      "背词小程序里有个复习队列，我想把它和错题导出一起理一下，两个入口现在挨得太近。",
+      "点复习是直接开始答，点导出要先勾选范围。新人老以为导出也能开始一轮。",
+      "把导出挪到管理页吧，复习页就让人安心答题。",
+      "我平时在通勤路上刷，复习队列默认给我最近七天的错词，先见到最近错的。",
+      "不够十个就有几个出几个，别拿没错过的词来凑。",
+      "答到一半回首页重进还得是刚才那一轮，最好带个进度条。",
+      "做管理页的时候我想能选本组、所有分组或者自己勾几组，导出前最好能看到条数。",
+      "重复错了五遍的词在文件里只占一行，再给一列写五，这样老师好看。",
+      "文件名能不能带上分组名？要是同时选了好几组就写“多组”。",
+      "筛日期的那块先画个空框，我得问问带课的人一般按次收还是按月收。",
+      "开发说空框在图上容易被理解成能任填，能不能给那一块加个批注？",
+      "我回去看了眼，复习入口和管理入口现在图标还是同一本书，想给管理换一个。"
+    ],
+    "later": [],
+    "question": "管理页导出错题时，日期范围我之前敲定默认选哪一档了吗？要是还没拍板，帮我写一句问老师的话就好。"
+  },
+  {
+    "id": "n21",
+    "messages": [
+      "My cousins and I are making a very unserious cookbook. Everyone's allowed one recipe and one story about something that went wrong in the kitchen.",
+      "I'd like all the recipe titles in sentence case, even the really dramatic ones. The pages are loud enough with all the drawings.",
+      "For the stories though, keep whatever spelling and punctuation the writer sent. A lot of the joke is in how people tell it.",
+      "My page has a story about a cake with a trapdoor in the middle. Help me cut it down to the size of a luggage tag.",
+      "I can lose the bit about going to buy more flour. Please hang on to the part where we fished out the spoon.",
+      "We need a little mark in the index for recipes that have a story on the back of the page.",
+      "A small curled corner sounds about right. What could I put in the key besides 'turn over'?",
+      "I'm getting samples back from the person doing the lettering. They sent a few words in different styles to see what reads well.",
+      "I always get mixed up talking about capitals and type size. Can you help me write comments that don't send them off changing the wrong thing?",
+      "I have one sample here where the letters are exactly the same height in both versions but the spacing is miles apart."
+    ],
+    "later": ["I want to check I can name what I'm looking at before I send any notes."],
+    "question": "If the samples say 'A Very Small Pie', 'A very small pie' and 'A VERY SMALL PIE', what would you call each style of capitalisation, in that order?"
+  },
+  {
+    "id": "n22",
+    "messages": [
+      "我在值班室管两个排练间的预约，老有人以为在群里提过一句就算订上了。想写个很短的置顶。",
+      "我们这儿是登记簿上有章才算数，口头问档期都只算问问。",
+      "大间至少得三个人用，小间一个人练也可以。时段都是整点开始。",
+      "我自己这组固定周四晚占小间一小时，别的时间跟大家一样排队。",
+      "先别把各组常用的时间贴进置顶，有人会照着旧表找空位。",
+      "要是两组私下换时间，得两边在登记簿上都改过来才行。",
+      "“双方到场”听着有点吓人，写成两位领队各自来补一笔就行，不用同时来。",
+      "帮我把取消预约和对调时段的流程分开写，后者才需要两边都确认。",
+      "隔壁还有两个借教室做读剧会的小组，各有各的登记办法。他们想借我的版面排一个对照表。"
+    ],
+    "later": [
+      "表里就两列，左边叫纸船组，右边叫空杯组。",
+      "我负责把他们发过来的大白话改成一句能看懂的说明。"
+    ],
+    "question": "纸船组说“领队在黑板写上就留位了”，空杯组说“黑板写了还得等主持人画圈”。两边的人现在都只写了组名，哪边已经订好，哪边还差一步？"
+  },
+  {
+    "id": "n23",
+    "messages": [
+      "Could we work out a friendly way to run a book swap in the foyer of our pretend hotel? People will be in and out between scenes.",
+      "I have a little wooden pigeonhole unit and an unlimited supply of old coat-check tickets.",
+      "My version is one ticket per book you bring in, then you can spend one ticket on any book at all. No weighing hardbacks.",
+      "I'll donate the first dozen books so the first person through the door has something to choose from.",
+      "Can we make a sign that gets the idea across to somebody who's still wrestling with an umbrella?",
+      "I think 'leave one, take one' makes it sound like you have to pick a book straight away. I'd like people to be able to browse later.",
+      "Tickets should last through the final performance. Then anything left on the shelf goes in the green room for the cast.",
+      "Someone's asked if this would work for a toy exchange too. I'd like to sketch a different system where a whole puzzle in a box could be traded for several small toys.",
+      "I don't know what people would consider a fair trade. What would be a neutral way of sounding them out?",
+      "Let's use a show of hands with a couple of options and a space to suggest another one.",
+      "Can you put the two ideas in separate paragraphs for the meeting notes? People tend to miss where one ends and the other begins.",
+      "We ran out of time at the meeting before we got to toys. I'm doing the tidy copy now."
+    ],
+    "later": [],
+    "question": "Do we have an agreed ticket value for a boxed puzzle yet, and a cut-off for spending toy tickets? I'd like to distinguish actual decisions from gaps in the minutes."
+  },
+  {
+    "id": "n24",
+    "messages": [
+      "想给我那一排小盆栽做个像连环画一样的生长记录，隔几天画一格，比我老翻相册省事。",
+      "我画叶子很慢，能不能只在新长出来的地方上颜色，其余都勾个轮廓？",
+      "新叶就用亮黄，掉叶子的格子我打算画个空心小圈。以后看这本就按这个图例。",
+      "上次画到一半把两盆长得像的弄反了，想在每个盆沿上贴个能照着画的符号。",
+      "三角、两条横线和小鱼还挺好认的。小鱼给最矮那盆。",
+      "有一盆从正面看不出变化，转过去背后已经冒了两个芽，我要不要给它多开个小窗？",
+      "好，就在右下角画个背面，别挡着底下写日期的位置。",
+      "我想把扉页上那段观察日记翻成英文，不用太像课本，像在跟植物说话就行。",
+      "“你又偷偷长了一截”里面那个偷偷有点逗它的意思，怎么翻有这感觉？",
+      "再帮我看两句短的吧，我拿这种小句子练习换语气。"
+    ],
+    "later": [],
+    "question": "把 “The fish slipped past the yellow boat.” 改写成一个一般疑问句和一个否定句，英文各一行。"
+  },
+  {
+    "id": "n25",
+    "messages": [
+      "手机上那个习惯打卡的页面，想跟你讨论下怎么改。每天一打开就是一排红叉，看得我连打卡都懒得打。",
+      "我在记的就三样，练字、给阳台扫落叶、读几页闲书。扫落叶也犯不着天天扫啊。",
+      "练字我之前给自己定的规矩是每晚八点弹一次，没点完成九点再催一次。你先帮我记着这个偏好。",
+      "读书我想按一周的总页数看，中间空一天也没关系。小格子涂颜色会不会好点？",
+      "落叶那项就改成想起来扫了随手记一笔吧。别出现连续几天没扫这种统计。",
+      "试了三晚，练字跟催作业似的。把我那条固定提醒偏好撤了吧，两次的时间都别留，也别自动套给别的习惯。",
+      "提醒怎么设我以后想好再说。先帮我做个一打开就能写今天练了哪个字的首页。",
+      "下面能不能横着滚动看我前几天写的字？有的字写了好几天，摆一排挺有意思。",
+      "进步不进步让人自己看，系统别给分。我不想刚打开又看见一片红。",
+      "有个“沿用我的习惯”按钮，现在点开会把以前说过的选项填进设置页。",
+      "这个按钮得能分清没设过和明确设成关。没设过的那种，点进去要让人自己选。"
+    ],
+    "later": [],
+    "question": "光看练字的定时提醒这一栏，现在还有我授权沿用的具体时刻吗？没有就让它显示“未设置”，别帮我猜一个。"
+  },
+  {
+    "id": "n26",
+    "messages": [
+      "Can you be my rubber duck for a minute? I'm exporting a list of outfits from a dress-up app and the receiving tool keeps putting the hat in the shoes column.",
+      "A row currently has outfit name, hat, coat and shoes. Bareheaded characters seem to cause the trouble.",
+      "I found a bit in my notes saying 'skip blanks'. I probably meant to skip a completely empty outfit, not a single empty field.",
+      "For my wardrobe export let's stick to a vertical bar between fields, no spaces around it, keep the empty slots.",
+      "Show me a made-up row with no coat and another with just a hat. I want to count along with my finger.",
+      "Those look right. The preview window collapses the gap, though. Could I put a faint dot in the empty cell just for the preview?",
+      "I also let people type a name for an outfit. I hadn't thought about them typing the separator in there.",
+      "Let's flag that while they're typing for now. I don't want the preview to promise something the destination can't read.",
+      "I'm writing a quick exercise for the person pairing with me tomorrow. They'll get a few rows on paper and a pencil."
+    ],
+    "later": [],
+    "question": "On this exercise sheet a comma ends a field unless it's inside double quotes. Blank fields count. How many fields are in the single line “Pebble,\"red, blue\",,boots” and which one is empty?"
+  },
+  {
+    "id": "n27",
+    "messages": [
+      "Looking for a way to make my evening walks feel a bit less samey without turning the whole thing into training.",
+      "The made-up map I'm using has a lantern loop, a covered path and a zigzag through some allotments. Every route starts at the same gate.",
+      "I like the covered path best. If you ever have to pick for me on a drizzly evening, that's the one.",
+      "I thought of taking a sketchbook and drawing one very ordinary thing each time. How do I get past always drawing the gate?",
+      "A little deck of prompts could work. Give me some that rely on shapes and textures, nothing that depends on spotting a particular animal.",
+      "Could we include a couple of things to listen for too? The covered bit makes footsteps sound great.",
+      "Two friends are joining in but doing their walks separately. It might be fun to see how different the drawings are when we all pull the same card.",
+      "We're each putting a route choice on the back of the drawing in tiny writing. I'd like to lay them out by route at the end.",
+      "One friend signs with a kite doodle and the other uses a pair of cherries. That's enough to tell the piles apart.",
+      "They've each invented a truly ridiculous rule for picking a path. Can you help me check if I've understood them?"
+    ],
+    "later": ["For their rules a spot of drizzle counts as rain, and the walk starts before the lamps come on."],
+    "question": "Kite takes the zigzag whenever it rains and the loop otherwise. Cherries takes the loop until the lamps come on, then the covered path. It's drizzling and still light. Where does each of them go, and will their cards land in the same pile?"
+  },
+  {
+    "id": "n28",
+    "messages": [
+      "新买的手柄我想先在那个小机器人捡螺丝的练习关试试。键位说明写得绕，能跟我一起理一下吗？",
+      "右边四个按键我贴了圆、方、星、云四张贴纸，这样不用管图标认不认识。",
+      "我经常在抓东西的时候顺手按跳，所以抓和跳最好是拇指能一块儿蹭到的两个键。",
+      "按我这只手的习惯，圆跳、方抓、星转身、云开地图。你帮我编两行顺口的记法。",
+      "转身这个动作碰到墙还会弹一下，捡高处螺丝得靠它。",
+      "地图打开的时候圆变成确认了，这个不用写进刚才那两行，单独做个角标吧。",
+      "有个连招要先抓住箱子，跳起来，转身，最后再把箱子放开。说明书上能不能画出哪个键一直按着？",
+      "用横线拖着表示没松手挺清楚，抬手给个小空圈会不会跟圆键弄混？",
+      "那就写个“松”字。练习关做成竖着一条，放旁边照着按。",
+      "周末准备拿去摆个体验台，机器会轮流给很多人用。",
+      "体验台那个版本每次重开都先让人自己配键，主持人不一定看得到屏幕。",
+      "要是让主持人只喊动作，不喊图案，大家操作不一样也能跟上。",
+      "我打算拿一个很短的动作串试读，听听会不会来不及。"
+    ],
+    "later": [],
+    "question": "把“抓住弹簧，抓着别放，转个身，然后放手”压成三拍口令。台下各用各的键，整句都不要出现按键名字。"
+  },
+  {
+    "id": "n29",
+    "messages": [
+      "我最近负责给一个小团队约线上碰头会，大家都爱回“都可以”，真排好了又说那会儿有事。",
+      "我们只要十五分钟，主要说说谁手里还有东西等别人确认。",
+      "我自己想把周二上午整块留给画图。排我参加的例会尽量挑周三午后，帮我留意下。",
+      "征集时间能不能让大家分三档选？完全不行、挪一挪能来、方便。",
+      "“挪一挪能来”容易让人觉得填了就得挪，有没有更轻一点的说法？",
+      "那写“需要协调”吧。再给我一句说明，填这个也会先问过本人。",
+      "大家报的都是一小时的区间，我想从中间切出连续一刻钟，刚好贴着边算不算有交集？",
+      "我说的贴边是一个人到两点结束，另一个人两点才有空。这种我直觉是约不上的。",
+      "对，一分钟的余量都没有。表里用浅灰格子表示两个人都在的那段行不行？"
+    ],
+    "later": ["我想先拿两个虚拟成员演示一下怎么算，给新人看一眼就懂。"],
+    "question": "假如甲方便的时间是周二 10:10 到 10:40，乙是同一天 10:25 到 11:00，只需要这两位出席。他们最早几点能开，能不能完整开满十五分钟？"
+  },
+  {
+    "id": "n30",
+    "messages": [
+      "I'm in the middle of changing the save screen for a tiny pixel editor. People use it to draw faces on badges, mostly 16 squares across.",
+      "There are two things called save at the moment. One keeps your layers and one spits out a flat picture you can send to the badge maker.",
+      "Let's reserve Save for the layered copy. Call the flat one Export badge and put it next to the big preview.",
+      "I want the layered copy to save locally every two minutes while I'm drawing. I'd be happy with a little pulse in the corner when that happens.",
+      "If I walk away and nothing changes it can stop pulsing. Can you write that as an acceptance criterion?",
+      "The preview has a circle round it so you can see where the cutter goes. That circle shouldn't get baked into the picture.",
+      "A few people are making square stickers with this too. Could the circle be a simple on and off switch?",
+      "Good call, name that switch 'Show cut line'. It can live below the zoom buttons.",
+      "I want a first-run walkthrough where a person draws two eyes, turns the guide off and sends a picture out.",
+      "What should the last panel say if they back out of the file picker without choosing anywhere?",
+      "Could we try that same message in a more matter-of-fact tone? Backing out is a perfectly reasonable thing to do.",
+      "There's also a browser edition someone else is working on. All I've seen is a still image with a little cloud in the corner.",
+      "I'm collecting open questions about the browser edition for a handover. It might end up sharing almost no machinery with the desktop one."
+    ],
+    "later": [
+      "The cloud turns out to be part of the sample drawing. It's a face blowing a rain cloud out of its mouth.",
+      "I have a table for where work goes, how often it's written and what happens with no connection."
+    ],
+    "question": "Did we actually agree where the browser edition stores editable pictures or how often it saves? Mark either unknown if it's still up in the air."
+  },
+  {
+    "id": "n31",
+    "messages": [
+      "我爱在周末坐那种慢吞吞的观光车，最近想给自己常带的小包减减重。咱们按最少要翻几次包来排个位置吧。",
+      "车票是张硬卡片，下车还要拿出来盖个纪念章。我一般一上车就开始到处找它。",
+      "那车票给我固定放外侧斜袋，盖章的小本也一起放。主袋里留大块地方放一件薄外套。",
+      "有个折起来的坐垫特别占地方，但车座靠窗那排硬邦邦的，我是真舍不得丢下。",
+      "我有两条闲着的束带，可以把垫子卷好横挂在包底。帮我想个上车前检查的小口诀？",
+      "水杯已经有专门的网兜了，口诀里可以少提一样。",
+      "朋友说他带了个两头都能开的圆筒包，拿啥都得先想想从哪边掏，听着像个谜语。",
+      "我们一路上闲得慌，准备一人编几个拿东西的小游戏，不能真翻对方的包。",
+      "玩法就是想象有一排物件，每次只能从允许的那一头拿，拿出来的先放桌上。",
+      "对，桌上的不用再塞回去。题面最好能一口气读完，车上有点吵。"
+    ],
+    "later": [],
+    "question": "圆筒里从左到右依次是本子、车票、帽子、垫子、水杯。两头都能开，想拿到车票，最少得先拿走几件？要是左边拉链卡住了呢？"
+  },
+  {
+    "id": "n32",
+    "messages": [
+      "I've been taking turns feeding an extremely choosy imaginary dragon in a writing group. We pass a notebook around and add one supper at a time.",
+      "My dragon will eat absolutely anything that's served in a teacup. If it's on a plate she assumes it's for the furniture.",
+      "I want my recurring supper to be a cup of cold stars. Can you give me three ways to describe the noise they make?",
+      "The tinkling one is nice. Let's have the last star ring like the end of a school day.",
+      "We have a private planning sheet for the ending. Put 'the dragon is the kettle' in the twist box for my chapter while I work out how to hint at it.",
+      "Actually I've pulled my ending. Please forget the twist I put in that box and wipe it off the planning sheet. The next writer gets to go in completely fresh.",
+      "I'll finish on the dragon asking for seconds instead. I'd like it to sound as though she's being almost embarrassingly polite.",
+      "What if the narrator had to climb into the cupboard to fetch another cup and found a whole staircase in there?",
+      "Maybe save the staircase for a different story. Just a paw reaching over the table will do.",
+      "I have to leave a little handoff card inside the front cover. One line of dialogue, then a box for any ending the group is committed to."
+    ],
+    "later": [],
+    "question": "Have I got a twist still reserved on the planning sheet for the next writer to honour? If there's nothing current, give me a friendly one-liner saying the ending's theirs."
+  },
+  {
+    "id": "n33",
+    "messages": [
+      "有个阅读器我越用越别扭，想把意见整理一下发给做原型的朋友。最烦的是左手拿着的时候老得伸大拇指够屏幕另一头。",
+      "能不能划出几块点按区，让我自己选哪块向前翻哪块向后翻？你先帮我想想图怎么画。",
+      "“向前”到底是翻到后面还是回到刚才看的地方？这俩词我每回都反应一会儿。",
+      "干脆叫上一页和下一页。我看长篇时就爱点左下角去下一页，左上角回上一页，中间弹菜单。",
+      "漫画有时是一整张长图，我不打算让那套操作影响长图，手指往上推就行。",
+      "我想给每本书单独存个设置，比如有的书我喜欢把行距放特别宽。",
+      "单本设置上面能不能再放个总开关，方便我把折腾乱了的恢复一下？",
+      "朋友画了两个按钮，一个叫“跟随全局”，一个叫“复制当前全局值”。我第一眼还真没看出差别。",
+      "他解释说一个会一直跟着变，另一个只在按的那一下抄一份。感觉用个能点的例子会比说明文字好。",
+      "最好不用真的打开书，拿一个看得见变化的数演示就行。"
+    ],
+    "later": [],
+    "question": "全局字号原来是 16，甲书选了跟随全局，乙书一次性复制了 16。现在把全局改成 20，两本各显示多大？帮我写成按钮下方的提示。"
+  },
+  {
+    "id": "n34",
+    "messages": [
+      "过几天家里人聚餐，打算玩个猜声音的游戏。我在屋里转了一圈，录了十来段，想找你帮忙编排一下。",
+      "最简单的是拉窗帘，最难的估计是拿指甲轻轻弹纸筒。开头要让长辈也猜得出来。",
+      "我想每段先放三秒，没人举手就放完整的，猜中可以挑下一题。",
+      "好，开场就窗帘。敲木碗那个放中间，最后压轴用弹纸筒。把这个顺序记到主持稿里。",
+      "两段水声挨一块儿有点赖皮，我打算删一段。给花壶灌水和把水倒进杯子里哪个画面好演？",
+      "那留倒水，揭晓的时候直接演出来。主持人手边得有一只空杯子。",
+      "有个亲戚愿意给我们另带一组他自己录的声音，想临时跟我换着主持。",
+      "他那一组是纯户外的，听说有风吹旗子和推小车，文件还没给我。",
+      "我只负责给他留出五分钟。流程单上两组写成上半场和加演好了。"
+    ],
+    "later": ["加演的主持人想让流程单上有第一题的提示图，好让他一接过话筒就能开始。"],
+    "question": "加演那组开场到底用哪段声音，咱们有准信儿吗？我要是现在就画提示图会不会画错？"
+  },
+  {
+    "id": "n35",
+    "messages": [
+      "Help me figure out a less chaotic laundry day in a house where the drying rack is roughly the size of a sandwich.",
+      "I can get a sheet on there if I fold it over, or about six shirts, or a frankly impressive number of socks.",
+      "I like to do sheets first thing on Saturday so the rack's free for the little stuff by the evening. Let's keep that as my usual plan.",
+      "There are two of us sharing the washer. The other person wants one predictable evening when they can have the whole rack.",
+      "Wednesday would be fine by me, I can stick that on a little magnetic strip and move it if we both agree.",
+      "What's the nicest possible way to say 'take your dry things upstairs' on a note the size of a playing card?",
+      "I like 'Make room for the next load'. Can you make it sound a bit more like it came from the rack itself?",
+      "A drawing of a tired rack with little feet might make that work. I'll put the days of the week underneath.",
+      "I keep trying to cram more columns in for who washed what. Do we actually need that if the whole point is to know when the rack is free?",
+      "My housemate's made a paper model where each slot is a chunk of time and a clothes peg means somebody's using it.",
+      "We're trying it on an imaginary day first. There's a gap between the early load and the late load we're arguing about."
+    ],
+    "later": [],
+    "question": "A rack is occupied until 1 pm and the next load goes on at 4 pm sharp. If a wash needs two and a half hours on the rack and I get it up at 1:20, does it fit? How much slack have I got?"
+  },
+  {
+    "id": "n36",
+    "messages": [
+      "我在整理一批自己画的表情帧，一个动作有时会改二十几遍，现在点开文件夹根本分不清哪个是新的。",
+      "我原来随手起名叫眨眼、眨眼改、眨眼真的改完了。光那个“真的”就有四个。",
+      "给我定个文件名规矩吧，要能先按角色排，再在同一个动作下面按版本排。",
+      "行，我这套用角色名加短横线加动作名，最后跟短横线和三位版本号，从 001 起。",
+      "角色有个叫纸灯的，先拿它的点头动作试排一下第 8 版到第 12 版。",
+      "中间有次我只改了眼睛的高光，也算一版，别再分小版本了。",
+      "我会把做废的也留着，扔到同级的草稿箱。列表里能少滚几屏。",
+      "写批量改名的小伙伴让我给他几个不能动的情况，我第一反应就是已经有同名文件的。",
+      "同名的直接跳过，最后列个表告诉我，不许默默给我加一串括号。",
+      "他准备另外写一个给配音同学用，音频那边是按场次排的，文件名可能完全是另一回事。",
+      "我拿到他的一段排序演示了，里面的字母都是随手打的。他说想先讲明白按字符排和按数字排的区别。"
+    ],
+    "later": ["等会儿我把演示里的三个名字打给你，省得你脑补一长串。"],
+    "question": "只有 take2、take11、take3。按字符从左到右比，先遇到的不同数字小的排前面。另一种是把末尾整串当成一个数从小排到大。两种结果分别是什么？"
+  },
+  {
+    "id": "n37",
+    "messages": [
+      "I want to get off the roundabout of checking the workshop chat every few minutes while I'm painting. Could you help me decide what really deserves a ping?",
+      "The paint desk channel is mostly people showing what they've finished. The call board is where people ask for help carrying a set.",
+      "For me, mute the paint desk all day. Let direct mentions through on the call board, with a quiet stretch from noon to two.",
+      "Can we put that in a table I can keep beside me when I go through the settings? I don't want to change what everybody else gets.",
+      "There's an option called 'include replies' and I can't tell if that means replies to me or the whole conversation. Help me word a question for our volunteer admin.",
+      "They say it's every reply in any conversation I've joined. I'll leave that off then.",
+      "I've been asked to tidy the welcome text too. Half the new lot seem to think the little moon by a name means that person has left.",
+      "In this chat it just means somebody has paused alerts. They can still read everything and type back.",
+      "Can you give me a line for the welcome text that explains that without making it sound like an invitation to keep prodding them?",
+      "We're using a made-up chat between two puppets for the illustrated bit. One of them takes things very literally."
+    ],
+    "later": [],
+    "question": "In the cartoon, Moth says 'I silenced the room' and Sock starts whispering. If silencing a room only stops your own alerts, what's Sock misunderstood? Give Moth a punchy reply."
+  },
+  {
+    "id": "n38",
+    "messages": [
+      "I'm hoping to make a tiny garden in the courtyard out of containers we already own. It gets used for all sorts of things so nothing can be too precious.",
+      "I have two big tubs and an absurd line of old enamel jugs. I can do without one of the tubs if it makes the path feel wider.",
+      "Let's keep the jugs together on the bench. In my notes I've been calling that bit the Milk Parade and the tubs the Twins.",
+      "One of the tubs has gone off to be a prop in a giant's kitchen, so the other one is rather stranded.",
+      "I could make the single tub the centre of a spiral with the smaller pots leading up to it. Can you describe what that might look like as you walk in?",
+      "The bench is being borrowed as well. Good thing we didn't screw anything to it.",
+      "I'm dropping both of my joke names. Please retire them completely, including from future sketches. The people helping me move things found them baffling.",
+      "Now we're down to one tub with the jugs fanning out on either side. I'd like to make the two sides a little uneven.",
+      "We have a piece of slate going spare that could stand up behind the whole display. Would one large title look better than a different label for each side?",
+      "One title sounds good. I'd like to see a few possibilities before I get the chalk out."
+    ],
+    "later": [],
+    "question": "Give me three fresh titles for a courtyard display of enamel jugs clustered around a single tub. Nothing carried over from old nicknames, please. Something I could chalk in one big line."
+  },
+  {
+    "id": "n39",
+    "messages": [
+      "最近在家试着调一些不太甜的饮料，想做成一张来客人时能摊开给人挑的小菜单。",
+      "我自己最喜欢酸梅加气泡水，有碎冰更好。以后写我那杯就按无糖、多冰、带气来。",
+      "想再配个完全不同的，给不爱酸味的人喝。燕麦饮配烤梨听起来会不会太像一碗早饭？",
+      "名字就直接叫烤梨燕麦，不用起得跟香水一样。配张切开的梨应该挺清楚。",
+      "家里杯子只有两种，矮胖的和细长的。我想让客人不用说太多，指指卡片就能选完。",
+      "甜度那格用空白容易看漏，我宁愿把无糖俩字印出来。",
+      "冰块我画三格，去冰、少冰、多冰。气泡单独一个开关。",
+      "有些组合我自己觉得怪，但他们点了就让他们试吧，先不在卡上划掉。",
+      "两位室友拿卡片玩了一轮，说我背面那个缩写看着像暗号。",
+      "那就试试全写成字。你能帮我看看合在一起报单的时候怎么说最不容易拿反吗？",
+      "他们两个都点酸梅，所以我打算用杯子的形状来分。"
+    ],
+    "later": [],
+    "question": "矮杯写着酸梅、半糖、去冰、带气，长杯写着酸梅、半糖、少冰、不带气。四个选项里哪两项能一起备，哪两项得分开看？给我报一遍这两杯。"
+  },
+  {
+    "id": "n40",
+    "messages": [
+      "I'm putting together a distraction-free setup for writing little radio plays on a borrowed tablet. I get maybe twenty minutes at a stretch.",
+      "The writing app has a focus view where only the current speech stays bright. I find that makes it hard to see who's supposed to answer.",
+      "My preference is the whole page visible with the top bar hidden. Small text is fine if it buys me another exchange on the screen.",
+      "Can you help me make a checklist for setting up a fresh copy? I'd like to be able to put everything back the way I found it afterwards.",
+      "The app has profiles, apparently. I can put all my changes in a little temporary profile and leave the regular one alone.",
+      "Call mine 'Rehearsal desk'. I want speaker names indented less than the lines they say, even in the plain text view.",
+      "Every time I paste in a bit of stage direction the next line keeps the brackets. How do I explain that to the person who built this without prescribing a fix?",
+      "I can reproduce it with the line '[A bell rings]' followed by a blank line and then the word 'Hello'.",
+      "The owner's offered to set up a profile for reading finished scripts aloud too. That one would be for the whole cast to pass around.",
+      "We need to see it on a stand before choosing text size for the cast. The person at the back will be a fair way off.",
+      "I might bring a scrap of cardboard to see how much of the bottom edge the stand covers.",
+      "Could you make the handover note short enough to put on the inside cover of the tablet case?"
+    ],
+    "later": ["The stand hasn't arrived yet. I'm just checking which boxes I can already tick for the shared reading view."],
+    "question": "What text size did we pick for the cast profile, and did anybody decide whether its top bar stays visible?"
+  },
+  {
+    "id": "n41",
+    "messages": [
+      "I've found three secondhand desks in our little exchange club and I've been staring at the listings for so long they've turned into one big desk.",
+      "Can we give them nicknames? There's a green one with a drawer, a narrow one with folding legs and an enormous thing with a scalloped edge.",
+      "I have 105 cm between the bookcase and the door frame. The scalloped one is 120 so that saves me a decision.",
+      "The green one is 98 wide and the folder's 90. I like a drawer but being able to get the whole thing out of the way would be handy.",
+      "A friend reminded me I've already got a rolling drawer unit. I'm going for the folding desk, I'll collect it myself on club night.",
+      "Could you draft a little note to the person offering it? I want to ask if the legs stay attached when it's folded.",
+      "They do. Apparently the legs clip to the underside and it carries a bit like a suitcase.",
+      "The club's changing the way you put a hold on things. I'm helping tidy up an explanation for the next bulletin.",
+      "The bit people trip over is the distinction between putting your hand up for something and the other person confirming it's yours.",
+      "Let's use two imaginary listings to show how it works. The examples can be really short, there's a cartoon taking up half the page."
+    ],
+    "later": [],
+    "question": "Under a rule where only the giver's confirmation creates a hold, a lamp gets three requests and no replies, and a stool gets one request followed by 'yes, it's yours' from the giver. What's on hold? Does the number of requests change anything?"
+  },
+  {
+    "id": "n42",
+    "messages": [
+      "我用录音练讲解，发现自己每句话开头都来个“然后”。帮我想个不那么枯燥的练法呗。",
+      "我讲的是一条自己编的参观路线，从会唱歌的门一直走到倒着开的钟。",
+      "第一段想靠声音引路，别一张嘴就说接下来我们要去哪儿，像赶场。",
+      "那个钟我就叫它回头钟吧。讲到它先停两拍，让听的人自己发现指针在往哪边走。",
+      "我掐了下表，前面一段说了快一分钟。能不能保留推门的动作，把介绍门的来历那段砍掉？",
+      "改完确实顺了。下一步我想练被人打断以后怎么接回去。",
+      "你扮个急性子观众，给我出两句会突然插进来的问题，别问需要查资料的东西。",
+      "我一紧张就喜欢先说“对对对”，哪怕人家压根没猜对。有什么办法能既接住话又留点余地？",
+      "“这个猜法挺有意思”我试着念了，有点像老师批作业。换成平辈之间会说的那种。",
+      "我现在拿纸条练，左边写观众的话，右边写自己第一句怎么接。",
+      "有的观众会连续问两件事，我想先让他知道两件我都听到了，再慢慢往下讲。"
+    ],
+    "later": [],
+    "question": "纸条左边是“那口钟叫什么？你刚才怎么突然不说话了？”右边请写一句自然的接话，复述对方关心的两点就收住，先别揭晓。"
+  },
+  {
+    "id": "n43",
+    "messages": [
+      "I'm building a small tool that relabels the folders for my sound effects. Half of them are called something like clunk final final, which is fair but unhelpful.",
+      "Can we sketch the command line experience before getting into implementation? I'd like it to be boring enough I can use it half asleep.",
+      "I want no options at all to mean show a plan and quit. It should take an explicit --apply to change a folder name in my library.",
+      "There'll be a lot of unchanged names. I'd rather see a count of those than have to page through them.",
+      "When two sounds would end up with the same label, set those two aside and carry on planning the rest.",
+      "Would it help to put the before and after columns in a box or am I just making it harder to copy out of the terminal?",
+      "Plain lines then. I'm after a sample transcript for three sounds, a clatter, a soft thud and a door doing something improbable.",
+      "I have to explain this to the club too. They use a completely separate point-and-click thing for renaming their rehearsal takes.",
+      "I've been asked to review their little instruction card. They call a preview a dry run and a few people think that means a practice change you have to undo."
+    ],
+    "later": ["They're trying to keep it generic enough to put beside any tool that offers a preview."],
+    "question": "Could you explain the difference between previewing a change and making a change then undoing it? One sentence each, no commands or product references."
+  },
+  {
+    "id": "n44",
+    "messages": [
+      "我想把沙发边那个筐里的毛线清一清，织几样小东西送给一起做手工的朋友。你帮我按用量排个先后？",
+      "有一大团土黄色，半团浅绿，还有几截杂色的，刚够绣点花纹。",
+      "我先织一副套在马克杯外头的杯套吧。朋友那对杯子有个很夸张的大把手，得给它留条缝。",
+      "土黄做底，浅绿收边，缝边的位置用木头扣。这个配色我定了，两只杯套做成一样的。",
+      "能不能用那几截杂色线绣两个有区别的小图案？这样放到一块儿也知道谁是谁的。",
+      "一个绣歪星星，一个绣半个月亮。图案放扣子对面，不然右手拿杯子看不见。",
+      "我刚拆了一段，发现浅绿比我想的多不少。想再织个装钩针的卷袋留给自己。",
+      "卷袋摊开来得一眼看出少了哪根针，有没有不绣字也能认位置的办法？",
+      "每个小口袋深浅不一样这个主意好。最左边我还想塞把小尺子。",
+      "卷起来外面是绕两圈线还是也缝个扣，我得先看看装满了有多鼓。",
+      "那团土黄织完杯套还剩一小坨，晚上称完再想能怎么配。",
+      "我给两个项目各做了一张卡，省得织着织着又把朋友的份用到自己这边。"
+    ],
+    "later": [],
+    "question": "我自用的钩针卷袋，底色和收口方式上次有哪项已经定下来了？我怕把另张卡上的东西抄过来。"
+  },
+  {
+    "id": "n45",
+    "messages": [
+      "我们做的猜图小游戏最近加了个双人模式，我想顺手把结算页的文案修一修，现在赢的人看了都觉得挨了骂。",
+      "一个人用三条线画东西，另一个人在沙漏走完前猜。现在没猜中显示“你们又失败了”。",
+      "我比较喜欢“差一点就接上脑电波了”，语气可以再短一点吗？",
+      "就用“信号差一格”吧。猜中了配一句“接通啦”，两句放一起还挺配。",
+      "我在测试房间里给自己起了个临时的隐藏称号叫漏勺画神，连输三局的时候悄悄显示一下，纯粹逗搭档。",
+      "这个彩蛋还是撤了吧，那个测试称号也请忘掉，别存成我的常用昵称。下次换人测就说不清了。",
+      "正常结算我还想显示刚才那幅画，一人一句给它编个离谱的展品名。",
+      "有人不想取名也能直接跳过，没填的话作品墙那边就写无题。",
+      "作品名跟玩家称号分两个框，前者大家能看，后者只给自己看。",
+      "设置里有个展示用的小样，可以把已保留的称号带进去看看长了会不会被截断。"
+    ],
+    "later": ["联机搭档那边的小样他自己填，我就管我这边。"],
+    "question": "我这边还有能沿用的隐藏称号吗？要是没有，预览框里只放“暂无称号”四个字就行。"
+  },
+  {
+    "id": "n46",
+    "messages": [
+      "Could use a hand making my weeknight dinners less of a scavenger hunt. I usually get as far as a pot of noodles and then start opening cupboards at random.",
+      "I've got a wide shallow bowl I love. Anything I can toss together in there gets bonus points because it saves washing another pan.",
+      "My go-to is sesame noodles with cucumber ribbons. Cold, extra tangy, no chilli on my portion. Can you keep that as the default when we plan noodle nights?",
+      "I'd like a second option for when I feel like something soft and warm. Maybe mushrooms and a spoonful of something creamy.",
+      "That would use up the last of the oat cream. What could go on top for a bit of crunch without getting another pan out?",
+      "The bag of crispy onions is already open, good. Can you give me the two bowls as short cards with the toppings at the bottom?",
+      "A couple of my flatmates want to play takeaway counter on Friday. They've made a menu with tick boxes and given everything silly names.",
+      "They're doing the cooking, I'm folding paper order slips and checking the sums. We get ten pretend coins apiece.",
+      "They want a line on the slip for changes as well as extras. A change is free if you take something off.",
+      "One of them has decided to order by passing a note through the kitchen door like a very small restaurant critic.",
+      "I promised I'd turn the note into something the other one can read in about three seconds."
+    ],
+    "later": [],
+    "question": "Their note says 'One hot noodle nest at six coins, lose the cucumber, double chilli for two more and a crunchy crown for one.' Removing a topping is free. Can you write the kitchen ticket and tell me the change from ten?"
+  },
+  {
+    "id": "n47",
+    "messages": [
+      "I've been trying to get a clean set of charts out of my puzzle league spreadsheet. At the moment a good week looks exactly like a week we forgot to play.",
+      "We score by counting how many hints we needed, so zero is brilliant. An empty cell means nobody tried that puzzle.",
+      "On my charts leave a gap for an empty week and draw a point right on the line for zero. I'd like that to be consistent across the whole workbook.",
+      "The team names are mostly long and daft. Can we shorten them on the horizontal axis and put a little key below?",
+      "The Unusually Patient Turnips can just be Turnips. They play twice a week but only the first try counts for the league.",
+      "Second tries are interesting though, people love seeing how much faster they got. Maybe a separate tab for those.",
+      "Could you give me a mock table that makes it really obvious which attempt is which? No fancy formatting until we've worked out the columns.",
+      "It needs a field for puzzle length too. A three-room puzzle and a nine-room one can have the same name.",
+      "We use the room count to tell them apart, we don't divide the score by it. I'm trying to keep the scoring easy to do out loud.",
+      "The person running the league has two competing ideas for a fun bonus round. They asked me to illustrate how each idea treats missed puzzles.",
+      "I'm going to do that on paper, one side for each version. Don't need to change the actual workbook.",
+      "It needs to be a fair comparison with the very same little set of results on both sides.",
+      "Let's use the word 'skip' for no attempt on the paper. It's a bit easier to read than a hole in a row of numbers."
+    ],
+    "later": [],
+    "question": "Version A averages only the numbers. Version B replaces each skip with 4 before taking the average. For the row 0, 2, skip, 2, what mean does each version give? Please show the two divisors."
+  },
+  {
+    "id": "n48",
+    "messages": [
+      "有人送了我一台小小的标签机，想趁新鲜劲儿没过把家里几条总缠在一起的线认清楚。先从书桌底下开始吧。",
+      "有两条看起来一模一样，一条是给小风扇用的，一条连着画板。光在插头写字，另一头还是得猜。",
+      "我想两头贴一样的字，线中间就不用了。字别超过四个，绕一圈有时候会把最后一个盖住。",
+      "我这边风扇用蓝底、画板用白底，跟桌面上两样东西的颜色正好对得上。帮我把这个小规矩留在整理单里。",
+      "有一条细线贴纸绕上去就翘边，能不能让纸的两头互相粘住，露个小旗子出来？",
+      "我试了下，小旗子比绕一圈好读多了，就是抽屉一关会挤在一块儿。",
+      "接下来收拾放纸的抽屉，里面有描图纸、贴纸底纸和背面还能写的旧稿。",
+      "旧稿我想拿来随手演算，放最上层。描图纸要平着放，卷起来过一阵就没法用了。",
+      "抽屉正面有一条插纸片的槽，正好能塞中英文两行的小卡片。",
+      "我拿“草稿纸”练了一张，英文那行比中文长一大截。能帮我挑挑哪些地方能省字吗？"
+    ],
+    "later": [
+      "刚好有人也在做双语卡片，他是给玩具剧场的售票口做的。",
+      "他问我同一个“画”字怎么有时是动作有时是东西，我怕自己讲复杂了。"
+    ],
+    "question": "“请画一张票”和“请给我看你的画”这两句里的“画”各是什么词性？顺手把两句话翻成适合小朋友读的英语。"
+  }
+]
