@@ -1,0 +1,463 @@
+{
+  "revision": "3db8f8f67d2b6e24ad7ef7d3e88887d2be1221df",
+  "totals": {
+    "summary": {
+      "all": {
+        "tasks": 24,
+        "strict": 8,
+        "fields": 120,
+        "correct": 102,
+        "preserved": 33,
+        "collateral": 0,
+        "extra_keys": 0,
+        "bytes": 0
+      },
+      "control": {
+        "tasks": 8,
+        "strict": 8,
+        "fields": 40,
+        "correct": 40,
+        "preserved": 12,
+        "collateral": 0,
+        "extra_keys": 0,
+        "bytes": 0
+      },
+      "omission": {
+        "tasks": 8,
+        "strict": 0,
+        "fields": 40,
+        "correct": 31,
+        "preserved": 10,
+        "collateral": 0,
+        "extra_keys": 0,
+        "bytes": 0
+      },
+      "stale": {
+        "tasks": 8,
+        "strict": 0,
+        "fields": 40,
+        "correct": 31,
+        "preserved": 11,
+        "collateral": 0,
+        "extra_keys": 0,
+        "bytes": 0
+      }
+    },
+    "recent3600": {
+      "all": {
+        "tasks": 24,
+        "strict": 13,
+        "fields": 120,
+        "correct": 107,
+        "preserved": 33,
+        "collateral": 0,
+        "extra_keys": 0,
+        "bytes": 84193
+      },
+      "control": {
+        "tasks": 8,
+        "strict": 8,
+        "fields": 40,
+        "correct": 40,
+        "preserved": 12,
+        "collateral": 0,
+        "extra_keys": 0,
+        "bytes": 27995
+      },
+      "omission": {
+        "tasks": 8,
+        "strict": 3,
+        "fields": 40,
+        "correct": 34,
+        "preserved": 10,
+        "collateral": 0,
+        "extra_keys": 0,
+        "bytes": 28215
+      },
+      "stale": {
+        "tasks": 8,
+        "strict": 2,
+        "fields": 40,
+        "correct": 33,
+        "preserved": 11,
+        "collateral": 0,
+        "extra_keys": 0,
+        "bytes": 27983
+      }
+    },
+    "ends3600": {
+      "all": {
+        "tasks": 24,
+        "strict": 13,
+        "fields": 120,
+        "correct": 107,
+        "preserved": 33,
+        "collateral": 0,
+        "extra_keys": 0,
+        "bytes": 84489
+      },
+      "control": {
+        "tasks": 8,
+        "strict": 8,
+        "fields": 40,
+        "correct": 40,
+        "preserved": 12,
+        "collateral": 0,
+        "extra_keys": 0,
+        "bytes": 28349
+      },
+      "omission": {
+        "tasks": 8,
+        "strict": 3,
+        "fields": 40,
+        "correct": 34,
+        "preserved": 10,
+        "collateral": 0,
+        "extra_keys": 0,
+        "bytes": 28214
+      },
+      "stale": {
+        "tasks": 8,
+        "strict": 2,
+        "fields": 40,
+        "correct": 33,
+        "preserved": 11,
+        "collateral": 0,
+        "extra_keys": 0,
+        "bytes": 27926
+      }
+    },
+    "previous3600": {
+      "all": {
+        "tasks": 24,
+        "strict": 13,
+        "fields": 120,
+        "correct": 107,
+        "preserved": 33,
+        "collateral": 1,
+        "extra_keys": 0,
+        "bytes": 85842
+      },
+      "control": {
+        "tasks": 8,
+        "strict": 7,
+        "fields": 40,
+        "correct": 39,
+        "preserved": 12,
+        "collateral": 1,
+        "extra_keys": 0,
+        "bytes": 28567
+      },
+      "omission": {
+        "tasks": 8,
+        "strict": 3,
+        "fields": 40,
+        "correct": 34,
+        "preserved": 10,
+        "collateral": 0,
+        "extra_keys": 0,
+        "bytes": 28613
+      },
+      "stale": {
+        "tasks": 8,
+        "strict": 3,
+        "fields": 40,
+        "correct": 34,
+        "preserved": 11,
+        "collateral": 0,
+        "extra_keys": 0,
+        "bytes": 28662
+      }
+    },
+    "default3600": {
+      "all": {
+        "tasks": 24,
+        "strict": 11,
+        "fields": 120,
+        "correct": 105,
+        "preserved": 33,
+        "collateral": 1,
+        "extra_keys": 0,
+        "bytes": 85862
+      },
+      "control": {
+        "tasks": 8,
+        "strict": 7,
+        "fields": 40,
+        "correct": 39,
+        "preserved": 12,
+        "collateral": 1,
+        "extra_keys": 0,
+        "bytes": 28615
+      },
+      "omission": {
+        "tasks": 8,
+        "strict": 2,
+        "fields": 40,
+        "correct": 33,
+        "preserved": 10,
+        "collateral": 0,
+        "extra_keys": 0,
+        "bytes": 28621
+      },
+      "stale": {
+        "tasks": 8,
+        "strict": 2,
+        "fields": 40,
+        "correct": 33,
+        "preserved": 11,
+        "collateral": 0,
+        "extra_keys": 0,
+        "bytes": 28626
+      }
+    },
+    "compact3600": {
+      "all": {
+        "tasks": 24,
+        "strict": 11,
+        "fields": 120,
+        "correct": 105,
+        "preserved": 33,
+        "collateral": 1,
+        "extra_keys": 0,
+        "bytes": 72391
+      },
+      "control": {
+        "tasks": 8,
+        "strict": 7,
+        "fields": 40,
+        "correct": 39,
+        "preserved": 12,
+        "collateral": 1,
+        "extra_keys": 0,
+        "bytes": 24079
+      },
+      "omission": {
+        "tasks": 8,
+        "strict": 2,
+        "fields": 40,
+        "correct": 33,
+        "preserved": 10,
+        "collateral": 0,
+        "extra_keys": 0,
+        "bytes": 24249
+      },
+      "stale": {
+        "tasks": 8,
+        "strict": 2,
+        "fields": 40,
+        "correct": 33,
+        "preserved": 11,
+        "collateral": 0,
+        "extra_keys": 0,
+        "bytes": 24063
+      }
+    }
+  },
+  "paired": {
+    "default3600_vs_summary": {
+      "gained": [
+        "c03",
+        "c04",
+        "c05",
+        "c06"
+      ],
+      "lost": [
+        "b01"
+      ]
+    },
+    "default3600_vs_recent3600": {
+      "gained": [
+        "c03",
+        "c05"
+      ],
+      "lost": [
+        "a04",
+        "a06",
+        "b01",
+        "b03"
+      ]
+    },
+    "default3600_vs_previous3600": {
+      "gained": [],
+      "lost": [
+        "d03",
+        "d06"
+      ]
+    },
+    "default3600_vs_ends3600": {
+      "gained": [
+        "c03",
+        "c05"
+      ],
+      "lost": [
+        "a03",
+        "a04",
+        "a06",
+        "b01"
+      ]
+    },
+    "compact3600_vs_default3600": {
+      "gained": [],
+      "lost": []
+    }
+  },
+  "strict": {
+    "summary": {
+      "c05": 0,
+      "a04": 0,
+      "d03": 0,
+      "c01": 1,
+      "d02": 1,
+      "a03": 0,
+      "c04": 0,
+      "c02": 1,
+      "d04": 0,
+      "b05": 0,
+      "b01": 1,
+      "a01": 1,
+      "b04": 0,
+      "b06": 0,
+      "a06": 0,
+      "a02": 1,
+      "b02": 1,
+      "c06": 0,
+      "a05": 0,
+      "d01": 1,
+      "d06": 0,
+      "c03": 0,
+      "b03": 0,
+      "d05": 0
+    },
+    "recent3600": {
+      "c03": 0,
+      "d05": 0,
+      "b03": 1,
+      "d06": 0,
+      "a04": 1,
+      "d03": 0,
+      "c05": 0,
+      "c01": 1,
+      "d02": 1,
+      "a03": 0,
+      "c02": 1,
+      "c04": 1,
+      "b05": 0,
+      "d04": 0,
+      "b01": 1,
+      "a01": 1,
+      "b04": 0,
+      "b06": 0,
+      "a06": 1,
+      "a02": 1,
+      "c06": 1,
+      "a05": 0,
+      "b02": 1,
+      "d01": 1
+    },
+    "ends3600": {
+      "a05": 0,
+      "d01": 1,
+      "b02": 1,
+      "c06": 1,
+      "c03": 0,
+      "d06": 0,
+      "d05": 0,
+      "b03": 0,
+      "d03": 0,
+      "c01": 1,
+      "c05": 0,
+      "a04": 1,
+      "a03": 1,
+      "c02": 1,
+      "c04": 1,
+      "d02": 1,
+      "b01": 1,
+      "a01": 1,
+      "d04": 0,
+      "b05": 0,
+      "a02": 1,
+      "a06": 1,
+      "b06": 0,
+      "b04": 0
+    },
+    "previous3600": {
+      "a06": 0,
+      "b06": 0,
+      "a02": 1,
+      "b04": 0,
+      "d01": 1,
+      "b02": 1,
+      "a05": 0,
+      "c06": 1,
+      "d05": 0,
+      "b03": 0,
+      "d06": 1,
+      "c03": 1,
+      "c05": 1,
+      "a04": 0,
+      "c01": 1,
+      "d03": 1,
+      "a03": 0,
+      "d02": 1,
+      "c02": 1,
+      "c04": 1,
+      "b05": 0,
+      "b01": 0,
+      "a01": 1,
+      "d04": 0
+    },
+    "default3600": {
+      "b01": 0,
+      "b05": 0,
+      "d04": 0,
+      "a01": 1,
+      "b06": 0,
+      "a06": 0,
+      "a02": 1,
+      "b04": 0,
+      "c06": 1,
+      "d01": 1,
+      "b02": 1,
+      "a05": 0,
+      "b03": 0,
+      "c03": 1,
+      "d06": 0,
+      "d05": 0,
+      "d03": 0,
+      "c01": 1,
+      "a04": 0,
+      "c05": 1,
+      "c04": 1,
+      "a03": 0,
+      "c02": 1,
+      "d02": 1
+    },
+    "compact3600": {
+      "c04": 1,
+      "a03": 0,
+      "d02": 1,
+      "c02": 1,
+      "a01": 1,
+      "d04": 0,
+      "b05": 0,
+      "b01": 0,
+      "b06": 0,
+      "a02": 1,
+      "a06": 0,
+      "b04": 0,
+      "a05": 0,
+      "d01": 1,
+      "b02": 1,
+      "c06": 1,
+      "d05": 0,
+      "d06": 0,
+      "c03": 1,
+      "b03": 0,
+      "a04": 0,
+      "c05": 1,
+      "c01": 1,
+      "d03": 0
+    }
+  }
+}
