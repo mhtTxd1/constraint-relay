@@ -6,7 +6,7 @@
 """
 import argparse
 from collections import Counter, defaultdict
-from contextlib import closing
+from contextlib import closing, contextmanager
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -159,7 +159,8 @@ def worker(old, repeat):
                 questions=variants, matched_budget=matched)
 
 
-def run(revision, old, repeat=False):
+@contextmanager
+def package_snapshot(revision):
     with TemporaryDirectory(prefix="relay-replay-") as tmp:
         target = Path(tmp)
         package = target / "constraint_relay"
@@ -178,6 +179,13 @@ def run(revision, old, repeat=False):
                 for name in files.namelist():
                     if re.fullmatch(r"constraint_relay/[a-zA-Z_0-9]+\.py", name):
                         (target / name).write_bytes(files.read(name))
+        if not (package / "engine.py").is_file():
+            raise ValueError("Incomplete package snapshot")
+        yield tmp
+
+
+def run(revision, old, repeat=False):
+    with package_snapshot(revision) as tmp:
         command = [sys.executable, "-I", "-B", "-S", "-X", "utf8", str(Path(__file__).resolve()),
                    "--worker", "previous" if old else "candidate", "repeat" if repeat else "first"]
         return json.loads(subprocess.check_output(command, cwd=tmp))
