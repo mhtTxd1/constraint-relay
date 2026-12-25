@@ -27,6 +27,12 @@ SCRIPT = Path(__file__).resolve()
 ROOT = SCRIPT.parents[1]
 FIXTURE = SCRIPT.parent / "fixtures" / "context_holdout.json"
 DIGEST = "be4294f8526373853eccbc791a2e0d3208138bc5e9b7ce5740aed91950c0a151"
+SUITES = {
+    "diagnostic": (FIXTURE, DIGEST),
+    "confirmation": (FIXTURE.with_name("context_confirmation.json"),
+                     "804ca2c799a00d86e70e69a18268ad6cc2710a9948c34ecb362071c79b3cb34e"),
+}
+FIRST = "dc7cffa65841fe2f84f0b65f83f5533f9bd3a846"
 TAG = "refs/tags/v0.5.1"
 COMMIT = "a1d9b524ecf4347a6b851737df40772a0820e652"
 HEADER = ("[Constraint Relay: old user excerpts. Current user/host rules win. "
@@ -185,9 +191,10 @@ def snapshot(target, directory):
         for path in (ROOT / package.name).glob("*.py"):
             shutil.copyfile(path, package / path.name)
     else:
-        revision = git("rev-parse", "--verify", TAG + "^{commit}").decode().strip()
-        if revision != COMMIT:
-            raise ValueError("Unexpected v0.5.1 commit")
+        ref = FIRST if target == "first" else TAG
+        revision = git("rev-parse", "--verify", ref + "^{commit}").decode().strip()
+        if revision != (FIRST if target == "first" else COMMIT):
+            raise ValueError("Unexpected benchmark commit")
         archive = git("archive", "--format=zip", revision, "--", package.name)
         with ZipFile(BytesIO(archive)) as files:
             for name in files.namelist():
@@ -212,19 +219,21 @@ print(json.dumps(evaluate(json.load(sys.stdin.buffer))))
 
 
 def main():
-    raw = FIXTURE.read_bytes()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--suite", choices=SUITES, default="diagnostic")
+    parser.add_argument("--target", choices=("baseline", "first", "current", "both"), default="both")
+    args = parser.parse_args()
+    fixture, expected = SUITES[args.suite]
+    raw = fixture.read_bytes()
     digest = sha256(raw).hexdigest()
-    if digest != DIGEST:
+    if digest != expected:
         raise ValueError("Frozen fixture SHA-256 mismatch")
     data = json.loads(raw)
     ids = {case["id"] for case in data["cases"]}
     if len(ids) != len(data["cases"]) or len(ids) != 36:
         raise ValueError("Expected 36 distinct sessions")
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", choices=("baseline", "current", "both"), default="both")
-    target = parser.parse_args().target
-    targets = ("baseline", "current") if target == "both" else (target,)
-    report = {"ids": len(ids), "fixture_sha256": digest}
+    targets = ("baseline", "current") if args.target == "both" else (args.target,)
+    report = {"suite": args.suite, "ids": len(ids), "fixture_sha256": digest}
     for name in targets:
         report["v0.5.1" if name == "baseline" else name] = run(name, raw)
     print(json.dumps(report, indent=2, sort_keys=True))

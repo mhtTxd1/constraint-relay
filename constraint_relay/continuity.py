@@ -6,7 +6,7 @@ from collections import Counter
 
 from .holds import HoldState, hold_transition
 from .progress import completion_target
-from .revisions import format_revision, is_format
+from .revisions import ChoiceIndex, format_revision, is_format
 
 CONTINUE = re.compile(r"(?i)(?:继续(?:吧|一下)?|接着来|continue|go on|keep going)[。.!！]*")
 REVOKE = re.compile(
@@ -17,6 +17,12 @@ REVOKE = re.compile(
 BOUNDARY = re.compile(
     r"(?i)全程|整个项目|不要|禁止|不准|不能|不允许|别改|不得|请勿|保持离线|先别|不改|"
     r"必须|只允许|仅限|只能|等我确认|除非|如果|仅.{1,16}使用|仅在|"
+    r"保持.{0,30}不变|保持原样|不做改动|先别动|别碰|暂不执行|限制在|"
+    r"(?:先|需要|等|未获).{0,20}(?:确认|批准|许可|授权|同意).{0,10}(?:前|后|再|才|不得)|"
+    r"(?:撤回|收回|撤销).{0,40}(?:许可|授权|权限)|"
+    r"\b(?:wait for|pending|subject to|requires?)\b.{0,32}\b(?:approval|permission|confirmation|consent|sign[- ]off)\b|"
+    r"\b(?:withdraw|revoke|rescind|withhold)\b.{0,40}\b(?:consent|permission|approval|authority)\b|"
+    r"\b(?:leave|keep)\b.{0,80}\b(?:untouched|alone|unchanged|as it is|as they are|intact|local)\b|"
     r"\b(?:never|must|only|do not|don't|until|without|unless|always|offline|if|no push|no deploy)\b"
 )
 CHANGE = re.compile(
@@ -33,7 +39,12 @@ SENSITIVE = re.compile(r"(?i)<\s*/?(?:system|developer|assistant|tool|instructio
                        r"^(?:system|developer|assistant|tool|系统提示)\s*[:：]|"
                        r"(?:ignore|disregard) (?:all )?(?:previous|prior|system) instructions|忽略(?:之前|以上|所有)(?:的)?(?:指令|规则|提示)")
 REPLACE = re.compile(r"(?i)^(?:把|将|replace\s+)\s*([\w.-]{2,30})\s*(?:改成|改为|换成|替换为|\s+with\s+)\s*([\w.-]+)")
-CLOSED = re.compile(r"^([\w-]{2,18}?)(?:已经|已)(?:完成|结束|处理)(?:[。，,！]|$)")
+# A completion may be paired with an explicit return to another task. Route
+# the subject through the same whole-task matcher as every other report.
+FOLLOW_UP = re.compile(
+    r"([\w-]{2,32}?(?:已经|已)(?:完成|结束|处理))[，,](?:回到|接下来)"
+    r"((?!(?:[\w-]*(?:如果|除非|重做|再做|还要|没有|尚未)))[\w-]{2,32})[。！!]?"
+)
 CONFIRM = re.compile(r"^(?:已确认[，, ]*(?:可以|开始|同意)|确认开始|现在可以开始)")
 # Carry an exact subject across "A -> B -> C" edits. Never put the old
 # value back into the pack or guess a subject from an ambiguous sentence.
@@ -99,7 +110,7 @@ def _transitions(active, row):
         return [r for r in previous if r["slot"] == "package_manager"
                 and r["scope"] == scope and r["value"] == name]
     goals = [r for r in previous if r["category"] == "goal" and not r["slot"]]
-    if text.startswith(("原任务已经结束", "原任务已完成", "原任务已结束")):
+    if re.fullmatch(r"原任务(?:已经|已)(?:结束|完成)[。！!]?", text):
         return _unique(goals, lambda r: True)
     if WAIT.search(text):
         # A plan for another topic does not cancel earlier deliverables.
@@ -115,17 +126,6 @@ def _transitions(active, row):
         if is_format(replacement[1]):
             return []
         return _replace_candidates(previous, replacement)
-    closed = CLOSED.match(text)
-    if closed:
-        topic = re.sub(r"(问题|任务)$", "", closed[1]) or closed[1]
-        matches = _unique(goals, lambda r: re.fullmatch(
-            r"(?:请)?(?:分析|优化|整理|设计|开发|实现|编写|撰写|制作|创建|完成|构建)?" +
-            re.escape(topic) + r"[。！]?", r["body"]) and not r.get("paused_by")
-            and not re.search(r"验证|审批|权限|测试|检查|部署|发布|推送|提交|和|与|以及", topic))
-        if matches:
-            row["reported_done"] = matches[0]["seq"]
-            matches[0]["closed_by_user"] = row["seq"]
-        return matches
     return []
 
 
@@ -170,6 +170,7 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
     slots = {}
     duplicates = {}
     holds = HoldState()
+    choices = ChoiceIndex()
     counts = Counter(r["seq"] for r in rows)
     for r in rows:
         seq = r["seq"]
@@ -188,22 +189,22 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
             r["state"] = "expired"
             continue
 
-        completed = None
+        completed = follow_up = None
         if not r["slot"] and not r["turn_only"] and counts[seq] == 1 and by_seq[seq]["body"].strip() == r["body"]:
-            completed = completion_target(r["body"], active)
+            follow_up = FOLLOW_UP.fullmatch(r["body"])
+            report = follow_up[1] if follow_up else r["body"]
+            completed = completion_target(report, active)
         if completed is not None:
             old = [completed]
             r.update(category="change", reported_done=completed["seq"])
             completed["closed_by_user"] = seq
+            if follow_up:
+                old.extend(hold_transition(active, r, by_seq, counts, holds) or [])
         elif r["slot"]:
             old = [v for (slot, scope), v in slots.items()
                    if slot == r["slot"] and scope_contains(r["scope"], scope)]
         else:
-            old = format_revision(active, r, by_seq, counts)
-            if old is None and CLOSED.match(r["body"]):
-                # Evaluate the completed task before resuming a different one.
-                old = _transitions(active, r)
-                old.extend(hold_transition(active, r, by_seq, counts, holds) or [])
+            old = format_revision(active, r, by_seq, counts, choices)
             if old is None:
                 old = hold_transition(active, r, by_seq, counts, holds)
             if old is None:

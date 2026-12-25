@@ -1,10 +1,11 @@
-"""Exercise parallel format assignments through the same history used by hooks."""
+"""Exercise parallel choices through the same history used by hooks."""
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from constraint_relay.engine import Ledger
+from constraint_relay.continuity import reconcile
+from constraint_relay.engine import Ledger, clauses, package_scope, scope_contains
 
 
 class ParallelFormats(unittest.TestCase):
@@ -211,3 +212,134 @@ class ParallelFormats(unittest.TestCase):
                 rows = self.history("报表导出为 CSV。", other, "把报表改成 JSON。").rows
                 self.assertTrue(all(r["included"] for r in rows))
                 self.assertNotIn("subject", rows[-1])
+
+    def test_exact_project_names_survive_parallel_edits_and_final_decisions(self):
+        for first, other, change, final, label in [
+            ("Use SVG for the Header Icons.", "Use SVG for the footer icons.",
+             "Change just the header icons to PNG.", "Final decision, use WebP for the header icons.", "Header Icons"),
+            ("Write the tax calculator in Python.", "Write the tax calculator tests in Python.",
+             "Switch the tax calculator from Python to Rust.", "Switch the tax calculator back to Python.", "tax calculator"),
+            ("Use pytest for the loader tests.", "Use pytest for the writer tests.",
+             "Switch the loader tests to unittest.", "Final decision, use pytest for the loader tests.", "loader tests"),
+            ("Use React for the metrics view.", "Use React for the metrics view tests.",
+             "Switch to Vue for the metrics view.", "Use Svelte for the metrics view instead.", "metrics view"),
+            ("用 Python 编写数据清洗器。", "用 Python 编写数据检查器。",
+             "把数据清洗器从 Python 改为 Go。", "最终决定数据清洗器用 Rust。", "数据清洗器"),
+            ("将季度明细保存为 JSON。", "将月度明细也保存为 JSON。",
+             "只把季度明细的格式改成 CSV。", "季度明细改回 JSON。", "季度明细"),
+            ("月报导出用 HTML。", "周报导出用 HTML。",
+             "月报导出改为纯文本。", "最终决定月报导出为 Markdown。", "月报导出"),
+        ]:
+            with self.subTest(first=first):
+                view = self.history(first, other, "Never deploy.", change, final)
+                self.assertEqual([r.get("replaced_by") for r in view.rows], [4, None, None, 5, None])
+                for r in view.rows[3:]:
+                    self.assertEqual(r["subject"], {"turn": 1, "quote": label})
+                self.assertEqual([r["body"] for r in view.rows if r["included"]], [other, "Never deploy.", final])
+                self.assertEqual(self.db.recall(*self.key, turn=1)["sources"][0]["body"], first)
+                self.assertEqual(self.db.preview(*self.key).pack.text, view.pack.text)
+
+    def test_independent_sentence_keeps_its_original_offsets(self):
+        for first, sibling, change in [
+            ("Render the badge as PNG. ", "Add a link to the sidebar.", "Switch the badge to SVG."),
+            ("侧栏背景用白色。", "给菜单加一个关闭按钮。", "侧栏背景改成蓝色。"),
+        ]:
+            with self.subTest(first=first):
+                rows = self.history(first + sibling, change).rows
+                self.assertEqual(rows[0].get("replaced_by"), 2)
+                self.assertEqual([r["body"] for r in rows if r["included"]], [sibling, change])
+                self.assertEqual(rows[1]["start"], len(first))
+
+    def test_explicit_withdrawal_must_name_the_live_choice_and_stays_visible(self):
+        first = "用 SQLite 存浏览记录。"
+        other = "用 SQLite 存收藏记录。"
+        change = "浏览记录改成用内存存储，取消原来的 SQLite 方案。"
+        rows = self.history(first, other, change, "浏览记录改用 Redis。").rows
+        self.assertEqual([r.get("replaced_by") for r in rows], [3, None, None, None])
+        self.assertEqual(rows[2]["subject"], {"turn": 1, "quote": "浏览记录"})
+        rows = self.history(first, other, change.replace("SQLite", "Redis")).rows
+        self.assertTrue(all(r["included"] and "subject" not in r for r in rows))
+
+    def test_unscoped_swap_preserves_all_alternatives_for_review(self):
+        for messages in [
+            ("Use Redis for the search cache.", "Use Redis for the job queue too.", "Swap Redis for an in-memory store."),
+            ("接口说明用 YAML。", "部署清单也用 YAML。", "把 YAML 换成 TOML 吧。"),
+            ("Use SQLite for the indexer.", "Use SQLite for the catalog.", "Replace SQLite with Redis."),
+            ("用 SQLite 存收藏记录。", "用 SQLite 存观看历史。", "把 SQLite 改成 Redis。"),
+            ("Use React for the sidebar.", "Use React for the sidebar.", "Switch the sidebar to Vue."),
+        ]:
+            with self.subTest(edit=messages[-1]):
+                view = self.history(*messages)
+                self.assertTrue(all(r["included"] and "subject" not in r for r in view.rows))
+                self.assertEqual(view.rows[-1].get("review_turns"), [1, 2])
+                self.assertEqual(view.pack.coverage.get("host_review_turns"), [3])
+
+    def test_unknown_pair_is_for_review_and_a_veto_cannot_spill_into_another_subject(self):
+        rows = self.history("Use Figma for the diagrams.", "Use Figma for the toolbar.",
+                            "Switch the diagrams to Inkscape.").rows
+        self.assertEqual(rows[-1]["review_turns"], [1])
+        self.assertTrue(all(r["included"] and "subject" not in r for r in rows))
+        rows = self.history("Use React for the widget 1.", "Use React for the widget 10.",
+                            "Never change the widget 10.", "Never deploy service 1.",
+                            "Only change the widget 10 to Vue.", "Change the widget 1 to Vue.").rows
+        self.assertEqual([r.get("replaced_by") for r in rows], [6, None, None, None, None, None])
+
+    def test_never_infer_a_choice_from_a_guard_scope_or_mixed_request(self):
+        for first, change in [
+            ("Use Redis for the search cache only in staging.", "Switch the search cache to SQLite."),
+            ("You may use Ruby for the importer.", "Switch the importer from Ruby to Python."),
+            ("Write the importer in Ruby if approved.", "Switch the importer to Python."),
+            ("Write the importer in Ruby and keep tests offline.", "Switch the importer to Python."),
+            ("Use React for the dashboard and sidebar.", "Change the dashboard and sidebar to Vue."),
+            ("Use React for the dashboard.", "Switch the dashboard to Vue after approval."),
+            ("Use React for the dashboard.", "Switch the dashboard to Vue. Publish it."),
+            ("Use React for the dashboard.", "Switch the dashboard from Angular to Vue."),
+            ("Use React for the dashboard.", "Switch the dashboard to CSV."),
+            ("Use React for the dashboard.", "Switch the dashboard widgets to Vue."),
+            ("You may use Redis for the cache.", "Replace Redis with SQLite."),
+            ("Keep secrets in the vault.", "Replace vault with cloud."),
+            ("Use Redis for network access.", "Change network access to SQLite."),
+            ("Render the cover as PNG. Never upload it.", "Switch the cover to JPEG."),
+            ("允许用 SQLite 存收藏记录。", "把收藏记录改用 Redis。"),
+            ("仅在本地用 SQLite 存浏览记录。", "把浏览记录改成 Redis。"),
+            ("侧栏背景用蓝色，按钮也用蓝色。", "把侧栏背景改成白色。"),
+            ("把订单流水保存为 JSON。", "把订单流水改成 CSV，如果获批。"),
+            ("启动参数用 JSON。", "把启动参数改成 YAML 并推送。"),
+        ]:
+            with self.subTest(first=first, change=change):
+                rows = self.history(first, change).rows
+                self.assertTrue(all(r["included"] and "subject" not in r for r in rows))
+
+    def test_vetoes_ambiguity_and_current_value_are_respected(self):
+        for rule in ("Do not change the loader tests.", "Never use MSTest.", "Keep the loader tests unchanged.",
+                     "Don’t touch the loader tests.", "Pause the loader tests.", "The loader tests are locked.",
+                     "If approved, use NUnit for the loader tests.", "Use NUnit for the loader tests in prod/."):
+            with self.subTest(rule=rule):
+                rows = self.history("Use NUnit for the loader tests.", rule, "Switch the loader tests to MSTest.").rows
+                self.assertTrue(all(r["included"] and "subject" not in r for r in rows))
+        rows = self.history("Use NUnit for the loader tests.", "Don't change the loader itself.",
+                            "Switch the loader tests to MSTest.", "Switch the loader tests from NUnit to xUnit.").rows
+        self.assertEqual([r.get("replaced_by") for r in rows], [3, None, None, None])
+        rows = self.history("用 SQLite 存搜索记录。", "搜索记录别动。", "把搜索记录改为 Redis。").rows
+        self.assertTrue(all(r["included"] and "subject" not in r for r in rows))
+        rows = self.history("Render the badge as PNG.", "Switch the badge from PNG to WebP.",
+                            "Output format: PNG.", "Replace PNG with HTML.").rows
+        self.assertEqual(rows[-1]["subject"], {"turn": 3, "quote": "Output format"})
+
+    def test_ten_thousand_turns_preserve_early_veto_and_exact_subjects(self):
+        # Exercise the replay without timing the disk or making 10,000 commits.
+        messages = (["Never change the widget 0."] + [f"Never deploy service {i}." for i in range(4999)]
+                    + [f"Use React for the widget {i}." for i in range(2500)]
+                    + [f"Change the widget {i} to Vue." for i in range(2500)])
+        sources, rows = [], []
+        for seq, body in enumerate(messages, 1):
+            sources.append(dict(seq=seq, body=body))
+            for start, stop, text, kind, slot, value, temp in clauses(body):
+                rows.append(dict(seq=seq, body=text, start=start, stop=stop, kind=kind,
+                                 slot=slot, value=value, turn_only=temp))
+        reconcile(sources, rows, False, None, package_scope, scope_contains)
+        self.assertEqual(rows[5000]["state"], "active")
+        self.assertNotIn("subject", rows[7500])
+        self.assertEqual(sum(r["state"] == "retired" for r in rows), 2499)
+        for i in range(1, 2500):
+            self.assertEqual(rows[7500 + i]["subject"], {"turn": 5001 + i, "quote": f"widget {i}"})

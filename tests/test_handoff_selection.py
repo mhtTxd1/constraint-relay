@@ -82,3 +82,31 @@ class HandoffSelection(unittest.TestCase):
         _, turns = self.view()
         self.assertNotIn(1, turns)
         self.assertIn(2, turns)
+
+    def test_approval_condition_survives_alternating_status_templates(self):
+        self.capture("Prepare the announcement.", "Wait for my approval before posting it.",
+                     "Show the reduced price in the announcement.")
+        for i in range(8):
+            self.capture(*(f"Sample {i} in window {name} took {14+i} ms." for name in "ABCDEFGHIJ"))
+        _, turns = self.view(900)
+        self.assertTrue({1, 2, 3}.issubset(turns))
+
+    def test_absent_explicit_approval_guard_blocks_even_a_positive_must(self):
+        self.capture("You must publish the report now.",
+                     "Wait for my approval before posting it, because " + "x" * 950)
+        pack, turns = self.view(900)
+        self.assertNotIn(1, turns)
+        self.assertIn("Partial coverage", pack.text)
+
+    def test_under_pressure_only_the_pause_is_delivered_until_resume(self):
+        self.capture("Build the editor.", "Pause work on the editor.",
+                     *(f"Run {n} took {n * 3} ms." for n in range(35)))
+        _, turns = self.view()
+        self.assertIn(2, turns)
+        self.assertNotIn(1, turns)
+        _, full = self.view(32768)
+        self.assertTrue({1, 2}.issubset(full))
+        self.capture("Resume work on the editor.")
+        _, turns = self.view()
+        self.assertIn(1, turns)
+        self.assertNotIn(2, turns)

@@ -3,26 +3,29 @@ from __future__ import annotations
 
 import re
 
+from .progress import _OPTION, _task, _title
+
 
 _LIMIT = 160
-_NAME = r"[\w-]+?(?: [\w-]+?){0,6}?"
+_NAME = r"[\w-]+?(?: [\w-]+?){0,9}?"
 _CUE = re.compile(
-    r"暂停|暂缓|稍后再做|放一放|取消|撤销|停止|别|先不|不要|暂时?不|禁止|请勿|不得|不准|继续|恢复|回到|方案|"
-    r"\b(?:pause|postpone|hold|cancel|stop|resume|continue|return|back|never|no|not|don['’]t)\b")
+    r"暂停|暂缓|稍后再做|放一放|取消|撤销|撤回|收回|停止|别|先不|不要|暂时?不|禁止|请勿|不得|不准|继续|恢复|回到|方案|"
+    r"\b(?:pause|postpone|hold|cancel|stop|resume|continue|return|back|never|no|not|don['’]t|"
+    r"drop|withdraw|revoke|rescind|retract|withdrawing|revoking)\b")
 _CONTROL = re.compile(
     r"请?(?:先|暂时|现在|全程|整个项目|绝对)?(?:(?:暂停(?:一下)?|暂缓|pause |postpone |hold (?:off on )?)|"
-    r"(?P<cancel>取消|撤销|停止|cancel |stop )|"
+    r"(?P<cancel>(?:我(?:们)?)?(?:取消|撤销|撤回)(?:刚才|之前)?|停止|"
+    r"(?:i )?(?:cancel|drop|withdraw|retract) (?:the |my |our )?request (?:for|to) |(?:i )?cancel |stop )|"
     r"(?P<stop>先?别|先不|不要再?|暂时?不|禁止|请勿|不得|不准|do not |don['’]t |never |no )|"
     r"(?P<resume>继续处理|继续做|继续|恢复|回到|resume |continue |return to |go back to ))"
-    rf" *(?:work on |working on )?(?:the )?(?P<name>{_NAME})(?: for now| yet|吧|了)?")
+    rf" *(?:work on |working on )?(?P<article>the |an? |our )?(?P<name>{_NAME})(?: for now| yet|吧|了)?")
 _POST = re.compile(rf"(?:请?先?(?:把|将) *)?(?P<name>{_NAME}) *(?:先|暂时)?(?:暂停|暂缓|稍后再做|放一放)")
 _PUT = re.compile(rf"put (?:the )?(?P<name>{_NAME}) on hold(?: for now)?")
-_TASK = re.compile(
-    r"(?:请?先?(?:帮我)?(?:完成|开发|实现|设计|构建|创建|编写|撰写|写|生成|整理|添加|制作|准备|"
-    r"分析|排查|优化|修复|修改|改|做|更新|重构|补充|暂时记录) *|"
-    r"(?:please )?(?:build|develop|design|create|implement|finish|complete|write|draft|prepare|"
-    r"generate|update|add|work on|fix|investigate|refactor|optimize|do) (?:the |an? |our )?)"
-    rf"({_NAME})")
+_WITHDRAW = re.compile(
+    r"(?:(?:(?:(?:i|we) )?(?:withdraw|revoke|rescind) |i(?: am|['’]m) (?:withdrawing|revoking) )"
+    r"(?:my |our |your |the )?(?:prior |previous )?|you no longer have )"
+    r"(?:permission|approval|authorization|consent) (?:for you )?to (.+)|"
+    r"(?:我(?:们)?|请)?(?:撤回|收回|撤销)(?:刚才|之前|先前)?(?:对)?(.+?)的(?:授权|许可|权限)", re.I)
 # Never interpret a repeated qualifier or a coordination as a task name.
 _UNSAFE = re.compile(
     r"和|与|及|并|或|再|同时|然后|还要|如果|假如|若|是否|不|没|未|除非|只|仅|等|之后|之前|后再|"
@@ -33,17 +36,17 @@ _UNSAFE = re.compile(
     r"protect|preserve|prevent|require|forbid|prohibit|disallow|retain|ensure|read-only|"
     r"rules?|requirements?|permissions?|approvals?|approved?|sign-off|confirmation|authorization|"
     r"policy|constraints?|restrictions?|pause|resume|cancel|it|this|that|all|everything|both)\b")
-_VERBS = {"发布": "publish", "推送": "push", "部署": "deploy", "提交": "commit"}
+_VERBS = {"发布": "publish", "推送": "push", "部署": "deploy", "提交": "commit", "上传": "upload"}
 _ACTION = re.compile(
     r"(?:请?(?:先|现在|马上|立即|直接|立刻)?就?(?:(?:把|将)(?P<object>[\w-]{1,24}))?"
-    r"(?P<zh>发布|推送|部署|提交) *(?P<rest>[\w./-]+(?: [\w./-]+)?)?|"
-    r"(?:please )?(?:now )?(?:git )?(?P<en>publish|push|deploy|commit)"
-    r"(?: (?:the )?(?P<target>[\w./-]+(?: [\w./-]+){0,5}?))?(?: now| immediately)?)")
+    r"(?P<zh>发布|推送|部署|提交|上传) *(?P<rest>[\w./-]+(?: [\w./-]+)?)?|"
+    r"(?:please )?(?:now )?(?:git )?(?P<en>publish|push|deploy|commit|upload)"
+    r"(?: (?P<article>the )?(?P<target>[\w./-]+(?: [\w./-]+){0,5}?))?(?: now| immediately)?)", re.I)
 _NOUN = {"publishing": "publish", "publication": "publish", "pushing": "push",
-         "deployment": "deploy", "deploying": "deploy", "committing": "commit"}
+         "deployment": "deploy", "deploying": "deploy", "committing": "commit", "uploading": "upload"}
 _GERUND = {"writing": "write", "drafting": "draft", "building": "build", "creating": "create",
-           "implementing": "implement", "developing": "develop", "designing": "design"}
-_MENTION = re.compile(r"发布|推送|部署|提交|\b(?:publish\w*|push\w*|deploy\w*|commit\w*)\b")
+           "implementing": "implement", "developing": "develop", "designing": "design", "adding": "add"}
+_MENTION = re.compile(r"发布|推送|部署|提交|上传|\b(?:publish\w*|push\w*|deploy\w*|commit\w*|upload\w*)\b")
 # A Chinese action verb is also a common noun modifier ("发布页面显示异常").
 # Require a bounded object or destination, not an arbitrary trailing sentence.
 _OBJECT = re.compile(
@@ -52,10 +55,11 @@ _OBJECT = re.compile(
     r"(?: *(?:到|至) *[\w./-]{1,32})?")
 _NON_ACTION = re.compile(
     r"说明|计划|方案|流程|清单|脚本|检查|按钮|通知|日志|命令|指南|策略|(?<!当)[前后](?!端)|时|"
-    r"明天|今晚|下周|需|应该|记录|修复|优化|修改|改成|删除|通过|获批|再|请|别|"
+    r"明天|今晚|下周|需|应该|记录|修复|优化|修改|改成|删除|通过|获批|再|请|别|安全|条件|进度|状态|已|失败|"
     r"\b(?:notes?|plan|script|checklist|instructions?|guide|notifications?|messages?|button|"
     r"command|is|are|was|requires?|disabled|enabled|fails?|failed|today|later|tomorrow|tonight|"
-    r"next|on|in|at|by|as|for|via|using|under|following|upon|except)\b")
+    r"next|on|in|at|by|as|for|via|using|under|following|upon|except|safety|security|controls?|limits?|"
+    r"progress|status|stalled|errors?|speed|completed|succeeded)\b")
 # "Do not publish until I approve" stops the operation now. By contrast,
 # "cancel publish if ..." makes the cancellation itself conditional.
 _APPROVAL = re.compile(
@@ -80,15 +84,19 @@ def _action(text):
     match = _ACTION.fullmatch(text)
     if not match:
         return None
-    verb = match["en"] or _VERBS[match["zh"]]
-    target = (match["object"] or "") + (match["rest"] or match["target"] or "")
+    verb = (match["en"] or _VERBS[match["zh"]]).casefold()
+    scope = (match["object"] or "") + (match["rest"] or match["target"] or "")
+    target = scope.casefold()
     if target in ("now", "immediately", "一下"):
-        target = ""
+        return verb, ""
     if match["zh"] and not _OBJECT.fullmatch(target):
         return None
-    if (target != "it" and _UNSAFE.search(target)) or _MENTION.search(target) or _NON_ACTION.search(target):
+    if (match["en"] and " " in target and not match["article"]
+            and not target.startswith("to ") and " to " not in target):
         return None
-    return verb, target
+    if _UNSAFE.search(target) or _MENTION.search(target) or _NON_ACTION.search(target):
+        return None
+    return verb, scope
 
 
 def _command(text):
@@ -103,7 +111,11 @@ def _command(text):
     kind = next((k for k in ("cancel", "stop", "resume") if match.groupdict().get(k)), "pause")
     if direct != text and kind != "stop":
         return None
-    name = re.sub(r"^(发布|部署|推送|提交)(?:任务|操作|工作)$", r"\1", match["name"].strip())
+    name = re.sub(r"^(发布|部署|推送|提交|上传)(?:任务|操作|工作)$", r"\1", match["name"].strip())
+    if kind == "cancel":
+        name = re.sub(r"(?:这个|这项|的)需求$", "", name)
+    elif kind in ("pause", "resume"):
+        name = name.removesuffix("的工作")
     if len(name) > 64 or _UNSAFE.search(name):
         return None
     verb, space, rest = name.partition(" ")
@@ -112,23 +124,51 @@ def _command(text):
         return kind, action
     if kind == "stop" or _MENTION.search(name):
         return None
-    return kind, _GERUND.get(verb, verb) + space + rest
+    name = _GERUND.get(verb, verb) + space + rest
+    # "Cancel writing the guide" must not match "Design the guide".
+    if match.re is _CONTROL and not match["article"] and (task := _task(name)):
+        return kind, task[0] + ":" + task[1][0]
+    return kind, name
 
 
-def _matches(text, kind, name):
-    task = _TASK.fullmatch(text)
-    if _MENTION.search(text) or _UNSAFE.search(task[1] if task else text):
-        return False
-    if text == name or (task and task[1] == name):
-        return True
-    if task and re.sub(r"^(?:please |请?先?(?:帮我)?)", "", text) == name:
-        return True
-    # Short, explicitly delimited focus names are for deferral only.
-    if kind != "cancel" and task:
-        return (task[1] in (name + "布局", name + "超时问题")
-                or text == "分析" + name.removesuffix("分析")
-                or name.endswith("分析") and text == "分析" + name[:-2] + "速度")
-    return False
+def _keys(text):
+    """Index exact names only. An omitted destination still needs a unique object."""
+    action = _action(text)
+    if action:
+        verb, scope = action
+        yield verb, ""
+        if scope:
+            yield verb, scope.casefold()
+            # Preserve case in explicitly named permissions (branches, paths).
+            yield "withdraw", verb, scope
+            parts = re.split(r" to |到|至", scope, flags=re.I)
+            if len(parts) == 2 and all(parts):
+                yield "withdraw", verb, parts[0]
+        return
+    text = text.casefold()
+    task = _task(text)
+    if not task:
+        # A literal format assignment may be put on hold, never cancelled.
+        if (not text.isascii() and re.fullmatch(r"[\w-]+(?:导出|输出|格式)(?:为|使用|采用) *[a-z0-9]+", text)
+                and not _MENTION.search(text) and not _UNSAFE.search(text)):
+            yield "focus:" + text
+        return
+    verb, titles = task
+    yield verb + ":" + titles[0]
+    for name in titles:
+        yield name
+        if verb in ("加", "加上", "增加", "添加") and (option := _OPTION.fullmatch(name)):
+            yield "request:" + option[1]
+    # Existing short focus names are for deferral only.
+    if len(titles) == 1:
+        name = titles[0]
+        for suffix in ("布局", "超时问题"):
+            if name.endswith(suffix):
+                yield "focus:" + name[:-len(suffix)]
+        if verb == "分析":
+            yield "focus:" + name + "分析"
+            if name.endswith("速度"):
+                yield "focus:" + name[:-2] + "分析"
 
 
 def _redirect(text):
@@ -148,7 +188,7 @@ def _redirect(text):
     second = _command(parts[1])
     if first and second:
         return [first, second] if first[1] != second[1] else []
-    if first and _NEXT.fullmatch(parts[1]):
+    if first and _NEXT.fullmatch(parts[1]) and not _QUALIFIER.search(parts[1]):
         return [first]
     if withdrawal or (first and isinstance(first[1], tuple) and first[0] == "pause"
                       and re.fullmatch(r"等我(?:明确)?(?:确认|同意|批准)", parts[1])):
@@ -160,55 +200,54 @@ def _redirect(text):
     return []
 
 
-def _eligible(row, sources, counts):
-    seq = row["seq"]
-    return (row["category"] == "goal" and not row["slot"] and not row["turn_only"]
-            and counts[seq] == 1 and len(row["body"]) <= _LIMIT
-            and sources[seq]["body"].strip() == row["body"])
-
-
 class HoldState:
-    """Local to one replay. Index whole operations by verb and exact scope."""
+    """Local to one replay. Paused duplicates still count toward ambiguity."""
     def __init__(self):
         self.markers = {}
-        self.operations = {}
+        self.targets = {}
 
     def update(self, row, sources, counts):
         # Every retirement path must invalidate this index, including an
         # unrelated edit or task closure. No routing hints enter the ledger.
-        if not _eligible(row, sources, counts):
+        if (row["category"] != "goal" or row["slot"] or row["turn_only"]
+                or len(row["body"]) > _LIMIT):
             return
-        action = _action(row["body"].casefold().rstrip("。.!！"))
-        if not action:
-            return
-        verb, scope = action
-        for key in ((verb, ""), action) if scope else (action,):
+        seq = row["seq"]
+        # A matching clause in a larger turn competes for the name, but
+        # cannot be withdrawn separately from its surrounding conditions.
+        whole = counts[seq] == 1 and sources[seq]["body"].strip() == row["body"]
+        for key in set(_keys(row["body"].rstrip("。.!！"))):
             if row["state"] == "active":
-                self.operations.setdefault(key, {})[row["seq"]] = row
+                self.targets.setdefault(key, {})[id(row)] = row if whole else None
             else:
-                bucket = self.operations[key]
-                del bucket[row["seq"]]
+                bucket = self.targets[key]
+                del bucket[id(row)]
                 if not bucket:
-                    del self.operations[key]
+                    del self.targets[key]
 
-    def operation(self, name):
-        bucket = self.operations.get(name)
-        return next(iter(bucket.values())) if bucket and len(bucket) == 1 else None
-
-
-def _target(active, sources, counts, kind, name, holds):
-    """A duplicate goal is ambiguous even if only one copy is paused."""
-    if isinstance(name, tuple):
-        return holds.operation(name)
-    found = None
-    for r in active:
-        if not _eligible(r, sources, counts):
-            continue
-        if _matches(r["body"].casefold().rstrip("。.!！"), kind, name):
-            if found is not None:
+    def target(self, name, kind, text):
+        keys = [name]
+        if kind == "withdraw" and name[1]:
+            keys = [("withdraw", *name)]
+        elif isinstance(name, str):
+            located = _title(name)
+            if located != name:
+                keys.append(located)
+            if kind in ("pause", "resume"):
+                keys.append("focus:" + name)
+            elif kind == "cancel" and text.endswith("需求"):
+                keys.append("request:" + name)
+        found = None
+        for key in keys:
+            bucket = self.targets.get(key)
+            if not bucket:
+                continue
+            if len(bucket) != 1 or found is not None:
                 return None
-            found = r
-    return found
+            found = next(iter(bucket.values()))
+            if found is None:
+                return None
+        return found
 
 
 def _end_detour(active, held, text):
@@ -227,10 +266,20 @@ def hold_transition(active, row, sources, counts, holds):
     source = sources[seq]["body"]
     if len(source) > _LIMIT or row["category"] == "note" or row["turn_only"] or counts[seq] > 2:
         return None
-    text = source.strip().casefold().rstrip("。.!！")
+    raw = source.strip().rstrip("。.!！")
+    text = raw.casefold()
     if source[:row["start"]].strip() or not _CUE.search(text):
         return None
-    command = _command(text) if counts[seq] == 1 and source.strip() == row["body"] else None
+    whole = counts[seq] == 1 and source.strip() == row["body"]
+    withdrawal = _WITHDRAW.fullmatch(raw) if whole else None
+    if withdrawal:
+        action = _action(withdrawal[1] or withdrawal[2])
+        if not action:
+            return []
+        row["category"] = "rule"
+        command = "withdraw", action
+    else:
+        command = _command(text) if whole else None
     commands = [command] if command else _redirect(text)
     if not commands:
         return None
@@ -241,7 +290,7 @@ def hold_transition(active, row, sources, counts, holds):
         return []
     if row["category"] == "goal":
         row["category"] = "change"
-    resolved = [(_target(active, sources, counts, kind, name, holds), kind, name)
+    resolved = [(holds.target(name, kind, text), kind, name)
                 for kind, name in commands if kind != "resume" or not isinstance(name, tuple)]
     if len(resolved) == 2 and resolved[0][0] is resolved[1][0]:
         return []  # Two different phrasings point at the same task.

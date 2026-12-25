@@ -1,10 +1,11 @@
-"""Resolve narrow output-format edits against active user excerpts."""
+"""Resolve narrow, source-backed changes to formats and named project choices."""
 from __future__ import annotations
 
+from collections import namedtuple
 import re
 
 
-_FORMAT = (r"pdf|markdown|md|docx|pptx|xlsx|csv|tsv|jsonl?|xml|ya?ml|html|"
+_FORMAT = (r"pdf|markdown|md|docx|pptx|xlsx|csv|tsv|jsonl?|xml|ya?ml|toml|html|纯文本|plain text|"
            r"txt|rtf|odt|png|jpe?g|svg|webp")
 _MENTION = re.compile(rf"(?<![a-z0-9_.-])(?:{_FORMAT})(?![a-z0-9_-])", re.I)
 _END = r"[。.!！]?"
@@ -40,7 +41,7 @@ _EXPLICIT = re.compile(
     rf"(?:\s*(?:改成|改为|换成|替换为)\s*|\s+(?:with|to)\s+)(?P<value>{_FORMAT})"
     # Preserve existing edits with a trailing retention request. They can
     # replace a simple source, but cannot themselves be retired as simple.
-    rf"(?P<keep>[，,]\s*(?:保留[\w ]+|[\w ]+仍然保留|keep [\w ]+))?{_END}", re.I)
+    rf"(?P<keep>[，,]\s*(?:保留[\w ]+|[\w ]+仍然保留|keep [\w ]+))?(?:\s*吧)?{_END}", re.I)
 _INSTEAD_OF = re.compile(rf"use (?P<value>{_FORMAT}) instead of (?P<old>{_FORMAT}){_END}", re.I)
 
 # A closed noun list keeps coordination, conditions and authority out of the
@@ -65,9 +66,10 @@ _EN_FOR = re.compile(
 _ITEM_LABEL = re.compile(
     rf"({_EN_ITEM})(?: export| output)?(?: format)?|({_ZH_ITEM})(?:导出|输出|的)?(?:格式)?")
 _PROTECTED = re.compile(
-    r"授权|许可|允许|批准|审批|同意|确认|可以|不得|不可|务必|严禁|禁止|不要|不许|必须|如果|除非|"
+    r"授权|许可|允许|批准|获批|审批|同意|确认|可以|不得|不可|务必|严禁|禁止|不要|不许|必须|如果|除非|"
+    r"不能|不准|[别不](?:改|动|换)|请勿|"
     r"\b(?:may|can|allow\w*|permission|authori[sz]\w*|approved?|approval|never|must|only|"
-    r"do not|don't|not|if|unless|until|when|without)\b", re.I)
+    r"do not|don['’]t|not|no|if|unless|until|when|without)\b", re.I)
 # Protect the replacement itself, not a later "keep JSON output" clause
 # attached to an unrelated edit. An unsupported named edit must not fall
 # through to loose word replacement just because its new value is unknown.
@@ -80,6 +82,97 @@ _EDIT_SCOPE = re.compile(r"\b(?:format|change|switch|edit|alter)\b|格式|更改
 
 def is_format(value):
     return _MENTION.fullmatch(value) is not None
+
+
+# Names are open, values are bounded. Do not equate a language, an output
+# type and a storage choice just because they refer to the same component.
+_KINDS = {word: group for group, words in enumerate((
+    "python ruby rust go java javascript typescript kotlin swift scala lua c c++ c# php perl bash powershell",
+    "sqlite redis mysql postgres postgresql mongodb mariadb dynamodb leveldb memory in-memory 内存 内存存储 内存数据库",
+    "nunit mstest xunit junit pytest unittest jest vitest mocha jasmine playwright cypress",
+    "react vue svelte angular solid preact",
+    "webpack vite rollup esbuild parcel",
+    "kafka rabbitmq nats activemq pulsar",
+    "django flask fastapi express koa",
+    "redux zustand mobx pinia vuex",
+    "蓝色 白色 黑色 灰色 绿色 红色 黄色 紫色 橙色 blue white black gray green red yellow purple orange",
+    "中文 英文 日文 法文 德文 西班牙语 chinese english japanese french german spanish",
+)) for word in words.split()}
+_VALUE = r"(?:[a-z][a-z0-9+#.-]{0,30}|[\u4e00-\u9fff]{2,8}|plain text|(?:an? )?in-memory (?:store|database))"
+_CHOICE_VALUE = re.compile(r"(?<![a-z0-9_-])(?:" + "|".join(map(re.escape, _KINDS)) + r")(?![a-z0-9_-])", re.I)
+_EN_NAME = r"[a-z0-9][a-z0-9-]*(?: [a-z0-9-]+){0,5}?"
+_ZH_NAME = r"[\u4e00-\u9fffa-z0-9-]{2,32}?"
+_UNSAFE_NAME = re.compile(
+    r"和|与|或|并|如果|若|仅|只|不可|不许|没有|除外|之前|之后|保留|保持|权限|推送|部署|发布|提交|删除|访问|"
+    r"\b(?:and|or|both|all|also|with|for|in|on|under|within|except|before|after|while|then|"
+    r"this|that|it|keep|avoid|access|permissions?|approval|push|deploy|commit|publish|delete)\b", re.I)
+_USE = re.compile(rf"(?:please )?(?:use|switch to) (?P<value>{_VALUE}) for (?:the )?(?P<name>{_EN_NAME})(?: too)?", re.I)
+_BUILD = re.compile(rf"(?:please )?(?:write|implement|build|render|save|export) (?:the )?"
+                    rf"(?P<name>{_EN_NAME}) (?:in|as) (?P<value>{_VALUE})", re.I)
+_ZH_USE = re.compile(rf"请?(?:把|将)?(?P<name>{_ZH_NAME})(?:也)?(?:保存[成为]|使用|采用|用|为) *(?P<value>{_VALUE})", re.I)
+_ZH_BUILD = re.compile(rf"请?(?:使用|用) *(?P<value>{_VALUE}) *(?:存储|保存|存|编写|写|实现|开发) *(?P<name>{_ZH_NAME})", re.I)
+_DECISION = re.compile(r"(?:(?:final decision|actually|correction)[,:]? |(?:最后|最终)(?:确定|决定)[，：,]? *)", re.I)
+_SWITCH = re.compile(rf"(?:please )?(?:only |just )?(?:change|switch|set|revert) (?:only |just )?(?:the )?"
+                     rf"(?P<name>{_EN_NAME})(?: from (?P<old>{_VALUE}))? (?:back )?to (?P<value>{_VALUE})", re.I)
+_ZH_SWITCH = re.compile(
+    rf"请?(?:只|仅)?(?:把|将)? *(?P<name>{_ZH_NAME}) *(?P<format>的格式)?(?:从 *(?P<old>{_VALUE}) *)?"
+    rf"(?:改成|改为|改回|换成|换为|改用)(?:使用|用)? *(?P<value>{_VALUE})"
+    rf"(?:[，,] *(?:取消|放弃)(?:原来|之前)的 *(?P<withdraw>{_VALUE}) *方案)?", re.I)
+_SWAP = re.compile(rf"(?:swap|replace|switch from) (?P<old>{_VALUE}) (?:for|with|to) (?P<value>{_VALUE})", re.I)
+_Choice = namedtuple("_Choice", "name value old withdrawn")
+
+
+def _kind(value):
+    if is_format(value):
+        return "format"
+    if "in-memory " in value.casefold():
+        return _KINDS["in-memory"]
+    return _KINDS.get(value.casefold())
+
+
+def _choice(text, *, edit):
+    """Only complete clauses with explicit change framing can supersede a choice."""
+    if len(text) > 160:
+        return None
+    text = text.rstrip("。.!！")
+    decision = _DECISION.match(text) if edit else None
+    if decision:
+        text = text[decision.end():]
+    if edit and text.casefold().startswith("switch to "):
+        match = _USE.fullmatch(text)
+    elif edit and text.casefold().endswith(" instead"):
+        match = _USE.fullmatch(text[:-8])
+    elif not edit or decision:
+        match = (_USE.fullmatch(text) or _BUILD.fullmatch(text)
+                 or _ZH_USE.fullmatch(text) or _ZH_BUILD.fullmatch(text)
+                 or (decision and _SWITCH.fullmatch(text)))
+    else:
+        match = _SWITCH.fullmatch(text) or _ZH_SWITCH.fullmatch(text) or _SWAP.fullmatch(text)
+    if not match:
+        return None
+    fields = match.groupdict()
+    name = fields.get("name")
+    value = fields["value"].casefold()
+    kind = _kind(value)
+    # A new tool name may be useful for a comparison, never sufficient to
+    # erase a choice. Limit this fallback to named, identifier-like values.
+    if kind is None and (not name or not value.isascii() or not fields["value"][0].isupper()
+                         or _PROTECTED.search(value) or _UNSAFE_NAME.search(value)):
+        return None
+    if fields.get("format") and kind != "format":
+        return None
+    if name and kind == "format":
+        name = re.sub(r"(?: format|的?格式)$", "", name, flags=re.I)
+        if not name:
+            return None
+    if name and (len(name) > 64 or _UNSAFE_NAME.search(name) or _PROTECTED.search(name)):
+        return None
+    old = fields.get("old") or fields.get("withdraw")
+    if edit and not old and name and _kind(name) is not None:
+        name, old = None, name
+    if old and fields.get("withdraw") and fields.get("old"):
+        return None
+    return _Choice(name, value, old and old.casefold(), bool(fields.get("withdraw")))
 
 
 def _edit(text):
@@ -103,6 +196,8 @@ def _subject(row, change, edit):
         for pattern in _ASSIGNMENTS:
             if assignment := pattern.fullmatch(row["body"]):
                 return {"turn": row["seq"], "quote": assignment["label"]}
+        if edit.groupdict().get("label") and (choice := _choice(row["body"], edit=False)) and is_format(choice.value):
+            return {"turn": row["seq"], "quote": choice.name}
     return None
 
 
@@ -126,15 +221,130 @@ def _turn_edit(text, source, count):
     return None
 
 
-def format_revision(active, row, sources, counts):
-    """Return rows to retire, or None to leave non-format transitions alone."""
+_LIMIT = re.compile(r"保留|保持|不变|仅在|暂停|锁定|取消|"
+                    r"\b(?:keep|unchanged|avoid|retain|preserve|forbid|require|except|after|before|locked|pause|cancel)\b", re.I)
+_POSSIBLE = re.compile(r"^(?:use |write |render |switch |change |set |replace |(?:请|只|仅)?(?:把|将|用))|"
+                       r"使用|采用|改成|改为|改用|换成|保存[成为]|\b(?:format|uses)\b|[:：]", re.I)
+_ADDITION = re.compile(r"(?:add |include |create |write |添加|增加|给.{1,24}加)", re.I)
+_WORDS = re.compile(r"[a-z0-9_+#-]+|[\u4e00-\u9fff]")
+
+
+def _separate(row, source, count):
+    """Allow a distinct additive sentence to survive with its exact span."""
+    body = row["body"]
+    if count == 1:
+        return source.strip() == body
+    if (count != 2 or len(source) > 320 or not body.endswith((".", "。"))
+            or not source.lstrip().startswith(body)):
+        return False
+    rest = source[row["stop"]:].strip()
+    return (_ADDITION.match(rest) and not _PROTECTED.search(rest)
+            and not _UNSAFE_NAME.search(rest) and not _LIMIT.search(rest))
+
+
+class ChoiceIndex:
+    """Index new live rows once per replay, without caching prompts across sessions."""
+
+    def __init__(self):
+        self.start = 0
+        self.names = {}
+        self.values = {}
+        self.guards = {}
+        self.pending = set()
+
+    def extend(self, active, seq, sources, counts):
+        for prior in reversed(active):
+            turn = prior["seq"]
+            if turn < self.start:
+                break
+            if turn >= seq or prior["category"] == "note":
+                continue
+            self.pending.update(prior.get("review_turns", ()))
+            body = prior["body"]
+            changed = prior["category"] == "change"
+            choice = _choice(body, edit=changed)
+            if (choice and choice.name and (prior["category"] == "goal" or changed)
+                    and not prior["slot"] and not prior["turn_only"]
+                    and _separate(prior, sources[turn]["body"], counts[turn])):
+                entry = prior, choice
+                self.names.setdefault(choice.name.casefold(), {})[id(prior)] = entry
+                self.values.setdefault(choice.value, {})[id(prior)] = entry
+                continue
+            protected = (prior["category"] == "rule" or prior["turn_only"] or counts[turn] != 1
+                         or _PROTECTED.search(body) or _LIMIT.search(body))
+            if protected or choice or _POSSIBLE.search(body):
+                guard = prior, body.casefold(), bool(protected)
+                for word in set(_WORDS.findall(guard[1])):
+                    self.guards.setdefault(word, []).append(guard)
+        self.start = seq
+
+    def guarded(self, term, *, restrictions_only=False):
+        # Check exact text in the smallest posting list. An unrelated rule
+        # containing "goals" must not veto a switch to Go.
+        words = _WORDS.findall(term)
+        possible = min((self.guards.get(word, ()) for word in words), key=len, default=())
+        for r, body, protected in possible:
+            if r["state"] != "active" or (restrictions_only and not protected) or term not in body:
+                continue
+            if not term.isascii() or re.search(r"(?<![a-z0-9_-])" + re.escape(term) + r"(?![a-z0-9_-])", body):
+                return True
+        return False
+
+    def resolve(self, row, edit):
+        row["category"] = "change"
+        name, value, old, _ = edit
+        key = name.casefold() if name else None
+        bucket = self.names.get(key, {}) if name else self.values.get(old, {})
+        matches = []
+        for prior, choice in bucket.values():
+            if prior["state"] != "active":
+                continue
+            if (prior.get("paused_by") or choice.withdrawn or prior["seq"] in self.pending
+                    or (prior["category"] == "change" and not prior.get("subject"))):
+                return []
+            matches.append((prior, choice))
+            if len(matches) > 4:
+                return []
+        if not matches:
+            return []
+        # Unresolved edits compete by subject. A failed switch of one
+        # component to Vue cannot veto every other component using Vue.
+        values = {value, *(choice.value for _, choice in matches)}
+        if (key and self.guarded(key)) or any(self.guarded(v, restrictions_only=bool(key)) for v in values):
+            return []
+        if not name or len(matches) > 1 or any(_kind(v) is None for v in values):
+            row["review_turns"] = sorted({prior["seq"] for prior, _ in matches})
+            return []
+        prior, choice = matches[0]
+        if (old and old != choice.value) or _kind(choice.value) != _kind(value):
+            return []
+        row["subject"] = prior.get("subject") or {"turn": prior["seq"], "quote": choice.name}
+        del bucket[id(prior)]
+        del self.values[choice.value][id(prior)]
+        return [prior]
+
+
+def format_revision(active, row, sources, counts, choices):
+    """Return rows to retire or None to try the other kinds of transitions."""
     text, seq = row["body"], row["seq"]
     edit = _turn_edit(text, sources[seq]["body"], counts[seq])
     if not edit:
+        if choice := _choice(text, edit=True):
+            if (row["turn_only"] or row["category"] == "note" or counts[seq] != 1
+                    or sources[seq]["body"].strip() != text):
+                return []
+            choices.extend(active, seq, sources, counts)
+            return choices.resolve(row, choice)
         replacement = _REPLACE_PREFIX.match(text)
-        if replacement and (_MENTION.match(text, replacement.end()) or _PROTECTED.search(text)
-                            or (_NAMED.fullmatch(replacement[1]) and _MENTION.search(text))):
-            return []
+        if replacement:
+            token = replacement[1].casefold()
+            if (_MENTION.match(text, replacement.end()) or _PROTECTED.search(text)
+                    or _kind(token) is not None or _CHOICE_VALUE.match(text, replacement.end())
+                    or (_NAMED.fullmatch(token) and _MENTION.search(text))):
+                return []
+            choices.extend(active, seq, sources, counts)
+            if token in choices.names or choices.guarded(token, restrictions_only=True):
+                return []
         return None
     fields = edit.groupdict()
     label, old, keep = fields.get("label"), fields.get("old"), fields.get("keep")
@@ -169,14 +379,15 @@ def format_revision(active, row, sources, counts):
         body = prior["body"]
         # An explicit change quotes both values. Only the destination is live.
         change = _edit(body) if prior["category"] == "change" else None
-        live = change["value"] if change else body
+        choice = _choice(body, edit=True) if not change and prior.get("subject") else None
+        live = change["value"] if change else choice.value if choice else body
         mention = _MENTION.search(live)
         if not mention:
             if (_EDIT_SCOPE.search(body) and (prior["category"] == "rule" or _PROTECTED.search(body))
                     and (_FORMAT_WORD.search(body) or (target_name in body.casefold() if label else _NAMED.search(body)))):
                 return []
             continue
-        standalone = counts[seq] == 1 and sources[seq]["body"].strip() == body
+        standalone = (counts[seq] == 1 or label) and _separate(prior, sources[seq]["body"], counts[seq])
         subject = _subject(prior, change, edit) if standalone else None
         # A pause changes eligibility, never the name a row competes under.
         origin = prior.get("subject") or subject
