@@ -6,14 +6,19 @@ from hashlib import sha256
 from io import BytesIO
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
+from secrets import token_hex
+import shlex
+import stat
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo
 
 from . import __version__
-from .engine import project_key
+from .engine import DEFAULT_BUDGET, project_key
 from .hosts import EVENTS, PACKAGED
-from .installer import command, hook_argv
+from .installer import _command_args, _managed, command, hook_argv
 
 RESOURCES = Path(__file__).with_name("adapters")
 
@@ -66,6 +71,13 @@ def _deepseek(project, home, budget, slug):
     return files, "local.patch.yml", "DSH Web: start with --patch pointing to this file. Keep the folder private."
 
 
+def _capture(bridge):
+    if os.name == "nt":
+        return {"capture.cmd": ("@echo off\r\nsetlocal DisableDelayedExpansion\r\n"
+                                "chcp 65001 >nul\r\n" + bridge + "\r\n").encode()}
+    return {"capture.sh": ("#!/bin/sh\nexec " + bridge + "\n").encode()}
+
+
 def _doubao(project, home, budget, slug):
     # The personal plugin can be synced by its owner. Never put a user name,
     # executable path, project path or saved prompts inside the upload folder.
@@ -82,16 +94,13 @@ def _doubao(project, home, budget, slug):
         'if not defined state set "state=%LOCALAPPDATA%\\ConstraintRelay"\r\n'
         f'"%state%\\{win}\\capture.cmd"\r\n'
     )
-    local = {"capture.cmd": ("@echo off\r\nsetlocal DisableDelayedExpansion\r\n"
-                              "chcp 65001 >nul\r\n" + bridge + "\r\n").encode()} if os.name == "nt" else {
-        "capture.sh": ("#!/bin/sh\nexec " + bridge + "\n").encode()}
     handler = {
         "type": "command", "timeout": 4,
         "command": 'sh "$PLUGIN_ROOT/com.doubao/hooks/scripts/dispatch.sh"',
         "commandWindows": r'"%PLUGIN_ROOT%\com.doubao\hooks\scripts\dispatch.cmd"',
     }
     files = {
-        **local,
+        **_capture(bridge),
         "plugin/project.json": _json({"publicationType": "PERSONAL", "resourceType": "plugin"}),
         "plugin/plugin.json": _json({
             "name": "constraint-relay-" + slug, "version": __version__,
@@ -139,11 +148,311 @@ def prepared_status(project, home, agent, budget):
     return "absent" if not root.exists() else "prepared" if _matches(root, files) else "different"
 
 
-def prepare(project, home, agent, budget):
-    """Install nothing into a host. Stage an entire package before exposing it."""
+# SHA-256 of the bytes shipped by v0.7.0's builders (UTF-8, normalized LF).
+# The manifest version alone doesn't distinguish changes to a bundled adapter.
+_V070 = {
+    "deepseek": ("package.json", "index.js",
+                 "2487c6a671d42d6804f67f1a398e8ff4be1f993217dbea0cc786c502cfa00e35"),
+    "doubao": ("plugin/plugin.json", "plugin/skills/constraint-relay/SKILL.md",
+               "b1ef59e8341c75c0e3ffd59c7754ccd4c538a960e79b921505765df0939c3788"),
+}
+
+
+def _generated(old, files, agent, project, home):
+    """Reconstruct a known package. Only its launcher and budget may have moved."""
+    expected = files.copy()
+    manifest, resource, digest = _V070[agent]
+    if old[manifest] != files[manifest] or old[resource] != files[resource]:
+        if sha256(old[resource]).hexdigest() != digest:
+            return False
+        expected[resource] = old[resource]
+        expected[manifest] = _json({**json.loads(files[manifest]), "version": "0.7.0"})
+
+    # Never resolve or run an executable found in the previous package.
+    join = subprocess.list2cmdline if os.name == "nt" else shlex.join
+    event = "UserPromptSubmit"
+    try:
+        if agent == "deepseek":
+            args = json.loads(old["relay.json"])["commands"][event]
+            if not isinstance(args, list) or not all(isinstance(a, str) for a in args):
+                return False
+            line = join(args)
+        elif os.name == "nt":
+            line = old["capture.cmd"].decode().split("\r\n")[3]
+            args = _command_args(line, PureWindowsPath)
+        else:
+            line = old["capture.sh"].decode().split("\n")[1].removeprefix("exec ")
+            args = _command_args(line, PurePosixPath)
+        if not _managed({"command": line}, agent, event, mixed=False):
+            return False
+        launcher = args[:args.index("--home")]
+        budget = int(args[args.index("--budget") + 1])
+    except (ValueError, KeyError, IndexError, TypeError, RecursionError):
+        return False
+
+    def previous(trigger):
+        current = hook_argv(agent, trigger, home, budget, project)
+        return launcher + current[current.index("--home"):]
+
+    if agent == "deepseek":
+        expected["relay.json"] = _json({
+            "project": str(project),
+            "commands": {e: previous(e) for e in EVENTS[agent]},
+        })
+    else:
+        expected.update(_capture(join(previous(event))))
+    return budget if old == expected else False
+
+
+class PackageChanged(ValueError):
+    """An ordinary build will not replace differing files."""
+
+
+def previous_budget(project, home, agent):
+    """Read the previous limit only from a complete, recognized local package."""
+    if agent not in _V070:
+        raise ValueError("Only DeepSeek and Doubao packages support explicit upgrade.")
+    project, home = _upgrade_path(project), _upgrade_path(home)
+    root = destination(project, home, agent)
+    original = _directory(root)
+    if original is None:
+        return None
+    _, files, _, _ = _plan(project, home, agent, DEFAULT_BUDGET)
+    old = _snapshot(root, files, original.st_dev)
+    size = _generated(old, files, agent, project, home)
+    if not size:
+        raise ValueError(f"Unrecognized local package. Move it aside before rebuilding: {root}")
+    return size
+
+
+def _plain(path, *, directory, device=None):
+    info = path.lstat()
+    # is_symlink() alone misses Windows junctions and other reparse points,
+    # including on Python versions without Path.is_junction().
+    if (getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+            or (device is not None and info.st_dev != device)
+            or (directory and not stat.S_ISDIR(info.st_mode))
+            or (not directory and (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1))):
+        raise ValueError(f"Refusing a linked, special or cross-device package path: {path}")
+    return info
+
+
+def _directory(path):
+    # Inspect components before resolve() can discard a redirect.
+    for part in (*reversed(path.parents), path):
+        try:
+            info = _plain(part, directory=True)
+        except FileNotFoundError:
+            return None
+    return info
+
+
+def _upgrade_path(value):
+    if not isinstance(value, (str, os.PathLike)):
+        raise ValueError("Choose absolute local project and state directories for upgrade.")
+    path = Path(value)
+    if (not path.is_absolute() or not path.name or ".." in path.parts
+            or any(not p.strip() or "\0" in p for p in path.parts)
+            or (os.name == "nt" and (len(path.drive) != 2 or any(
+                ":" in p or p.endswith((" ", ".")) or Path(p).is_reserved()
+                for p in path.parts[1:])))):
+        raise ValueError("Choose absolute local project and state directories for upgrade.")
+    _directory(path)
+    resolved = path.resolve()
+    if resolved != path:
+        raise ValueError("Refusing a redirected upgrade path.")
+    return resolved
+
+
+def _snapshot(root, files, device):
+    """Read only the exact expected tree. Reject even extra empty directories."""
+    tree = {}
+    for name in files:
+        node = tree
+        for part in name.split("/"):
+            node = node.setdefault(part, {})
+    contents = {}
+
+    def visit(folder, required):
+        _plain(folder, directory=True, device=device)
+        if {child.name for child in folder.iterdir()} != required.keys():
+            raise ValueError(f"Unexpected or incomplete local package: {root}")
+        for name, children in required.items():
+            path = folder / name
+            if children:
+                visit(path, children)
+                continue
+            info = _plain(path, directory=False, device=device)
+            key = path.relative_to(root).as_posix()
+            limit = max(len(files[key]), 256 * 1024)
+            if info.st_size > limit:
+                raise ValueError(f"Unexpected package file size: {path}")
+            with path.open("rb") as source:
+                if not os.path.samestat(os.fstat(source.fileno()), info):
+                    raise ValueError(f"Package file changed during upgrade: {path}")
+                contents[key] = source.read(limit + 1)
+            if len(contents[key]) != info.st_size:
+                raise ValueError(f"Package file changed during upgrade: {path}")
+
+    visit(root, tree)
+    return contents
+
+
+def _rename_new(source, target):
+    """Atomic, same-parent rename. Even an empty new destination must win."""
+    if source.parent != target.parent:
+        raise ValueError("An upgrade must stay in one directory.")
+    if os.name == "nt":
+        source.rename(target)  # Windows rename never replaces an existing target.
+        return
+    # POSIX rename silently replaces empty directories. Use the platform's
+    # exclusive operation or fail closed, including when rolling back.
+    import ctypes
+    libc = ctypes.CDLL(None, use_errno=True)
+    src, dst = os.fsencode(source), os.fsencode(target)
+    if sys.platform.startswith("linux") and hasattr(libc, "renameat2"):
+        result = libc.renameat2(-100, src, -100, dst, 1)  # AT_FDCWD, RENAME_NOREPLACE
+    elif sys.platform == "darwin" and hasattr(libc, "renamex_np"):
+        result = libc.renamex_np(src, dst, 4)  # RENAME_EXCL
+    else:
+        raise OSError("Exclusive directory rename is unavailable. Move the package aside manually.")
+    if result:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), str(target))
+
+
+def _unchanged(path, original):
+    current = _directory(path)
+    if current is None or not os.path.samestat(current, original):
+        raise ValueError(f"Directory changed during upgrade: {path}")
+
+
+def _discard_stage(stage, created, files):
+    # Never recursively remove a staging path that might have been swapped,
+    # or remove entries inserted by another writer.
+    for path, info in reversed(created.items()):
+        if path.parent not in created:
+            continue
+        try:
+            _unchanged(path.parent, created[path.parent])
+            directory = stat.S_ISDIR(info.st_mode)
+            if not os.path.samestat(_plain(path, directory=directory, device=info.st_dev), info):
+                continue
+            if directory:
+                path.rmdir()
+            else:
+                body = files[path.relative_to(stage).as_posix()]
+                with path.open("rb") as source:
+                    if (not os.path.samestat(os.fstat(source.fileno()), info)
+                            or source.read(len(body) + 1) != body):
+                        continue
+                path.unlink()
+        except (OSError, ValueError):
+            pass
+
+
+def _write_stage(stage, files, created):
+    for name, body in files.items():
+        target = stage / name
+        folder = stage
+        for part in Path(name).parts[:-1]:
+            folder = folder / part
+            if folder not in created:
+                _unchanged(folder.parent, created[folder.parent])
+                folder.mkdir()
+                created[folder] = _plain(folder, directory=True, device=created[stage].st_dev)
+        _unchanged(target.parent, created[target.parent])
+        with target.open("xb") as out:
+            created[target] = os.fstat(out.fileno())
+            out.write(body)
+
+
+def _verify(path, identity, expected):
+    _unchanged(path, identity)
+    if _snapshot(path, expected, identity.st_dev) != expected:
+        raise ValueError(f"Package changed during upgrade: {path}")
+
+
+def _restore(root, backup, parent, original):
+    _unchanged(root.parent, parent)
+    current = _directory(root)
+    if current is not None and os.path.samestat(current, original):
+        return  # The initial rename failed before moving the original.
+    _unchanged(backup, original)
+    _rename_new(backup, root)
+
+
+def _upgrade(root, files, agent, project, home):
+    # Check the volume before creating anything under plugins/ or the host.
+    home.mkdir(parents=True, exist_ok=True)
+    parent = _directory(home)
+    if parent is None:
+        raise ValueError("State directory disappeared during upgrade.")
+    device = parent.st_dev
+    for path in (root.parent.parent, root.parent):
+        _unchanged(path.parent, parent)
+        path.mkdir(exist_ok=True)
+        parent = _plain(path, directory=True, device=device)
+    original = _directory(root)
+    if original is not None:
+        old = _snapshot(root, files, device)
+        if old == files:
+            return False, None
+        if not _generated(old, files, agent, project, home):
+            raise ValueError(f"Unrecognized local package. Move it aside before rebuilding: {root}")
+
+    # Exclusive staging directory also prevents concurrent upgrades of this slug.
+    stage = root.with_name(".build-" + root.name)
+    stage.mkdir(mode=0o700)
+    created = {root.parent: parent, stage: _plain(stage, directory=True, device=device)}
+    backup = None
+    try:
+        _write_stage(stage, files, created)
+        _unchanged(root.parent, parent)
+        _verify(stage, created[stage], files)
+        if original is not None:
+            _verify(root, original, old)
+            backup = root.with_name(root.name + ".backup-" + token_hex(8))
+        try:
+            if backup is not None:
+                _rename_new(root, backup)
+                _verify(backup, original, old)
+                _verify(stage, created[stage], files)
+            _unchanged(root.parent, parent)
+            _unchanged(stage, created[stage])
+            _rename_new(stage, root)
+        except BaseException:
+            if backup is not None:
+                try:
+                    _restore(root, backup, parent, original)
+                except (OSError, ValueError) as exc:
+                    raise OSError(f"Upgrade failed. Could not restore the original from {backup}") from exc
+            raise
+        return True, str(backup) if backup is not None else None
+    except BaseException:
+        _discard_stage(stage, created, files)
+        raise
+
+
+def prepare(project, home, agent, budget, *, upgrade=False):
+    """Stage a local package. Explicit upgrades require absolute local paths.
+
+    Only recognized DeepSeek/Doubao packages can be moved to a sibling backup.
+    No host is contacted or activated.
+    """
+    if type(upgrade) is not bool or (upgrade and agent not in _V070):
+        raise ValueError("Only DeepSeek and Doubao packages support explicit upgrade.")
+    if upgrade:
+        project, home = _upgrade_path(project), _upgrade_path(home)
+        expected = destination(project, home, agent)
+        _directory(expected)
     root, files, entry, hint = _plan(project, home, agent, budget)
     changed = not root.exists()
-    if changed:
+    if upgrade:
+        if root != expected:
+            raise ValueError("The package destination changed while planning the upgrade.")
+        changed, backup = _upgrade(root, files, agent, project, home)
+    elif changed:
         root.parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=root.parent, prefix=".build-") as tmp:
             stage = Path(tmp) / "ready"
@@ -153,9 +462,14 @@ def prepare(project, home, agent, budget):
                 target.write_bytes(body)
             stage.rename(root)
     elif not _matches(root, files):
+        if agent in _V070:
+            raise PackageChanged(f"Local package differs. Move it aside or use prepare --upgrade "
+                                 f"to back it up before rebuilding: {root}")
         raise ValueError(f"Local package differs. Move it aside before rebuilding: {root}")
     result = dict(agent=agent, directory=str(root), entry=str(root / entry), changed=changed,
                   host_activation="not_checked", next=hint)
+    if upgrade:
+        result["backup"] = backup
     if agent == "workbuddy":
         result["sha256"] = sha256(files[entry]).hexdigest()
     return result

@@ -12,6 +12,30 @@ from .hooks import hook_main
 from .hosts import HOSTS, PACKAGED, PROJECT_CONFIGS
 
 
+def _install(args, home, explicit_budget):
+    from .installer import Binding, apply, review
+    params = args.project, args.agent, home, args.budget, args.cmd == "uninstall"
+    changes = review(*params)
+    previous = changes.previous
+    required = []
+    if args.cmd == "install" and previous:
+        # Never discover a writable state location from a project's commands.
+        if args.home is None and any(old.home != home.resolve() for old in previous):
+            required.append("--home")
+        if not explicit_budget and any(old.budget != args.budget for old in previous):
+            required.append("--budget")
+    if args.dry_run:
+        return dict(config=str(changes.target.resolve()), changed=changes.changed,
+                    proposed=changes.data, applied=False, required_options=required,
+                    previous=[item.summary() for item in sorted(previous, key=repr)],
+                    requested=Binding(home.resolve(), args.budget).summary() if args.cmd == "install" else None)
+    if required:
+        raise ValueError("Saved hook settings differ. Review install --dry-run. "
+                         "Choose " + " and ".join(required) +
+                         " explicitly (--home before install, --budget after). Nothing changed.")
+    return apply(*params, expected=previous)
+
+
 def main():
     parser = argparse.ArgumentParser(allow_abbrev=False, description="Recover user goals after coding-agent compaction")
     parser.add_argument("--home", type=Path, default=None)
@@ -30,7 +54,10 @@ def main():
         if scoped:
             p.add_argument("--session", required=True)
         if name not in ("recall", "status", "forget", "preferences", "checkpoint"):
-            p.add_argument("--budget", type=int, default=DEFAULT_BUDGET)
+            p.add_argument("--budget", type=int, default=None)
+        if name == "prepare":
+            p.add_argument("--upgrade", action="store_true",
+                           help="Back up and replace a recognized DeepSeek or Doubao package")
         if name == "hook":
             p.add_argument("--event", required=True)
             p.add_argument("--managed-hook")
@@ -71,6 +98,9 @@ def main():
             p.add_argument("--dry-run", action="store_true")
 
     args = parser.parse_args()
+    explicit_budget = getattr(args, "budget", None) is not None
+    if hasattr(args, "budget") and not explicit_budget:
+        args.budget = DEFAULT_BUDGET
     if args.cmd == "hook":
         return hook_main(args.agent, args.event, args.home, args.budget, args.only_project)
     if not 900 <= getattr(args, "budget", DEFAULT_BUDGET) <= 32768:
@@ -78,6 +108,7 @@ def main():
     home = args.home or storage_home()
     if args.cmd == "setup":
         from .setup import run
+        args.explicit_budget = explicit_budget
         return run(args, home)
     if args.cmd == "dashboard":
         from .dashboard import run
@@ -123,19 +154,19 @@ def main():
             from .diagnostics import check
             output = check(args.project, home, args.agent, args.budget)
         elif args.cmd == "prepare":
-            from .integrations import prepare
-            output = prepare(args.project, home, args.agent, args.budget)
+            from .integrations import prepare, previous_budget
+            if args.upgrade:
+                args.project, home = args.project.absolute(), home.absolute()
+                if not explicit_budget:
+                    args.budget = previous_budget(args.project, home, args.agent) or DEFAULT_BUDGET
+            output = prepare(args.project, home, args.agent, args.budget, upgrade=args.upgrade)
+            if args.upgrade:
+                output["budget"] = args.budget
         elif args.cmd == "bundle":
             from .installer import bundle
             output = bundle(args.output, args.project, home, args.budget)
         elif args.cmd in ("install", "uninstall"):
-            from .installer import apply, plan
-            params = (args.project, args.agent, home, args.budget, args.cmd == "uninstall")
-            if args.dry_run:
-                target, data, changed = plan(*params)
-                output = dict(config=str(target.resolve()), changed=changed, proposed=data, applied=False)
-            else:
-                output = apply(*params)
+            output = _install(args, home, explicit_budget)
         else:
             key = (args.project, args.agent, args.session)
             access = closing(Ledger(home)) if args.cmd == "forget" else Ledger.inspect(home)

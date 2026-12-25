@@ -1,5 +1,6 @@
 from __future__ import annotations
-from pathlib import Path, PurePosixPath, PureWindowsPath
+from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
+from typing import NamedTuple
 import json
 import os
 import re
@@ -68,6 +69,15 @@ def _command_args(text, path):
     return args
 
 
+class Binding(NamedTuple):
+    """Paths read from a project are display-only until explicitly chosen."""
+    home: PurePath
+    budget: int
+
+    def summary(self):
+        return dict(home=str(self.home), budget=self.budget)
+
+
 def _managed(handler, agent, event, mixed):
     if not isinstance(handler, dict) or handler.get('type', 'command') != 'command':
         return False
@@ -103,15 +113,24 @@ def _managed(handler, agent, event, mixed):
     if len(args) != 11:
         return False
     home, host, trigger, size = args[1], args[4], args[6], args[8]
-    return (path(home).is_absolute() and trigger in EVENTS.get(host, ())
+    if (path(home).is_absolute() and trigger in EVENTS.get(host, ())
             and re.fullmatch('[0-9]{3,5}', size) and 900 <= int(size) <= 32768
-            and args == _hook_options(agent or host, event or trigger, home, int(size)))
+            and args == _hook_options(agent or host, event or trigger, home, int(size))):
+        return Binding(path(home), int(size))
+    return False
 
 
-def ours(item,agent=None,event=None):
-    if not isinstance(item,dict):return False
-    hooks=item.get('hooks',[])
-    return isinstance(hooks,list) and any(_managed(x,agent,event,len(hooks)>1) for x in hooks)
+def _binding(item, agent, event):
+    hooks = item.get('hooks') if isinstance(item, dict) else None
+    if isinstance(hooks, list):
+        for handler in hooks:
+            if settings := _managed(handler, agent, event, len(hooks) > 1):
+                return settings
+    return None
+
+
+def ours(item, agent=None, event=None):
+    return bool(_binding(item, agent, event))
 
 
 def _original_hooks(backup):
@@ -127,7 +146,14 @@ def _original_hooks(backup):
     return None
 
 
-def plan(project,agent,home,budget=3600,remove=False):
+class Review(NamedTuple):
+    target: Path
+    data: dict
+    changed: bool
+    previous: frozenset[Binding]
+
+
+def review(project,agent,home,budget=3600,remove=False):
     if agent not in EVENTS:raise ValueError('unsupported agent')
     if not isinstance(budget,int) or not 900<=budget<=32768:raise ValueError('budget must be 900..32768 bytes')
     target=config_path(project,agent)
@@ -140,13 +166,16 @@ def plan(project,agent,home,budget=3600,remove=False):
     if not isinstance(data,dict) or not isinstance(data.get('hooks',{}),dict):raise ValueError('existing config must contain an object hooks map')
     original=json.dumps(data,ensure_ascii=False,sort_keys=True);mapping=data.get('hooks',{})
     emptied=[]
+    previous_settings=set()
     for event in EVENTS[agent]:
         existing=mapping.get(event,[])
         if not isinstance(existing,list):raise ValueError('existing event must be a hook list')
         preserved=[]
         for group in existing:
-            if not ours(group,agent,event):preserved.append(group)
+            binding = _binding(group, agent, event)
+            if not binding:preserved.append(group)
             elif len(group['hooks'])!=1:raise ValueError('managed command mixed with another command; manual resolution required')
+            else:previous_settings.add(binding)
         if not remove:
             matcher='resume|compact' if event=='SessionStart' else ''
             scope = project if agent == "workbuddy" else None
@@ -169,11 +198,19 @@ def plan(project,agent,home,budget=3600,remove=False):
             if previous and previous.get(event)==[]:mapping[event]=[]
         if not mapping and previous!={}:data.pop('hooks',None)
     if mapping:data['hooks']=mapping
-    return target,data,original!=json.dumps(data,ensure_ascii=False,sort_keys=True)
+    changed = original != json.dumps(data,ensure_ascii=False,sort_keys=True)
+    return Review(target, data, changed, frozenset(previous_settings))
 
 
-def apply(project,agent,home,budget=3600,remove=False):
-    target,data,changed=plan(project,agent,home,budget,remove);backup=None
+def plan(project,agent,home,budget=3600,remove=False):
+    return review(project, agent, home, budget, remove)[:3]
+
+
+def apply(project,agent,home,budget=3600,remove=False,*,expected=None):
+    target,data,changed,previous=review(project,agent,home,budget,remove)
+    if expected is not None and previous != expected:
+        raise ValueError("Project settings changed. Review this project again before installing.")
+    backup=None
     if changed:
         target.parent.mkdir(exist_ok=True)
         if target.exists():

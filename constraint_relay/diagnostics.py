@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from contextlib import closing
-import json
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -10,8 +9,8 @@ import tempfile
 from . import __version__
 from .engine import project_key
 from .hooks import handle
-from .hosts import EVENTS, PROJECT_CONFIGS
-from .installer import config_path, ours, plan
+from .hosts import PROJECT_CONFIGS
+from .installer import review
 
 
 def check(project, home, agent, budget):
@@ -40,12 +39,8 @@ def check(project, home, agent, budget):
             raise ValueError("Isolated capture/restore self-test failed.")
 
     if agent in PROJECT_CONFIGS:
-        target = config_path(project, agent)
-        cfg = json.loads(target.read_text("utf-8-sig")) if target.exists() else {}
-        _, _, changed = plan(project, agent, home, budget)
-        counts = [sum(ours(group, agent, event) for group in cfg.get("hooks", {}).get(event, []))
-                  for event in EVENTS[agent]]
-        status = "absent" if not any(counts) else "different" if changed else "match"
+        hooks = review(project, agent, home, budget)
+        status = "absent" if not hooks.previous else "different" if hooks.changed else "match"
     else:
         from .integrations import prepared_status
         status = prepared_status(project, home, agent, budget)

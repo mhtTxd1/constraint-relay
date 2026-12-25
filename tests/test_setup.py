@@ -230,7 +230,7 @@ class LauncherTests(LauncherFixture):
         with (patch.object(installer, "apply", wraps=installer.apply) as apply,
               patch.object(setup.diagnostics, "check", wraps=setup.diagnostics.check) as check):
             self.assertIn("Code CLI hooks match", app.perform("enable"))
-            apply.assert_called_once_with(app.project, "workbuddy", app.home, app.budget)
+            apply.assert_called_once_with(app.project, "workbuddy", app.home, app.budget, expected=frozenset())
             check.assert_called_once_with(app.project, app.home, "workbuddy", app.budget)
             installed = config.read_bytes()
             self.assertIn(installer.MARKER.encode(), installed)

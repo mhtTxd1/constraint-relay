@@ -1,7 +1,7 @@
 """Native project setup. Importing this module never creates a Tk interpreter."""
 from contextlib import ExitStack
 import os
-from pathlib import Path
+from pathlib import Path, PurePath
 import secrets
 import shlex
 import subprocess
@@ -12,7 +12,7 @@ import webbrowser
 
 from . import __version__, dashboard, diagnostics, installer
 from .hosts import HOSTS, PACKAGED, PROJECT_CONFIGS
-from .integrations import destination, prepare
+from .integrations import PackageChanged, destination, prepare, prepared_status, previous_budget
 
 
 PAPER, INK, MUTED = "#fcfbf9", "#202734", "#57657c"
@@ -114,6 +114,8 @@ class Launcher:
         self.home = home.resolve()
         self.project = args.project.resolve() if args.project else None
         self.agent, self.budget = args.agent, args.budget
+        self.initial = installer.Binding(self.home, self.budget)
+        self.explicit_budget = getattr(args, "explicit_budget", False)
         self.english = False
         self._reveal_id = self._reveal_target = None
         self._revealing = False
@@ -179,6 +181,7 @@ class Launcher:
     def select(self, agent):
         if agent != self.agent:
             self.manager.close()
+            self.use_settings(self.initial)
             self.agent = agent
             self.host_choice.set(agent)
             self.refresh_host()
@@ -261,6 +264,7 @@ class Launcher:
             project = Path(path).resolve()
             if project != self.project:
                 self.manager.close()
+                self.use_settings(self.initial)
             self.project = project
             self.render()
             self.host_buttons[self.agent].focus_set()
@@ -277,10 +281,88 @@ class Launcher:
             + f"\n\n{installer.config_path(self.project, self.agent)}",
             parent=self.root, default=messagebox.NO, icon="warning")
 
+    def update_storage_label(self):
+        if hasattr(self, "storage_label"):
+            self.storage_label.configure(text=self.tr("本地记录    ", "Storage    ") +
+                                         str(self.home / "ledger.sqlite3") + f"    ·    {self.budget:,} B")
+
+    def use_settings(self, settings):
+        if (self.home, self.budget) != settings:
+            self.inspector.close()
+            self.manager.close()
+            self.home, self.budget = Path(settings.home).resolve(), settings.budget
+            self.update_storage_label()
+
+    def choose_settings(self, previous):
+        current = installer.Binding(self.home, self.budget)
+        if not previous or previous == {current}:
+            return current
+        from tkinter import messagebox
+        t = self.tr
+        title = t("项目设置与启动器不同", "Project and launcher settings differ")
+        def describe(binding):
+            return f"{binding.home}    ·    {binding.budget:,} B"
+        old = next(iter(previous))
+        local = (len(previous) == 1 and isinstance(old.home, type(PurePath()))
+                 and ".." not in old.home.parts and str(old.home).isprintable()
+                 and not str(old.home).startswith(("//", "\\\\")))
+        if not local:
+            warning = t("原配置包含多个位置或无法在本机直接使用。改用以下设置？旧记录不会移动。",
+                        "The saved settings conflict or are not local. Use these settings? Old records won't move.")
+            accept = messagebox.askyesno(title, warning + "\n\n" + describe(current),
+                                         parent=self.root, default=messagebox.NO, icon="warning")
+            return current if accept else None
+        ask = t("沿用项目原来的存储位置和预算吗？请先确认路径可信。",
+                "Keep the project's storage and budget? Check that you trust the path first.")
+        ask += "\n\n" + t("是 · 沿用项目设置", "Yes · Keep project settings") + "\n" + describe(old)
+        ask += "\n\n" + t("否 · 使用启动器设置", "No · Use launcher settings") + "\n" + describe(current)
+        ask += "\n\n" + t("更换位置后，旧记录留在原处，不会自动迁移。", "Switching storage leaves old records in place.")
+        choice = messagebox.askyesnocancel(title, ask, parent=self.root, default=messagebox.CANCEL)
+        return None if choice is None else old if choice else current
+
+    def build_package(self, params):
+        try:
+            return self.prepared_message(prepare(*params))
+        except PackageChanged:
+            pass
+        from tkinter import messagebox
+        t = self.tr
+        old = previous_budget(self.project, self.home, self.agent)
+        if old is None:
+            raise ValueError(t("插件目录已变更，请重试。", "Plugin directory changed. Try again."))
+        budget = self.budget if self.explicit_budget else old
+        if budget == old and prepared_status(*params[:3], old) == "prepared":
+            result = prepare(*params[:3], old)
+            self.use_settings(installer.Binding(self.home, old))
+            return self.prepared_message(result)
+        message = t("备份旧目录并更新本地文件？请先停用插件，完成后在助手内重新加载。",
+                    "Back up the previous directory and update local files? Disable the plugin first, then reload it in the host.")
+        message += f"\n\n{destination(*params[:3])}\n{old:,} B  →  {budget:,} B"
+        if not messagebox.askyesno(t("更新本地插件", "Update local plugin"), message,
+                                   parent=self.root, default=messagebox.NO):
+            return t("已取消，文件未更改。", "Cancelled. Files unchanged.")
+        result = prepare(*params[:3], budget, upgrade=True)
+        self.use_settings(installer.Binding(self.home, budget))
+        return self.prepared_message(result)
+
     def perform(self, action):
         t = self.tr
         if action != "demo" and (not self.project or not self.project.is_dir()):
             raise ValueError(t("请选择已有的项目文件夹。", "Choose an existing project folder."))
+        if action in ("enable", "inspect", "manage") and self.agent in PROJECT_CONFIGS:
+            try:
+                previous = installer.review(self.project, self.agent, self.home, self.budget).previous
+            except (OSError, ValueError):
+                # An unrelated broken host config must not block the inspector.
+                if action == "enable":
+                    raise
+                previous = frozenset()
+            settings = self.choose_settings(previous)
+            if settings is None:
+                return t("已取消，配置未更改。", "Cancelled. Configuration unchanged.")
+            if action == "enable":
+                installer.apply(self.project, self.agent, settings.home, settings.budget, expected=previous)
+            self.use_settings(settings)
         params = self.project, self.home, self.agent, self.budget
         if action in ("demo", "inspect", "manage"):
             if action == "manage":
@@ -297,7 +379,7 @@ class Launcher:
                              "\nOpen quote details in the memory list to give feedback on that turn.")
             return message
         if action == "prepare" and self.agent in PACKAGED:
-            return self.prepared_message(prepare(*params))
+            return self.build_package(params)
         if action == "open" and self.agent in PACKAGED:
             directory = self.package_folder()
             if not directory.is_dir():
@@ -318,9 +400,7 @@ class Launcher:
                         if result["changed"] else t("没有需要移除的 Code CLI 钩子。", "No Code CLI hooks to remove."))
             return (t("已移除项目钩子，保留了本地记录。", "Project hooks removed. Local records retained.")
                     if result["changed"] else t("没有需要移除的钩子。", "No hooks to remove."))
-        if action == "enable":
-            installer.apply(self.project, self.agent, self.home, self.budget)
-        elif action != "check":
+        if action not in ("enable", "check"):
             raise ValueError(action)
         return self.check(action == "enable")
 
@@ -340,7 +420,8 @@ class Launcher:
         else:
             step = t("在 WorkBuddy 桌面端通过「技能 > 上传技能」导入此 ZIP。",
                      "Import this ZIP in WorkBuddy Desktop via Skills > Upload skill.")
-        return status + step + "\n" + self.copy_value
+        backup = "\n" + t("原目录备份    ", "Previous files    ") + result["backup"] if result.get("backup") else ""
+        return status + step + "\n" + self.copy_value + backup
 
     def check(self, applied):
         t = self.tr
@@ -706,8 +787,9 @@ class Launcher:
         self.details = row(10, TINT)
         self.details.configure(padx=px(14), pady=px(8))
         self.config_label = label(self.details, "", 9, MUTED)
-        storage = label(self.details, t("本地记录    ", "Storage    ") + str(self.home / "ledger.sqlite3"), 9, MUTED)
-        storage.pack_configure(pady=(px(4), 0))
+        self.storage_label = label(self.details, "", 9, MUTED)
+        self.update_storage_label()
+        self.storage_label.pack_configure(pady=(px(4), 0))
         label(row(8), t("提示词以明文保存在本机，部分内容可能发送给模型。脱敏可能遗漏，请勿输入密钥。",
                          "Prompts are stored locally without encryption. Excerpts may go to your model. "
                          "Redaction can miss secrets."), 9, MUTED)
