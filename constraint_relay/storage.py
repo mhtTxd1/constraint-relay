@@ -4,6 +4,10 @@ from pathlib import Path
 import sqlite3
 
 
+class LedgerUnavailable(ValueError):
+    """A busy or unavailable database is not an invalid user request."""
+
+
 def _stamp(path):
     info = path.stat()
     return info.st_ino, info.st_size, info.st_mtime_ns
@@ -22,7 +26,7 @@ def existing_ledger(path, *, write=False, timeout=2):
             live = wal.is_file()
             if (live != shm.is_file() or journal.exists()
                     or any(p.is_symlink() for p in (path, wal, shm))):
-                raise ValueError("ledger is busy")
+                raise LedgerUnavailable("ledger is busy")
             if live:
                 before = None
             else:
@@ -36,7 +40,7 @@ def existing_ledger(path, *, write=False, timeout=2):
             db.execute("BEGIN")
             yield db
             if before and (wal.exists() or journal.exists() or _stamp(path) != before):
-                raise ValueError("ledger changed during read")
+                raise LedgerUnavailable("ledger changed during read")
             db.commit()
     except (OSError, sqlite3.Error, UnicodeError):
-        raise ValueError("ledger unavailable or incompatible") from None
+        raise LedgerUnavailable("ledger unavailable or incompatible") from None

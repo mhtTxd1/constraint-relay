@@ -18,7 +18,7 @@ from .engine import Ledger, project_key, redact
 from .adaptive import ChangedMemory, profile, session_stamp, update as update_memory
 from .continuity import SENSITIVE, CONTINUE
 from .hooks import handle
-from .storage import existing_ledger
+from .storage import LedgerUnavailable, existing_ledger
 
 STATIC = Path(__file__).with_name("static")
 FILES = {"/coast-night.webp": ("coast-night.webp", "image/webp"),
@@ -158,10 +158,22 @@ class Workspace:
             update_memory(ledger, self.project, self.agent, payload["session"], payload.get("op"),
                           value=payload.get("value"), turn=payload.get("turn"), stamp=payload["stamp"])
 
-    def snapshot(self, session="", revision=None, budget=None):
+    def _budget(self, budget):
         budget = self.budget if budget is None else budget
         if type(budget) is not int or not 900 <= budget <= 32768:
             raise ValueError("Invalid preview budget")
+        return budget
+
+    def snapshot(self, session="", revision=None, budget=None):
+        budget = self._budget(budget)
+        try:
+            return self._snapshot(session, revision, budget)
+        except LedgerUnavailable:
+            # A capture can turn a quiet database into a live WAL during
+            # the read. Reopen once with fresh flags. Never repeat a write.
+            return self._snapshot(session, revision, budget)
+
+    def _snapshot(self, session, revision, budget):
         result = dict(version=__version__, project=self.project.name, demo=self.demo, agent=self.agent,
                       budget=budget, defaultBudget=self.budget, sessions=[])
         path = self.home / "ledger.sqlite3"
@@ -300,7 +312,17 @@ class Handler(BaseHTTPRequestHandler):
             if action == "memory":
                 if not ws.manage_memory:
                     return self.send_data(403)
+                budget = ws._budget(payload.get("budget"))
                 ws.preferences(payload)
+                # The edit committed. Failure to fetch a fresh preview must
+                # never be reported as rejection of the original edit.
+                try:
+                    result = ws.snapshot(session, budget=budget)
+                    if result.get("current") != session:
+                        raise ValueError("Session no longer available")
+                except (ValueError, sqlite3.Error, OSError):
+                    result = {"saved": True, "refresh": True}
+                return self.send_data(200, json.dumps(result, ensure_ascii=False).encode(), "application/json")
             elif action != "view":
                 if not ws.demo:
                     return self.send_data(403)
@@ -314,6 +336,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_data(200, json.dumps(result, ensure_ascii=False).encode(), "application/json")
         except ChangedMemory:
             self.send_data(409)
+        except LedgerUnavailable:
+            self.send_data(503)
         except (ValueError, TypeError, AttributeError):
             self.send_data(400)
         except (sqlite3.Error, OSError):

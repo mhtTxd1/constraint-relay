@@ -120,13 +120,13 @@ async function memoryJourney(browser) {
   const action=(name,scope="")=>page.locator(scope+' [data-do="'+name+'"]');
   const dialog=page.locator("dialog[open]");
   const edit=async (button,op,status=200)=>{
-    const {current,memory}=await page.evaluate(()=>data);
+    const {current,memory,budget}=await page.evaluate(()=>data);
     const [result]=await Promise.all([
       page.waitForResponse(r=>r.url()===demo.origin+"/api"&&r.request().postDataJSON().action==="memory"),
       button.press("Enter")
     ]);
     assert.equal(result.status(),status);
-    assert.deepEqual(writes.at(-1),{action:"memory",session:current,stamp:memory.stamp,...op});
+    assert.deepEqual(writes.at(-1),{action:"memory",session:current,stamp:memory.stamp,budget,...op});
     await page.waitForFunction(()=>!busy);
   };
   await page.goto(demo.href);

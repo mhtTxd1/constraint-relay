@@ -63,9 +63,6 @@ async function load(action="view", session="", prompt="", budget=null, silent=fa
     const revision=same && !memoryStale && (budget===null||budget===data.budget) ? data.revision : null;
     if(same && budget===null) budget=data.budget;
     const response = await post({action,session,prompt,revision,budget});
-    if(response.status===400 && session && action==="view"){
-      busy=false;return load();
-    }
     if(!response.ok) throw Error(response.status===403 ? "请从终端重新打开带有访问密钥的本地链接。" : "无法读取会话，请刷新后重试。");
     const result=await response.json();
     if(result.unchanged){if(!silent)toast("已是最新记录");return;}
@@ -410,7 +407,7 @@ const modeNames={adaptive:"自适应",classic:"经典"};
 const canEditMemory=()=>data.memory?.editable===true&&!memoryStale;
 const memoryLink=()=>data.memory&&current()?button("preferences","交接偏好","SlidersHorizontal","memoryLink",'aria-haspopup="dialog"'):"";
 const recallLink=()=>data.memory?.deferred?button("seeType:deferred",`${data.memory.deferred} 轮按需回查`,"ChevronRight","link recallLink"):"";
-const staleNotice=()=>"会话或偏好已变更，本次未保存。"+button("refreshMemory","刷新会话","RefreshCw","link");
+const staleNotice=()=>(memoryStale==="saved"?"偏好已保存，请刷新查看。":"会话或偏好已变更，本次未保存。")+button("refreshMemory","刷新会话","RefreshCw","link");
 const memoryStatus=()=>`<div class="memoryStatus" role="status">${memoryStale?staleNotice():""}</div>`;
 function memoryChoice(action,choices,selected){
   return Object.entries(choices).map(([value,name])=>button(action+":"+value,name,value===selected?"Check":null,
@@ -537,7 +534,7 @@ async function saveMemory(node,op,value){
   if(!canEditMemory()||!current()||past()||!m.stamp||busy)return;
   const box=node.closest(".memoryBox"),dialog=node.closest("dialog");
   const row=data.rows[box.dataset.index];
-  const payload={action:"memory",session:data.current,stamp:m.stamp,op};
+  const payload={action:"memory",session:data.current,stamp:m.stamp,budget:data.budget,op};
   if(op==="rate"){
     if(row?.can_rate!==true||!Number.isInteger(row.seq)||value===row.memory_vote)return;
     if(value==="less"&&row.can_reduce!==true)return;
@@ -553,16 +550,16 @@ async function saveMemory(node,op,value){
   const status=box.querySelector(".memoryStatus");
   try{
     const response=await post(payload);
-    if(response.status===409){
-      memoryStale=true;
+    const result=response.ok?await response.json():null;
+    if(response.status===409||(result?.saved&&result?.refresh)){
+      memoryStale=result?.saved?"saved":true;
       document.querySelectorAll(".memoryEdit button").forEach(b=>b.disabled=true);
       document.querySelectorAll(".memoryStatus").forEach(el=>el.innerHTML=staleNotice());
       status.querySelector("button")?.focus();
-      if(!box.isConnected)toast("偏好已变更，请刷新会话。");
+      if(!box.isConnected)toast(result?.saved?"偏好已保存，请刷新查看。":"偏好已变更，请刷新会话。");
       return;
     }
     if(!response.ok)throw Error();
-    const result=await response.json();
     if(!result.memory||result.current!==data.current||!Array.isArray(result.rows))throw Error();
     const selected=row||data.rows[document.querySelector("#reader .turnMemory")?.dataset.index];
     const index=selected?result.rows.findIndex(r=>r.seq===selected.seq&&r.body===selected.body):-1;

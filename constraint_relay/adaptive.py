@@ -118,17 +118,20 @@ def profile(db, project_id, agent, sid=None):
     if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='memory_modes'").fetchone():
         return Profile(stamp=_digest((scope, None, [], ())))
     config = db.execute("SELECT mode, revision FROM memory_modes WHERE project=? AND agent=?", scope).fetchone()
-    votes = [tuple(row) for row in db.execute("""
-        SELECT v.source_id,v.direction,v.form,t.digest
-        FROM memory_votes v JOIN sources t ON t.id=v.source_id JOIN sessions s ON s.id=t.session_id
-        WHERE v.project=? AND v.agent=? AND s.project=v.project AND s.agent=v.agent
-        ORDER BY v.source_id""", scope)]
+    votes = []
     counts = defaultdict(lambda: defaultdict(set))
     direct = {}
-    for source_id, choice, form, digest in votes:
+    for source_id, choice, form, digest, text in db.execute("""
+        SELECT v.source_id,v.direction,v.form,t.digest,
+               CASE WHEN v.form!='' THEN trim(t.body, char(9,10,11,12,13,32)) END
+        FROM memory_votes v JOIN sources t ON t.id=v.source_id JOIN sessions s ON s.id=t.session_id
+        WHERE v.project=? AND v.agent=? AND s.project=v.project AND s.agent=v.agent
+        ORDER BY v.source_id""", scope):
+        votes.append((source_id, choice, form, digest))
         direct[source_id] = choice
         if form:
-            counts[form][choice].add(digest)
+            # A pasted CRLF or padding does not provide a second example.
+            counts[form][choice].add(_digest(text.strip()))
     # A single contrary vote suspends generalization. Individual choices stand.
     learned = {form: next(iter(tally)) for form, tally in counts.items()
                if len(tally) == 1 and len(next(iter(tally.values()))) >= 2}

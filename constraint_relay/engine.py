@@ -634,5 +634,11 @@ class Ledger:
         return {'session_found':True,'sources':self.db.execute('SELECT COUNT(*) FROM sources WHERE session_id=?',(sid,)).fetchone()[0],'last_delivery':dict(last) if last else None}
 
     def forget(self,project,agent,session):
-        sid=self.session(project,agent,session);self.db.execute('DELETE FROM sessions WHERE id=?',(sid,))
-        return {'forgot_session':sid is not None}
+        if not isinstance(session, str) or not session or len(session) > 512:
+            raise ValueError("invalid session identity")
+        # A numeric id can be reused by a new session. Keep the full scope in
+        # the mutation and serialize it with capture and cascading vote removal.
+        with self._writer():
+            deleted = self.db.execute("DELETE FROM sessions WHERE project=? AND agent=? AND session=?",
+                                      (project_key(project), agent, session))
+            return {"forgot_session": deleted.rowcount == 1}
