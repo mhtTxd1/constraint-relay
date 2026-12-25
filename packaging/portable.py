@@ -171,6 +171,19 @@ def verify_mcp(argv, project, checkpoints):
     expected = calls if checkpoints else readers
     if hints != {name: name != "relay_save_checkpoint" for name in expected}:
         raise RuntimeError("Unexpected portable MCP tools or write permissions")
+    # Codex can probe the modern transport even if legacy initialization works.
+    meta = {"io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {"name": "portable-smoke", "version": "1"}}
+    probes = [dict(jsonrpc="2.0", id=i, method=m, params=dict(_meta=meta))
+              for i, m in enumerate(("server/discover", "tools/list"))]
+    raw = "".join(json.dumps(msg) + "\n" for msg in probes).encode()
+    output = subprocess.check_output(argv, cwd=project, input=raw, timeout=20)
+    discovered, listed = [json.loads(line)["result"] for line in output.splitlines()]
+    if (any(r.get("ttlMs") != 0 or r.get("cacheScope") != "private" for r in (discovered, listed))
+            or "2026-07-28" not in discovered["supportedVersions"]
+            or listed["tools"] != replies[1]["result"]["tools"]):
+        raise RuntimeError("Invalid MCP discovery or inconsistent tool scope")
     if not checkpoints and replies[-1].get("error", {}).get("code") != -32602:
         raise RuntimeError("Default MCP connection did not reject checkpoint writes")
     results = {}

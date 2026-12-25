@@ -195,7 +195,14 @@ class MCPTests(unittest.TestCase):
             request(1, "server/discover", _meta=meta), request(2, "tools/list", _meta=meta),
             request(3, "tools/call", name=READERS[0], arguments={}, _meta=meta))
         self.assertIn("2026-07-28", discovery["result"]["supportedVersions"])
-        self.assertEqual(tools["result"]["resultType"], "complete")
+        for reply in (discovery, tools):
+            self.assertEqual(reply["result"]["resultType"], "complete")
+            self.assertIs(type(reply["result"]["ttlMs"]), int)
+            self.assertEqual(reply["result"]["ttlMs"], 0)
+            self.assertEqual(reply["result"]["cacheScope"], "private")
+        for reply in [context, *self.subprocess_exchange(INIT, READY, request(4, "tools/list"))]:
+            self.assertNotIn("ttlMs", reply["result"])
+            self.assertNotIn("cacheScope", reply["result"])
         self.assertEqual(document(context)["through"], 0)
         for protocol, expected in (("2025-06-18", "2025-06-18"), ("2099-01-01", "2025-11-25")):
             init = request(0, "initialize", protocolVersion=protocol)

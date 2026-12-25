@@ -465,6 +465,9 @@ class _Server:
                 return invalid
             result = self.call(name, args)
         if modern:
+            # Discovery and tool lists depend on this process's session and write opt-in.
+            if method in ("server/discover", "tools/list"):
+                result.update(ttlMs=0, cacheScope="private")
             result["resultType"] = "complete"
             result["_meta"] = {_PREFIX + "serverInfo": _INFO}
         return dict(jsonrpc="2.0", id=rid, result=result)
