@@ -262,3 +262,45 @@ class PersonalMemory(unittest.TestCase):
             self.assertNotIn(first, packet.text)
             self.record(again, key=key)
             self.assertEqual(self.view(key, 900).pack.coverage["memory"]["repeated"], int(recovered))
+
+    def test_local_reassertion_suspends_future_automatic_deferrals_only(self):
+        self.record("请整理手稿。", *NOTES, "请附上索引。")
+        pack = self.db.pack(*self.key, event="compact")
+        self.assertEqual(pack.coverage["memory"]["deferred"], 4)
+        self.record("我说过，" + NOTES[1], "随记｜午饭刚吃完。", "随记｜换了一个座位。",
+                    "心情｜窗外在下雨。", "最后给我一份成稿。")
+        view = self.view()
+        memory = view.pack.coverage["memory"]
+        self.assertEqual((memory["repeated"], memory["reconsidered"], memory["votes"]), (1, 2, 0))
+        self.assertEqual([r["seq"] for r in view.rows if r.get("reconsidered_after") == 7], [8, 9])
+        self.assertIn("随记｜午饭刚吃完。", view.pack.text)
+        self.assertNotIn("心情｜窗外在下雨。", view.pack.text)
+        self.assertNotIn(NOTES[0], view.pack.text)
+        self.rate(8, "less")
+        self.assertNotIn("随记｜午饭刚吃完。", self.view().pack.text)
+        self.rate(8, "undo")
+        self.assertIn("随记｜午饭刚吃完。", self.view().pack.text)
+        other = *self.key[:2], "elsewhere"
+        self.record("请整理手稿。", *NOTES, "请附上索引。", key=other)
+        self.assertEqual(self.view(other).pack.coverage["memory"]["deferred"], 4)
+
+    def test_backoff_expires_and_does_not_create_or_erase_a_personal_template(self):
+        training = *self.key[:2], "training"
+        self.record("Draft a note.", *NOTES, "Add a cover.", key=training)
+        self.rate(2, "less", training)
+        self.rate(3, "less", training)
+        self.record("整理书稿。", NOTES[2], "加上索引。")
+        self.assertNotIn(NOTES[2], self.db.pack(*self.key, event="resume").text)
+        self.record(NOTES[2], NOTES[3], "加上目录。")
+        view = self.view()
+        self.assertEqual(view.pack.coverage["memory"]["reconsidered"], 1)
+        self.assertIn(NOTES[3], view.pack.text)
+        # Once the original preparation falls out of the observation window,
+        # the explicitly taught preference is still present and applies again.
+        for i in range(8):
+            self.db.pack(*self.key, event="compact")
+            self.record(f"Add section {i}.")
+        view = self.view()
+        self.assertEqual(view.pack.coverage["memory"]["reconsidered"], 0)
+        self.assertEqual(view.pack.coverage["memory"]["patterns"], 1)
+        self.assertNotIn(NOTES[3], view.pack.text)

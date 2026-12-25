@@ -425,7 +425,7 @@ function preferences(){
       `<strong>${esc(modeNames[m.mode])}模式</strong>`}</div>
     <p>自适应会把信息量较低的原话留待回查，可能漏掉细节。经典模式按原有规则筛选，保留你的反馈。两种模式都受交接预算限制。</p>
     <div class="memoryLine"><h3>当前会话</h3>${recallLink()||"<span>0 轮按需回查</span>"}</div>
-    <p>自动识别出重复背景 ${esc(m.automatic)} 轮，匹配个人模板的有 ${esc(m.learned)} 轮。${m.repeated?`另有 ${esc(m.repeated)} 个目标因省略后再次提出而提高优先级。`:""}${m.deferred?
+    <p>自动识别出重复背景 ${esc(m.automatic)} 轮，匹配个人模板的有 ${esc(m.learned)} 轮。${m.repeated?`另有 ${esc(m.repeated)} 个目标因省略后再次提出而提高优先级。`:""}${m.reconsidered?`你重申过省略的原话，后续 ${esc(m.reconsidered)} 轮相似内容已恢复常规筛选。`:""}${m.deferred?
       `按需回查的原话序列化后共 ${esc(m.saved_bytes.toLocaleString("zh-CN"))} 字节，实际用量见交接预览。`:""}</p>
     <div class="trialAction">${button("compareMemory","对比两种交接","ArrowUpRight","border",memoryStale?"disabled":"")}</div>
     <div class="memoryLine"><h3>本机学习</h3><span>${esc(data.project)} · ${hostName()}</span></div>
@@ -473,12 +473,25 @@ async function compareMemory(node){
       return `<div class="trialRows"><div class="memoryLine"><h3>只有${modeNames[mode]}带入</h3><span>${number(part.unique_count)} 轮</span></div>
         ${list}${part.unique_count>part.unique.length?"<p>仅列出前 16 轮。</p>":""}</div>`;
     }
+    function observed(){
+      const pairs=pair.observed?.reassertions;
+      if(!pairs?.length)return "";
+      const links=pairs.slice(-3).reverse().map(({original,through,repeated})=>{
+        const row=data.rows.find(r=>r.seq===repeated);
+        if(!row)return "";
+        return `<button class="trialQuote" data-do="row:${row.index}" title="查看第 ${repeated} 轮原话">
+          <span>${String(original).padStart(2,"0")}</span><span class="truncate">第 ${through} 轮交接未带入，第 ${repeated} 轮重提</span>${icon("ChevronRight",15)}</button>`;
+      }).join("");
+      return `<div class="trialRows"><div class="memoryLine"><h3>交接后你又提过</h3><span>${number(pairs.length)} 次</span></div>
+        ${links}<p>取自最近的交接记录${pairs.length>3?"，仅展示最近三条":""}。重提也可能只是强调。</p></div>`;
+    }
     modal("对比两种交接",`<section class="memoryBox trial">
       <div class="trialHead"><strong>${delta}</strong><span>自适应与经典模式相比</span></div>
       <div class="trialBars">${size("adaptive")}${size("classic")}
         <div class="memoryLine"><span>截至第 ${number(pair.through)} 轮</span><span>相同预算 · ${number(pair.budget)} B</span></div>
       </div>
       ${changed?only("adaptive")+only("classic"):"<p>这次带入的原话相同。</p>"}
+      ${observed()}
       <p>仅在本机预览，未修改偏好和交接记录。字节数只反映占用，点开原话可核对取舍。</p>
       ${button("preferences","返回交接偏好","SlidersHorizontal","border")}</section>`);
     dialog.querySelector('[data-do="preferences"]').focus({preventScroll:true});
@@ -503,6 +516,7 @@ function turnMemory(item){
   if(item.corrects_turn)notes.push(`更正第 ${esc(item.corrects_turn)} 轮`);
   if(item.recovered_from_turn)notes.push(`第 ${esc(item.recovered_from_turn)} 轮曾被省略，本轮重申后提高了优先级`);
   if(item.relevant_to_turn)notes.push(`与第 ${esc(item.relevant_to_turn)} 轮提到的内容有关，保留在候选中`);
+  if(item.reconsidered_after)notes.push(`第 ${esc(item.reconsidered_after)} 轮重申了相似的内容，本轮按常规筛选`);
   if(item.memory_auto)notes.push("重复出现的背景信息");
   else if(item.memory_stream&&!item.included)notes.push("同一时段有多条相似记录，在当前预算下靠后选择");
   if(item.memory_match)notes.push(`匹配「${esc(voteNames[item.memory_match])}」模板`);

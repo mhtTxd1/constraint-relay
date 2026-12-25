@@ -230,6 +230,26 @@ class MemoryActions(unittest.TestCase):
         after = {f.name: f.read_bytes() for f in self.home.iterdir() if f.is_file()}
         self.assertEqual(before, after)
 
+    def test_paired_observations_are_real_preparations_not_hypothetical_replays(self):
+        self.dashboard()
+        with closing(Ledger(self.home)) as db:
+            for text in ("随记｜窗外在下雨。", "随记｜我在靠窗的位置。", "请加上比例尺。"):
+                db.record(*self.key, text)
+            pack = db.pack(*self.key, event="compact")
+            self.assertNotIn(NOTE, pack.text)
+            db.record(*self.key, "再说一次，" + NOTE)
+            db.pack(*self.key, event="manual")
+        stamp = self.post()["memory"]["stamp"]
+        for budget in (900, 3600):
+            result = self.post("compare-memory", stamp=stamp, budget=budget)
+            self.assertEqual(result["observed"], dict(
+                preparations=1, reassertions=[dict(through=6, original=2, repeated=7)]))
+            self.assertNotIn(NOTE, json.dumps(result, ensure_ascii=False))
+        with closing(Ledger(self.home)) as db:
+            db.db.execute("UPDATE deliveries SET coverage=?", ('{"spans":[[true,0,3]],"selected":1}',))
+        self.assertEqual(self.post("compare-memory", stamp=stamp, budget=900)["observed"],
+                         dict(preparations=0, reassertions=[]))
+
     def test_abbreviations_cannot_enable_writes_or_clear_notes(self):
         for tool, flag in [("mcp", "--allow"), ("checkpoint", "--c"), ("preferences", "--r")]:
             command = [sys.executable, "-I", "-B", str(RUNNER), "--home", str(self.home),

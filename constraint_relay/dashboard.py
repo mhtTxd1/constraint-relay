@@ -212,7 +212,7 @@ class Workspace:
             keys = ("seq", "body", "category", "state", "included", "paused_by", "replaced_by",
                     "turn_only", "scope", "repeated", "subject", "conflict_with_turn", "hard_stop", "closed_by_user", "reported_done",
                     "review_turns", "restored_by", "prior_cancellation", "cancelled_by", "reversed_by", "restores",
-                    "corrects_turn", "recovered_from_turn", "relevant_to_turn", "memory_stream", "memory_vote", "memory_match", "memory_auto", "deferred", "can_rate", "can_reduce")
+                    "corrects_turn", "recovered_from_turn", "reconsidered_after", "relevant_to_turn", "memory_stream", "memory_vote", "memory_match", "memory_auto", "deferred", "can_rate", "can_reduce")
             rows, by_span = [], {}
             for r in view.rows:
                 if r["state"] in ("filtered", "continuation"):

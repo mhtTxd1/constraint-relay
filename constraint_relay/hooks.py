@@ -1,11 +1,25 @@
 from __future__ import annotations
 import json
 import os
+import re
 from pathlib import Path
 import sys
 from .engine import Ledger, DEFAULT_BUDGET
 
 from .hosts import EVENTS
+
+
+_PAST = re.compile(
+    r"之前|以前|当时|先前|上次|前面|原来|刚才|第\s*\d+\s*轮|"
+    r"\b(?:earlier|original(?:ly)?|previous(?:ly)?|before|last time|turn\s*#?\s*\d+)\b", re.I)
+
+
+def _look_back(ledger, project, agent, session, seq, prompt, budget):
+    # Keep normal prompt capture free of history reads and optional imports.
+    if (agent in ("codex", "claude", "gemini") and 0 < len(prompt) <= 240
+            and _PAST.search(prompt) and prompt.isprintable()):
+        from .lookback import recall
+        return recall(ledger, project, agent, session, seq, prompt, budget)
 
 
 def active_codex_turn(transcript_path):
@@ -74,6 +88,10 @@ def handle(agent,event,payload,home=None,budget=DEFAULT_BUDGET):
             pack = ledger.gemini_event(project, session, lifecycle, budget, seq)
             if pack and pack.text:
                 return {"hookSpecificOutput": {"additionalContext": pack.text}}
+            if seq is not None:
+                text = _look_back(ledger, project, agent, session, seq, prompt, budget)
+                if text:
+                    return {"hookSpecificOutput": {"additionalContext": text}}
             return {}
         if event=='UserPromptSubmit':
             prompt=payload.get('prompt')
@@ -87,6 +105,9 @@ def handle(agent,event,payload,home=None,budget=DEFAULT_BUDGET):
                 pack=ledger.restore_for_turn(project,agent,session,budget,event,active_turn_id=turn_id,
                                              exclude_seq=seq,only_if_expired=True)
                 if pack and pack.text:return {'hookSpecificOutput':{'hookEventName':event,'additionalContext':pack.text}}
+            text = _look_back(ledger, project, agent, session, seq, prompt, budget)
+            if text:
+                return {"hookSpecificOutput": {"hookEventName": event, "additionalContext": text}}
             return {}
         active_turn_id=active_codex_turn(payload.get('transcript_path')) if agent=='codex' and payload['source']=='compact' else None
         pack=ledger.restore_for_turn(project,agent,session,budget,payload['source'],active_turn_id=active_turn_id)

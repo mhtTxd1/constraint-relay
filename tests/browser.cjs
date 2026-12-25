@@ -211,6 +211,42 @@ async function memoryJourney(browser) {
   await page.close();
 }
 
+async function reassertionJourney(browser) {
+  const page=await browser.newPage({viewport:{width:1200,height:790}});
+  page.setDefaultTimeout(8000);
+  const errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  const action=name=>page.locator('[data-do="'+name+'"]');
+  await page.goto(demo.href);
+  await page.getByRole("button",{name:"整理读书笔记",exact:true}).click();
+  await page.locator(".meta").filter({hasText:"8 轮对话"}).waitFor();
+  let n=8;
+  for (const line of ["我说过，随记｜桌上的茶还温着。","随记｜午饭刚吃完。","最后再给我一页目录。"]){
+    await action("input").click();
+    await page.locator("#write textarea").fill(line);
+    await page.locator("#write [type=submit]").click();
+    await page.locator(".meta").filter({hasText:(++n)+" 轮对话"}).waitFor();
+  }
+  await page.locator('.overviewTop [data-do="preferences"]').click();
+  const dialog=page.locator("dialog[open]");
+  assert.match(await dialog.innerText(),/后续 1 轮相似内容已恢复常规筛选/);
+  await action("compareMemory").click();
+  const row=dialog.locator(".trialQuote").filter({hasText:"第 7 轮交接未带入，第 9 轮重提"});
+  await row.waitFor();
+  await page.setViewportSize({width:320,height:680});
+  assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await row.click();
+  assert.match(await dialog.innerText(),/第 3 轮曾被省略/);
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({width:1200,height:790});
+  await action("settings").click();
+  await action("confirmReset").click();
+  await action("reset").click();
+  await page.locator(".meta").filter({hasText:"8 轮对话"}).waitFor();
+  assert.deepEqual(errors,[]);
+  await page.close();
+}
+
 // Emulate a read-only session without opening a real project or clipboard.
 async function connectionJourney(browser) {
   const page=await browser.newPage({viewport:{width:1024,height:740}});
@@ -276,6 +312,7 @@ async function journey(browser) {
   if(process.argv[2])return hostJourney(browser, process.argv[2]);
   await readmeJourney(browser);
   await memoryJourney(browser);
+  await reassertionJourney(browser);
   await connectionJourney(browser);
   const page = await browser.newPage({viewport: {width: 1440, height: 960}, acceptDownloads: true});
   page.setDefaultTimeout(10000);

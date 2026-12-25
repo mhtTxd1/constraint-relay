@@ -220,19 +220,29 @@ def select(groups, priorities, sizes, space, *, evidence=None):
         ranks = _ranks(groups, priorities)
         samples = _serial_reports(groups, ranks)
     else:
-        ranks, samples, boosted = evidence
+        ranks, samples, boosted, local_ranks, pool = evidence
+        automatic = {n for n in boosted if groups[n][0].get("recovered_from_turn")}
+        if pool or automatic:
+            # Repetition is only a hint. It must not evict unrelated evidence
+            # that classic selection would keep. Preserve deliberate ratings.
+            preserved = _choose(groups, sizes, space, ranks.copy(), samples.copy(), boosted - automatic) - pool
+            return _choose(groups, sizes, space, local_ranks if pool else ranks,
+                           samples | pool, boosted, preserved)
+        return _choose(groups, sizes, space, ranks, samples, boosted)
+    return _choose(groups, sizes, space, ranks, samples, ())
+
+
+def _choose(groups, sizes, space, ranks, samples, boosted, preserved=()):
     _diversify(groups, ranks, samples)
-    if evidence is not None:
-        for seq in boosted:
-            # A preferred aside may beat other prose, never a distinct
-            # recognized task, condition, correction or prohibition.
-            floor = 104 if ranks[seq] >= 90 else 79
-            ranks[seq] = max(floor, ranks[seq])
-            samples.discard(seq)
-    chosen = set()
+    for seq in boosted:
+        floor = 104 if ranks[seq] >= 90 else 79
+        ranks[seq] = max(floor, ranks[seq])
+        samples.discard(seq)
+    chosen = set(preserved)
+    space -= sum(sizes[i] for i in chosen)
     blocked = 0
     reserved = False
-    spare_samples = 2
+    spare_samples = max(0, 2 - len(chosen & samples))
     for seq in sorted(groups, key=lambda i: (-ranks[i], -i)):
         if seq in chosen:
             continue

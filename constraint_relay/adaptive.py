@@ -38,6 +38,24 @@ def _digest(record):
     return sha256(repr(record).encode("utf-8")).hexdigest()[:32]
 
 
+def receipt_turns(through, raw):
+    """Return the exact prepared turns, never infer absence from a partial index."""
+    if type(through) is not int or through < 1 or not isinstance(raw, str) or len(raw) > 256000:
+        return None
+    try:
+        receipt = json.loads(raw)
+        spans = receipt["spans"]
+        if (not isinstance(spans, list) or type(receipt["selected"]) is not int
+                or len(spans) != receipt["selected"]
+                or not all(isinstance(s, list) and len(s) == 3 and all(type(i) is int for i in s)
+                           and 0 < s[0] <= through and 0 <= s[1] < s[2] for s in spans)
+                or len({tuple(s) for s in spans}) != len(spans)):
+            return None
+        return tuple(sorted({s[0] for s in spans}))
+    except (TypeError, KeyError, ValueError, RecursionError):
+        return None
+
+
 def _handoff_windows(db, sid):
     """The last few actual preparations, never manual previews or other sessions."""
     if sid is None:
@@ -48,18 +66,9 @@ def _handoff_windows(db, sid):
                            ORDER BY id DESC LIMIT 8""", (sid, sid))
     windows = {}
     for seq, raw in recent:
-        if seq in windows or not raw or len(raw) > 256000:
-            continue
-        try:
-            receipt = json.loads(raw)
-            spans = receipt["spans"]
-            if len(spans) != receipt["selected"]:
-                continue
-            sent = tuple(sorted({s[0] for s in spans if len(s) == 3 and type(s[0]) is int}))
-            windows[seq] = sent
-        except (TypeError, IndexError, ValueError, KeyError):
-            continue
-    return tuple(sorted(windows.items()))
+        if seq not in windows:
+            windows[seq] = receipt_turns(seq, raw)
+    return tuple(sorted((seq, sent) for seq, sent in windows.items() if sent is not None))
 
 
 _REMINDER = re.compile(
@@ -323,7 +332,7 @@ def _linked(groups):
 
 def personalize(groups, by_id, priorities, prefs, under_pressure):
     """Partition candidate turns, preserving their original spans and states."""
-    stats = dict(**prefs.summary(), automatic=0, learned=0, repeated=0, deferred=0, saved_bytes=0)
+    stats = dict(**prefs.summary(), automatic=0, learned=0, repeated=0, reconsidered=0, deferred=0, saved_bytes=0)
     if not groups:
         return stats, set(), None
     if prefs.mode != "adaptive":
@@ -342,6 +351,9 @@ def personalize(groups, by_id, priorities, prefs, under_pressure):
     newest = max(groups)
     first = min(groups)
     boosted = set()
+    reconsider = {}
+    observed_forms = {}
+    repeats = {}
     recovered = _recoveries(prefs.windows, groups)
     # Only high frequency numeric telemetry may move out under budget pressure.
     readings = _serial_reports(groups, ranks)
@@ -383,6 +395,10 @@ def personalize(groups, by_id, priorities, prefs, under_pressure):
             observations.append(seq)
             if form:
                 examples[form].append(seq)
+                if not vote:
+                    observed_forms[seq] = form
+                    if form in repeats and match != "more":
+                        reconsider[seq] = repeats[form]
         choice = vote or match
         if reducible and not vote and choice != "more":
             if topics is None:
@@ -399,8 +415,14 @@ def personalize(groups, by_id, priorities, prefs, under_pressure):
         if seq in recovered and not vote:
             row["recovered_from_turn"] = recovered[seq]
             stats["repeated"] += 1
+            # A reassertion after an omission is a local counterexample to
+            # the background classifier. Back off for *future* similar
+            # observations only. Do not change votes or resurrect old turns.
+            earlier = observed_forms.get(recovered[seq])
+            if earlier:
+                repeats[earlier] = seq
             choice = "more"
-        elif match and not vote and choice == match:
+        elif match and not vote and choice == match and seq not in reconsider:
             row["memory_match"] = match
             stats["learned"] += 1
         if choice == "more":
@@ -409,13 +431,12 @@ def personalize(groups, by_id, priorities, prefs, under_pressure):
             continue
         if reducible and choice == "less":
             pending.add(seq)
-    if under_pressure and (candidates or any(v < 80 for v in ranks.values())):
-        pool = stream_pool(groups, ranks, candidates, _topics)
-        for seq in pool - boosted:
+    local_ranks, pool = None, set()
+    if under_pressure and len(candidates) >= 4:
+        local_ranks = ranks.copy()
+        pool = stream_pool(groups, local_ranks, candidates, _topics) - boosted
+        for seq in pool:
             groups[seq][0]["memory_stream"] = True
-            # Use a low rank in the existing budgeted selector. Every turn
-            # is still eligible at full budget; nothing is retired or rewritten.
-            readings.add(seq)
     auto = _nearby(observations)
     for turns in examples.values():
         if len(turns) >= 3:
@@ -428,7 +449,12 @@ def personalize(groups, by_id, priorities, prefs, under_pressure):
     auto.discard(first)
     auto.difference_update(boosted, pending)
     auto = {n for n in auto if not groups[n][0].get("relevant_to_turn")}
+    for seq in reconsider.keys() & (auto | pending):
+        groups[seq][0]["reconsidered_after"] = reconsider[seq]
+        stats["reconsidered"] += 1
+        auto.discard(seq)
+        pending.discard(seq)
     for seq in auto:
         groups[seq][0]["memory_auto"] = True
     stats.update(automatic=len(auto))
-    return stats, auto | pending, (ranks, readings, boosted)
+    return stats, auto | pending, (ranks, readings, boosted, local_ranks, pool)

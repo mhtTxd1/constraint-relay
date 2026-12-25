@@ -120,6 +120,20 @@ class _TooLarge(ValueError):
     """Only the session watermark is available. Do not guess the current state."""
 
 
+def _within_bounds(db, sid):
+    """Never reconcile a tail alone, even for a narrow question."""
+    for query, cap in (
+        ("SELECT body FROM sources WHERE session_id=?", _MAX_SOURCES),
+        ("SELECT n.body FROM sources s JOIN snippets n ON n.source_id=s.id WHERE s.session_id=?", _MAX_SPANS),
+    ):
+        count, size = db.execute(
+            f"SELECT count(*),total(length(CAST(body AS BLOB))) FROM ({query} LIMIT ?)",
+            (sid, cap + 1)).fetchone()
+        if count > cap or size > _MAX_TEXT_BYTES:
+            return False
+    return True
+
+
 def _history(path, key, *, context):
     if not path.is_file():
         return [], [], Profile()
@@ -137,20 +151,11 @@ def _history(path, key, *, context):
         version = db.execute("SELECT value FROM extractor_meta WHERE key='version'").fetchone()
         if not version or version[0] != EXTRACTOR_VERSION:
             raise ValueError("unknown extractor")
-        # Never reconcile a tail in isolation. It could drop earlier limits
-        # or make a superseded instruction look current.
-        for query, cap in (
-            ("SELECT body FROM sources WHERE session_id=?", _MAX_SOURCES),
-            ("SELECT n.body FROM sources s JOIN snippets n ON n.source_id=s.id WHERE s.session_id=?", _MAX_SPANS),
-        ):
-            count, size = db.execute(
-                f"SELECT count(*),total(length(CAST(body AS BLOB))) FROM ({query} LIMIT ?)",
-                (sid, cap + 1)).fetchone()
-            if count > cap or size > _MAX_TEXT_BYTES:
-                latest = db.execute("SELECT max(seq) FROM sources WHERE session_id=?", (sid,)).fetchone()[0]
-                if not _valid(latest, _TURN):
-                    raise ValueError("invalid turn")
-                raise _TooLarge(latest)
+        if not _within_bounds(db, sid):
+            latest = db.execute("SELECT max(seq) FROM sources WHERE session_id=?", (sid,)).fetchone()[0]
+            if not _valid(latest, _TURN):
+                raise ValueError("invalid turn")
+            raise _TooLarge(latest)
         sources, rows = ledger._history(sid, False, None)
         prefs = profile(db, *key[:2], sid) if context else None
         if any(not _valid(s["seq"], _TURN) for s in sources):
