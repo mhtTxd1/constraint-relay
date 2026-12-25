@@ -52,6 +52,39 @@ def direct_assignment(text: str):
     return None, None
 
 
+def relay_prose(line: str, section: str | None):
+    """Return the original prose bounds and the section expected on the next line."""
+    from .brief import EXPIRY, HEADER
+
+    value = line.strip()
+    left = len(line) - len(line.lstrip())
+    if value.endswith(HEADER):
+        return 0, line.rindex(HEADER), 'header'
+    if value.startswith(HEADER):
+        return left + len(HEADER), len(line), None
+    link = r'#[0-9]+ vs #[0-9]+(?:, #[0-9]+){0,3}'
+    if section == 'header' and (notice := re.match(
+            re.escape(EXPIRY) +
+            r'|Partial coverage: [0-9]+ omitted turns \(e\.g\. [0-9]+(?:,[0-9]+){0,3}\)\. Check constraints\.'
+            r'|Partial\. Check rules\.'
+            rf'|\[Check scope: {link}\. No guessing\.\]'
+            rf'|\[Scope review: {link}(?:; {link}){{0,2}}\. Compare scope silently\. Apply a change only to '
+            r'a clear target\. Preserve unrelated work and limits\. If unclear, defer that choice\.\]'
+            r'|\[Verify #[0-9]+(?:,#[0-9]+){0,4} against later edits\. Keep limits\. Never infer approval\.\]',
+            value)):
+        return left + notice.end(), len(line), 'header' if notice.end() == len(value) else None
+    if section in ('header', 'quotes') and re.match(r'\{"turn":[1-9][0-9]*,"quote":"', value):
+        import json
+        try:
+            _, end = json.JSONDecoder().raw_decode(value)
+        except (ValueError, RecursionError):
+            # JSON may contain Unicode line separators, but never a literal CR/LF
+            # inside a string. Isolate an actual cut-off record from later prose.
+            return 0, len(line), 'truncated' if line.endswith(('\r', '\n')) else None
+        return left + end, len(line), 'quotes' if end == len(value) else None
+    return 0, len(line), None
+
+
 def prose_spans(line: str, state: dict | None = None):
     """Split outside quotes while retaining offsets and dotted path components.
 
@@ -66,9 +99,10 @@ def prose_spans(line: str, state: dict | None = None):
     while i < len(line):
         char = line[i]
         if quote:
-            if char == quote and (i == 0 or line[i-1] != chr(92)):
+            if char == quote:
                 quote = None
-            i += 1
+            # Consume escapes in pairs, so an even run leaves the closer visible.
+            i += 2 if char == '\\' else 1
             continue
         if char in pairs:
             apostrophe = char == "'" and i > 0 and i+1 < len(line) and line[i-1].isalpha() and line[i+1].isalpha()

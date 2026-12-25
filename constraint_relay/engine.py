@@ -100,7 +100,9 @@ def clauses(text):
     """Extract exact source spans, retaining a code block only when prose asks to run it."""
     result=[];fence=None;fence_start=None;keep_fence=False;untrusted=False;offset=0;previous=''
     prose_state={}
+    relay=None
     for line in text.splitlines(keepends=True):
+        prior,relay=relay,None
         stripped=line.lstrip()
         marker=re.match(r' {0,3}(\x60{3,}|~{3,})',line)
         if marker:
@@ -124,7 +126,13 @@ def clauses(text):
         if untrusted:
             previous=''
             offset+=len(line);continue
-        for start,stop in prose_spans(line.rstrip('\r\n'),prose_state):
+        stop_offset=offset+len(line)
+        if (prior or '[Constraint Relay:' in line) and not prose_state.get('quote'):
+            from .assignments import relay_prose
+            left,right,relay=relay_prose(line,prior)
+            offset+=left
+            line=line[left:right]
+        for start,stop in prose_spans(line.rstrip('\r\n'),None if relay=='truncated' else prose_state):
             raw=line[start:stop];left=len(raw)-len(raw.lstrip());right=len(raw.rstrip())
             a,b=offset+start+left,offset+start+right
             if b>a:
@@ -132,8 +140,9 @@ def clauses(text):
                 if quote.startswith(('{','[','Traceback','Error:')) or '[REDACTED' in quote:continue
                 kind,slot,value,ephemeral=classify(quote)
                 result.append((a,b,quote,kind,slot,value,ephemeral))
-        if line.strip():previous=line[-600:]
-        offset+=len(line)
+        if relay:previous=''
+        elif line.strip():previous=line[-600:]
+        offset=stop_offset
     return result
 
 
