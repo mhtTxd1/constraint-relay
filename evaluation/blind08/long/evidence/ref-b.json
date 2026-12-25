@@ -1,0 +1,44 @@
+{
+  "b01": {
+    "browser_view": [6],
+    "waveform_height_px": [37],
+    "repeat_auditions": [26],
+    "restore_last_bin": [22],
+    "show_take_numbers": [31]
+  },
+  "b02": {
+    "group_by": [19],
+    "duration_unit": [16],
+    "collapse_successful_groups": [36],
+    "context_lines": [31],
+    "follow_output": [9]
+  },
+  "b03": {
+    "columns": [30],
+    "sheet_format": [10],
+    "skip_empty_tiles": [25],
+    "tile_gap_px": [20],
+    "write_index": [33]
+  },
+  "b04": {
+    "paper_size": [18],
+    "sheets_per_signature": [7],
+    "binding_edge": [12],
+    "print_fold_marks": [23],
+    "include_cover": [31]
+  },
+  "b05": {
+    "register_base": [24],
+    "pause_on_reset": [17],
+    "memory_columns": [35],
+    "show_cycle_counts": [39],
+    "trace_capacity": [11]
+  },
+  "b06": {
+    "frames_per_turn": [7],
+    "loop_preview": [11],
+    "lighting_preset": [22],
+    "projection": [29],
+    "transparent_background": [33]
+  }
+}

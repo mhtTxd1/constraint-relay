@@ -1,0 +1,44 @@
+{
+  "c01": {
+    "boardTitle": [5],
+    "rowsPerPage": [38],
+    "sortBy": [24],
+    "showRepairIcons": [13],
+    "playReadyChime": [30]
+  },
+  "c02": {
+    "playbackFps": [32],
+    "onionSkinFrames": [36],
+    "captureDelaySeconds": [5],
+    "mirrorPreview": [20],
+    "loopPlayback": [13]
+  },
+  "c03": {
+    "loanDays": [7],
+    "maxPuzzlesPerLoan": [34],
+    "catalogOrder": [40],
+    "showBoxPhotos": [26],
+    "allowHolds": [23]
+  },
+  "c04": {
+    "defaultRollCount": [4],
+    "gramsPerRoll": [16],
+    "ingredientRoundingGrams": [20],
+    "showBakersPercentages": [10],
+    "printShoppingList": [39]
+  },
+  "c05": {
+    "imagesPerRound": [34],
+    "secondsPerImage": [7],
+    "backgroundColor": [24],
+    "shuffleImages": [19],
+    "showCountdown": [40]
+  },
+  "c06": {
+    "shiftMinutes": [35],
+    "spotsPerShift": [12],
+    "weekStartsOn": [3],
+    "allowConsecutiveShifts": [22],
+    "showFullShiftsOnSignup": [18]
+  }
+}

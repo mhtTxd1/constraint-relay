@@ -1,0 +1,8 @@
+{
+  "f01": {"sort_by": [], "time_unit": [], "rows_per_thread": [11], "combine_threads": [], "include_idle": []},
+  "f02": {"viewport_width_px": [4], "color_scheme": [20], "reload_delay_ms": [], "restore_scroll": [], "show_grid": []},
+  "f03": {"wrap_column": [5], "format_on_save": [], "wrap_block_comments": [], "align_trailing_comments": [], "preserve_blank_lines": []},
+  "f04": {"workers": [6], "retries": [], "order_by": [], "fail_fast": [], "keep_artifacts": []},
+  "f05": {"max_page_edge_px": [6], "sprite_gap_px": [], "trim_transparent": [], "allow_rotation": [], "manifest_format": []},
+  "f06": {"split_view": [], "context_lines": [9], "highlight_words": [], "ignore_whitespace": [], "show_line_numbers": []}
+}

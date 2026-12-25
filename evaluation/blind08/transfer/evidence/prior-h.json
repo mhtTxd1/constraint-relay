@@ -1,0 +1,8 @@
+{
+  "h01": {"classCapacity": [3], "setupMinutes": [19], "waitlistEnabled": [], "countDemoKit": [], "benchCardSize": [12]},
+  "h02": {"newCardsPerLesson": [9], "answerDelaySeconds": [16], "showTranslationOnFront": [], "autoplayAnswerAudio": [], "reviewOrder": []},
+  "h03": {"pagesPerView": [11], "noteTextSizePt": [], "showLineNumbers": [], "noteAutosaveSeconds": [], "showResolvedInSidebar": []},
+  "h04": {"startBpm": [], "countInBars": [], "tempoStepBpm": [20], "loopsPerStep": [], "clickSound": []},
+  "h05": {"bookingHorizonDays": [4], "defaultBookingMinutes": [], "releaseAfterMinutes": [], "allowRecurringBookings": [], "weekStartsOn": []},
+  "h06": {"longEdgePx": [5], "jpegQuality": [], "watermarkText": [17], "allowUpscaling": [], "sequenceDigits": []}
+}
