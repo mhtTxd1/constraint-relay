@@ -3,6 +3,7 @@
     python -IB evaluation/blind08/config_tasks.py --out .cache/config-tasks
     python -IB evaluation/blind08/config_tasks.py
     python -IB evaluation/blind08/config_tasks.py --long
+    python -IB evaluation/blind08/config_tasks.py --transfer
 """
 import argparse
 from collections import Counter
@@ -23,6 +24,7 @@ HERE = SCRIPT.parent / "config"
 ARMS = ("summary", "recent3600", "previous3600", "default3600",
         "recent1600", "previous1600", "default1600", "compact1600")
 LONG_ARMS = ("summary", "recent3600", "ends3600", "previous3600", "default3600", "compact3600")
+TRANSFER_ARMS = ("recent3600", "ends3600", "previous3600", "frozen3600", "default3600", "compact3600")
 KINDS = ("control", "omission", "stale")
 
 
@@ -37,11 +39,11 @@ def read(path):
     return json.loads(path.read_bytes(), object_pairs_hook=unique)
 
 
-def load(long=False):
+def load(folder, long=False):
     cases = []
-    folder = HERE.parent / "long" if long else HERE
     protocol = (folder / "protocol.md").read_text("utf8")
-    stems = ("slow-a", "slow-b", "slow-c", "slow-d") if long else ("apply-x", "apply-y")
+    authors = "efgh" if folder.name == "transfer" else "abcd"
+    stems = ["slow-" + letter for letter in authors] if long else ("apply-x", "apply-y")
     per_kind = 2 if long else 4
     for stem in stems:
         path = folder / (stem + ".json")
@@ -134,15 +136,20 @@ def fingerprint(value):
     return sha256(data).hexdigest()
 
 
-def batches(rev, cases, long=False):
-    arms = LONG_ARMS if long else ARMS
+def batches(rev, cases, arms, frozen):
+    long = arms != ARMS
     old, new = run(PREVIOUS, cases, True, long), run(rev, cases, False, long)
+    if frozen:
+        initial = run(frozen, cases, True, long)
+        for key, values in initial.items():
+            new[key]["frozen3600"] = values["previous3600"]
     ordered = cases.copy()
-    random.Random(8651 if long else 8432).shuffle(ordered)
+    order_seed, reader_seed = (9026, 9126) if frozen else (8651, 8711) if long else (8432, 8532)
+    random.Random(order_seed).shuffle(ordered)
     key, sheets = {}, {}
     for reader in range(len(arms)):
         order = list(enumerate(ordered))
-        random.Random((8711 if long else 8532) + reader).shuffle(order)
+        random.Random(reader_seed + reader).shuffle(order)
         name = str(reader + 1)
         sheet, records = [], []
         for n, (pos, case) in enumerate(order, 1):
@@ -153,15 +160,17 @@ def batches(rev, cases, long=False):
             sheet.append(item)
             records.append(dict(item=n, id=trial, arm=arm, bytes=size(source), sha256=fingerprint(item)))
         sheets[name], key[name] = sheet, records
-    return dict(revision=rev, previous=PREVIOUS, readers=key), sheets
+    manifest = dict(revision=rev, previous=PREVIOUS, readers=key)
+    if frozen:
+        manifest["frozen"] = frozen
+    return manifest, sheets
 
 
 def exact(left, right):
     return type(left) is type(right) and left == right
 
 
-def score(report, cases, answers, long=False):
-    arms = LONG_ARMS if long else ARMS
+def score(report, cases, answers, arms):
     by_id = {c["id"]: c for c in cases}
     table = {arm: {k: Counter() for k in ("all", *KINDS)} for arm in arms}
     points = {arm: {} for arm in arms}
@@ -189,9 +198,10 @@ def score(report, cases, answers, long=False):
     if any(set(values) != by_id.keys() for values in points.values()):
         raise ValueError("Missing condition")
     paired = {}
-    comparisons = [("default3600", "summary"), ("default3600", "recent3600"),
+    reference = "frozen3600" if "frozen3600" in arms else "summary"
+    comparisons = [("default3600", reference), ("default3600", "recent3600"),
                    ("default3600", "previous3600")]
-    if long:
+    if "ends3600" in arms:
         comparisons.extend([("default3600", "ends3600"), ("compact3600", "default3600")])
     else:
         comparisons.extend([("default1600", "recent1600"), ("default1600", "previous1600"),
@@ -207,13 +217,20 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, help="New folder for rebuilt anonymous tasks and manifest")
     ap.add_argument("--save", type=Path, help="Recompute scores and save to a new file")
-    ap.add_argument("--long", action="store_true", help="Use the independent long histories")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--long", action="store_true", help="Use the independent long histories")
+    mode.add_argument("--transfer", action="store_true", help="Use unseen histories after the ranking change")
     ap.add_argument("--answers", type=Path)
     args = ap.parse_args()
-    rev = (HERE.parent / "repeat" / "candidate.txt").read_text("ascii").strip()
-    folder = HERE.parent / "long" if args.long else HERE
-    cases = load(args.long)
-    report, inputs = batches(rev, cases, args.long)
+    frozen = (HERE.parent / "repeat" / "candidate.txt").read_text("ascii").strip()
+    if args.transfer:
+        folder, arms = HERE.parent / "transfer", TRANSFER_ARMS
+        rev = (folder / "candidate.txt").read_text("ascii").strip()
+    else:
+        folder, arms = (HERE.parent / "long", LONG_ARMS) if args.long else (HERE, ARMS)
+        rev, frozen = frozen, None
+    cases = load(folder, args.long or args.transfer)
+    report, inputs = batches(rev, cases, arms, frozen)
     if args.out:
         args.out.mkdir(parents=True, exist_ok=False)
         for name, sheet in inputs.items():
