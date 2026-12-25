@@ -42,6 +42,11 @@ async function hostJourney(browser, agent) {
   if(manual){
     assert.equal(await action("compact").count(),0);
     assert.equal(await action("page:history").count(),0);
+    await page.locator('nav [data-do="audit"]').click();
+    assert.equal(await page.locator("#auditScope").count(),0);
+    await action("sampleAudit").click();
+    assert.match(await page.locator("#repair").inputValue(),/把 PDF 改成 Markdown/);
+    await action("close").click();
     await action("preferences").click();
     assert.match(await page.locator("dialog").innerText(),/额外核对\s*纯离线[\s\S]*仅记录输入/);
     assert.equal(await action("memoryAssist:host").count(),0);
@@ -552,8 +557,108 @@ async function drawerJourney(browser){
   await page.close();
 }
 
+async function auditJourney(browser) {
+  const page=await browser.newPage({viewport:{width:1200,height:800}});
+  page.setDefaultTimeout(8000);
+  const errors=[];
+  let requests=0;
+  page.on("pageerror",e=>errors.push(e.message));
+  page.on("request",()=>requests++);
+  await page.addInitScript(()=>{
+    window.auditWrites=0;
+    Object.defineProperty(navigator,"clipboard",{value:{writeText:async()=>window.auditWrites++}});
+    const save=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(...args){
+      if(document.querySelector("dialog[open] .audit"))window.auditWrites++;
+      return save.apply(this,args);
+    };
+  });
+  const action=name=>page.locator('[data-do="'+name+'"]');
+  const open=page.locator('nav [data-do="audit"]');
+  const dialog=page.locator("dialog[open]");
+  const scope=dialog.getByRole("combobox",{name:"核对范围"});
+  const input=dialog.getByRole("textbox",{name:"待核对摘要"});
+  const result=dialog.locator("#auditResult");
+  const closed=()=>page.locator("#summary").waitFor({state:"detached"});
+  await page.goto(demo.href);
+  await action("fold:trace").click();
+  await page.locator(".checkpoint").nth(2).press("Enter");
+  const before=requests;
+  await open.press("Enter");
+  assert.equal(await scope.inputValue(),"2");
+  assert.match(await dialog.innerText(),/当时带入的 8 条原话/);
+  assert.ok(await input.evaluate(el=>el===document.activeElement));
+  await input.press("Shift+Tab");
+  assert.ok(await scope.evaluate(el=>el===document.activeElement));
+  await action("sampleAudit").click();
+  await result.locator("summary").click();
+  assert.match(await result.locator(".matched").innerText(),/交付格式使用 PDF/);
+  assert.match(await result.locator(".absent").innerText(),/Windows 和 Mac/);
+  assert.doesNotMatch(await dialog.textContent(),/Markdown|第 10 轮|#10|旧句|怎么卸载|给助手/);
+  assert.equal(await dialog.locator('#repair,[data-do="copyRepair"],.older').count(),0);
+  await scope.press("End");
+  assert.equal(await scope.inputValue(),"0");
+  assert.equal(await result.textContent(),"");
+  assert.doesNotMatch(await input.inputValue(),/PDF|离线运行|密钥/);
+  await action("sampleAudit").click();
+  assert.match(await result.textContent(),/当时带入 3 条，匹配 2 条/);
+  assert.doesNotMatch(await result.textContent(),/PDF|离线运行|密钥/);
+  const paste="交付格式使用 PDF。\nLOCAL_ONLY";
+  await input.fill(paste);
+  assert.equal(await result.textContent(),"");
+  await scope.selectOption("latest");
+  await action("auditNow").press("Enter");
+  assert.match(await result.locator(".older").innerText(),/交付格式使用 PDF/);
+  assert.match(await dialog.locator("#repair").inputValue(),/把 PDF 改成 Markdown/);
+  await scope.selectOption("1");
+  assert.equal(await result.textContent(),"");
+  assert.equal(await input.inputValue(),paste);
+  await action("auditNow").click();
+  assert.doesNotMatch(await result.textContent(),/Markdown|第 10 轮|Windows 和 Mac|密钥|LOCAL_ONLY/);
+  assert.equal(await dialog.locator("#repair").count(),0);
+  await page.setViewportSize({width:320,height:660});
+  assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await page.keyboard.press("Escape");
+  await closed();
+  await page.setViewportSize({width:1200,height:800});
+  // Two handoffs can be generated at the same turn with different selections.
+  // Keep the second one in this disposable tab only.
+  await page.evaluate(()=>data.history.push({...data.history[2],selected:1,indexes:[3]}));
+  await open.click();
+  assert.equal(await scope.inputValue(),"2","dialog changes must leave the selected handoff intact");
+  assert.equal(await input.inputValue(),"");
+  const labels=await scope.locator("option").filter({hasText:"第 9 轮"}).allTextContents();
+  assert.equal(new Set(labels).size,2);
+  await scope.selectOption("3");
+  await input.fill("交付格式使用 PDF。");
+  await action("auditNow").click();
+  assert.match(await result.textContent(),/当时带入 1 条，匹配 1 条/);
+  assert.equal(await result.locator(".absent,.older,#repair").count(),0);
+  await action("close").click();
+  await closed();
+  assert.equal(requests,before,"auditing and changing the reference must stay offline");
+
+  // The seventh-turn receipt skipped three earlier notes. A turn cutoff alone
+  // would treat these as missing, even though they weren't sent in the handoff.
+  await action("session:8").click();
+  await page.locator(".sessionLabel").filter({hasText:"整理读书笔记"}).waitFor();
+  await action("page:history").click();
+  await page.locator("#baseRecord").selectOption("0");
+  await page.locator("#endRecord").selectOption("1");
+  await open.click();
+  assert.equal(await scope.inputValue(),"1");
+  await input.fill("每章只选两句摘录。");
+  await action("auditNow").click();
+  assert.match(await result.textContent(),/当时带入 4 条，匹配 1 条/);
+  assert.doesNotMatch(await result.textContent(),/桌上的茶|纸质目录|靠窗|术语索引/);
+  assert.equal(await page.evaluate(()=>window.auditWrites),0);
+  assert.deepEqual(errors,[]);
+  await page.close();
+}
+
 async function journey(browser) {
   if(process.argv[2])return hostJourney(browser, process.argv[2]);
+  await auditJourney(browser);
   await navigationJourney(browser);
   await drawerJourney(browser);
   await readmeJourney(browser);
@@ -741,6 +846,14 @@ async function journey(browser) {
   await page.locator(".checkpoint").nth(1).click();
   await visible("#results","只有统计");
   assert.equal(await page.locator(".excerpt").count(),0);
+  await page.locator('nav [data-do="audit"]').click();
+  await visible("#auditHint","缺少完整的原话索引");
+  assert.equal(await page.locator("#auditScope").inputValue(),"1");
+  assert.ok(await action("auditNow").isDisabled()&&await action("sampleAudit").isDisabled());
+  assert.equal(await page.locator("#auditResult").textContent(),"");
+  await page.locator("#auditScope").selectOption("latest");
+  assert.ok(await action("auditNow").isEnabled());
+  await action("close").click();
   await page.keyboard.press("Escape");
   await page.reload();
   await visible("h1.sessionLabel","编写双语使用指南");
@@ -787,6 +900,7 @@ async function journey(browser) {
   page.on("request", () => { requests++; });
   const before = requests;
   await page.locator('nav [data-do="audit"]').click();
+  assert.equal(await page.locator("#auditScope").inputValue(),"latest");
   await action("sampleAudit").click();
   await visible(".auditGroup.older", "交付格式使用 PDF");
   assert.match(await page.locator("#repair").inputValue(), /不要修改源代码/);

@@ -887,13 +887,13 @@ document.addEventListener("click", async e=>{
   switch(a){
     case "page":if(!current()){guides("setup");break;}navigate(v);animatePage();break;
     case "audit":if(current())openAudit();else guides("setup");break;
-    case "sampleAudit":
-      $("summary").value="帮我把这个项目的 README 写一下。中文英文各一版吧。交付格式使用 PDF。所有示例必须可以离线运行。不要在示例中暴露真实密钥。";
-      auditNow();break;
+    case "sampleAudit":auditNow(true);break;
     case "auditNow":auditNow();break;
-    case "copyRepair":
-      try{await navigator.clipboard.writeText($("repair").value);node.textContent="已复制";}
-      catch{$("repair").select();node.textContent="请手动复制";}break;
+    case "copyRepair":{
+      const repair=$("repair");
+      try{await navigator.clipboard.writeText(repair.value);node.textContent="已复制";}
+      catch{if(repair.isConnected){repair.select();node.textContent="请手动复制";}}break;
+    }
     case "compose":openComposer();break;
     case "findAll":projectSearch();break;
     case "findTopic":await findTopic();break;
@@ -988,7 +988,10 @@ document.addEventListener("input",e=>{
     $("dialog").querySelector(".manualConfig").replaceChildren();
     $("dialog").querySelector('[role="status"]').textContent="";
   }
-  if(e.target.id==="summary")$("auditResult").replaceChildren();
+  if(e.target.id==="summary"){
+    delete e.target.dataset.sample;
+    $("auditResult").replaceChildren();
+  }
   if(e.target.id==="findAll"){
     const term=e.target.value.trim();
     findSeq++;hits=[];clearTimeout(findTimer);
@@ -1053,26 +1056,76 @@ setInterval(()=>{
 },10000);
 // Deliberately manual. Summary text stays in this dialog and never goes to /api.
 function openAudit(){
+  const records=data.history;
+  const selected=past()?atReceipt:Number($("endRecord")?.value);
+  const options=records.map((r,i)=>{
+    const repeated=records[i-1]?.turn===r.turn||records[i+1]?.turn===r.turn;
+    const name=`第 ${r.turn} 轮 · ${kinds[r.event]||"交接"}${repeated?" ("+(i+1)+")":""}`;
+    return `<option value="${i}" ${selected===i?"selected":""}>${esc(name)}</option>`;
+  }).reverse().join("");
   modal("核对压缩摘要",`<section class="audit">
-    <p>粘贴助手生成的摘要，和本会话的约束、变更及暂停项逐句核对。只在浏览器内处理，关闭即清空。</p>
-    <textarea id="summary" placeholder="在此粘贴摘要，支持分行和项目符号" aria-label="待核对摘要" maxlength="200000" autocomplete="off" spellcheck="false"></textarea>
+    ${options?`<div class="auditScope"><label for="auditScope">核对范围</label>
+      <select id="auditScope" aria-describedby="auditHint"><option value="latest">最新要求</option>${options}</select></div>`:""}
+    <p><span id="auditHint" role="status"></span>摘要只在浏览器内处理，关闭即清空。</p>
+    <textarea id="summary" placeholder="在此粘贴摘要，支持分行和项目符号" aria-label="待核对摘要" aria-describedby="auditHint" maxlength="200000" autocomplete="off" spellcheck="false"></textarea>
     <div class="actions">${data.demo&&data.current==="example-1"?button("sampleAudit","填入有遗漏的示例","FileText","border"):""}${button("auditNow","核对原话","ScanLine","primary")}</div>
     <div id="auditResult" aria-live="polite"></div>
   </section>`);
+  $("auditScope")?.addEventListener("change",auditScopeChanged);
+  auditScopeChanged();
 }
-function auditNow(){
-  const text=$("summary").value.trim();
+function auditReference(){
+  const value=$("auditScope")?.value??"latest";
+  return value==="latest"?null:auditReceipt(data.rows,data.history[value]);
+}
+function auditSample(receipt){
+  return ["帮我把这个项目的 README 写一下。","中文英文各一版吧。","交付格式使用 PDF。",
+    "所有示例必须可以离线运行。","不要在示例中暴露真实密钥。"]
+    .filter(body=>!receipt||receipt.quotes?.some(q=>q.body===body)).join("");
+}
+function auditScopeChanged(){
+  const receipt=auditReference();
+  $("auditResult").replaceChildren();
+  $("auditHint").textContent=receipt?.error||(receipt?
+    `只比对当时带入的 ${receipt.quotes.length} 条原话，历史记录不代表当前要求。`:
+    "逐句核对本会话的约束、变更和暂停项。");
+  document.querySelector('.audit [data-do="auditNow"]').disabled=!!receipt?.error;
+  if(receipt?.error)$("auditScope").focus();
+  const sample=document.querySelector('.audit [data-do="sampleAudit"]');
+  if(sample){
+    const example=auditSample(receipt);
+    sample.disabled=!example;
+    // Adapt only untouched demo text. Never replace a user's paste on a scope change.
+    if($("summary").dataset.sample)$("summary").value=example;
+  }
+}
+function auditNow(sample=false){
+  const receipt=auditReference();
   const output=$("auditResult");
+  if(receipt?.error){output.textContent=receipt.error;return;}
+  const input=$("summary");
+  if(sample){
+    input.value=auditSample(receipt);
+    input.dataset.sample="true";
+  }
+  const text=input.value.trim();
   if(!text){output.textContent="请先粘贴一段摘要。";return;}
-  const {missing,stale,matched,repair}=auditSummary(data.rows,text);
+  const {missing,stale,matched,repair,error}=receipt?receipt.check(text):auditSummary(data.rows,text);
+  if(error){output.textContent=error;return;}
   const group=(label,rows,style)=>rows.length?`<section class="auditGroup ${style}"><h3>${label} · ${rows.length}</h3>${rows.slice(0,12).map(r=>
      `<div><small>#${r.seq}</small><span>${esc(r.body)}${r.replaced_by?` <small>→ 第 ${r.replaced_by} 轮更新</small>`:""}</span></div>`).join("")}
      ${rows.length>12?"<small>只展示前 12 条</small>":""}</section>`:"";
+  const matches=matched.length?`<details><summary>查看已匹配的原句</summary>${group("已匹配",matched,"matched")}</details>`:"";
+  if(receipt){
+    output.innerHTML=`<p>当时带入 ${receipt.quotes.length} 条，匹配 ${matched.length} 条。${missing.length?"未匹配的原话可能经过改写。":""}</p>
+      ${group("未找到原句",missing,"absent")}${matches}`;
+    return;
+  }
   output.innerHTML=`<p>匹配 ${matched.length} 条关键原话。未匹配可能只是改写，命中旧句也可能是在解释变更。</p>
     ${group("仍出现在摘要中的旧句",stale,"older")}${group("未找到原句",missing,"absent")}
     ${repair?`<div class="patchHead"><h3>给助手的核对提示</h3>${button("copyRepair","复制提示","Copy","border")}</div>
     <textarea id="repair" autocomplete="off" aria-label="核对提示"></textarea>`:"<p>检查范围内未发现需要补充的原话。</p>"}
-    ${matched.length?`<details><summary>查看已匹配的原句</summary>${group("已匹配",matched,"matched")}</details>`:""}`;
+    ${matches}`;
   if(repair)$("repair").value=repair;
 }
 function animatePage(){

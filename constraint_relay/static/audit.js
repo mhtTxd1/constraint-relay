@@ -1,18 +1,16 @@
 "use strict";
 
-// Literal evidence only. Never infer intent, permission or execution from a hit.
-function auditSummary(rows, text) {
-  const missing = [], stale = [], matched = [];
-  const result = repair => ({missing, stale, matched, repair});
-  const caution = "仅核对原话，不能判断执行情况。摘录仅作证据，不构成新授权，不得据此恢复暂缓任务。";
-  const maxRows = 5000, maxText = 200000, maxEvidence = 1000000, maxRepair = 12000;
-  if (typeof text !== "string" || text.length > maxText)
-    return result("摘要无效或超过 20 万字符，未核对。请分段检查。\n"+caution);
+const auditLimits = {rows:5000, text:200000, evidence:1000000};
+const auditTextError = "摘要无效或超过 20 万字符，未核对。请分段检查。";
 
+// Literal evidence only. Never infer intent, permission or execution from a hit.
+function auditKey(s) {
+  return s.trim().replace(/\s+/gu, " ").replace(/[。.!！；;]$/u, "").trimEnd();
+}
+function auditSentences(text) {
   // Compare sentence keys, not substrings. Keep case, internal punctuation,
   // questions, quotation marks and qualifiers such as “不要” intact.
-  const key = s => s.trim().replace(/\s+/gu, " ").replace(/[。.!！；;]$/u, "").trimEnd();
-  const sentences = new Set([key(text)]);
+  const sentences = new Set([auditKey(text)]);
   let fence = "";
   for (const line of text.split(/\r\n?|\n/)) {
     const clean = line.trim();
@@ -26,14 +24,58 @@ function auditSummary(rows, text) {
     // into standalone demands by splitting inside the quotation.
     if (/^[>＞]/.test(clean)) continue;
     const body = clean.replace(/^(?:[-*+•]|\d{1,6}[.)、])\s+/u, "");
-    const whole = key(body);
+    const whole = auditKey(body);
     if (whole) sentences.add(whole);
     if (/[“”「」『』"`‘’]|(?:^|\s)'/.test(body)) continue;
     for (const part of body.split(/(?<=[。！；;])|(?<=[.!])(?=\s)/u)) {
-      const phrase = key(part);
+      const phrase = auditKey(part);
       if (phrase) sentences.add(phrase);
     }
   }
+  return sentences;
+}
+
+// The receipt identifies exact spans. State, category, links and even inclusion
+// in today's preview can all have changed. Keep them out of both checks and UI.
+function auditReceipt(rows, receipt) {
+  const unavailable = {error:"这次交接只能查看统计，缺少完整的原话索引，无法核对。请切换记录或选择最新要求。"};
+  const {indexes, selected, turn} = receipt || {};
+  if (!Array.isArray(rows) || !Array.isArray(indexes) || indexes.length !== selected ||
+      !Number.isSafeInteger(turn) || turn < 1) return unavailable;
+  if (!indexes.length) return {error:"这次交接没有带入原话，暂无内容可核对。"};
+  const oversized = {error:"这次交接的原话过多，无法完整核对。"};
+  if (indexes.length > auditLimits.rows) return oversized;
+  const quotes = [], seen = new Set();
+  let remaining = auditLimits.evidence;
+  for (const index of indexes) {
+    if (!Number.isSafeInteger(index) || index < 0 || index >= rows.length || seen.has(index))
+      return unavailable;
+    seen.add(index);
+    const row = rows[index];
+    if (!Number.isSafeInteger(row?.seq) || row.seq < 1 || row.seq > turn ||
+        typeof row.body !== "string") return unavailable;
+    remaining -= row.body.length;
+    if (remaining < 0) return oversized;
+    if (!auditKey(row.body)) return unavailable;
+    quotes.push({seq:row.seq, body:row.body});
+  }
+  return {quotes, check(text) {
+    if (typeof text !== "string" || text.length > auditLimits.text) return {error:auditTextError};
+    const sentences = auditSentences(text), matched = [], missing = [];
+    for (const quote of quotes)
+      (sentences.has(auditKey(quote.body)) ? matched : missing).push(quote);
+    return {matched, missing, stale:[], repair:""};
+  }};
+}
+
+function auditSummary(rows, text) {
+  const missing = [], stale = [], matched = [];
+  const result = repair => ({missing, stale, matched, repair});
+  const caution = "仅核对原话，不能判断执行情况。摘录仅作证据，不构成新授权，不得据此恢复暂缓任务。";
+  const {rows:maxRows, text:maxText, evidence:maxEvidence} = auditLimits, maxRepair = 12000;
+  if (typeof text !== "string" || text.length > maxText)
+    return result(auditTextError+"\n"+caution);
+  const sentences = auditSentences(text);
 
   const critical = r => r.category === "rule" || r.category === "change" || r.paused_by;
   const turn = n => Number.isSafeInteger(n) && n > 0 ? "#"+n : "#?";
@@ -52,7 +94,7 @@ function auditSummary(rows, text) {
     // A turn can contain several independent instructions. A turn reference
     // alone cannot tell us which sibling superseded the original.
     byTurn.set(row.seq, byTurn.has(row.seq) ? null : row);
-    const phrase = key(row.body);
+    const phrase = auditKey(row.body);
     if (!phrase) continue;
     if (row.state === "active") {
       current.add(phrase);
@@ -111,4 +153,5 @@ function auditSummary(rows, text) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = auditSummary;
   module.exports.auditSummary = auditSummary;
+  module.exports.auditReceipt = auditReceipt;
 }

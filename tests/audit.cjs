@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const {test} = require("node:test");
 const {readFileSync} = require("node:fs");
 const vm = require("node:vm");
-const {auditSummary} = require("../constraint_relay/static/audit.js");
+const {auditSummary, auditReceipt} = require("../constraint_relay/static/audit.js");
 
 function row(seq, body, category="rule", extra={}) {
   return Object.freeze({seq, body, category, state:"active", ...extra});
@@ -21,6 +21,42 @@ test("classic browser script works without CommonJS or DOM", () => {
   const browser = {};
   vm.runInNewContext(readFileSync(require.resolve("../constraint_relay/static/audit.js"),"utf8"),browser);
   assert.equal(browser.auditSummary(scenario,"").missing[0],code);
+  assert.equal(browser.auditReceipt(scenario,{turn:4,selected:1,indexes:[3]}).check(pdf.body).matched.length,1);
+});
+
+test("a receipt checks exact spans, including goals, without today's states or successors", () => {
+  const sibling = row(4,"PRIVATE_OMITTED");
+  const paused = row(4,"安装步骤分开写。","note",{paused_by:7,subject:{turn:8,quote:"PRIVATE_LATER"}});
+  const rows = Object.freeze([...scenario,sibling,paused]);
+  const receipt = Object.freeze({turn:4,selected:3,indexes:Object.freeze([3,0,6]),followup:{question:9}});
+  const scope = auditReceipt(rows,receipt);
+  const quote = r => ({seq:r.seq,body:r.body});
+  assert.deepEqual(scope.quotes,[pdf,guide,paused].map(quote));
+  const checked = scope.check([pdf.body,md.body,code.body,sibling.body,"PRIVATE_PASTE"].join("\n"));
+  assert.deepEqual(checked,{matched:[quote(pdf)], missing:[quote(guide),quote(paused)],stale:[],repair:""});
+  assert.doesNotMatch(JSON.stringify(checked),/PRIVATE|Markdown|replaced_by|paused_by|subject/);
+  assert.deepEqual(scope.check("只写了别的内容。").missing,scope.quotes);
+  assert.deepEqual(auditSummary(scenario,pdf.body).stale,[pdf]);
+});
+
+test("historical literal matching keeps list support and rejects negations, quotes and fragments", () => {
+  const scope = auditReceipt(scenario,{turn:4,selected:2,indexes:[1,3]});
+  assert.deepEqual(scope.check("1. 全程不要修改源代码！\n- 交付格式使用   PDF.").missing,[]);
+  for (const text of ["不要交付格式使用 PDF。","交付格式使用 PDF 吗？","“交付格式使用 PDF。”",
+    "> 交付格式使用 PDF。","~~~\n交付格式使用 PDF。\n~~~","交付格式使用 PDF 并打印。"])
+    assert.deepEqual(scope.check(text).matched,[],text);
+  assert.match(scope.check("x".repeat(200001)).error,/未核对/);
+});
+
+test("an absent, incomplete, duplicate or future receipt cannot silently use today's pack", () => {
+  for (const indexes of [undefined,null,"0",[],[0],[0,0],[1,-1],[1,"3"],[1,2.5],[1,99],[1,4]]) {
+    const scope = auditReceipt(scenario,{turn:4,selected:2,indexes});
+    assert.match(scope.error,/索引.*无法核对/);
+    assert.equal(scope.check,undefined);
+    assert.equal(scope.quotes,undefined);
+  }
+  assert.match(auditReceipt(scenario,{turn:4,selected:0,indexes:[]}).error,/没有带入原话/);
+  assert.match(auditReceipt([row(1,"x".repeat(1000001))],{turn:1,selected:1,indexes:[0]}).error,/过多/);
 });
 
 test("audit retains original objects and selects only necessary repair evidence", () => {
