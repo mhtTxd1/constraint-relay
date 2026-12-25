@@ -114,6 +114,11 @@ def completion_target(text: str, previous: list[dict]) -> dict | None:
         return None
 
     addition = _title(subject)
+    # An exact title does not establish uniqueness. A second request might
+    # use the same name with a location, condition or alternative spelling.
+    # Non-exact mentions can only veto a match, never win one.
+    key = " ".join(addition.replace("-", " ").split())
+    token = re.compile(r"(?<![a-z0-9])" + re.escape(key) + r"(?![a-z0-9])") if key.isascii() else None
     target = None
     last_source = None
     for row in previous:
@@ -123,14 +128,18 @@ def completion_target(text: str, previous: list[dict]) -> dict | None:
             return None
         same_source = source is not None and last_source == source
         last_source = source
-        if (row.get("category") != "goal" or row.get("slot")
-                or row.get("turn_only") or row.get("state", "active") != "active"):
+        if (row.get("slot") or row.get("turn_only") or row.get("reported_done")
+                or row.get("state", "active") != "active"):
             continue
-        body = row["body"].strip()
-        if len(body) > _MAX_PHRASE:
-            continue
-        task = _task(body.casefold().rstrip("。.!！"))
+        body = row["body"].strip().casefold()
+        task = (_task(body.rstrip("。.!！"))
+                if row.get("category") == "goal" and len(body) <= _MAX_PHRASE else None)
         if not task or (addition if task[0] == "add" else subject) not in task[1]:
+            normalized = " ".join(body.replace("-", " ").split())
+            if addition != subject:
+                normalized = _LOCATION.sub(" @ ", normalized)
+            if (token.search(normalized) if token else key in normalized):
+                return None
             continue
         if target is not None or row.get("paused_by") or same_source or row.get("start", 0):
             return None

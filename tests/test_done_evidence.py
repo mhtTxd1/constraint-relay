@@ -83,6 +83,28 @@ class DoneEvidence(unittest.TestCase):
         self.assert_open(task, other + "or perhaps a calendar-widget on the homepage?", report)
         self.assert_open(task, "local " * 150, report)  # Saturated prefix bucket.
 
+    def test_an_exact_title_cannot_hide_a_competing_request(self):
+        for other in ("Build another calendar widget in Settings.",
+                      "Add a calendar-widget to the toolbar.",
+                      "Or will we need a calendar widget for guests?",
+                      "If approved, build a second Calendar  Widget for staff."):
+            for tasks in (["Build the calendar widget.", other],
+                          [other, "Build the calendar widget."]):
+                with self.subTest(tasks=tasks):
+                    self.assert_open(*tasks, "I finished the calendar widget.")
+        self.assert_open("开发登录页。", "如果用户同意，就开发登录页。", "登录页已经做完了。")
+        self.assert_open("Add a date picker to the sidebar.", "Add another date-picker on the sidebar.",
+                         "The date picker in the sidebar is done.")
+        self.assert_open("Write the guide. For this turn only, omit part two.", "The guide is done.")
+
+    def test_distinct_title_or_complete_location_can_still_win(self):
+        for tasks in (("Write the guide.", "Draft the guidelines.", "The guide is done."),
+                      ("Add a date picker to the sidebar.", "Add a date picker to the toolbar.",
+                       "The date picker in the sidebar is done.")):
+            view = self.replay(*tasks)
+            self.assertEqual(view.rows[0].get("closed_by_user"), 3)
+            self.assertTrue(view.rows[1]["included"])
+
     def test_already_resolved_reports_do_not_build_a_second_index(self):
         task, exact = "Build a calendar widget.", "I finished the calendar widget."
         with patch("constraint_relay.completions._index") as index:

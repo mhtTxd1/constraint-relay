@@ -202,6 +202,12 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
             follow_up = FOLLOW_UP.fullmatch(r["body"])
             report = follow_up[1] if follow_up else r["body"]
             completed = completion_target(report, active)
+            # A second clause may already be expired or filtered out of
+            # the active set. Never close the remaining fragment by name.
+            if completed is not None:
+                prior = completed["seq"]
+                if counts[prior] != 1 or by_seq[prior]["body"].strip() != completed["body"]:
+                    completed = None
         if completed is not None:
             old = [completed]
             r.update(category="change", reported_done=completed["seq"])
