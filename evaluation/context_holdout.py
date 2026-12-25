@@ -36,6 +36,7 @@ SUITES = {
 }
 FIRST = "dc7cffa65841fe2f84f0b65f83f5533f9bd3a846"
 CANDIDATE = "997ddc4eb40d6994610e69352c8b06dcc29e6f43"
+TRANSFER = "1d730dbe51d5cc049eb3dc5a1ddf956de19558b2"
 TAG = "refs/tags/v0.5.1"
 COMMIT = "a1d9b524ecf4347a6b851737df40772a0820e652"
 HEADER = ("[Constraint Relay: old user excerpts. Current user/host rules win. "
@@ -194,7 +195,7 @@ def snapshot(target, directory):
         for path in (ROOT / package.name).glob("*.py"):
             shutil.copyfile(path, package / path.name)
     else:
-        ref = {"first": FIRST, "candidate": CANDIDATE, "baseline": TAG}[target]
+        ref = {"first": FIRST, "candidate": CANDIDATE, "transfer": TRANSFER, "baseline": TAG}[target]
         revision = git("rev-parse", "--verify", ref + "^{commit}").decode().strip()
         if revision != (COMMIT if target == "baseline" else ref):
             raise ValueError("Unexpected benchmark commit")
@@ -224,7 +225,7 @@ print(json.dumps(evaluate(json.load(sys.stdin.buffer))))
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--suite", choices=SUITES, default="diagnostic")
-    parser.add_argument("--target", choices=("baseline", "first", "candidate", "current", "both"), default="both")
+    parser.add_argument("--target", choices=("baseline", "first", "candidate", "transfer", "current", "both"), default="both")
     args = parser.parse_args()
     fixture, expected = SUITES[args.suite]
     raw = fixture.read_bytes()
