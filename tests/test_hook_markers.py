@@ -22,6 +22,54 @@ class HookMarkers(unittest.TestCase):
         out = handle(agent, event, fields, self.home)
         return out.get("hookSpecificOutput", {}).get("additionalContext", "")
 
+    def test_distinct_messages_can_reassert_the_original_value_in_one_turn(self):
+        for agent, key in (("doubao", "event_id"), ("workbuddy", "event_id"),
+                           ("workbuddy", "generation_id"), ("deepseek", "event_id")):
+            with self.subTest(agent=agent, key=key):
+                for n, text in ((1, "Use npm."), (2, "Use pnpm."), (3, "Use npm."), (3, "Use npm.")):
+                    extra = {"generation_id": f"g{n}"} if key == "generation_id" else {}
+                    self.assertFalse(self.fire(agent, "UserPromptSubmit", None if extra else f"e{n}",
+                                               key, turn_id="same-turn", prompt=text, **extra))
+                view = self.ledger.preview(self.project, agent, key)
+                self.assertEqual(view.revision, 3)
+                self.assertIn("Use npm.", view.pack.text)
+                self.assertNotIn("Use pnpm.", view.pack.text)
+
+    def test_resume_retries_do_not_charge_multiple_handoffs_or_block_compact(self):
+        for agent in ("codex", "claude", "deepseek", "workbuddy", "gemini"):
+            with self.subTest(agent=agent):
+                self.ledger.record(self.project, agent, "same", "Never publish.")
+                def resume(ident):
+                    return self.fire(agent, "SessionStart", ident, source="resume")
+                self.assertTrue(resume("life-1"))
+                self.assertFalse(resume("life-1"))
+                self.assertTrue(resume("life-2"))
+                self.assertTrue(resume(None))
+                if agent != "gemini":
+                    self.assertTrue(self.fire(agent, "SessionStart", "life-1", source="compact"))
+
+    def test_deepseek_live_override_and_expiry_require_an_identified_turn(self):
+        def submit(n, text):
+            return self.fire("deepseek", "UserPromptSubmit", f"m{n}", turn_id=f"live{n}", prompt=text)
+        def compact(turn):
+            return self.fire("deepseek", "SessionStart", None, source="compact", turn_id=turn)
+        self.assertFalse(submit(1, "Always reply in Chinese."))
+        self.assertFalse(submit(2, "For this reply only, answer in English."))
+        self.assertIn("Chinese", compact(None))
+        current = compact("live2")
+        self.assertIn("English", current)
+        self.assertIn('"scope":"turn-only"', current)
+        self.assertNotIn("Chinese", current)
+        expiry = submit(3, "Review the README.")
+        self.assertIn("expired", expiry)
+        self.assertIn("Chinese", expiry)
+        self.assertNotIn("English", expiry)
+        self.assertNotIn("README", expiry)
+        self.assertFalse(submit(3, "Review the README."))
+        self.assertFalse(compact("live2"))
+        self.assertNotIn("English", compact("live3"))
+        self.assertFalse(submit(4, "Continue."))
+
     def test_prepared_compact_ids_are_local_and_never_rearm_on_retry(self):
         for agent in ("codex", "claude"):
             for session in ("book", "library"):

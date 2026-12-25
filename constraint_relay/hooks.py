@@ -136,12 +136,18 @@ def handle(agent,event,payload,home=None,budget=DEFAULT_BUDGET):
             prompt=payload.get('prompt')
             if not isinstance(prompt,str):return {}
             turn_id=payload.get('turn_id')
-            identifier=turn_id or payload.get('event_id')
-            if agent=="workbuddy" and not identifier:
-                identifier=payload.get("generation_id")
+            # A single host turn can carry several accepted submissions.
+            # Repeating a former choice after an edit is a new instruction.
+            identifier = payload.get("event_id")
+            if agent == "workbuddy":
+                identifier = identifier or payload.get("generation_id")
+            if agent not in ("deepseek", "workbuddy", "doubao"):
+                identifier = turn_id or identifier
+            else:
+                identifier = identifier or turn_id
             capture = ledger.record(project, agent, session, prompt, identifier, turn_id=turn_id,
                                     capture=True)
-            if agent=='codex':
+            if agent in ("codex", "deepseek"):
                 pack=ledger.restore_for_turn(project,agent,session,budget,event,active_turn_id=turn_id,
                                              exclude_seq=capture.seq,only_if_expired=True,capture=capture)
                 if pack and pack.text:return {'hookSpecificOutput':{'hookEventName':event,'additionalContext':pack.text}}
@@ -151,7 +157,12 @@ def handle(agent,event,payload,home=None,budget=DEFAULT_BUDGET):
             if text:
                 return {"hookSpecificOutput": {"hookEventName": event, "additionalContext": text}}
             return {}
-        active_turn_id=active_codex_turn(payload.get('transcript_path')) if agent=='codex' and payload['source']=='compact' else None
+        active_turn_id = None
+        if payload["source"] == "compact":
+            if agent == "codex":
+                active_turn_id = active_codex_turn(payload.get("transcript_path"))
+            elif agent == "deepseek":
+                active_turn_id = payload.get("turn_id")
         pack=ledger.restore_for_turn(project,agent,session,budget,payload['source'],
                                      active_turn_id=active_turn_id, event_id=payload.get("event_id"))
         if not pack.text:return {}

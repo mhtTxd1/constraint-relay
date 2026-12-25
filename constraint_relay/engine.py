@@ -406,12 +406,21 @@ class Ledger:
         key = project, "gemini", session
         with self._writer():
             sid = self.session(*key)
+            if event in ("PreCompress", "clear", "resume", "startup") and event_id:
+                # A startup or repeated clear can precede the first prompt.
+                # Bind its fingerprint to the next session's lifetime so a
+                # late retry cannot discard future work. No empty archive.
+                empty = sid is None
+                if empty:
+                    sid = self.session(*key, create=True)
+                fingerprint = mark(project_key(project), "gemini", session, event, event_id)
+                if not accept(self.db, sid, fingerprint) or empty:
+                    return None
             if sid is None:
                 return None
-            if event in ("PreCompress", "clear") and event_id:
-                fingerprint = mark(project_key(project), "gemini", session, event, event_id)
-                if not accept(self.db, sid, fingerprint):
-                    return None
+            if event in ("PreCompress", "clear") and not self.db.execute(
+                    "SELECT 1 FROM sources WHERE session_id=? LIMIT 1", (sid,)).fetchone():
+                return None
             if event == "PreCompress":
                 self.db.execute("INSERT OR IGNORE INTO compression_pending VALUES(?)", (sid,))
                 self.db.execute("""INSERT OR REPLACE INTO compression_boundaries(session_id,through_seq)
@@ -577,9 +586,10 @@ class Ledger:
             if change == "replaced" or (turn and self._stale_turn(sid, turn, appended=change == "appended")):
                 # A stale callback must neither offer nor retire a newer turn's rules.
                 return render([], [], budget, safe_json).pack
-            if sid is not None and event == "compact" and event_id:
+            if event in ("compact", "resume") and event_id:
                 from .callbacks import accept, mark
-                if not accept(self.db, sid, mark(project_key(project), agent, session, event, event_id)):
+                target = sid if sid is not None else self.session(*key, create=True)
+                if not accept(self.db, target, mark(project_key(project), agent, session, event, event_id)):
                     return render([], [], budget, safe_json).pack
             _, through = current
             if through is not None:

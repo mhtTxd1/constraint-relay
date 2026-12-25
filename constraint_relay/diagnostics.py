@@ -58,7 +58,9 @@ def check(project, home, agent, budget):
                 SELECT COUNT(DISTINCT s.id), COUNT(d.id)
                 FROM sessions s LEFT JOIN deliveries d ON d.session_id=s.id
                 AND d.event IN ('resume','compact','SessionStart')
-                WHERE s.project=? AND s.agent=?""", (project_key(project), agent)).fetchone()
+                WHERE s.project=? AND s.agent=?
+                AND EXISTS(SELECT 1 FROM sources t WHERE t.session_id=s.id)""",
+                (project_key(project), agent)).fetchone()
     if agent not in PROJECT_CONFIGS:
         report["next"] = {
             "prepared": "Verify the plugin in the host. This test cannot detect activation.",
