@@ -6,13 +6,15 @@ from hashlib import sha256
 from io import BytesIO
 import json
 import os
-from pathlib import Path, PurePosixPath, PureWindowsPath
+from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
+import re
 from secrets import token_hex
 import shlex
 import stat
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from typing import NamedTuple
 from zipfile import ZipFile, ZipInfo
 
 from . import __version__
@@ -158,6 +160,30 @@ _V070 = {
 }
 
 
+def _dsh_launcher(launcher):
+    """Check the two known launcher forms lexically. DSH uses shell=False."""
+    if len(launcher) not in (1, 3):
+        return False
+    for value in launcher[::2]:
+        path = PurePath(value)
+        if not path.is_absolute() or ".." in path.parts or str(path) != value:
+            return False
+        if os.name == "nt" and (re.search(r'[\x00-\x1f"<>|?*]', value)
+                                or any(":" in p or p.endswith((" ", ".")) for p in path.parts[1:])):
+            return False
+    exe = PurePath(launcher[0])
+    frozen = getattr(sys, "frozen", False)
+    if len(launcher) == 1:
+        return exe.name.lower() in ("constraintrelay.exe", "constraintrelay") or (
+            frozen and launcher[0] == sys.executable)
+    # Keep the interpreter names in sync with installer._managed.
+    python = ((not frozen and launcher[0] == sys.executable) or
+              re.fullmatch(r'(?:pythonw?|pypy)(?:\d+(?:\.\d+)*t?d?)?(?:-32|-64|_d)?(?:\.exe)?',
+                           exe.name, re.I))
+    return (bool(python) and launcher[1] == "-I"
+            and PurePath(launcher[2]).parts[-2:] == ("constraint_relay", "runner.py"))
+
+
 def _generated(old, files, agent, project, home):
     """Reconstruct a known package. Only its launcher and budget may have moved."""
     expected = files.copy()
@@ -169,24 +195,28 @@ def _generated(old, files, agent, project, home):
         expected[manifest] = _json({**json.loads(files[manifest]), "version": "0.7.0"})
 
     # Never resolve or run an executable found in the previous package.
-    join = subprocess.list2cmdline if os.name == "nt" else shlex.join
     event = "UserPromptSubmit"
     try:
         if agent == "deepseek":
             args = json.loads(old["relay.json"])["commands"][event]
-            if not isinstance(args, list) or not all(isinstance(a, str) for a in args):
+            if not isinstance(args, list) or not all(isinstance(a, str) and "\0" not in a for a in args):
                 return False
-            line = join(args)
-        elif os.name == "nt":
-            line = old["capture.cmd"].decode().split("\r\n")[3]
-            args = _command_args(line, PureWindowsPath)
         else:
-            line = old["capture.sh"].decode().split("\n")[1].removeprefix("exec ")
-            args = _command_args(line, PurePosixPath)
-        if not _managed({"command": line}, agent, event, mixed=False):
-            return False
+            if os.name == "nt":
+                line = old["capture.cmd"].decode().split("\r\n")[3]
+                args = _command_args(line, PureWindowsPath)
+            else:
+                line = old["capture.sh"].decode().split("\n")[1].removeprefix("exec ")
+                args = _command_args(line, PurePosixPath)
+            if not _managed({"command": line}, agent, event, mixed=False):
+                return False
         launcher = args[:args.index("--home")]
-        budget = int(args[args.index("--budget") + 1])
+        if agent == "deepseek" and not _dsh_launcher(launcher):
+            return False
+        size = args[args.index("--budget") + 1]
+        if not re.fullmatch("[0-9]{3,5}", size) or not 900 <= int(size) <= 32768:
+            return False
+        budget = int(size)
     except (ValueError, KeyError, IndexError, TypeError, RecursionError):
         return False
 
@@ -195,11 +225,14 @@ def _generated(old, files, agent, project, home):
         return launcher + current[current.index("--home"):]
 
     if agent == "deepseek":
+        # Compare the complete serialized argv for every event, including the
+        # exact home, marker, project binding and the same launcher and budget.
         expected["relay.json"] = _json({
             "project": str(project),
             "commands": {e: previous(e) for e in EVENTS[agent]},
         })
     else:
+        join = subprocess.list2cmdline if os.name == "nt" else shlex.join
         expected.update(_capture(join(previous(event))))
     return budget if old == expected else False
 
@@ -208,8 +241,28 @@ class PackageChanged(ValueError):
     """An ordinary build will not replace differing files."""
 
 
-def previous_budget(project, home, agent):
-    """Read the previous limit only from a complete, recognized local package."""
+class PackageSnapshot(NamedTuple):
+    """The recognized package shown to the user before upgrade confirmation."""
+    budget: int
+    directory: Path
+    identity: tuple[int, int]
+    digests: tuple[tuple[str, bytes], ...]
+
+
+_RETRY = "Local package changed. Review it again before upgrading."
+
+
+def _review_package(root, original, old, files, agent, project, home):
+    _unchanged(root, original)
+    size = _generated(old, files, agent, project, home)
+    if not size:
+        raise ValueError(f"Unrecognized local package. Move it aside before rebuilding: {root}")
+    digests = tuple((name, sha256(old[name]).digest()) for name in sorted(old))
+    return PackageSnapshot(size, root, (original.st_dev, original.st_ino), digests)
+
+
+def previous_package(project, home, agent):
+    """Return a snapshot for prepare(expected=...), or None for a missing package."""
     if agent not in _V070:
         raise ValueError("Only DeepSeek and Doubao packages support explicit upgrade.")
     project, home = _upgrade_path(project), _upgrade_path(home)
@@ -219,10 +272,13 @@ def previous_budget(project, home, agent):
         return None
     _, files, _, _ = _plan(project, home, agent, DEFAULT_BUDGET)
     old = _snapshot(root, files, original.st_dev)
-    size = _generated(old, files, agent, project, home)
-    if not size:
-        raise ValueError(f"Unrecognized local package. Move it aside before rebuilding: {root}")
-    return size
+    return _review_package(root, original, old, files, agent, project, home)
+
+
+def previous_budget(project, home, agent):
+    """Read the previous limit only from a complete, recognized local package."""
+    previous = previous_package(project, home, agent)
+    return previous.budget if previous is not None else None
 
 
 def _plain(path, *, directory, device=None):
@@ -382,24 +438,32 @@ def _restore(root, backup, parent, original):
     _rename_new(backup, root)
 
 
-def _upgrade(root, files, agent, project, home):
+def _upgrade(root, files, agent, project, home, expected):
     # Check the volume before creating anything under plugins/ or the host.
-    home.mkdir(parents=True, exist_ok=True)
+    if expected is None:
+        home.mkdir(parents=True, exist_ok=True)
     parent = _directory(home)
     if parent is None:
         raise ValueError("State directory disappeared during upgrade.")
     device = parent.st_dev
     for path in (root.parent.parent, root.parent):
         _unchanged(path.parent, parent)
-        path.mkdir(exist_ok=True)
+        if expected is None:
+            path.mkdir(exist_ok=True)
         parent = _plain(path, directory=True, device=device)
     original = _directory(root)
+    if expected is not None and (original is None or (original.st_dev, original.st_ino) != expected.identity):
+        raise ValueError(_RETRY)
     if original is not None:
         old = _snapshot(root, files, device)
+        # Compare the same bytes that will be verified again before and after
+        # the backup rename, even if another writer already built our target.
+        if old != files or expected is not None:
+            current = _review_package(root, original, old, files, agent, project, home)
+            if expected is not None and current != expected:
+                raise ValueError(_RETRY)
         if old == files:
             return False, None
-        if not _generated(old, files, agent, project, home):
-            raise ValueError(f"Unrecognized local package. Move it aside before rebuilding: {root}")
 
     # Exclusive staging directory also prevents concurrent upgrades of this slug.
     stage = root.with_name(".build-" + root.name)
@@ -434,24 +498,29 @@ def _upgrade(root, files, agent, project, home):
         raise
 
 
-def prepare(project, home, agent, budget, *, upgrade=False):
+def prepare(project, home, agent, budget, *, upgrade=False, expected=None):
     """Stage a local package. Explicit upgrades require absolute local paths.
 
     Only recognized DeepSeek/Doubao packages can be moved to a sibling backup.
+    Pass the snapshot from previous_package to bind an upgrade to a review.
     No host is contacted or activated.
     """
     if type(upgrade) is not bool or (upgrade and agent not in _V070):
         raise ValueError("Only DeepSeek and Doubao packages support explicit upgrade.")
+    if expected is not None and (not upgrade or not isinstance(expected, PackageSnapshot)):
+        raise ValueError("A package snapshot requires an explicit upgrade.")
     if upgrade:
         project, home = _upgrade_path(project), _upgrade_path(home)
-        expected = destination(project, home, agent)
-        _directory(expected)
+        planned = destination(project, home, agent)
+        original = _directory(planned)
+        if expected is not None and (original is None or planned != expected.directory):
+            raise ValueError(_RETRY)
     root, files, entry, hint = _plan(project, home, agent, budget)
     changed = not root.exists()
     if upgrade:
-        if root != expected:
+        if root != planned:
             raise ValueError("The package destination changed while planning the upgrade.")
-        changed, backup = _upgrade(root, files, agent, project, home)
+        changed, backup = _upgrade(root, files, agent, project, home, expected)
     elif changed:
         root.parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=root.parent, prefix=".build-") as tmp:
