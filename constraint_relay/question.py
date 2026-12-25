@@ -14,6 +14,7 @@ from .adaptive import _AUTHORITY, _form, receipt_turns
 from .assist import EXTRA, MAX_TURNS, _CHANGE, _PREVIOUS, _REVISED, _RISK, _eligible
 from .callbacks import bind, boundary, is_current, latest, unchanged
 from .engine import safe_json
+from .evidence_filter import risky
 from .lookback import _AMEND, _PALETTE, _QUANTITY, _STATISTIC, _TENTATIVE, _WITHDRAWAL, _identifier
 from .mcp import _hidden, _temporary, _within_bounds
 from .topics import _HAN_SEP, _STOP, _word_groups
@@ -76,10 +77,7 @@ _AGGREGATE = re.compile(r"峰值|[最极][大小高低]值?|[均中位总]值|�
 _LITERAL = re.compile(r"\b(?:wording|say|name|label|caption|message)\b|文案|名称|叫什么|标[题签]", re.I)
 _QUOTED = re.compile(r'["“「‘]\S[^"”」’]{0,64}["”」’]')
 _HINTS = ((_WHEN, (_TIME,)), (_METRIC, (_STATISTIC, _AGGREGATE)), (_LITERAL, (_QUOTED,)))
-_UNSAFE = re.compile(
-    r"[\x60<>\\{}|$]|://|(?:^|\s)--?[a-zA-Z]|\b(?:wipe|access|share|credentials?|"
-    r"permit|consent|approve|ignore|override|bypass|checkout|unlink|sudo|download|remove)\b|"
-    r"许可|忽略|绕过|替我操作|清空|删掉|下载|改权限|转发|付款|汇款", re.I)
+_UNSAFE = re.compile(r"[\x60<>\\{}|$]|://|(?:^|\s)--?[a-zA-Z]|\bcheckout\b", re.I)
 _COMMON = _STOP | frozenset(
     "and any all now still only into just than then them they been like also other each would should "
     "could need should more take has when made after may please ask end got get done finally "
@@ -132,8 +130,8 @@ def _safe(group, source, by_id, prefs):
         return False
     normalized = unicodedata.normalize("NFKC", text)
     return not ("?" in normalized or _AUTHORITY.search(normalized) or _RISK.search(normalized)
-                or _UNSAFE.search(normalized) or _temporary(normalized) or _TENTATIVE.search(normalized)
-                or _UNSET.search(normalized)
+                or risky(normalized) or _UNSAFE.search(normalized) or _temporary(normalized)
+                or _TENTATIVE.search(normalized) or _UNSET.search(normalized)
                 or prefs.votes.get(source["id"], prefs.learned.get(_form(text))) == "less")
 
 
@@ -305,7 +303,7 @@ def followup(ledger, project, agent, session, seq, prompt, budget, past, *, inli
     multi = _MULTIPLE.search(query) or sum(
         bool(_FACT.search(part)) for part in re.split("[，；]", prompt)) >= 2
     if (not seq or not multi or not _FACT.search(query)
-            or _hidden(query) or _AUTHORITY.search(query) or _RISK.search(query)
+            or _hidden(query) or _AUTHORITY.search(query) or _RISK.search(query) or risky(query)
             or _CHOICE.search(query) or _UNSAFE.search(query) or _OTHER_INTENT.search(query)
             or (not past and not query.endswith("?"))):
         return None

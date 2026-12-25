@@ -9,6 +9,7 @@ from heapq import nlargest
 import re
 
 from .adaptive import _AUTHORITY, _INCIDENTAL, _PERSONAL, _STATUS_DETAIL, _topics
+from .evidence_filter import risky
 from .selection import _DIRECTED, _GOAL, _REQUEST, _STATUS, _STOP, _ranks
 from .wording import limit_text
 
@@ -110,7 +111,7 @@ def _shortlist(groups, sources, chosen, omitted, sizes, priorities):
     def admissible(seq, text):
         return (seq not in uncertain and sizes[seq] < EXTRA and text not in present
                 and not _AUTHORITY.search(text)
-                and not _RISK.search(text) and not _STATUS.match(text)
+                and not _RISK.search(text) and not _STATUS.match(text) and not risky(text)
                 and not any(revised.get(t, 0) > seq for t in _topics(text))
                 and _eligible(groups[seq], sources))
 
