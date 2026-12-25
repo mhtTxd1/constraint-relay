@@ -5,6 +5,7 @@ import re
 import unicodedata
 
 from .adaptive import _AUTHORITY, _form, receipt_turns
+from .callbacks import bind, boundary, is_current, latest, unchanged
 from .engine import safe_json
 from .literals import _TOKEN, _UNITS
 from .selection import _DIRECTED, _REQUEST
@@ -263,33 +264,31 @@ def _query(prompt):
     return anchor
 
 
-def _latest(db, sid, seq):
-    last = db.execute("""SELECT seq,coverage FROM deliveries WHERE session_id=?
-                         AND event IN ('compact','resume','SessionStart','UserPromptSubmit')
-                         ORDER BY id DESC LIMIT 1""", (sid,)).fetchone()
-    if not last or type(last[0]) is not int or not 0 < last[0] < seq:
-        return None
-    prepared = receipt_turns(*last)
-    return (last[0], prepared) if prepared is not None else None
-
-
 def recall(ledger, project, agent, session, seq, prompt, budget):
     """No state change, extra model call, other session or speculative match."""
     query = _query(prompt)
     if query is None:
         return None
     db = ledger.db
+    version = db.execute("PRAGMA data_version").fetchone()[0]
     db.execute("BEGIN")
     try:
         sid = ledger.session(project, agent, session)
-        receipt = sid and _latest(db, sid, seq)
-        if not receipt:
+        capture = bind(db, sid, seq)
+        if not is_current(db, sid, capture):
             return None
-        through, prepared = receipt
+        seq = capture.seq
+        receipt = latest(db, sid)
+        if not receipt or type(receipt[1]) is not int or not 0 < receipt[1] < seq:
+            return None
+        prepared = receipt_turns(receipt[1], receipt[3])
+        through = boundary(receipt[1], receipt[3]) if prepared is not None else None
+        if through is None:
+            return None
         prefs = ledger.preferences(project, agent)
         if prefs.mode != "adaptive" or not _within_bounds(db, sid):
             return None
-        sources, rows = ledger._history(sid, False, None)
+        sources, rows = ledger._history(sid, False, None, snapshot=(0, None))
         if not sources or (sources[-1]["seq"], sources[-1]["body"]) != (seq, prompt):
             return None
         if isinstance(query, int):
@@ -326,6 +325,13 @@ def recall(ledger, project, agent, session, seq, prompt, budget):
                     "replaced_by", "restored_by", "restores"))):
             return None
         result = _HEADER + safe_json(dict(turn=n, quote=text))
-        return result if len(result.encode()) <= min(900, budget) else None
+        if len(result.encode()) > min(900, budget):
+            return None
+    finally:
+        db.execute("ROLLBACK")
+    db.execute("BEGIN")
+    try:
+        key = project, agent, session
+        return result if unchanged(ledger, key, capture, receipt, prefs, sources, version) else None
     finally:
         db.execute("ROLLBACK")

@@ -12,6 +12,7 @@ import unicodedata
 
 from .adaptive import _AUTHORITY, _form, receipt_turns
 from .assist import EXTRA, MAX_TURNS, _CHANGE, _PREVIOUS, _REVISED, _RISK, _eligible
+from .callbacks import bind, boundary, is_current, latest, unchanged
 from .engine import safe_json
 from .lookback import _AMEND, _PALETTE, _QUANTITY, _STATISTIC, _TENTATIVE, _WITHDRAWAL, _identifier
 from .mcp import _hidden, _temporary, _within_bounds
@@ -277,7 +278,7 @@ def _allowance(through, raw, budget):
         return None
 
 
-def followup(ledger, project, agent, session, seq, prompt, budget, past, *, inline=False):
+def followup(ledger, project, agent, session, seq, prompt, budget, past, *, inline=None):
     """Claim at most one supplemental lookup for the latest compaction."""
     query = unicodedata.normalize("NFKC", prompt).strip()
     # Leave single-fact questions to the existing strict lookup, including
@@ -294,27 +295,34 @@ def followup(ledger, project, agent, session, seq, prompt, budget, past, *, inli
     db.execute("BEGIN")
     try:
         sid = ledger.session(project, agent, session)
-        receipt = db.execute("""SELECT id,seq,event,coverage FROM deliveries WHERE session_id=?
-                  AND event IN ('compact','resume','SessionStart','UserPromptSubmit')
-                  ORDER BY id DESC LIMIT 1""", (sid,)).fetchone()
+        capture = bind(db, sid, seq)
+        if not is_current(db, sid, capture):
+            return None
+        seq = capture.seq
+        receipt = latest(db, sid)
         if not receipt:
             return None
-        delivery, through, event, raw = receipt
-        if (event != "compact" or type(through) is not int or not 0 < through <= seq <= 2048
-                or (inline and (agent != "gemini" or through != seq)) or (not inline and through == seq)
+        delivery, end, event, raw = receipt
+        if (event != "compact" or type(end) is not int or not 0 < end <= seq <= 2048
+                or (inline and (agent != "gemini" or end != seq or inline.delivery_id != delivery))
+                or (not inline and end == seq)
                 or db.execute("SELECT 1 FROM assist_reads WHERE delivery=?", (delivery,)).fetchone()):
             return None
-        available = _allowance(through, raw, budget)
+        available = _allowance(end, raw, budget)
         if not available or available[0] < len(_HEADER.encode()) + 26:
             return None
         remaining, prepared = available
-        remaining -= int(inline)  # newline joining the two blocks in a single hook
-        if len(prepared) == through:
+        through = boundary(end, raw)
+        if through is None or len(prepared) == end:
             return None
+        if inline:
+            # The separator and BOTH blocks are one host event. Never use
+            # leftover bytes from another preparation, even on a retry.
+            remaining = min(remaining, min(32768, budget + EXTRA) - inline.byte_count) - 1
         prefs = ledger.preferences(project, agent)
         if prefs.assist != "host" or not _within_bounds(db, sid):
             return None
-        sources, rows = ledger._history(sid, False, None)
+        sources, rows = ledger._history(sid, False, None, snapshot=(0, None))
         if not sources or (sources[-1]["seq"], sources[-1]["body"]) != (seq, prompt):
             return None
         result = _select(query, sources[:-1], rows, through, prepared, prefs, remaining)
@@ -329,8 +337,8 @@ def followup(ledger, project, agent, session, seq, prompt, budget, past, *, inli
     # An overlapping question, forget, preference change or newer compaction
     # wins. Never reserve bytes while searching, or store a second quote.
     with ledger._writer():
-        if db.execute("PRAGMA data_version").fetchone()[0] != version:
+        if not unchanged(ledger, (project, agent, session), capture, receipt, prefs, sources, version):
             return None
         added = db.execute("INSERT OR IGNORE INTO assist_reads VALUES(?,?,?,?)",
-                           (delivery, seq, safe_json(turns), size + int(inline)))
+                           (delivery, seq, safe_json(turns), size + int(bool(inline))))
         return text if added.rowcount else None

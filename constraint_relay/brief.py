@@ -19,6 +19,8 @@ class Pack:
     coverage: dict
     source_ids: list[int]
     byte_count: int
+    delivery_id: int | None = None
+    preference_revision: str = ""
 
 
 @dataclass

@@ -203,6 +203,16 @@ class Ledger:
         CREATE INDEX IF NOT EXISTS votes_by_project ON memory_votes(project,agent);
         CREATE TABLE IF NOT EXISTS compression_pending(
           session_id INTEGER PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE);
+        CREATE TABLE IF NOT EXISTS hook_generations(
+          session_id INTEGER PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE,
+          generation BLOB NOT NULL DEFAULT (randomblob(16)));
+        CREATE TABLE IF NOT EXISTS compression_boundaries(
+          session_id INTEGER PRIMARY KEY REFERENCES compression_pending(session_id) ON DELETE CASCADE,
+          through_seq INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS hook_marks(
+          session_id INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,mark BLOB NOT NULL,
+          PRIMARY KEY(session_id,mark)) WITHOUT ROWID;
+        CREATE INDEX IF NOT EXISTS hook_mark_value ON hook_marks(mark);
         CREATE TABLE IF NOT EXISTS turn_leases(
           session_id INTEGER PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE,turn_id TEXT NOT NULL,expired_through_seq INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE IF NOT EXISTS turn_only_offers(
@@ -276,27 +286,41 @@ class Ledger:
     def session(self,project,agent,session,create=False):
         if not isinstance(session,str) or not session or len(session)>512:raise ValueError('invalid session identity')
         key=project_key(project)
-        if create:self.db.execute('INSERT OR IGNORE INTO sessions(project,agent,session) VALUES(?,?,?)',(key,agent,session))
+        if create:
+            self.db.execute("INSERT OR IGNORE INTO sessions(project,agent,session) VALUES(?,?,?)",
+                            (key, agent, session))
         row=self.db.execute('SELECT id FROM sessions WHERE project=? AND agent=? AND session=?',(key,agent,session)).fetchone()
+        if create and row:
+            # Row IDs can be reused after a forget. Keep an opaque lifetime
+            # in a side table so existing ledgers need no rewrite on upgrade.
+            self.db.execute("INSERT OR IGNORE INTO hook_generations(session_id) VALUES(?)", (row["id"],))
         return row['id'] if row else None
 
-    def record(self,project,agent,session,prompt,event_id=None,turn_id=None):
+    def record(self,project,agent,session,prompt,event_id=None,turn_id=None,*,capture=False):
         if not isinstance(prompt,str) or len(prompt.encode())>1024*1024:raise ValueError('invalid prompt size/type')
         clean=redact(prompt);digest=hashlib.sha256(clean.encode()).hexdigest()
-        self.db.execute('BEGIN IMMEDIATE')
-        try:
+        with self._writer():
+            if capture and agent == "gemini" and event_id:
+                from .callbacks import archived, mark
+                scope = mark(project_key(project), agent, session, "archive")
+                if archived(self.db, scope, str(event_id) + ":" + digest):
+                    return None
             sid=self.session(project,agent,session,True)
+            if capture:
+                from .callbacks import Capture
+                generation = self.db.execute("SELECT generation FROM hook_generations WHERE session_id=?",
+                                             (sid,)).fetchone()[0]
             last=self.db.execute('SELECT seq FROM sources WHERE session_id=? ORDER BY seq DESC LIMIT 1',(sid,)).fetchone()
             event_key=str(event_id)+':'+digest if event_id else 'turn:'+str((last['seq'] if last else 0)+1)
             old=self.db.execute('SELECT id,seq FROM sources WHERE session_id=? AND event_key=?',(sid,event_key)).fetchone() if event_id else None
-            if old:self.db.execute('COMMIT');return int(old['seq'])
+            if old:
+                return Capture(old["seq"], generation, False) if capture else int(old["seq"])
             seq=(last['seq'] if last else 0)+1
             cur=self.db.execute('INSERT INTO sources(session_id,seq,event_key,body,digest,created,turn_id) VALUES(?,?,?,?,?,?,?)',(sid,seq,event_key,clean,digest,time.time(),turn_id))
             source_id=cur.lastrowid
             for a,b,body,kind,slot,value,ephemeral in clauses(clean):
                 self.db.execute('INSERT INTO snippets(source_id,start,stop,body,kind,slot,value,turn_only) VALUES(?,?,?,?,?,?,?,?)',(source_id,a,b,body,kind,slot,value,int(ephemeral)))
-            self.db.execute('COMMIT');return seq
-        except BaseException:self.db.execute('ROLLBACK');raise
+            return Capture(seq, generation, True) if capture else seq
 
     @staticmethod
     def _can_replay(sources, turn, watermark):
@@ -376,31 +400,49 @@ class Ledger:
             if owner:
                 self.db.execute("ROLLBACK")
 
-    def gemini_event(self, project, session, event, budget, seq=None):
+    def gemini_event(self, project, session, event, budget, seq=None, *, capture=None, event_id=None):
         """PreCompress is advisory. Consume its marker once, on a later prompt."""
-        self.db.execute("BEGIN IMMEDIATE")
-        try:
-            sid = self.session(project, "gemini", session)
-            pack = None
+        from .callbacks import accept, is_current, mark
+        key = project, "gemini", session
+        with self._writer():
+            sid = self.session(*key)
+            if sid is None:
+                return None
+            if event in ("PreCompress", "clear") and event_id:
+                fingerprint = mark(project_key(project), "gemini", session, event, event_id)
+                if not accept(self.db, sid, fingerprint):
+                    return None
             if event == "PreCompress":
-                if sid is not None:
-                    self.db.execute("INSERT OR IGNORE INTO compression_pending VALUES(?)", (sid,))
-            else:
-                pending = self.db.execute("DELETE FROM compression_pending WHERE session_id=?", (sid,))
-                if event == "clear" and sid is not None:
-                    # Some hosts reuse their session id on clear. Archive the
-                    # previous scope, keeping it inspectable but out of new packs.
-                    self.db.execute("UPDATE sessions SET session=? WHERE id=?",
-                                    (f"archived-{sid}-{time.time_ns()}", sid))
-                if event == "resume" or (event == "BeforeAgent" and pending.rowcount):
-                    pack = self.pack(project, "gemini", session, budget,
-                                     "resume" if event == "resume" else "compact",
-                                     exclude_seq=seq, include_turn_only=False)
-            self.db.execute("COMMIT")
-            return pack
-        except BaseException:
-            self.db.execute("ROLLBACK")
-            raise
+                self.db.execute("INSERT OR IGNORE INTO compression_pending VALUES(?)", (sid,))
+                self.db.execute("""INSERT OR REPLACE INTO compression_boundaries(session_id,through_seq)
+                    SELECT ?,max(seq) FROM sources WHERE session_id=? HAVING max(seq) IS NOT NULL""",
+                                (sid, sid))
+                return None
+            if event == "BeforeAgent":
+                pending = self.db.execute("""SELECT b.through_seq FROM compression_pending p
+                    LEFT JOIN compression_boundaries b USING(session_id) WHERE p.session_id=?""",
+                                          (sid,)).fetchone()
+                if (not pending or not is_current(self.db, sid, capture)
+                        or capture.seq != seq or not capture.fresh):
+                    return None
+                # A marker from v0.7 did not record its watermark. Only a
+                # freshly appended head may consume it, never a retried event.
+                through = pending[0] if pending[0] is not None else seq - 1
+                if seq <= through:
+                    return None
+                self.db.execute("DELETE FROM compression_pending WHERE session_id=?", (sid,))
+                return self.pack(*key, budget, "compact", exclude_seq=seq, include_turn_only=False,
+                                 compacted_through=through)
+            self.db.execute("DELETE FROM compression_pending WHERE session_id=?", (sid,))
+            if event == "clear":
+                # Archive the original scope. A retried submission can be
+                # identified there without keeping another copy of its text.
+                tag = mark(project_key(project), "gemini", session, "archive")
+                self.db.execute("INSERT INTO hook_marks(session_id,mark) VALUES(?,?)", (sid, tag))
+                self.db.execute("UPDATE sessions SET session=? WHERE id=?",
+                                (f"archived-{sid}-{time.time_ns()}", sid))
+            if event == "resume":
+                return self.pack(*key, budget, "resume", include_turn_only=False)
 
     def _watermark(self, sid):
         row = self.db.execute("SELECT expired_through_seq FROM turn_leases WHERE session_id=?",
@@ -501,7 +543,7 @@ class Ledger:
         return "appended" if cursor.fetchone() else "unchanged"
 
     def restore_for_turn(self, project, agent, session, budget, event, active_turn_id=None,
-                         exclude_seq=None, only_if_expired=False):
+                         exclude_seq=None, only_if_expired=False, *, capture=None, event_id=None):
         """Commit expiry and prepared output together, without assuming host acknowledgement."""
         key = project, agent, session
         turn = active_turn_id if isinstance(active_turn_id, str) and active_turn_id else None
@@ -511,7 +553,12 @@ class Ledger:
             # A WAL reader cannot see another compact's uncommitted offer.
             # Serialize even a negative check with the publication of offers.
             with self._writer():
-                if not self._expire(self.session(*key), turn, exclude_seq):
+                sid = self.session(*key)
+                if capture is not None:
+                    from .callbacks import is_current
+                    if not is_current(self.db, sid, capture):
+                        return None
+                if not self._expire(sid, turn, exclude_seq):
                     return None
                 return self.pack(*key, budget, event, exclude_seq=exclude_seq, include_turn_only=False,
                                  active_turn_id=turn, invalidate_prior_turn_only=True)
@@ -530,6 +577,10 @@ class Ledger:
             if change == "replaced" or (turn and self._stale_turn(sid, turn, appended=change == "appended")):
                 # A stale callback must neither offer nor retire a newer turn's rules.
                 return render([], [], budget, safe_json).pack
+            if sid is not None and event == "compact" and event_id:
+                from .callbacks import accept, mark
+                if not accept(self.db, sid, mark(project_key(project), agent, session, event, event_id)):
+                    return render([], [], budget, safe_json).pack
             _, through = current
             if through is not None:
                 self._write_expiry(sid, turn, through)
@@ -541,12 +592,15 @@ class Ledger:
                              invalidate_prior_turn_only=through is not None)
 
     def pack(self, project, agent, session, budget=DEFAULT_BUDGET, event="manual", exclude_seq=None,
-             include_turn_only=True, active_turn_id=None, invalidate_prior_turn_only=False):
+             include_turn_only=True, active_turn_id=None, invalidate_prior_turn_only=False, *,
+             compacted_through=None):
         with self._writer(join=True):
             sid = self.session(project, agent, session)
             sources, rows = self._history(sid, include_turn_only, active_turn_id)
             view = render(sources, rows, budget, safe_json, invalidate_prior_turn_only, exclude_seq,
                           self.preferences(project, agent, sid), event == "compact")
+            if compacted_through is not None:
+                view.pack.coverage["compacted_through"] = compacted_through
             return self._deliver(sid, event, view)
 
     def _deliver(self, sid, event, view):
@@ -557,9 +611,11 @@ class Ledger:
             # joins them back to the exact immutable source span for this session.
             pack.coverage["spans"] = [[r["seq"], r.get("snippet_start", r["start"]), r["stop"]]
                                       for r in view.rows if r["included"]]
-            self.db.execute("INSERT INTO deliveries(session_id,seq,event,bytes,coverage,created) "
-                            "VALUES(?,?,?,?,?,?)", (sid, view.revision,
-                            event, pack.byte_count, safe_json(pack.coverage), pack.coverage["prepared_at"]))
+            cur = self.db.execute("INSERT INTO deliveries(session_id,seq,event,bytes,coverage,created) "
+                                  "VALUES(?,?,?,?,?,?)", (sid, view.revision,
+                                  event, pack.byte_count, safe_json(pack.coverage), pack.coverage["prepared_at"]))
+            pack.delivery_id = cur.lastrowid
+            pack.preference_revision = view.preference_revision
             self.db.executemany("INSERT OR IGNORE INTO turn_only_offers(source_id) VALUES(?)",
                                 [(r["source_id"],) for r in view.rows if r["included"] and r["turn_only"]])
         return pack

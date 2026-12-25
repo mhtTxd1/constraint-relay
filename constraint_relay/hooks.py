@@ -20,7 +20,7 @@ _ASK = re.compile(
     r"\b(?:what|which|where|when|who|how|recall|remind|remember)\b", re.I)
 
 
-def _look_back(ledger, project, agent, session, seq, prompt, budget):
+def _look_back(ledger, project, agent, session, capture, prompt, budget):
     # Keep normal prompt capture free of history reads and optional imports.
     if not (agent in ("codex", "claude", "gemini") and 0 < len(prompt) <= 240
             and _ASK.search(prompt) and prompt.isprintable()):
@@ -28,7 +28,7 @@ def _look_back(ledger, project, agent, session, seq, prompt, budget):
     past = _PAST.search(prompt)
     if past:
         from .lookback import recall
-        quote = recall(ledger, project, agent, session, seq, prompt, budget)
+        quote = recall(ledger, project, agent, session, capture, prompt, budget)
         if quote:
             return quote
     if not (past or prompt.rstrip().endswith(("?", "？"))):
@@ -39,7 +39,7 @@ def _look_back(ledger, project, agent, session, seq, prompt, budget):
     if ledger.db.execute("SELECT 1 FROM memory_assist WHERE project=? AND agent=?",
                          (project_key(project), agent)).fetchone():
         from .question import followup
-        return followup(ledger, project, agent, session, seq, prompt, budget, bool(past))
+        return followup(ledger, project, agent, session, capture, prompt, budget, bool(past))
 
 
 def active_codex_turn(transcript_path):
@@ -98,29 +98,37 @@ def handle(agent,event,payload,home=None,budget=DEFAULT_BUDGET):
     ledger=Ledger(home)
     try:
         if agent == "gemini":
-            seq = None
+            capture = None
+            identity = payload.get("event_id") or payload.get("timestamp")
             lifecycle = payload["source"] if event == "SessionStart" else event
             if event == "BeforeAgent":
                 prompt = payload.get("prompt")
                 if not isinstance(prompt, str):
                     return {}
-                seq = ledger.record(project, agent, session, prompt, payload.get("event_id") or payload.get("timestamp"))
-            pack = ledger.gemini_event(project, session, lifecycle, budget, seq)
+                capture = ledger.record(project, agent, session, prompt, identity, capture=True)
+                if not capture or not capture.fresh:
+                    return {}
+            pack = ledger.gemini_event(project, session, lifecycle, budget,
+                                       capture.seq if capture else None, capture=capture, event_id=identity)
             if pack and pack.text:
                 # Gemini restores on the next prompt. A compound question
                 # may be that prompt. Do not invoke the default lookup twice.
                 text = pack.text
-                if (seq and pack.coverage.get("assist") and 0 < len(prompt) <= 240
+                if (capture and pack.coverage.get("assist") and 0 < len(prompt) <= 240
                         and _ASK.search(prompt) and prompt.isprintable()
                         and (_PAST.search(prompt) or prompt.rstrip().endswith(("?", "？")))):
                     from .question import followup
-                    extra = followup(ledger, project, agent, session, seq, prompt, budget,
-                                     bool(_PAST.search(prompt)), inline=True)
+                    extra = followup(ledger, project, agent, session, capture, prompt, budget,
+                                     bool(_PAST.search(prompt)), inline=pack)
                     if extra:
                         text += "\n" + extra
+                if capture:
+                    from .callbacks import deliverable
+                    if not deliverable(ledger, (project, agent, session), capture, pack):
+                        return {}
                 return {"hookSpecificOutput": {"additionalContext": text}}
-            if seq is not None:
-                text = _look_back(ledger, project, agent, session, seq, prompt, budget)
+            if capture:
+                text = _look_back(ledger, project, agent, session, capture, prompt, budget)
                 if text:
                     return {"hookSpecificOutput": {"additionalContext": text}}
             return {}
@@ -131,17 +139,21 @@ def handle(agent,event,payload,home=None,budget=DEFAULT_BUDGET):
             identifier=turn_id or payload.get('event_id')
             if agent=="workbuddy" and not identifier:
                 identifier=payload.get("generation_id")
-            seq=ledger.record(project,agent,session,prompt,identifier,turn_id=turn_id)
+            capture = ledger.record(project, agent, session, prompt, identifier, turn_id=turn_id,
+                                    capture=True)
             if agent=='codex':
                 pack=ledger.restore_for_turn(project,agent,session,budget,event,active_turn_id=turn_id,
-                                             exclude_seq=seq,only_if_expired=True)
+                                             exclude_seq=capture.seq,only_if_expired=True,capture=capture)
                 if pack and pack.text:return {'hookSpecificOutput':{'hookEventName':event,'additionalContext':pack.text}}
-            text = _look_back(ledger, project, agent, session, seq, prompt, budget)
+            if not capture.fresh:
+                return {}
+            text = _look_back(ledger, project, agent, session, capture, prompt, budget)
             if text:
                 return {"hookSpecificOutput": {"hookEventName": event, "additionalContext": text}}
             return {}
         active_turn_id=active_codex_turn(payload.get('transcript_path')) if agent=='codex' and payload['source']=='compact' else None
-        pack=ledger.restore_for_turn(project,agent,session,budget,payload['source'],active_turn_id=active_turn_id)
+        pack=ledger.restore_for_turn(project,agent,session,budget,payload['source'],
+                                     active_turn_id=active_turn_id, event_id=payload.get("event_id"))
         if not pack.text:return {}
         return {'hookSpecificOutput':{'hookEventName':event,'additionalContext':pack.text}}
     finally:ledger.close()
