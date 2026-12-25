@@ -81,37 +81,53 @@ def balance(groups, sources, priorities, ranks, sizes, space, chosen):
         return chosen
 
     linked, last = set(_linked(groups)), max(groups)
-    offers, wanted = {}, {}
-    for n, group in groups.items():
-        if ranks[n] not in (60, 65) or n in linked or sizes[n] > 512:
+    # Check the short list of possible donors before classifying a long
+    # omitted history. A matching phrase in any other donor also vetoes it.
+    offers, phrases, counts = {}, {}, Counter()
+    for n in chosen:
+        group = groups[n]
+        if (ranks[n] not in (60, 65) or n in linked or sizes[n] > 512
+                or len(group) != 1 or n == last or n - 1 in anchors or n + 1 in anchors):
             continue
         text = _plain(group, sources)
-        if text is None:
-            continue
-        strength = _detail(text)
-        if n not in chosen:
-            if strength and not risky(text) and _eligible(group, sources):
-                wanted[n] = strength
-        elif (not strength and len(group) == 1 and n != last
-              and n - 1 not in anchors and n + 1 not in anchors
-              and not any(p.search(text) for p in (_GUARD, _CLAIM, _SIGNIFICANT, _TECHNICAL, _ANCHOR))
-              and not work(text) and not any(c.isdigit() for c in text)
-              and group[0]["body"].strip() == text):
+        if (text and not _detail(text) and not any(c.isdigit() for c in text)
+                and group[0]["body"].strip() == text and not work(text)
+                and not any(p.search(text) for p in (_GUARD, _CLAIM, _SIGNIFICANT, _TECHNICAL, _ANCHOR))):
             personal = bool(_PERSONAL.search(text) or _INCIDENTAL.search(text))
             if (personal or _PAST.search(text)) and not risky(text) and _eligible(group, sources):
                 offers[n] = personal
-    if not offers or not wanted:
+                phrases[n] = set(_features(_normalize(group[0]["body"][:512])))
+                counts.update(phrases[n])
+    if not offers:
+        return chosen
+
+    free = space - sum(sizes[n] for n in chosen)
+    possible = (sizes[n] for n in offers if all(counts[k] == 1 for k in phrases[n]))
+    capacity = free + sum(sorted(possible, reverse=True)[:2])
+    if not any(ranks[n] in (60, 65) and sizes[n] <= capacity for n in missing):
+        return chosen
+    wanted = {}
+    for n in missing:
+        if ranks[n] not in (60, 65) or n in linked or sizes[n] > 512:
+            continue
+        text = _plain(groups[n], sources)
+        if text and (strength := _detail(text)) and not risky(text) and _eligible(groups[n], sources):
+            wanted[n] = strength
+    if not wanted:
         return chosen
 
     # A phrase shared with another message can be context. A later edit
     # can invalidate an older value. Use both signals only as vetoes.
-    counts, focus, changes, uncertain = Counter(), set(), {}, set()
-    phrases, words, quantities = {}, {}, {}
+    focus, changes, uncertain = set(), {}, set()
+    words, quantities = {}, {}
     for n, group in groups.items():
         text = "".join(r["body"] for r in group)[:512]
         terms = set(_topics(text))
-        keys = set(_features(_normalize(text)))
-        counts.update(keys)
+        if n in offers:
+            keys = phrases[n]
+        else:
+            keys = set(_features(_normalize(text)))
+            counts.update(keys)
         if n in anchors:
             focus.update(terms)
         if n in wanted or n in offers:
@@ -130,7 +146,6 @@ def balance(groups, sources, priorities, ranks, sizes, space, chosen):
                      and all(counts[key] == 1 for key in phrases[n])),
                     key=lambda n: (not offers[n], -sizes[n], n))
     keep = set(chosen)
-    free = space - sum(sizes[n] for n in chosen)
     for n in sorted(wanted, key=lambda i: (-wanted[i], -i))[:3]:
         if (n in uncertain or any(changes.get(k, 0) > n for k in phrases[n])
                 or sum(changes.get(k, 0) > n for k in words[n]) >= 2

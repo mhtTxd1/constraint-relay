@@ -4,7 +4,8 @@ import re
 
 # Keep “分别改”, “类别设置” and “特别注意” out of the negative grammar.
 # An object may itself end with 区 or 分, as in “工作区别动”.
-AVOID = r"(?:(?<![分区类特性识级个单辨鉴甄差告离诀判])|(?<=[作存冲分选时]区)|(?<=部分))别"
+# Test the literal before the lookbehinds. Most turns don't contain it.
+AVOID = r"别(?:(?<![分区类特性识级个单辨鉴甄差告离诀判]别)|(?<=[作存冲分选时]区别)|(?<=部分别))"
 COLLOQUIAL_LIMIT = (
     r"(?:也|先|都|就|可|千万|暂时|务必|记得|请)别(?!人|的|名|处|家|样|忘)[\u3400-\u9fff]|"
     + AVOID + r"(?:顺手|擅自|直接|自动|随便|影响|重[建算置排写启]|引入|访问|"
