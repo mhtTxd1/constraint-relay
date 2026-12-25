@@ -1,4 +1,4 @@
-# Constraint Relay 0.4.2 · Setup & troubleshooting
+# Constraint Relay 0.4.3 · Setup & troubleshooting
 
 [README](../README.md) · [简体中文](guide.zh-CN.md)
 

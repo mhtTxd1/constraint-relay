@@ -135,12 +135,38 @@ class Ledger:
         self.home=Path(home) if home else storage_home()
         self.home.mkdir(parents=True,exist_ok=True)
         self.db_path=self.home/'ledger.sqlite3'
-        self.db=sqlite3.connect(self.db_path,timeout=2.0,isolation_level=None)
-        self.db.row_factory=sqlite3.Row
-        self.db.execute('PRAGMA journal_mode=WAL')
+        # WAL negotiation can return SQLITE_BUSY immediately when several
+        # programs open a new file, even with a configured SQLite busy timeout.
+        # Retry only initialization, never a user's record or a delivery.
+        deadline = time.monotonic() + 1.8
+        delay = .005
+        while True:
+            self.db = sqlite3.connect(self.db_path, timeout=.25, isolation_level=None)
+            self.db.row_factory = sqlite3.Row
+            try:
+                self._initialize()
+                self.db.execute("PRAGMA busy_timeout=2000")
+                break
+            except BaseException as exc:
+                self.db.close()  # Rolls back any incomplete schema transaction.
+                if not isinstance(exc, sqlite3.OperationalError):
+                    raise
+                code = getattr(exc, "sqlite_errorcode", 0) & 255
+                if not (code in (5, 6) or str(exc) in ("database is locked", "database table is locked")):
+                    raise
+                if time.monotonic() + delay >= deadline:
+                    raise
+                time.sleep(delay)
+                delay = min(delay * 2, .08)
+        if os.name!='nt':
+            os.chmod(self.home,0o700);os.chmod(self.db_path,0o600)
+
+    def _initialize(self):
+        self.db.execute('PRAGMA journal_mode=WAL').fetchone()
         self.db.execute('PRAGMA synchronous=FULL')
         self.db.execute('PRAGMA foreign_keys=ON')
         self.db.executescript('''
+        BEGIN IMMEDIATE;
         CREATE TABLE IF NOT EXISTS sessions(
           id INTEGER PRIMARY KEY,project TEXT NOT NULL,agent TEXT NOT NULL,session TEXT NOT NULL,
           UNIQUE(project,agent,session));
@@ -170,25 +196,17 @@ class Ledger:
             self.db.execute('ALTER TABLE sources ADD COLUMN turn_id TEXT')
         # A parser upgrade must also correct old stored typed hints. The raw
         # source and its identity are preserved; only derived spans are rebuilt.
-        self.db.execute('BEGIN IMMEDIATE')
-        try:
-            version=self.db.execute("SELECT value FROM extractor_meta WHERE key='version'").fetchone()
-            if version is not None and version['value']>EXTRACTOR_VERSION:
-                raise ValueError('ledger uses a newer extractor version')
-            if version is None or version['value']<EXTRACTOR_VERSION:
-                self.db.execute('DELETE FROM snippets')
-                for source in self.db.execute('SELECT id,body FROM sources ORDER BY id'):
-                    self.db.executemany('INSERT INTO snippets(source_id,start,stop,body,kind,slot,value,turn_only) VALUES(?,?,?,?,?,?,?,?)',
-                        [(source['id'],a,b,body,kind,slot,value,int(ephemeral))
-                         for a,b,body,kind,slot,value,ephemeral in clauses(source['body'])])
-                self.db.execute("INSERT OR REPLACE INTO extractor_meta(key,value) VALUES('version',?)",(EXTRACTOR_VERSION,))
-            self.db.execute('COMMIT')
-        except BaseException:
-            self.db.execute('ROLLBACK')
-            self.db.close()
-            raise
-        if os.name!='nt':
-            os.chmod(self.home,0o700);os.chmod(self.db_path,0o600)
+        version = self.db.execute("SELECT value FROM extractor_meta WHERE key='version'").fetchone()
+        if version is not None and version['value']>EXTRACTOR_VERSION:
+            raise ValueError('ledger uses a newer extractor version')
+        if version is None or version['value']<EXTRACTOR_VERSION:
+            self.db.execute('DELETE FROM snippets')
+            for source in self.db.execute('SELECT id,body FROM sources ORDER BY id'):
+                self.db.executemany('INSERT INTO snippets(source_id,start,stop,body,kind,slot,value,turn_only) VALUES(?,?,?,?,?,?,?,?)',
+                    [(source['id'],a,b,body,kind,slot,value,int(ephemeral))
+                     for a,b,body,kind,slot,value,ephemeral in clauses(source['body'])])
+            self.db.execute("INSERT OR REPLACE INTO extractor_meta(key,value) VALUES('version',?)",(EXTRACTOR_VERSION,))
+        self.db.execute('COMMIT')
 
     @classmethod
     def reader(cls, connection):
