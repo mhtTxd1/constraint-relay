@@ -1,4 +1,4 @@
-"""Build a Windows folder bundle and smoke-test what will go into the archive."""
+"""Build a Windows portable ZIP and smoke-test an extracted copy."""
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
@@ -18,6 +18,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from constraint_relay import __version__
+from constraint_relay.dashboard import FILES
 from constraint_relay.integrations import skill_zip
 
 
@@ -81,13 +82,19 @@ def verify_lookback(cmd, project):
     print("Verified portable one-quote lookup after an omission")
 
 
+def smoke_environment(project):
+    env = dict.fromkeys(("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "CODEX_HOME", "TEMP", "TMP"),
+                        str(project))
+    env["CONSTRAINT_RELAY_HOME"] = str(project / "state")
+    if os.name == "nt":
+        env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
+    return env
+
+
 def verify_assist(cmd, project):
     """Trigger host review with a two-turn conflict in a separate Codex session."""
     session = "assist"
-    env = dict.fromkeys(("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "CODEX_HOME", "TEMP", "TMP"),
-                        str(project))
-    if os.name == "nt":
-        env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
+    env = smoke_environment(project)
 
     def run(action, *args, data=b""):
         return subprocess.check_output([*cmd, action, "--agent", "codex", *args],
@@ -316,9 +323,60 @@ def copy_document(name, package):
         shutil.copyfile(ROOT / name, target)
         return
     source = (ROOT / name).read_text("utf-8")
-    base = f"https://github.com/mhtTxd1/constraint-relay/blob/v{__version__}/"
+    repo = "https://github.com/mhtTxd1/constraint-relay"
+    tag = f"v{__version__}"
+    base = f"{repo}/blob/{tag}/"
+    prefix = re.escape(repo)
+    source = re.sub(prefix + r"/archive/refs/(?:heads/main|tags/v[\w.+-]+)\.zip",
+                    f"{repo}/archive/refs/tags/{tag}.zip", source)
+    source = re.sub(prefix + r'/releases(?:/tag/v[\w.+-]+)?(?=[")])', f"{repo}/releases/tag/{tag}", source)
+    download = r"/releases/download/v[\w.+-]+/ConstraintRelay-[\w.+-]+-(?=windows-x64|workbuddy-skill)"
+    source = re.sub(prefix + download, f"{repo}/releases/download/{tag}/ConstraintRelay-{__version__}-", source)
+    source = re.sub(prefix + r"/blob/(?:main|v[\w.+-]+)/docs/", base + "docs/", source)
     source = re.sub(r"\]\((?:\.\./)?((?:evaluation|\.github)/[^)]+)\)", rf"]({base}\1)", source)
     target.write_text(source, encoding="utf-8", newline="\n")
+
+
+def verify_archive(archive):
+    """Run all checks from the finished ZIP, never from the PyInstaller staging tree."""
+    with tempfile.TemporaryDirectory(prefix="relay 中文 zip ") as folder:
+        root = Path(folder).resolve()
+        with zipfile.ZipFile(archive) as bundle:
+            bundle.extractall(root)
+        package = root / "ConstraintRelay"
+        exe = package / "ConstraintRelay.exe"
+        internal = package / "_internal"
+        tk_init = internal / "_tk_data/tk.tcl"
+        static = internal / "constraint_relay/static"
+        required = [exe, tk_init, internal / "_tcl_data/init.tcl", internal / "_tkinter.pyd",
+                    static / "LUCIDE-LICENSE.txt", *(static / name for name, _ in FILES.values())]
+        for asset in required:
+            if not asset.is_file() or not asset.stat().st_size:
+                raise RuntimeError(f"Missing or empty portable file: {asset.name}")
+        verify(exe)
+
+        # Only instrument the disposable copy, after testing the untouched CLI.
+        # Withdraw before Tk maps the window. The timer runs in mainloop, after
+        # Launcher has built its widgets, without clicking any controls.
+        with tk_init.open("ab") as script:
+            script.write(b"""
+wm withdraw .
+after 0 {
+    if {[wm state .] eq "withdrawn" && [llength [winfo children .]] > 0} {
+        puts [wm title .]
+        flush stdout
+    }
+    destroy .
+}
+""")
+        profile = root / "profile"
+        profile.mkdir()
+        title = subprocess.check_output([str(exe)], cwd=profile, env=smoke_environment(profile),
+                                        stdin=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW,
+                                        timeout=20)
+        if title.split() != [b"Constraint", b"Relay", __version__.encode()]:
+            raise RuntimeError("The packaged launcher did not initialize while hidden")
+        print("Verified extracted ZIP and hidden launcher startup")
 
 
 def build():
@@ -335,12 +393,6 @@ def build():
                         "--workpath", str(base / "work"), "--collect-data", "constraint_relay",
                         str(ROOT / "packaging/desktop.py")], cwd=ROOT, check=True)
         package = base / "ConstraintRelay"
-        verify(package / "ConstraintRelay.exe")
-        for name in ("ui.js", "ui.css", "index.html", "icon.svg", "icons.js", "context.js",
-                     "context.css", "audit.js", "timeline.js", "coast.webp", "coast-night.webp",
-                     "workspace.css", "LUCIDE-LICENSE.txt"):
-            if not (package / "_internal/constraint_relay/static" / name).is_file():
-                raise RuntimeError("Missing dashboard asset " + name)
         for name in ("README.md", "README.zh-CN.md", "docs/guide.md", "docs/guide.zh-CN.md",
                      "docs/review.md", "docs/review.zh-CN.md", "docs/dashboard.png", "docs/changes.png",
                      "docs/checks.png", "docs/handoff.png", "docs/preferences.png", "docs/assist.png",
@@ -352,12 +404,14 @@ def build():
             source = Path(sys.base_prefix) / name
             if source.is_file():
                 shutil.copyfile(source, package / name.replace("/", "-"))
-        archive = dist / f"ConstraintRelay-{__version__}-windows-x64.zip"
+        archive = base / f"ConstraintRelay-{__version__}-windows-x64.zip"
         with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as output:
             for file in sorted(package.rglob("*")):
                 if file.is_file():
                     output.write(file, file.relative_to(base))
-        write_digest(archive)
+        verify_archive(archive)
+        shutil.copyfile(archive, dist / archive.name)
+        write_digest(dist / archive.name)
         skill = dist / f"ConstraintRelay-{__version__}-workbuddy-skill.zip"
         skill.write_bytes(skill_zip())
         write_digest(skill)
