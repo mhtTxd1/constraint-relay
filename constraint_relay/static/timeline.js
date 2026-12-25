@@ -95,9 +95,86 @@ function streamPicture(layout){
 }
 
 let wideChart=false;
+let opened=new Set();
+const panels={memory:()=>memory(),changes:()=>preview(),trace:()=>timeline()};
+const inlinePanel=()=>page==="overview"&&!past()&&!opened.has("all");
+const overviewKey=()=>"relayOverview:"+data.viewKey;
+const allOpen=()=>opened.has("all")||Object.keys(panels).every(id=>opened.has(id));
+function restoreOverview(){
+  wideChart=false;
+  const saved=data.viewKey&&sessionStorage.getItem(overviewKey());
+  opened=new Set((saved||"").split(" ").filter(id=>id==="all"||Object.hasOwn(panels,id)));
+}
+
+function foldButton(){
+  const all=allOpen();
+  return button("fold:all",all?"收起全部":"展开全部",all?"ChevronsDownUp":"ChevronsUpDown","foldAll",
+    'aria-expanded="'+all+'" aria-controls="overviewBody"');
+}
 function overviewPage(){
+  if(past())return overviewGrid();
+  return `<div id="handoff">
+    <div class="overviewTop"><h2>交接预览</h2>${quietReview()}${foldButton()}</div>
+    <div id="overviewBody">${opened.has("all")?overviewGrid():overviewFolds()}</div>
+  </div>`;
+}
+function overviewFolds(){
+  const latest=data.history.at(-1),delta=compare(latest?.indexes,nowSet());
+  let changeCount=latest?"仅有统计":"暂无对比";
+  if(delta)changeCount=([delta.added.length?`<span class="plus">新增 ${delta.added.length}</span>`:"",
+    delta.removed.length?`<span>移出 ${delta.removed.length}</span>`:""].join("")||"无变化");
+  function fold(id,mark,title,count){
+    const open=opened.has(id);
+    return `<section class="fold">
+      <h3><button class="foldSwitch" data-do="fold:${id}" aria-expanded="${open}" aria-controls="panel-${id}">
+        ${chapterMark(mark)}<span>${title}</span><span class="foldCount delta">${count}</span>${icon("ChevronRight",17)}
+      </button></h3>
+      <div class="foldPanel" id="panel-${id}"${open?"":" hidden"}>${open?panels[id]():""}</div>
+    </section>`;
+  }
+  return `<div class="overview folds${wideChart?" expanded":""}">
+    ${fold("memory","list","带入的原话",data.coverage.selected+" 条")}
+    ${fold("changes","changes","交接变化",changeCount)}
+    ${fold("trace","history","交接轨迹",data.history.length+" 次")}
+  </div>`;
+}
+function overviewGrid(){
   return `<div class="columns overview${wideChart?" expanded":""}">${memory()}
      <aside class="inspector">${timeline()}${past()?pastPreview():preview()}</aside></div>`;
+}
+
+// Only mount a section when requested. Keep selections and scroll position
+// inside other open sections intact. A historic receipt is a temporary view.
+function toggleOverview(id){
+  const group=id==="all",open=group?!allOpen():!opened.has(id);
+  if(group)opened=open?new Set(["all"]):new Set();
+  else if(open)opened.add(id);
+  else opened.delete(id);
+  if(!open){
+    if(group||id==="trace")wideChart=false;
+    if(group||id==="changes")raw=false;
+    if(group||id==="memory"){filter="all";shown=80;}
+  }
+  if(data.viewKey){
+    if(opened.size)sessionStorage.setItem(overviewKey(),[...opened].join(" "));
+    else sessionStorage.removeItem(overviewKey());
+  }
+  const body=$("overviewBody");
+  const panel=group?body:$("panel-"+id);
+  document.querySelector(".foldAll").outerHTML=foldButton();
+  const trigger=document.querySelector('[data-do="fold:'+id+'"]');
+  if(group)body.innerHTML=open?overviewGrid():overviewFolds();
+  else{
+    trigger.setAttribute("aria-expanded",String(open));
+    panel.hidden=!open;
+    panel.innerHTML=open?panels[id]():"";
+    if(id==="trace")body.firstElementChild.classList.toggle("expanded",wideChart);
+    if(id==="memory"&&!open)document.querySelectorAll(".legend button").forEach(b=>b.setAttribute("aria-pressed","false"));
+  }
+  trigger.focus({preventScroll:true});
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches||panel.hidden)return;
+  panel.animate([{opacity:.3,transform:"translateY(-4px)"},{opacity:1,transform:"none"}],
+    {duration:170,easing:"cubic-bezier(.2,.75,.25,1)"});
 }
 
 function expandChart(){
@@ -116,7 +193,8 @@ function chartSummary(frame){
   const counts=Object.keys(types).map(k=>[k,frame.indexes?.filter(i=>data.rows[i].category===k).length||0]);
   const legend=counts.filter(([,n])=>n).map(([k,n])=>
     `<button class="${k}" data-do="type:${k}" aria-pressed="${filter===k}" aria-label="筛选${types[k][0]} ${n} 条"><i></i>${({goal:"目标",rule:"约束",change:"变更",note:"备注"})[k]}<b>${n}</b></button>`).join("");
-  return `<div class="chartHead"><h2>${frame.live?"交接轨迹":"第 "+frame.turn+" 轮交接"}</h2>
+  const title=!frame.live?"第 "+frame.turn+" 轮交接":!inlinePanel()?"交接轨迹":data.history.length?"选择交接点回看":"原话来源";
+  return `<div class="chartHead"><h2>${title}</h2>
     ${tool("chartHelp","轨迹图说明","CircleHelp","tiny")}
     <div class="spacer"></div>${tool("expand",wideChart?"收起轨迹":"展开轨迹",wideChart?"Minimize2":"StretchHorizontal")}
     </div><div class="legend">${legend||(frame.indexes?"没有带入原话":"仅有统计")}</div>`;

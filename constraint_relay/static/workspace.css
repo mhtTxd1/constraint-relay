@@ -286,3 +286,43 @@ dialog:has(.audit){width:min(94vw,625px)}
 .ledger .memories .filters{flex-wrap:wrap;row-gap:4px}
 #workspace .checkList .ctx-evidence{margin-inline:0}
 @media(min-width:741px){.reviewTools .link{color:var(--brand)}}
+
+/* Overview disclosures. Only an opened panel contains quotes or a plot. */
+.overviewTop{display:flex;align-items:center;gap:14px;min-height:43px;margin-bottom:13px}
+.overviewTop h2{font-size:19px}
+.foldAll{margin-left:auto;font-size:13px;color:var(--secondary);gap:6px;min-height:32px;padding:0 9px;margin-right:-6px}
+.foldAll svg{color:var(--muted)}
+.overviewTop .notice{color:var(--warning);font-size:13px;gap:6px;min-height:30px;padding:0 6px}
+.folds{border:1px solid var(--border);border-radius:18px;background:var(--panel);box-shadow:var(--shadow)}
+.fold{--gutter:24px}
+.fold+.fold{position:relative}
+.fold+.fold:before{position:absolute;content:"";top:0;left:var(--gutter);right:var(--gutter);height:1px;background:var(--line)}
+.foldSwitch{width:100%;min-height:86px;gap:17px;justify-content:flex-start;font-size:16px;line-height:1.6;padding:16px var(--gutter);border-radius:0}
+.fold:first-child .foldSwitch{border-radius:17px 17px 0 0}
+.fold:last-child .foldSwitch[aria-expanded=false]{border-radius:0 0 17px 17px}
+.foldSwitch[aria-expanded=true],.foldSwitch:hover{background:color-mix(in srgb,var(--wash) 70%,transparent)}
+.foldSwitch .chapterMark{height:41px;width:41px;transition:transform .2s}
+.foldSwitch:hover .chapterMark{transform:translateY(-1px)}
+.foldCount{font:500 14px var(--font);color:var(--muted);font-variant-numeric:tabular-nums;gap:9px}
+.foldSwitch>svg:last-child{transition:transform .18s ease}
+.foldPanel .memories{scroll-margin:calc(var(--head) + 14px)}
+.foldPanel .filters .counter{font-size:13px;padding-bottom:10px}
+.foldPanel .filters:has([data-do="filter:all"].picked) .counter{display:none}
+.foldSwitch>svg:last-child{color:var(--dim);stroke-width:1.9}
+.foldSwitch[aria-expanded=true]>svg:last-child{transform:rotate(90deg);color:var(--brand)}
+.foldPanel{padding:16px var(--gutter) 22px}
+.foldPanel .preview{--inset:0px;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:visible}
+.foldPanel .preview .cardhead,.foldPanel .memories .cardhead{padding-top:0;min-height:36px}
+.foldPanel .preview .trail{padding-bottom:0}
+.foldPanel .cardhead h2{font-size:14px}
+@media(max-width:740px){
+ .fold{--gutter:15px}
+ .foldSwitch{gap:10px;min-height:72px;font-size:15px;padding-block:13px}
+ .foldSwitch .chapterMark{height:34px;width:34px}
+ .foldCount{font-size:13px}
+ .foldCount{gap:6px}
+ .overviewTop{gap:6px 10px;flex-wrap:wrap;margin-bottom:8px}
+ .overviewTop h2{font-size:17px}
+ .overviewTop .notice{order:2;width:100%;justify-content:flex-start;padding:0}
+ .foldPanel .chart{margin-inline:-8px}
+}

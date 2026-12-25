@@ -45,6 +45,21 @@ class InspectorTests(unittest.TestCase):
             self.ws.mutate("input", "one", "unsafe")
         self.assertEqual(ledger.db.execute("PRAGMA data_version").fetchone()[0], version)
 
+    def test_view_key_is_stable_and_scoped_to_a_single_conversation(self):
+        ledger = Ledger(self.state)
+        self.addCleanup(ledger.close)
+        keys = set()
+        for project, agent, session in [(self.project, "codex", "one"), (self.project, "codex", "two"),
+                                        (self.project, "claude", "one"), (self.root, "codex", "one")]:
+            workspace = Workspace(project, self.state, agent, 3600)
+            ledger.record(project, agent, session, "Remember alpha.")
+            key = workspace.snapshot(session)["viewKey"]
+            self.assertRegex(key, r"^[0-9a-f]{24}$")
+            self.assertNotIn(key, keys)
+            keys.add(key)
+            ledger.record(project, agent, session, "Add a second request.")
+            self.assertEqual(key, workspace.snapshot(session, budget=900)["viewKey"])
+
     def test_historical_citations_require_exact_unchanged_positions(self):
         ledger = Ledger(self.state)
         self.addCleanup(ledger.close)

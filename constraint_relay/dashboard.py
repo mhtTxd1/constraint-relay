@@ -183,7 +183,9 @@ class Workspace:
                                 for pos in spans)
                         and len({tuple(pos) for pos in spans}) == len(spans)):
                     record["indexes"] = [by_span[tuple(pos)] for pos in spans]
-            result.update(current=session, rows=rows, turns=view.revision, history=records,
+            # Tab-local display choices must not store paths, session IDs or quotes.
+            view_key = hashlib.sha256(repr((self.project_id, self.agent, session)).encode()).hexdigest()[:24]
+            result.update(current=session, viewKey=view_key, rows=rows, turns=view.revision, history=records,
                           pending=bool(next(r["pending"] for r in items if r["id"] == sid)),
                           brief=view.pack.text, size=view.pack.byte_count, coverage=view.pack.coverage)
         return result

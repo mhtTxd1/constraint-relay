@@ -61,6 +61,7 @@ async function load(action="view", session="", prompt="", budget=null, silent=fa
     if(switching||action!=="view")shown=80;
     if(switching||action!=="view"||selectedReceipt()?.time!==result.history?.[atReceipt]?.time)atReceipt=null;
     data=result;
+    if(switching)restoreOverview();
     data.rows?.forEach((r,index)=>r.index=index);
     sessionLabels();
     render();
@@ -141,6 +142,13 @@ function chapterMark(name){
       <path stroke="#ecfff9" stroke-linecap="round" stroke-width="2.5" d="m32 31 18-11"/>
       <circle cx="32" cy="31" r="2.8" fill="white"/><circle cx="22" cy="39" r="3.5" fill="#fded94"/>
     `,
+    changes:`<g stroke-linejoin="round">
+      <rect x="22" y="8" width="34" height="37" rx="8" fill="#4e9bdc" transform="rotate(9 39 26)"/>
+      <path d="m36 20 15 2" stroke="#f8fdff" stroke-width="3.3" stroke-linecap="round"/>
+      <rect x="8" y="19" width="36" height="37" rx="8" fill="#209e89" transform="rotate(-8 26 38)"/>
+      <rect x="8" y="17" width="36" height="37" rx="8" fill="url(#slip)" transform="rotate(-8 26 36)"/>
+      <path d="m18 37 16-2m-9-7 2 16" stroke="white" stroke-width="3.4" stroke-linecap="round"/>
+    </g>`,
     history:`<circle cx="32" cy="33.5" r="25.5" fill="#cd692d"/>
       <circle cx="32" cy="31.5" r="25.5" fill="url(#clockFace)"/>
       <circle cx="32" cy="31.5" r="20.5" fill="#fff9ee" stroke="#e99b5b" stroke-width="1"/>
@@ -150,10 +158,13 @@ function chapterMark(name){
       <path stroke="#e26b42" stroke-width="1.6" d="m22 41 12-11"/></g>
       <circle cx="32" cy="32" r="2.8" fill="#ef723e"/>`
   };
+  const inks={
+    list:["sheets","#c6afff","#8f78eb"],review:["radar","#7ee1bc","#129a8e"],
+    changes:["slip","#78e2ba","#15ae99"],history:["clockFace","#ffd499","#f18b43"]
+  };
+  const [id,top,bottom]=inks[name];
   return `<svg class="chapterMark" aria-hidden="true" width="54" height="54" viewBox="0 0 64 64">
-    <defs><linearGradient id="sheets" x2=".7" y2="1"><stop stop-color="#c6afff"/><stop offset="1" stop-color="#8f78eb"/></linearGradient>
-    <linearGradient id="radar" x2=".5" y2="1"><stop stop-color="#7ee1bc"/><stop offset="1" stop-color="#129a8e"/></linearGradient>
-    <linearGradient id="clockFace" x2=".5" y2="1"><stop stop-color="#ffd499"/><stop offset="1" stop-color="#f18b43"/></linearGradient></defs>
+    <defs><linearGradient id="${id}" x2=".6" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>
     ${motifs[name]}</svg>`;
 }
 
@@ -241,10 +252,12 @@ function memory(){
   if(list)filters.retired="已失效";
   if(filter==="source")filters.source="来源轮次";
   if(list && data.coverage.omitted)filters.missing="未带入";
+  const counter=`<span class="counter">${rows?.length??selectedReceipt().selected}</span>`;
+  const head=`<div class="cardhead"><h2>${list?"会话原话":past()?"当时带入的原话":"带入的原话"}</h2>${counter}<div class="spacer"></div>${list||past()?"":button("page:list","查看全部", "ArrowUpRight","link")}</div>`;
   return `<section class="card memories">
-    <div class="cardhead"><h2>${list?"会话原话":past()?"当时带入的原话":"下次交接"}</h2><span class="counter">${rows?.length??selectedReceipt().selected}</span><div class="spacer"></div>${list||past()?"":button("page:list","查看全部", "ArrowUpRight","link")}</div>
+    ${inlinePanel()?"":head}
     <div class="filters">${Object.entries(filters).map(([k,v])=>button("filter:"+k,v,null,k===filter?"picked":"",`aria-pressed="${filter===k}"`)).join("")}
-    <div class="spacer"></div>${list||past()?"":tool("search","搜索记忆","Search")}</div>
+    ${inlinePanel()?counter:""}<div class="spacer"></div>${list||past()?"":tool("search","搜索记忆","Search")}</div>
     ${list?`<label class="search">${icon("Search")}<input id="query" type="search" placeholder="搜索内容或来源轮次" value="${esc(query)}"></label>`:""}
     <div id="results">${results(rows)}</div>
   </section>`;
@@ -328,18 +341,21 @@ function changes(index=data.history.length){
     lines+=line(i,"new");
   }
   for(const i of delta.removed)if(!linked.has(i))lines+=line(i,"missing");
-  return review+`<div class="diffTitle">自第 ${before.turn} 轮交接以来 ${deltaLabels(delta)}</div>`+(lines||'<p class="subtle">这次带入的原话没有变化。</p>');
+  const caption=inlinePanel()?"":`<div class="diffTitle">自第 ${before.turn} 轮交接以来 ${deltaLabels(delta)}</div>`;
+  return review+caption+(lines||'<p class="subtle">这次带入的原话没有变化。</p>');
 }
 function preview(){
+  const previous=data.history.at(-1);
+  const title=raw?"交接原文":!inlinePanel()?"交接变化":previous?.indexes?`自第 ${previous.turn} 轮交接以来`:"下次交接";
   return `<section class="card preview">
-    <div class="cardhead"><h2>${raw?"交接原文":"交接变化"}</h2>${tool("previewHelp","预览说明","CircleHelp","tiny")}
+    <div class="cardhead"><h2>${title}</h2>${tool("previewHelp","预览说明","CircleHelp","tiny")}
       <div class="spacer"></div>${tool("raw",raw?"查看变化":"查看交接原文",raw?"AlignLeft":"Code2",raw?"pressed":"")}${tool("copy","复制交接原文","Copy")}</div>
     <div class="readout">${raw?`<pre>${esc(data.brief)}</pre>`:changes()}</div>
     ${!raw&&data.history.length?`<div class="detailLink">${changeButton()}</div>`:""}
     <div class="capacity"><button data-do="openBudget" title="试算交接预算">${icon("SlidersHorizontal",14)} ${data.budget===data.defaultBudget?"交接预算":"试算预算"}</button><b>${data.size.toLocaleString("en-US")} <small>/ ${data.budget.toLocaleString("en-US")} B</small></b>
       <div><span style="width:${100*data.size/data.budget}%"></span></div></div>
     ${data.coverage.omitted?`<button class="warning" data-do="type:missing">${icon("ListFilter",14)}${data.coverage.omitted} 条未带入，查看原话 ${icon("ChevronRight",13)}</button>`:""}
-    <div class="trail">${quietReview()}</div>
+    <div class="trail"><button class="auditLink" data-do="audit">${icon("ScanLine",16)}核对一份摘要${icon("ChevronRight",13)}</button></div>
   </section>`;
 }
 function showScope(){
@@ -454,7 +470,7 @@ function guides(action){
     ${data.demo?button("confirmReset","重置当前示例","RotateCcw","border")+" "+button("confirmStop","关闭演示服务","X","border"):""}`);
   if(action==="help") modal("使用指南",`<h3>压缩后仍能接着做</h3>
     <p>插件在本地记录用户提出的目标、限制与修订。当宿主压缩或恢复会话时，它会自动交回经过筛选的原话。普通对话无需额外操作。</p>
-    <h3>哪些内容会被带回？</h3><p>点击记忆查看来源，在记忆清单中查看失效项。按 / 搜索当前会话，按 Ctrl K 或 ⌘ K 搜索同一项目与助手的其他会话。交接预览使用当前会话重建，不包含未知轮次的临时指令。插件无法确认代码是否完成或测试是否通过。</p>
+    <h3>哪些内容会被带回？</h3><p>在总览中点开「带入的原话」「交接变化」或「交接轨迹」，也可以展开全部。在当前标签页内，每段会话会记住你的选择。点击原话查看来源，在记忆清单中查看失效项。按 / 搜索当前会话，按 Ctrl K 或 ⌘ K 搜索同一项目与助手的其他会话。交接预览使用当前会话重建，不包含未知轮次的临时指令。插件无法确认代码是否完成或测试是否通过。</p>
     ${data.agent==="gemini"?"<p>Gemini CLI 压缩后会在下一次用户输入时尝试交接。</p>":""}
     ${data.demo?`<h3>试一试</h3><p>点击「模拟输入」，添加一条新约束，再点击「模拟压缩」。此处只模拟钩子，不会调用模型或改动你的项目。</p>`:""}
     ${button("setup","查看接入步骤","PlugZap","primary")}`);
@@ -504,14 +520,19 @@ document.addEventListener("click", async e=>{
       break;
     case "visit":$("dialog").close();selectTime(Number(v),true);break;
     case "older":shown+=80;$("archiveRows").innerHTML=archiveRows();break;
+    case "fold":toggleOverview(v);break;
     case "expand":expandChart();break;
     case "record":case "time":selectTime(Number(v),e.detail===0);break;
     case "compare":compareRecord(Number(v));break;
     case "seeType":navigate("list");filter=v;render();break;
     case "type":
       if(v==="missing"){navigate("list");filter=v;render();break;}
+      if(!$("results"))toggleOverview("memory");
       updateResults(filter===v?"all":v);
-      if(!matchMedia("(min-width:741px)").matches)document.querySelector(".memories").scrollIntoView({block:"nearest"});
+      if(!matchMedia("(min-width:741px)").matches||inlinePanel()){
+        document.querySelector(".memories .filters .picked")?.focus({preventScroll:true});
+        document.querySelector(".memories").scrollIntoView({block:"start"});
+      }
       break;
     case "scope":showScope();break;
     case "openBudget":openBudget();break;
@@ -640,7 +661,7 @@ function quietReview(){
   const high=data.rows.filter(r=>r.state==="active"&&(
     r.conflict_with_turn||(r.hard_stop&&!r.included&&data.budget===data.defaultBudget)));
   if(high.length)return `<button class="auditLink notice" data-do="page:review">${icon("AlertCircle",15)}${high.some(r=>r.conflict_with_turn)?"操作要求有冲突":"禁令未带入"}${icon("ChevronRight",13)}</button>`;
-  return `<button class="auditLink" data-do="audit">${icon("ScanLine",16)}核对一份摘要${icon("ChevronRight",13)}</button>`;
+  return "";
 }
 document.addEventListener("close",e=>{
   if(e.target!==$("dialog")||e.target.open)return;

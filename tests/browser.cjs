@@ -52,6 +52,56 @@ async function journey(browser) {
   await visible("#main h1", "编写双语使用指南");
   assert.equal(new URL(page.url()).hash, "");
   assert.equal(await page.locator(".auditLink.notice").count(), 0);
+  // Details are mounted on demand. Toggling a panel never loads more data,
+  // delivers a handoff, or persists the session ID or quotes in web storage.
+  const details = page.locator("#results,.plot,.revisionLine,.readout,.capacity");
+  assert.equal(await details.count(),0);
+  assert.equal(await page.locator('.foldSwitch[aria-expanded="false"]').count(),3);
+  await visible("[data-do='fold:memory']","9 条");
+  await visible("[data-do='fold:changes']","新增 2");
+  await visible("[data-do='fold:changes']","移出 1");
+  const startRequests=localRequests.length;
+  await action("fold:memory").press("Space");
+  assert.equal(await page.locator(".excerpt").count(),9);
+  assert.equal(await page.locator(".plot,.readout").count(),0);
+  assert.equal(await action("fold:memory").getAttribute("aria-expanded"),"true");
+  await action("filter:rule").click();
+  await action("fold:changes").press("Enter");
+  await visible(".revisionLine.new","改成 Markdown");
+  assert.equal(await page.locator(".excerpt").count(),3);
+  await action("raw").click();
+  await visible(".preview pre","Markdown");
+  await action("fold:changes").click();
+  await action("fold:memory").click();
+  assert.equal(await details.count(),0);
+  await action("fold:trace").click();
+  assert.equal(await page.locator(".plot").count(),1);
+  assert.equal(await page.locator("#results,.preview").count(),0);
+  assert.equal(localRequests.length,startRequests);
+  assert.ok(await page.evaluate(()=>{
+    const stored=Object.keys(sessionStorage).filter(k=>k.startsWith("relayOverview:"));
+    return stored.length===1&&stored[0]==="relayOverview:"+data.viewKey&&
+      /^[0-9a-f]{24}$/.test(data.viewKey)&&sessionStorage.getItem(stored[0])==="trace";
+  }));
+  await page.reload();
+  await visible("h1.sessionLabel","编写双语使用指南");
+  assert.equal(await action("fold:trace").getAttribute("aria-expanded"),"true");
+  assert.equal(await page.locator("#results,.preview").count(),0);
+  await page.locator(".checkpoint").nth(1).press("Enter");
+  await visible(".chartHead","第 6 轮交接");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#results,.preview").count(),0);
+  await action("type:rule").click();
+  assert.equal(await page.locator(".excerpt").count(),3);
+  assert.equal(await action("fold:memory").getAttribute("aria-expanded"),"true");
+  await action("fold:changes").click();
+  assert.equal(await action("fold:all").textContent(),"收起全部");
+  await action("fold:all").click();
+  assert.equal(await details.count(),0);
+  assert.equal(await page.evaluate(()=>Object.keys(sessionStorage).some(k=>k.startsWith("relayOverview:"))),false);
+  await action("fold:all").click();
+  assert.equal(await page.locator(".excerpt").count(),9);
+  assert.equal(await page.locator(".preview pre").count(),0);
   // Empty command palette uses only already-loaded metadata. It never
   // triggers a project-wide search or a new delivery in the background.
   const requestsBeforeCommands=localRequests.length;
@@ -157,6 +207,8 @@ async function journey(browser) {
 
   await action("session:7").click();
   await visible("h1.sessionLabel","搜索建议的去留");
+  assert.equal(await details.count(),0);
+  await action("fold:all").click();
   await visible("#results .annotation","第 6 轮恢复");
   await page.locator(".excerpt").filter({hasText:"开发搜索建议"}).click();
   await visible("#dialog .eventQuote","取消搜索建议");
@@ -179,6 +231,9 @@ async function journey(browser) {
   await visible("#dialog", "第 10 轮的更新");
   await action("close").click();
   await action("session:6").click();
+  await visible("h1.sessionLabel","报告交付格式");
+  assert.equal(await details.count(),0);
+  await action("fold:changes").click();
   await visible(".scopeLink", "第 3 轮");
   await action("scope").click();
   await visible("#dialog", "输出成 PDF");
@@ -225,7 +280,8 @@ async function journey(browser) {
   await action("session:3").click();
   await visible(".sessionLabel", "前端发布前检查");
   await visible(".auditLink.notice", "操作要求有冲突");
-  await page.locator("nav [data-do='page:review']").click();
+  assert.equal(await details.count(),0);
+  await page.locator(".auditLink.notice").click();
   const conflict = page.locator(".ctx-group").filter({hasText: "推送要求可能冲突"});
   assert.match(await conflict.innerText(), /全程不要推送/);
   await conflict.locator("button").filter({hasText: "推送到测试分支"}).click();
@@ -256,6 +312,9 @@ async function journey(browser) {
   await visible(".meta", "3 次压缩");
   await action("compact").click();
   await visible(".meta", "4 次压缩");
+  assert.equal(await details.count(),0);
+  await action("fold:all").click();
+  assert.equal(await page.locator(".auditLink.notice").count(),1);
   await visible(".checkpoint", "压缩 · #14");
   await action("openBudget").click();
   await action("budget:900").click();
@@ -290,6 +349,18 @@ async function journey(browser) {
     for(const section of ["overview","list","review","history"]){
       if(w<=900)await page.getByRole("button",{name:"切换侧栏"}).click();
       await page.locator("nav [data-do='page:"+section+"']").click();
+      if(section==="overview"){
+        await action("fold:all").click();
+        assert.equal(await details.count(),0);
+        for(const part of ["memory","changes","trace"]){
+          const extra=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+          assert.ok(extra<=0,"summary overflows "+extra+"px at "+w);
+          await action("fold:"+part).click();
+          assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),part+" overflows at "+w);
+          await action("fold:"+part).click();
+        }
+        await action("fold:all").click();
+      }
       const extra=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
       assert.ok(extra<=0,section+" overflows "+extra+"px at "+w);
     }
