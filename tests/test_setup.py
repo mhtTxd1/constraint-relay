@@ -171,6 +171,8 @@ class NativeWindowTests(LauncherFixture):
               patch("tkinter.filedialog.askdirectory", return_value=str(self.project))):
             actions = app.button_rows[-1].winfo_children()
             self.assertTrue(all(str(b["state"]) == "disabled" for b in actions))
+            self.assertEqual(app.controls["browse"]["bg"], "#1869d7")
+            self.assertTrue(all(not root.tk.getboolean(b["takefocus"]) for b in actions))
             self.bindings["<Control-d>"](None)
             demo.assert_called_once_with(None, app.home, "codex", 3600, demo=True)
             self.bindings["<Control-l>"](None)
@@ -189,10 +191,40 @@ class NativeWindowTests(LauncherFixture):
             self.assertIn("PreCompress", " ".join(label["text"] for label in app.labels))
             actions = app.button_rows[-1].winfo_children()
             self.assertTrue(all(str(b["state"]) == "normal" for b in actions))
-            self.assertEqual([b["text"] for b in actions if b["bg"] == setup.FOREST],
+            self.assertNotEqual(app.controls["browse"]["bg"], setup.BLUE)
+            self.assertEqual([b["text"] for b in actions if b["bg"] == setup.BLUE],
                              ["Enable project hooks"])
             apply.assert_not_called()
         self.assertFalse(self.home.exists())
+        self.assertEqual(root.state(), "withdrawn")
+
+    def test_keyboard_navigation_and_focused_action(self):
+        root, app = self.withdrawn_launcher(self.project)
+
+        def press(widget, key):
+            # Dispatch the actual binding without giving a withdrawn window OS focus.
+            script = widget.bind(key)
+            self.assertTrue(script)
+            widget.bind("<<TestKey>>", script)
+            widget.event_generate("<<TestKey>>")
+            root.update_idletasks()
+
+        with patch.object(app, "act") as act:
+            for key, agent in (("<Left>", "gemini"), ("<Down>", "codex"),
+                               ("<Right>", "claude"), ("<Up>", "codex")):
+                press(app.controls["host"], key)
+                self.assertEqual(app.agent, agent)
+                self.assertEqual(app.host_choice.get(), agent)
+                self.assertIs(app.controls["host"], app.host_buttons[agent])
+                focusable = [a for a, b in app.host_buttons.items() if root.tk.getboolean(b["takefocus"])]
+                self.assertEqual(focusable, [agent])
+                self.assertIn(str(installer.config_path(self.project.resolve(), agent)), app.config_label["text"])
+            act.assert_not_called()
+            press(app.controls["check"], "<Return>")
+            act.assert_called_once_with("check")
+            act.reset_mock()
+            press(app.controls["inspect"], "<KP_Enter>")
+            act.assert_called_once_with("inspect")
         self.assertEqual(root.state(), "withdrawn")
 
     def test_withdrawn_resize_both_languages_at_double_scale(self):
@@ -213,3 +245,16 @@ class NativeWindowTests(LauncherFixture):
                         self.assertLessEqual(widget.winfo_reqwidth(), widget.winfo_width(), widget["text"])
                         self.assertLessEqual(widget.winfo_reqheight(), widget.winfo_height(), widget["text"])
                     self.assertEqual(root.state(), "withdrawn")
+
+    def test_empty_folder_hint_fits_at_double_scale(self):
+        root, app = self.withdrawn_launcher(scale=192 / 72)
+        for _ in range(2):
+            for width in (343, 1350, 405):
+                with self.subTest(english=app.english, width=width):
+                    app.canvas.event_generate("<Configure>", width=width, height=344)
+                    root.update_idletasks()
+                    self.assertEqual(app.body.winfo_width(), width)
+                    self.assertTrue(app.path.get().strip())
+                    self.assertEqual(app.path.xview(), (0.0, 1.0))
+                    self.assertEqual(root.state(), "withdrawn")
+            app.switch()
