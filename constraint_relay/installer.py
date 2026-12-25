@@ -16,10 +16,13 @@ EVENTS={'codex':('SessionStart','UserPromptSubmit'),
 def config_path(project,agent):return Path(project)/('.codex/hooks.json' if agent=='codex' else '.claude/settings.local.json')
 
 
-def command(agent,event,home,budget):
-    launcher=Path(__file__).resolve().parents[1]/'constraint_relay.py'
-    args=[sys.executable,str(launcher)] if launcher.exists() else [sys.executable,'-m','constraint_relay']
+def command(agent,event,home,budget,only_project=None):
+    launcher = Path(__file__).resolve().with_name("runner.py")
+    args = [sys.executable, "-I", str(launcher)]
     args += ['--home',str(Path(home).resolve()),'hook','--agent',agent,'--event',event,'--budget',str(budget),'--managed-hook',MARKER]
+    if only_project:
+        from .engine import project_key
+        args += ["--only-project", project_key(only_project)]
     return subprocess.list2cmdline(args) if os.name=='nt' else shlex.join(args)
 
 
@@ -69,3 +72,40 @@ def apply(project,agent,home,budget=3600,remove=False):
         finally:
             if os.path.exists(path):os.unlink(path)
     return {'config':str(target.resolve()),'changed':changed,'backup':str(backup) if backup else None,'trust':'Codex command hooks may require native /hooks approval before they run. This installer does not bypass trust.' if agent=='codex' and not remove else None}
+
+
+def bundle(target, project, home, budget):
+    """Generate a local Codex marketplace bound to one exact working directory."""
+    from . import __version__
+    if not project.is_dir() or not 900 <= budget <= 32768:
+        raise ValueError("Choose an existing project and a budget of 900..32768 bytes.")
+    if plan(project, "codex", home, budget, remove=True)[2]:
+        raise ValueError("Remove existing Constraint Relay project hooks before using a plugin.")
+    root = target.resolve()
+    root.mkdir(parents=True, exist_ok=False)
+    plugin = root / "plugins" / "constraint-relay"
+
+    def write(path, content):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(content, indent=2) + "\n", encoding="utf8")
+
+    write(root / ".agents/plugins/marketplace.json", {
+        "name": "relay-local", "plugins": [{
+            "name": "constraint-relay", "source": {"source": "local", "path": "./plugins/constraint-relay"},
+            "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+            "category": "Productivity"}]})
+    write(plugin / ".codex-plugin/plugin.json", {
+        "name": "constraint-relay", "version": __version__,
+        "description": "Restore source-linked user goals after compaction for one local project.",
+        "hooks": "./hooks/hooks.json"})
+    hooks = {}
+    for event in EVENTS["codex"]:
+        group = {"hooks": [{"type": "command", "timeout": 3,
+                            "command": command("codex", event, home, budget, project),
+                            "additionalContextLimit": 5000}]}
+        if event == "SessionStart":
+            group["matcher"] = "resume|compact"
+        hooks[event] = [group]
+    write(plugin / "hooks/hooks.json", {"hooks": hooks})
+    return {"marketplace": str(root), "project": str(project.resolve()),
+            "plugin": "constraint-relay@relay-local", "enabled": False}

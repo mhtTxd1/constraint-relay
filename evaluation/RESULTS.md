@@ -2,7 +2,27 @@
 
 The evidence below separates storage, selector behavior, host hook delivery, and model outcomes. No current result establishes improved real task completion or a breakthrough. All new host probes use an isolated temporary project, an isolated `CODEX_HOME`, and a loopback scripted Responses provider; they make no paid or external model calls.
 
-## Structural checks
+## 0.2.0 plugin and inspector
+
+The [design fixtures](../docs/PLUGIN-BASELINE.zh-CN.md) were authored while investigating the selector. They are visible regression tests. The comparison counts missing complete user sources and presence of a source designated for retirement in the final handoff, regardless of what a model might do. “Old” is 8481ae2. The simple replay control knows which prompts are continuations and filters expired excerpts.
+
+| Synthetic slice | Selector | Missing sources | Cases including a retired source | Sum of final UTF-8 bytes |
+| --- | --- | ---: | ---: | ---: |
+| 15 short conversations, 2 extra continuations | Old | 9 / 21 | 6 / 15 | 3,866 |
+| Same | 0.2.0 | 0 / 21 | 0 / 15 | 3,437 |
+| 10 multi-goal conversations, 2 extra continuations | Old | 19 / 32 | 3 / 10 | 2,473 |
+| Same | Simple replay | 0 / 32 | 4 / 10 | 2,944 |
+| Same | 0.2.0 | 0 / 32 | 0 / 10 | 2,899 |
+
+The sixteenth short case has no substantive message and yields an empty handoff. Run the code blocks in the linked baseline document against either checkout with both JSON files available. The tests do not score all semantics in the review notes. There is no independent holdout or demonstrated model behavior advantage.
+
+In the 1,000-turn synthetic pressure case, 36 of 101 substantive sources fit at 3,600 bytes (3,572 bytes used). With a 900-byte limit, seven fit, including the first global restriction. An early build with repeated category tags fit 30 at the default cap. The final brief omits a redundant default label. The page API separately supports bounded inspection of all active spans. The latest 20-sample Windows subprocess run observed p95 of 121.7 ms for restoration and 110.4 ms for submission. These timings include interpreter startup and exclude the host and model. They are not throughput guarantees.
+
+A local Codex CLI 0.180.0-alpha.5.1 check using `python evaluation/plugin_smoke.py` installed the generated plugin in a temporary home, trusted its two generated hooks in that home, and exercised six synthetic prompts, manual compaction and a continuation. One Relay block arrived at the scripted provider, including the persistent restriction, filter task and new JSON requirement, without the earlier CSV directive. The separate project-hook lifecycle probes observed two manual and two automatic compactions. Automatic usage was simulated and the attempted tool calls were blocked by the host. This is a delivery test only.
+
+The inspector was exercised in Chromium at widths from 320 to 1,440 pixels with the disposable demo. Browser checks covered filters, search, detail views, new input, simulated compaction, session changes, reset, mobile navigation and theme switching. The Python tests cover origin, access key, project isolation, read-only inspection, installed hook paths and pagination. The package was separately installed and removed in a temporary Windows environment. No live Claude Code test has been performed.
+
+## Earlier 0.1.0 structural checks
 
 Forty-five standard-library tests pass. They cover ledger capture and recovery, correction and scope behavior, turn-only expiry and retry recovery, quote/code filtering, project/session isolation, installer behavior, hook parsing, and the experimental dependency guard. `compileall` also passes.
 

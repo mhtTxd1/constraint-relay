@@ -46,6 +46,7 @@ def handle(agent,event,payload,home=None,budget=DEFAULT_BUDGET):
     session=payload.get('session_id');project=payload.get('cwd')
     if not isinstance(session,str) or not isinstance(project,str) or not session or not project:return {}
     if event=='SessionStart' and payload.get('source') not in ('resume','compact'):return {}
+    if payload.get('agent_id') or payload.get('agent_type'):return {}
     ledger=Ledger(home)
     try:
         if event=='UserPromptSubmit':
@@ -58,18 +59,23 @@ def handle(agent,event,payload,home=None,budget=DEFAULT_BUDGET):
                                              exclude_seq=seq,only_if_expired=True)
                 if pack and pack.text:return {'hookSpecificOutput':{'hookEventName':event,'additionalContext':pack.text}}
             return {}
-        active_turn_id=active_codex_turn(payload.get('transcript_path')) if agent=='codex' else None
-        pack=ledger.restore_for_turn(project,agent,session,budget,event,active_turn_id=active_turn_id)
+        active_turn_id=active_codex_turn(payload.get('transcript_path')) if agent=='codex' and payload['source']=='compact' else None
+        pack=ledger.restore_for_turn(project,agent,session,budget,payload['source'],active_turn_id=active_turn_id)
         if not pack.text:return {}
         return {'hookSpecificOutput':{'hookEventName':event,'additionalContext':pack.text}}
     finally:ledger.close()
 
 
-def hook_main(agent,event,home=None,budget=DEFAULT_BUDGET):
+def hook_main(agent,event,home=None,budget=DEFAULT_BUDGET,only_project=None):
     try:
         raw=sys.stdin.buffer.read(2*1024*1024+1)
         if len(raw)>2*1024*1024:raise ValueError('oversized hook payload')
-        output=handle(agent,event,json.loads(raw.decode('utf-8')),home,budget)
+        payload = json.loads(raw.decode("utf-8"))
+        if only_project:
+            from .engine import project_key
+            if not payload.get("cwd") or project_key(payload["cwd"]) != only_project:
+                return 0
+        output=handle(agent,event,payload,home,budget)
         if output:sys.stdout.buffer.write((json.dumps(output,ensure_ascii=False,separators=(',',':'))+'\n').encode('utf-8'))
     except Exception as exc:
         print('constraint-relay: context capture unavailable ('+type(exc).__name__+'); continuing without added context.',file=sys.stderr)

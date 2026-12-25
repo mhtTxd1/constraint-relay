@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "constraint-relay"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local source-backed session continuity hooks for coding agents"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -15,3 +15,6 @@ constraint-relay = "constraint_relay.cli:main"
 
 [tool.setuptools]
 packages = ["constraint_relay"]
+
+[tool.setuptools.package-data]
+constraint_relay = ["static/*"]

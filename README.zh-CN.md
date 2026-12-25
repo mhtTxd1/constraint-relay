@@ -1,88 +1,101 @@
 # Constraint Relay
 
-**一个在编程智能体恢复或压缩会话后补回用户约束的本地原型。** 它在用户提交提示时保存原文，从来源片段重建历史，并在会话恢复时交还给智能体。
+[English](README.md) · 中文 · [设计与取舍](docs/PLUGIN-PLAN.zh-CN.md) · [验证记录](evaluation/RESULTS.md)
 
-这是早期 alpha，还不是经过验证的普通用户解决方案。我们已用隔离的 Codex CLI 0.177.4 环境和 loopback 脚本服务触发手动与自动 compact；探针只验证钩子交付，不证明模型会遵守恢复内容或更好地完成任务。Claude Code 尚未实机测试。
+**让编程智能体在压缩后接着做。** Constraint Relay 在本机保存用户提出的目标、约束与后续变更。会话压缩或恢复时，它把带来源轮次的原话交给智能体。平时不需要写笔记，也不用打开面板。
 
-## 为什么尝试这个方向
+![本地面板演示，订单导出任务的上下文轨迹、记忆清单与交接预览](docs/dashboard.png)
 
-对话摘要是有损的。摘要可能保留大体任务，却丢掉禁止修改的文件、后续更正、精确测试命令或操作限制。Constraint Relay 在提示提交时保留脱敏后的用户原文，再从这些来源重建片段，避免反复总结摘要。
+## 先体验，暂不安装
 
-它接入两个宿主事件：
+需要 Python 3.10 或更新版本。下载并解压仓库，在目录中运行以下命令。Windows 也可双击 `Launch-Demo.cmd`。
 
-1. UserPromptSubmit 保存新提示，不给普通轮次额外追加记忆。
-2. SessionStart 只在 resume 或 compact 时恢复有长度上限的片段。
+```sh
+python -m constraint_relay dashboard --demo
+```
 
-Codex 探针发现，两个事件都注入会让同一段历史在恢复后的模型请求中重复出现。单一恢复点避免了这份额外上下文。
+1. 点击「模拟输入」，输入“全程不要修改测试文件。”，再单独提交两次“继续”。
+2. 点击「模拟压缩」。在「交接预览」中点击代码图标，检查发给智能体的文本。
+3. 在「记忆清单 → 已失效」查看 CSV 被 XLSX 替代的来源。点击轨迹图上的压缩标记，查看各次生成的交接统计。
 
-## 原型目前处理的内容
+演示使用独立的临时数据库和真实的恢复逻辑，不接触日常配置或真实会话，不调用模型。保持终端运行，按 Ctrl+C 停止。图中横轴和压缩标记依据记录，曲线高度、粗细仅作示意。
 
-- 按项目准确路径、智能体和会话在本机隔离存储。
-- 按顺序保存原始表述片段及其轮次。
-- 识别包管理器更改（npm、pnpm、yarn、bun）和回复语言更改（中文或英文）。像 backend/ 这样的简单相对目录范围会分别保留；范围表述不明确时只保留原文证据，不把它错误升级成全项目设置。
-- 识别“仅本轮”的回复语言，并在下一条用户提示后过期。
-- 仅当附近原文明确要求执行时，才保留 fenced code 中的测试命令。
-- 普通情况下跳过引用文本、代码和标记过的粘贴输出。
-- 按 UTF-8 字节限制恢复包；放不下时显式报告覆盖不完整。
+## 使用自己的项目
 
-其余信息抽取仍依赖启发式规则。当前用户消息和宿主指令优先于历史引用。原型无法强制模型遵守恢复的约束。
+先在本仓库目录安装，推荐使用独立 Python 环境。以下两种接入方式**只选一种**。建议先在无敏感信息的项目试用。
 
-## 安装
+```sh
+python -m pip install .
+```
 
-需要 Python 3.10 或更新版本；运行时只依赖标准库。
+### 方式一 · 项目钩子
 
-    python -m pip install .
-    constraint-relay install --agent codex --project /你的/项目路径
+在目标项目根目录运行。第一行只显示将要写入的配置。
 
-Claude Code 可将参数改为 --agent claude。安装器只修改项目级钩子配置，会保留其他钩子，并在首次改动已有配置前生成备份。用 --dry-run 可以先查看将要写入的配置。
+```sh
+constraint-relay install --agent codex --project . --dry-run
+constraint-relay install --agent codex --project .
+```
 
-Codex 可能要求你在原生钩子界面审查并信任项目命令。Constraint Relay 不会绕过这个流程。若移动或重装 Python 包，请重新 install，让钩子指向当前安装位置。
+安装器保留其他钩子，首次更改已有配置前创建备份。Codex 使用 `.codex/hooks.json`，Claude Code 使用 `.claude/settings.local.json`。配置中含本机路径，不要提交到共享项目。Claude 可将参数改为 `--agent claude`，目前只验证过模拟输入。
 
-卸载项目钩子：
+### 方式二 · Codex 原生插件
 
-    constraint-relay uninstall --agent codex --project /你的/项目路径
+在目标项目目录生成一个新的本地插件市场，路径示例可替换。需要带有 `codex plugin` 命令的 CLI。生成目录含有本机路径，请保留在本地。此方式按目标工作目录精确匹配。
 
-卸载不会删除账本。forget 命令只会逻辑删除指定项目、智能体和会话的数据；不承诺从 SQLite 文件、备份或文件系统快照中安全擦除。
+```sh
+constraint-relay bundle --project . --output ../relay-market
+codex plugin marketplace add ../relay-market
+codex plugin add constraint-relay@relay-local
+```
 
-使用自定义数据目录：constraint-relay --home PATH install ...。
+### 开始使用
 
-## 数据与隐私
+在受信任的项目中重新启动 Codex，通过 `/hooks` 查看并信任两条命令。新输入才会进入记录。移动或更换安装环境后需要重新生成命令并审阅。日常使用无需启动面板。想看记录时，在相同工作目录运行以下命令。
 
-提示保存在本地 SQLite 数据库。已知 token 和密钥格式会尝试在存储前脱敏，但检测并不完整。启用采集前请留意提示里是否含有敏感数据。Constraint Relay 本身不调用模型，也不会把数据上传到 Constraint Relay 服务。
+```sh
+constraint-relay dashboard --project .
+```
 
-Windows 默认使用 %LOCALAPPDATA%/ConstraintRelay。macOS 和 Linux 使用 XDG_STATE_HOME 或 ~/.local/state/constraint-relay。不同解析后路径的 worktree 相互隔离。不会自动导入已有对话。
+面板仅监听 127.0.0.1。终端链接含临时访问密钥，请勿分享。真实项目模式只读，点击右上角刷新。预览按当前存储内容和默认预算重建，排除无法确认轮次的临时指令。使用自定义预算时，请给面板传相同的 `--budget`。交接记录只表示已生成内容。
 
-recall、status、pack 和 forget 都要求指定项目、智能体和会话。钩子失败会放行当前智能体，不阻断工作。
+## 如何工作
 
-## 限制
+- `UserPromptSubmit` 记录脱敏后的输入。单独的“继续”不挤走目标，真实轮次仍然推进。已交接的单轮指令到期时，Codex 可能收到一次失效说明。
+- `SessionStart(compact|resume)` 从有序原句重建交接。默认最多 3,600 个 UTF-8 字节。保留多个目标，优先安排限制和变更，按轮次成组裁剪。放不下时提示缺口。
+- 识别部分明确的中英文修改与撤销表达。比如“把 CSV 改成 JSON”、目录级包管理器调整、临时回复语言、部分暂停与完成说法。多义或未知表述可能同时出现，分类和失效判断均为启发式。
+- 可在面板查看会话标识，或使用宿主提供的会话 ID。按编号找回原话时请留意该轮可能已失效。分页返回当前可用片段，续页需同时提供上页的 `--cursor`（取 `next_cursor` 值）与 `--revision`，会话变化后重新从第一页开始。
 
-- 这是原文恢复原型，不是通用语义记忆系统。
-- 只捕获用户提示，不读取工具输出或项目文件，也不能验证任务进度。
-- 密钥脱敏规则有限，不是完整的秘密扫描器。
-- 恢复历史会消耗 token。6 个短合成场景里，历史包平均 326 UTF-8 字节，完整原始历史平均 214 字节；短对话中包装本身反而更长。
-- 六场景指标只检查字面证据是否存在，不评估答案质量。
-- 真实模型只跑过一轮探索性烟雾测试，不是基准评测。
-- Codex CLI 0.177.4 的手动和自动 compact 钩子已用本机脚本服务触发。在短合成对话中，候选实现会在下一条用户提示后使“仅本轮”要求过期，旧基线仍会重放该要求；候选在该时点多追加 332 个 UTF-8 字节。原生 Codex 请求仍保留了原始用户提示，因此尚未证明候选优于原生行为，也未证明模型动作改善。详见 evaluation/RESULTS.md。
-- 单独的 Codex 原生 Goals 探针没有观察到完整的 PreCompact/PostCompact 事件对。压缩请求后的 goal 状态读取不能证明真的发生了压缩，也不能证明目标送入模型上下文。
-- 已有直接重叠的工具与评测，包括 Codex 本地记忆、Claude 约束钩子和多轮压缩基准。见 RESEARCH.md；目前没有证明独特市场空缺或优势。2026-12-16 研究加入的范围设置行为是本原型的正确性改进，不是突破性结论。
+```sh
+constraint-relay pack --project . --agent codex --session SESSION_ID
+constraint-relay recall --project . --agent codex --session SESSION_ID --turn 4
+constraint-relay page --project . --agent codex --session SESSION_ID
+```
 
-## 验证
+## 数据和限制
 
-运行标准库测试：
+- 使用 Python 标准库和本机 SQLite。插件本身不发起模型请求，无后台服务依赖。注入内容会随宿主请求发送到所选模型并消耗上下文。它无法保证模型遵守要求，也不能证明测试已通过。
+- 从启用时开始保存用户输入，按项目路径、宿主和会话隔离。常见凭据脱敏并不完整。数据库未额外加密，默认保留直到手动清理。压缩时可能查看 Codex 会话文件尾部以判断当前轮次。没有导入历史的步骤。
+- Windows 默认目录为 `%LOCALAPPDATA%/ConstraintRelay`，其他系统为 `$XDG_STATE_HOME/constraint-relay` 或 `~/.local/state/constraint-relay`。也可在子命令前使用 `--home PATH` 指定一致的存储位置。
+- 无法确定任意指代、工具委派或真实进度。用户粘贴的指令可能被误认。插件不会授权、执行、拒绝或重跑工具操作。钩子出错时允许宿主继续。
+- 仅在隔离的 Windows Codex CLI 环境跑过真实接入验证。测试使用本地脚本模拟模型响应。本版尚未证明真实任务中的幻觉率降低。
 
-    python -m unittest discover -s tests -v
+## 卸载
 
-可选 Codex 接线探针会在本机 loopback 启动脚本化 Responses API，创建临时 Git 项目和隔离的 CODEX_HOME，再确认恢复后的模型请求恰好收到一次合成历史标记。钩子信任绕过仅对这个临时项目生效。运行前把 CODEX_BIN 设置为 Codex CLI 可执行文件路径。探针验证的是接线，不是模型遵从效果。
+按自己的接入方式撤下钩子或插件。卸载不会自动删除记录。
 
-结果见 evaluation/RESULTS.md，评测方案见 PROTOCOL.md，相关项目见 RESEARCH.md。
+```sh
+# 项目钩子
+constraint-relay uninstall --agent codex --project .
 
-宿主文档：[Codex hooks](https://developers.openai.com/codex/hooks) 与 [Claude Code hooks](https://code.claude.com/docs/en/hooks)。
-# 最新验证边界
+# 或原生插件
+codex plugin remove constraint-relay@relay-local
+codex plugin marketplace remove relay-local
 
-结构化提示只识别少量明确的直接指令，未识别文本仍以历史引文保留。翻译、局部语言要求、多指令和嵌套代码围栏的已知误提取已修正；旧账本会从原始来源事务性重建派生提示。相关固定样例、反例和复现方法见 evaluation/RESULTS.md 与 evaluation/README.md。
+# 可选，逻辑删除一个会话，不保证物理擦除
+constraint-relay forget --project . --agent codex --session SESSION_ID
+```
 
-隔离 Codex 实验也观察到压缩前后真实文件写入与拒绝效果，但使用的是固定拒绝策略，只验证工具入口有效。当前没有相对现有工具的真实任务优势证据，不能称为突破，也尚未实现可直接启用的自动规则拦截产品。
+开发者可在含历史记录的 Git 仓库运行 `python -m unittest discover -s tests -v`。原生插件探针使用临时目录、独立 CODEX_HOME 和本地脚本服务，仅在该临时配置中信任新生成的两条插件命令。运行 `python evaluation/plugin_smoke.py` 即可复现。
 
-后续动作级对照否决了评测用正则检查器：保存状态与直接重读全部原始规则没有判断质量差距，命令别名、前置参数、引用、注释和目标目录变化会产生漏放或误拦截，反例中实际发生了两次不应允许的锁文件写入。检查器只在 evaluation 中，不会随安装接入日常智能体。明确撤销规则的表述目前也不能清除旧的结构化包管理器提示，这是原型的已知限制。完整负结果见 research/2026-12-16/ACTION_GUARD_DECISION.md。
-
-另一个隔离原生 Codex 实验未复现“压缩后重放过时技能”的候选缺口：显式再次调用技能已经读取当前文件，不需要额外刷新适配器。该结果只属于所测 Codex 版本与脚本摘要，不能推广到 Claude 或真实模型服从性。研究目标仍在进行中。
+参考 [Codex 钩子](https://learn.chatgpt.com/docs/hooks)、[插件打包](https://developers.openai.com/plugins/build/plugins)、[Claude Code 钩子](https://code.claude.com/docs/en/hooks)。面板图标来自 [Lucide](constraint_relay/static/LUCIDE-LICENSE.txt)。

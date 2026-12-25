@@ -1,5 +1,6 @@
 from __future__ import annotations
-from dataclasses import dataclass
+from .brief import render
+from .continuity import reconcile
 import hashlib
 import json
 import os
@@ -129,14 +130,6 @@ def clauses(text):
     return result
 
 
-@dataclass
-class Pack:
-    text:str
-    coverage:dict
-    source_ids:list[int]
-    byte_count:int
-
-
 class Ledger:
     def __init__(self,home=None):
         self.home=Path(home) if home else storage_home()
@@ -194,6 +187,14 @@ class Ledger:
         if os.name!='nt':
             os.chmod(self.home,0o700);os.chmod(self.db_path,0o600)
 
+    @classmethod
+    def reader(cls, connection):
+        """Borrow a caller-owned SQLite connection without initializing a writer."""
+        obj = cls.__new__(cls)
+        obj.db = connection
+        obj.db.execute("PRAGMA query_only=ON")
+        return obj
+
     def close(self):self.db.close()
 
     def session(self,project,agent,session,create=False):
@@ -221,37 +222,32 @@ class Ledger:
             self.db.execute('COMMIT');return seq
         except BaseException:self.db.execute('ROLLBACK');raise
 
-    def candidates(self,sid,include_turn_only=True,active_turn_id=None):
-        sources=[dict(x) for x in self.db.execute('SELECT id,seq,body,digest,turn_id FROM sources WHERE session_id=? ORDER BY seq',(sid,))]
-        if not sources:return [],[],0
-        current=sources[-1]['seq']
-        rows=[dict(x) for x in self.db.execute('SELECT n.*,s.seq FROM snippets n JOIN sources s ON s.id=n.source_id WHERE s.session_id=? ORDER BY s.seq,n.start',(sid,))]
-        source_turns={s['seq']:s['turn_id'] for s in sources}
-        active=[r for r in rows if not r['turn_only'] or (include_turn_only and
-                (source_turns.get(r['seq'])==active_turn_id if active_turn_id is not None else r['seq']==current))]
-        for r in active:
-            r['scope']=package_scope(r['body']) if r['slot']=='package_manager' else 'project'
-            if r['scope'] is None:r['slot']=r['value']=None
-        winning={}
-        for r in active:
-            if r['slot']:winning[(r['slot'],r['scope'])]=r
-        assignments=list(winning.values())
-        shadowed=set()
-        for older in assignments:
-            for newer in assignments:
-                if newer['slot']!=older['slot'] or newer['id']==older['id']:
-                    continue
-                old_order=(older['seq'],older['start'],older['id'])
-                new_order=(newer['seq'],newer['start'],newer['id'])
-                if new_order>old_order and scope_contains(newer['scope'],older['scope']):
-                    shadowed.add(older['id']);break
-        winning_ids={r['id'] for r in assignments}-shadowed
-        active=[r for r in active if not r['slot'] or r['id'] in winning_ids]
-        selected=[]
-        for r in active:
-            r['priority']=100 if r['kind']=='requirement' or r['slot'] else 50 if r['seq']==sources[0]['seq'] else 30 if r['seq']>=current-1 else 0
-            if r['priority']:selected.append(r)
-        return sources,selected,current
+    def _history(self, sid, include_turn_only, active_turn_id):
+        sources = [dict(s) for s in self.db.execute(
+            'SELECT id,seq,body,turn_id FROM sources WHERE session_id=? ORDER BY seq', (sid,))]
+        rows = [dict(r) for r in self.db.execute(
+            'SELECT n.*,s.seq FROM snippets n JOIN sources s ON s.id=n.source_id '
+            'WHERE s.session_id=? ORDER BY s.seq,n.start', (sid,))]
+        return sources, reconcile(sources, rows, include_turn_only, active_turn_id,
+                                  package_scope, scope_contains)
+
+    def candidates(self, sid, include_turn_only=True, active_turn_id=None):
+        sources, rows = self._history(sid, include_turn_only, active_turn_id)
+        return sources, [r for r in rows if r["state"] == "active"], sources[-1]["seq"] if sources else 0
+
+    def preview(self, project, agent, session, budget=DEFAULT_BUDGET, *,
+                include_turn_only=False, active_turn_id=None, exclude_seq=None, expiry=False):
+        """Read one consistent snapshot without changing deliveries or expiry leases."""
+        owner = not self.db.in_transaction
+        if owner:
+            self.db.execute("BEGIN")
+        try:
+            sid = self.session(project, agent, session)
+            sources, rows = self._history(sid, include_turn_only, active_turn_id)
+            return render(sources, rows, budget, safe_json, expiry, exclude_seq)
+        finally:
+            if owner:
+                self.db.execute("ROLLBACK")
 
     def advance_turn(self,project,agent,session,active_turn_id):
         sid=self.session(project,agent,session)
@@ -285,55 +281,61 @@ class Ledger:
             self.db.execute('ROLLBACK')
             raise
 
-    def pack(self,project,agent,session,budget=DEFAULT_BUDGET,event='manual',exclude_seq=None,include_turn_only=True,active_turn_id=None,invalidate_prior_turn_only=False):
-        if not isinstance(budget,int) or not 900<=budget<=32768:raise ValueError('budget must be 900..32768 UTF-8 bytes')
-        sid=self.session(project,agent,session)
-        empty=Pack('',{'selected':0,'eligible':0,'omitted_required':0,'omitted':0,'status':'empty'},[],0)
-        if sid is None:return empty
-        sources,candidates,current=self.candidates(sid,include_turn_only,active_turn_id)
-        if not candidates and not invalidate_prior_turn_only:return empty
-        if exclude_seq is not None:
-            candidates=[r for r in candidates if r['seq']!=exclude_seq]
-            if not candidates and not invalidate_prior_turn_only:return empty
-        by_id={s['id']:s for s in sources};selected=[]
-        required_count=sum(r['priority']==100 for r in candidates)
-        invalidation='[Constraint Relay expiry: prior turn-only excerpts are expired; any turn-only excerpts below apply only to the current host turn.]' if invalidate_prior_turn_only else ''
-        def render(items,expiry=None):
-            if expiry is None:expiry=invalidation
-            omitted_count=len(candidates)-len(items)
-            coverage={'selected':len(items),'eligible':len(candidates),'omitted':omitted_count,'omitted_required':required_count-sum(r['priority']==100 for r in items),'status':'partial' if omitted_count else 'selected-source-covered'}
-            lines=['[Constraint Relay: old user excerpts. Current user/host rules win; progress unverified; extraction heuristic.]']
-            if expiry:lines.append(expiry)
-            if coverage['omitted']:
-                lines.append(f"Partial coverage: {len(items)}/{len(candidates)} excerpts included; {coverage['omitted_required']} requirement excerpts omitted.")
-            for r in sorted(items,key=lambda x:(x['seq'],x['start'])):
-                entry={'turn':r['seq'],'quote':r['body']}
-                if r['slot']:entry['assignment']={r['slot']:r['value']}
-                if r['slot']=='package_manager' and r['scope']!='project':entry['applies_to']=r['scope']
-                if r['turn_only']:entry['scope']='turn-only'
-                lines.append(safe_json(entry))
-            return '\n'.join(lines),coverage
-        for r in sorted(candidates,key=lambda x:(-x['priority'],-x['seq'],x['start'])):
-            text,_=render(selected+[r])
-            if len(text.encode())<=budget:selected.append(r)
-        text,coverage=render(selected)
-        while len(text.encode())>budget and selected:selected.pop();text,coverage=render(selected)
-        if len(text.encode())>budget:
-            text='[Constraint Relay] Coverage partial: saved user-source excerpts exceed this hook budget. Use constraint-relay recall for the current session. [/Constraint Relay]'
-            coverage={'selected':0,'eligible':len(candidates),'omitted':len(candidates),'omitted_required':sum(r['priority']==100 for r in candidates),'status':'partial'}
-        for r in selected:assert by_id[r['source_id']]['body'][r['start']:r['stop']]==r['body']
-        pack=Pack(text,coverage,sorted({r['source_id'] for r in selected}),len(text.encode()))
-        coverage['turn_only_replayed']=any(r['turn_only'] for r in selected)
-        coverage['turn_only_invalidation_sent']=bool(invalidation)
-        self.db.execute('INSERT INTO deliveries(session_id,seq,event,bytes,coverage,created) VALUES(?,?,?,?,?,?)',(sid,current,event,pack.byte_count,safe_json(coverage),time.time()))
-        self.db.executemany('INSERT OR IGNORE INTO turn_only_offers(source_id) VALUES(?)',
-                            [(r['source_id'],) for r in selected if r['turn_only']])
+    def pack(self, project, agent, session, budget=DEFAULT_BUDGET, event="manual", exclude_seq=None,
+             include_turn_only=True, active_turn_id=None, invalidate_prior_turn_only=False):
+        view = self.preview(project, agent, session, budget, include_turn_only=include_turn_only,
+                            active_turn_id=active_turn_id, exclude_seq=exclude_seq,
+                            expiry=invalidate_prior_turn_only)
+        pack = view.pack
+        if pack.text:
+            pack.coverage["prepared_at"] = time.time()
+            self.db.execute("INSERT INTO deliveries(session_id,seq,event,bytes,coverage,created) "
+                            "VALUES(?,?,?,?,?,?)", (self.session(project, agent, session), view.revision,
+                            event, pack.byte_count, safe_json(pack.coverage), pack.coverage["prepared_at"]))
+            self.db.executemany("INSERT OR IGNORE INTO turn_only_offers(source_id) VALUES(?)",
+                                [(r["source_id"],) for r in view.rows if r["included"] and r["turn_only"]])
         return pack
 
-    def recall(self,project,agent,session,query='',limit=12000):
+    def page(self, project, agent, session, cursor=0, revision=None, budget=DEFAULT_BUDGET):
+        """Read active snippets in order. Reject continuations of a changed snapshot."""
+        from .brief import entry
+        if cursor < 0 or (cursor and not revision):
+            raise ValueError("Supply --revision from the previous page for a positive --cursor.")
+        self.db.execute("BEGIN")
+        try:
+            sid = self.session(project, agent, session)
+            stamp = self.db.execute(
+                "SELECT id, seq, created, digest FROM sources WHERE session_id=? ORDER BY seq DESC LIMIT 1",
+                (sid,)).fetchone()
+            version = hashlib.sha256(repr((EXTRACTOR_VERSION, tuple(stamp or ()))).encode()).hexdigest()[:20]
+            if revision and revision != version:
+                raise ValueError("Session changed. Start again without --cursor and --revision.")
+            view = self.preview(project, agent, session, budget)
+            active = [r for r in view.rows if r["state"] == "active"]
+            if cursor > len(active):
+                raise ValueError("Cursor is outside this session.")
+            items, used = [], 0
+            for r in active[cursor:]:
+                item = entry(r)
+                size = len(safe_json(item).encode()) + 1
+                if size > budget:
+                    item = {"turn": r["seq"], "oversize": True}
+                    size = len(safe_json(item).encode()) + 1
+                if used + size > budget:
+                    break
+                items.append(item)
+                used += size
+            end = cursor + len(items)
+            return {"revision": version, "items": items, "total": len(active),
+                    "next_cursor": end if end < len(active) else None}
+        finally:
+            self.db.execute("ROLLBACK")
+
+    def recall(self,project,agent,session,query='',limit=12000,turn=None):
         sid=self.session(project,agent,session)
         if sid is None:return {'sources':[],'note':'No captured source for this exact project/agent/session.'}
         rows=[dict(x) for x in self.db.execute('SELECT id,seq,body,digest FROM sources WHERE session_id=? ORDER BY seq DESC',(sid,))]
+        if turn is not None:rows=[r for r in rows if r['seq']==turn]
         terms=re.findall(r'[\w\u4e00-\u9fff]+',query.lower())
         if terms:rows=[r for r in rows if any(t in r['body'].lower() for t in terms)]
         chosen=[];size=0

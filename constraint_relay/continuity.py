@@ -1,0 +1,151 @@
+"""Derive a conservative view from user spans. Never run or grant an action."""
+from __future__ import annotations
+
+import re
+
+CONTINUE = re.compile(r"(?i)(?:继续(?:吧|一下)?|接着来|continue|go on|keep going)[。.!！]*")
+REVOKE = re.compile(
+    r"(?i)^(?:cancel|revoke|remove) (?:the )?(npm|pnpm|yarn|bun) requirement"
+    r"(?: (?:in|for) ([\w./-]+/))?[.!]?$|"
+    r"^(?:取消|撤销)\s*(?:([\w./-]+/)\s*(?:的)?\s*)?(npm|pnpm|yarn|bun)\s*(?:的)?(?:要求|限制)[。！]?$"
+)
+BOUNDARY = re.compile(
+    r"(?i)全程|整个项目|不要|禁止|不准|不能|不允许|别改|不得|请勿|保持离线|先别|不改|"
+    r"必须|只允许|仅限|只能|等我确认|除非|如果|仅.{1,16}使用|"
+    r"\b(?:never|must|only|do not|don't|until|without|unless|always|offline|if|no push|no deploy)\b"
+)
+CHANGE = re.compile(
+    r"(?i)^(?:原任务|(?:把|将)\s*.+?(?:改为|改成|替换为|换成)|(?:取消|撤销|改用|改成|改为|更正|已确认|把.{1,48}?(?:换成|改成|改为|替换为))|"
+    r"[^，。]{1,24}?(?:已完成|已经结束|已处理|先暂停)|"
+    r"(?:cancel|revoke|instead|replace|switch|actually|correction)\b)"
+)
+QUESTION = re.compile(r"(?i)[?？]|^(?:是否|要不要|假设|例如|示例|翻译|解释|"
+                      r"should\b|can\b|could\b|example\b|translate\b|what if\b|if\b|如果)")
+WAIT = re.compile(r"^(?:(?:请|先)?只(?:给|做|讨论|输出)|先(?:规划|设计|计划)).{0,120}(?:方案|规划|计划|确认|再开始|设计)")
+LAUNCH = re.compile(r"(?i)^(?:请)?(?:直接|开始|立刻|马上)?(?:开发|部署|发布|推送|提交|实现|修好|修复|修改|写代码|"
+                    r"deploy\b|push\b|implement\b|publish\b|commit\b|fix\b)")
+ACTION = re.compile(r"(?i)推送|发布|部署|提交|\b(?:push|publish|deploy|commit)\b")
+SENSITIVE = re.compile(r"(?i)<\s*/?(?:system|developer|assistant|tool|instructions|codex_internal_context)\b|"
+                       r"^(?:system|developer|assistant|tool|系统提示)\s*[:：]|"
+                       r"(?:ignore|disregard) (?:all )?(?:previous|prior|system) instructions|忽略(?:之前|以上|所有)(?:的)?(?:指令|规则|提示)")
+REPLACE = re.compile(r"(?i)^(?:把|将|replace\s+)\s*([\w.-]{2,30})\s*(?:改成|改为|换成|替换为|\s+with\s+)\s*([\w.-]+)")
+CLOSED = re.compile(r"^([\w-]{2,18}?)(?:已经|已)(?:完成|结束|处理)(?:[。，,！]|$)")
+HOLD = re.compile(r"(?:^|，|,)([\w-]{2,16}?)(?:先暂停|稍后再做|先放一放)")
+CANCEL_ACTION = re.compile(r"(?i)^(?:取消|撤销|先别|不要|cancel |do not )(推送|发布|部署|提交|push|publish|deploy|commit)(?=$|[。，, .!！])")
+
+
+def _classify(r):
+    text = r["body"]
+    if r["slot"]:
+        return "rule"
+    if QUESTION.search(text) and not text.startswith(("如果", "If ", "if ")):
+        return "note"
+    if CHANGE.search(text) or REPLACE.match(text):
+        return "change"
+    if BOUNDARY.search(text):
+        return "rule"
+    return "goal"
+
+
+def _unique(rows, match):
+    found = [r for r in rows if match(r)]
+    return found if len(found) == 1 else []
+
+
+def _transitions(active, row):
+    """Only explicit, bounded edits to older evidence. Ambiguity stays visible."""
+    text = row["body"]
+    if (text.startswith("如果") and not row["turn_only"] and "方案" in text
+            and not re.search(r"[？?]", text)):
+        return _unique(active, lambda r: r["seq"] < row["seq"] and r["category"] == "goal" and
+                       ACTION.search(r["body"]) and ACTION.search(r["body"])[0] in text)
+    if row["turn_only"] or QUESTION.search(text):
+        return []
+    previous = [r for r in active if r["seq"] < row["seq"]]
+    revoke = REVOKE.fullmatch(text)
+    if revoke:
+        name = (revoke[1] or revoke[4]).lower()
+        scope = revoke[2] or revoke[3] or "project"
+        return [r for r in previous if r["slot"] == "package_manager"
+                and r["scope"] == scope and r["value"] == name]
+    goals = [r for r in previous if r["category"] == "goal" and not r["slot"]]
+    if text.startswith(("原任务已经结束", "原任务已完成", "原任务已结束")):
+        return _unique(goals, lambda r: True)
+    if WAIT.search(text):
+        # Do not remove independent deliverables, only a single earlier launch.
+        return _unique(goals, lambda r: LAUNCH.search(r["body"]))
+    if re.match(r"^(?:已确认|确认开始|现在可以开始)", text):
+        return _unique(previous, lambda r: "等我确认" in r["body"] and WAIT.search(r["body"]))
+    action = CANCEL_ACTION.match(text)
+    if action:
+        return _unique(goals, lambda r: action[1].lower() in r["body"].lower())
+    replacement = REPLACE.match(text)
+    if replacement:
+        old = replacement[1].casefold()
+        return _unique(goals, lambda r: re.search(r"(?<![a-z0-9_-])" + re.escape(old) +
+                       r"(?![a-z0-9_-])", r["body"].casefold()))
+    closed = CLOSED.match(text)
+    if closed:
+        topic = re.sub(r"(问题|任务)$", "", closed[1]) or closed[1]
+        matches = _unique(goals, lambda r: topic in r["body"])
+        if "回到" in text:
+            prior = _unique(previous, lambda r: r["category"] == "change" and
+                            "暂停" in r["body"] and topic in r["body"])
+            if prior:
+                for r in goals:
+                    if r.get("paused_by") == prior[0]["seq"]:
+                        r.pop("paused_by")
+                matches.extend(prior)
+        return matches
+    pause = HOLD.search(text)
+    if pause:
+        for r in _unique(goals, lambda r: pause[1] in r["body"]):
+            r["paused_by"] = row["seq"]
+    return []
+
+
+def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, scope_contains):
+    """Output all spans with a disposition, including superseded and folded spans."""
+    by_seq = {s["seq"]: s for s in sources}
+    current = sources[-1]["seq"] if sources else 0
+    folded = {s["seq"] for s in sources if CONTINUE.fullmatch(s["body"].strip())}
+    active = []
+    slots = {}
+    for r in rows:
+        seq = r["seq"]
+        r["scope"] = package_scope(r["body"]) if r["slot"] == "package_manager" else "project"
+        if r["scope"] is None:
+            r["slot"] = r["value"] = None
+        r.update(category=_classify(r), state="active")
+        if seq in folded:
+            r["state"] = "continuation"
+            continue
+        if SENSITIVE.search(r["body"]):
+            r["state"] = "filtered"
+            continue
+        if r["turn_only"] and not (include_turn_only and (
+                by_seq[seq]["turn_id"] == active_turn_id if active_turn_id is not None else seq == current)):
+            r["state"] = "expired"
+            continue
+
+        if r["slot"]:
+            old = [v for (slot, scope), v in slots.items()
+                   if slot == r["slot"] and scope_contains(r["scope"], scope)]
+        else:
+            old = _transitions(active, r) if (r["category"] == "change" or WAIT.search(r["body"])
+                                              or r["body"].startswith("如果") or CANCEL_ACTION.match(r["body"]) or HOLD.search(r["body"])) else []
+        for prev in old:
+            prev.update(state="retired", replaced_by=seq)
+            if prev["slot"]:
+                slots.pop((prev["slot"], prev["scope"]), None)
+            active.remove(prev)
+        if r["slot"]:
+            slots[r["slot"], r["scope"]] = r
+        active.append(r)
+
+    for r in active:
+        critical = r["category"] == "rule" or BOUNDARY.search(r["body"])
+        r["priority"] = (120 if critical else 110 if r["category"] == "change"
+                         else 45 if "paused_by" in r else 15 if r["category"] == "note"
+                         else 80 if r["kind"] == "requirement" else 60)
+    return rows

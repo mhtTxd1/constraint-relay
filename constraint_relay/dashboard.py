@@ -1,0 +1,195 @@
+"""On-demand localhost inspector. Only disposable demo sessions accept writes."""
+from __future__ import annotations
+
+from contextlib import closing, nullcontext
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+import secrets
+import sqlite3
+import tempfile
+from urllib.parse import urlsplit
+import webbrowser
+
+from .engine import Ledger, project_key
+from .hooks import handle
+
+STATIC = Path(__file__).with_name("static")
+FILES = {"/icon.svg": ("icon.svg", "image/svg+xml"), "/": ("index.html", "text/html"), "/ui.css": ("ui.css", "text/css"),
+         "/ui.js": ("ui.js", "text/javascript"), "/icons.js": ("icons.js", "text/javascript")}
+SAMPLES = [
+    ("订单导出与筛选优化", [
+        "为订单列表增加批量导出功能。", "全程不要修改数据库结构。", "支持按日期和订单状态筛选。",
+        "导出格式使用 CSV。", "把默认排序改为最新订单优先。", "整个项目不要引入新依赖。", "导出时保留当前筛选条件。",
+        "继续", "把 CSV 改成 XLSX。", "导出文件必须兼容中文文件名。", "继续", "补充空结果和大数据量的测试。"
+    ], (3, 7, 10)),
+    ("登录页深色模式", ["给登录页添加深色模式。", "仅登录页使用大号字体。", "继续",
+                   "整个项目不要更换图标库。", "同步系统主题。", "继续"], (2, 5)),
+    ("重构支付回调", ["重构支付回调处理流程。", "全程保持接口向后兼容。", "补充重复通知的回归测试。",
+                "不要访问生产环境。", "继续"], (3,)),
+    ("接口文档整理", ["整理接口文档。", "Use npm in web/.", "Use pnpm in web/.",
+                "补充鉴权错误的例子。", "用中文回复。"], (2, 4)),
+]
+
+
+class Workspace:
+    def __init__(self, project, home, agent, budget, demo=False):
+        self.project, self.home, self.agent = project.resolve(), home, agent
+        self.budget, self.demo = budget, demo
+        self.titles = {}
+        if demo:
+            for i, (title, prompts, marks) in enumerate(SAMPLES, 1):
+                session = f"example-{i}"
+                self.titles[session] = title
+                self.reset(session)
+
+    def reset(self, session):
+        if not self.demo or session not in self.titles:
+            raise ValueError("Not a demo session")
+        _, prompts, marks = SAMPLES[int(session.split("-")[-1]) - 1]
+        with closing(Ledger(self.home)) as db:
+            db.forget(self.project, self.agent, session)
+        for n, prompt in enumerate(prompts, 1):
+            self.mutate("input", session, prompt)
+            if n in marks:
+                self.mutate("compact", session)
+
+    def mutate(self, action, session, prompt=""):
+        if not self.demo or session not in self.titles:
+            raise ValueError("Invalid demo session")
+        data = {"cwd": str(self.project), "session_id": session}
+        if action == "input" and isinstance(prompt, str) and 0 < len(prompt.strip()) <= 4096:
+            handle(self.agent, "UserPromptSubmit",
+                   dict(data, prompt=prompt.strip(), turn_id=secrets.token_hex(12)), self.home, self.budget)
+        elif action == "compact":
+            handle(self.agent, "SessionStart", dict(data, source="compact"), self.home, self.budget)
+        elif action == "reset":
+            self.reset(session)
+        else:
+            raise ValueError("Unsupported operation")
+
+    def snapshot(self, session=""):
+        result = dict(project=self.project.name, demo=self.demo, agent=self.agent,
+                      budget=self.budget, sessions=[])
+        path = self.home / "ledger.sqlite3"
+        if not path.is_file():
+            return result
+        # No schema migration, directory creation, receipt, or lease mutation.
+        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+            conn.row_factory = sqlite3.Row
+            conn.execute("BEGIN")
+            items = conn.execute("""SELECT s.id, s.session, max(t.created) AS updated
+                FROM sessions s JOIN sources t ON s.id=t.session_id
+                WHERE s.project=? AND s.agent=? GROUP BY s.id ORDER BY updated DESC""",
+                (project_key(self.project), self.agent)).fetchall()
+            for r in items:
+                name = self.titles.get(r["session"], "会话 " + r["session"][:12])
+                result["sessions"].append(dict(id=r["session"], name=name, updated=r["updated"]))
+            if not items:
+                return result
+            if self.demo:
+                result["sessions"].sort(key=lambda s: s["id"])
+            session = session or result["sessions"][0]["id"]
+            sid = next((r["id"] for r in items if r["session"] == session), None)
+            if sid is None:
+                raise ValueError("Unknown session")
+            db = Ledger.reader(conn)
+            view = db.preview(self.project, self.agent, session, self.budget)
+            records = []
+            for d in conn.execute("""SELECT seq, event, bytes, coverage, created FROM deliveries
+                                    WHERE session_id=? AND event IN ('compact','resume','SessionStart')
+                                    ORDER BY id""", (sid,)):
+                c = json.loads(d["coverage"])
+                records.append(dict(turn=d["seq"], event=d["event"], size=d["bytes"],
+                                    selected=c["selected"], omitted=c["omitted"], time=d["created"]))
+            keys = ("seq", "body", "category", "state", "included", "paused_by", "replaced_by",
+                    "turn_only", "scope")
+            rows = [{k: r[k] for k in keys if k in r} for r in view.rows
+                    if r["state"] not in ("filtered", "continuation")]
+            result.update(current=session, rows=rows, turns=view.revision, history=records,
+                          brief=view.pack.text, size=view.pack.byte_count, coverage=view.pack.coverage)
+        return result
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def send_data(self, status, body=b"", mime="text/plain"):
+        self.send_response(status)
+        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+                         "object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.headers.get("Host") != self.server.authority:
+            return self.send_data(403)
+        asset = FILES.get(urlsplit(self.path).path)
+        if not asset:
+            return self.send_data(404)
+        self.send_data(200, (STATIC / asset[0]).read_bytes(), asset[1])
+
+    def do_POST(self):
+        try:
+            size = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            return self.send_data(400)
+        if not 0 < size <= 32768:
+            return self.send_data(413)
+        # Drain the bounded body before a refusal so Windows can deliver the 403.
+        self.connection.settimeout(3)
+        raw = self.rfile.read(size)
+        if (self.headers.get("Host") != self.server.authority or self.path != "/api" or
+                self.headers.get("Origin") != "http://" + self.server.authority or
+                not secrets.compare_digest(self.headers.get("X-Relay", "").encode(), self.server.key.encode())):
+            return self.send_data(403)
+        try:
+            payload = json.loads(raw)
+            action, session = payload.get("action", "view"), payload.get("session", "")
+            ws = self.server.workspace
+            if action != "view":
+                if not ws.demo:
+                    return self.send_data(403)
+                if action == "stop":
+                    self.send_data(200, b'{"stopped":true}', "application/json")
+                    self.server.shutdown()
+                    return
+                ws.mutate(action, session, payload.get("prompt"))
+            result = ws.snapshot(session)
+            self.send_data(200, json.dumps(result, ensure_ascii=False).encode(), "application/json")
+        except (ValueError, TypeError, AttributeError):
+            self.send_data(400)
+        except (sqlite3.Error, OSError):
+            self.send_data(503)
+
+
+def server(workspace, port):
+    httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    httpd.authority = f"127.0.0.1:{httpd.server_port}"
+    httpd.workspace = workspace
+    httpd.key = secrets.token_urlsafe(24)
+    return httpd
+
+
+def run(args, home):
+    if not 900 <= args.budget <= 32768:
+        raise ValueError("budget must be 900..32768")
+    with tempfile.TemporaryDirectory(prefix="relay-demo-") if args.demo else nullcontext() as tmp:
+        project = Path(tmp) / "atlas-web" if tmp else args.project
+        state = Path(tmp) / "state" if tmp else home
+        with server(Workspace(project, state, args.agent, args.budget, args.demo), args.port) as httpd:
+            url = f"http://{httpd.authority}/#{httpd.key}"
+            print(url, flush=True)
+            if not args.no_open:
+                webbrowser.open(url)
+            try:
+                httpd.serve_forever()
+            except KeyboardInterrupt:
+                pass
+    return 0

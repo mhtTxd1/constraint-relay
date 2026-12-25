@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/icon.svg">
+  <title>Constraint Relay · 会话总览</title>
+  <link rel="stylesheet" href="/ui.css">
+  <script defer src="/icons.js"></script>
+  <script defer src="/ui.js"></script>
+</head>
+<body>
+  <button id="shade" data-do="menu" aria-label="关闭侧栏"></button>
+  <aside id="rail"></aside>
+  <div id="workspace">
+    <header id="bar"></header>
+    <main id="main"><p class="muted">正在读取本地记录…</p></main>
+  </div>
+  <dialog id="dialog"></dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

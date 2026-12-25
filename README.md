@@ -1,83 +1,93 @@
 # Constraint Relay
 
-**A local prototype for restoring user constraints after a coding-agent session resumes or compacts.** It captures submitted prompts, keeps source-linked excerpts in SQLite, and returns them to the host when a session resumes.
+[中文使用指南](README.zh-CN.md) · [Evaluation](evaluation/RESULTS.md) · [Prior work](RESEARCH.md)
 
-This is an early alpha, not a proven user-facing fix. Isolated Codex CLI 0.177.4 probes now exercise both manual and automatic compaction using a loopback scripted provider. They verify hook delivery only; they do not show that a model follows restored instructions or completes work better. Claude Code has not been run live.
+**Keep user goals and corrections visible after a coding session compacts.** Constraint Relay captures user prompts locally and returns a bounded set of source-linked excerpts to the agent at compaction or resume. Keep chatting normally. The inspector is optional.
 
-## Why try this
+![Local inspector with example session, compact checkpoints, source list and handoff preview](docs/dashboard.png)
 
-Conversation summaries are lossy. A summary may retain the general task while dropping a protected file, a correction, an exact command, or a limit on what the agent may do. Constraint Relay stores the sanitized user source as it arrives and rebuilds excerpts from that source instead of repeatedly summarizing summaries.
+## Try it without installing hooks
 
-It uses two host events:
+Use Python 3.10+ from a checkout. The runtime uses the standard library. Windows users can also open `Launch-Demo.cmd`.
 
-1. UserPromptSubmit stores a new user prompt without adding memory to the ordinary turn.
-2. SessionStart restores a bounded pack only for resume or compact.
+```sh
+python -m constraint_relay dashboard --demo
+```
 
-The Codex probe showed that injecting on both events duplicates the same history in the resumed model request. The single restore point avoids that extra copy.
+The Chinese-language demo uses a disposable database. Add a message with **模拟输入**, try two separate “继续” messages, then click **模拟压缩**. Inspect the original handoff with the code icon. Review the earlier CSV request under **记忆清单 → 已失效**. The demo runs the same selector as the hooks. It never calls a model or edits your configuration. Press Ctrl+C to stop.
 
-## What the prototype handles
+## Connect a project
 
-- Local storage scoped to the exact project path, agent, and session.
-- Chronological excerpts that preserve the original wording and source turn.
-- Explicit corrections for package manager (npm, pnpm, yarn, bun) and reply language (Chinese or English). Simple relative directory scopes such as backend/ remain separate; ambiguous scope wording stays as quoted evidence instead of becoming a global assignment.
-- Reply-language overrides marked “this turn only”, which expire at the next user prompt.
-- A fenced test command when nearby user prose clearly asks to run that command.
-- Recognized quoted text, code fences and labeled pasted output excluded from typed preference extraction.
-- A bounded UTF-8 context pack with an explicit partial-coverage notice.
+This alpha stores prompts on disk. Read the privacy notes below first. In the checkout, install the package with `python -m pip install .` in your chosen Python environment. Change to the target working directory and choose **one** of these installation paths.
 
-All other extraction is heuristic. Current user messages and the host instruction hierarchy take precedence over historical excerpts. The prototype does not enforce that the model obeys a restored constraint.
+### A. Project hooks
 
-## Install
+```sh
+constraint-relay install --agent codex --project . --dry-run
+constraint-relay install --agent codex --project .
+```
 
-Python 3.10 or newer is required. Runtime dependencies are from the standard library.
+The installer merges project hooks, backs up an existing file once, and preserves unrelated entries. It uses `.codex/hooks.json` or, with `--agent claude`, `.claude/settings.local.json`. Keep machine-specific config out of shared commits. Claude Code support is experimental and has only been tested with synthetic payloads.
 
-    python -m pip install .
-    constraint-relay install --agent codex --project /path/to/your/project
+### B. Native Codex plugin
 
-For Claude Code, pass --agent claude. The installer edits only the project-local hook configuration, preserves unrelated hooks, and writes a one-time backup before modifying an existing file. --dry-run prints the proposed config without applying it.
+Use a Codex CLI with plugin support. The output directory must be new. Keep it and your Python environment available after installation. The generated plugin is bound to the exact target working directory and contains local paths.
 
-Codex may require you to review and trust command hooks in its native hook UI. Constraint Relay does not bypass that review. Run install again after moving or reinstalling the package so the hook command points to the current Python package.
+```sh
+constraint-relay bundle --project . --output ../relay-market
+codex plugin marketplace add ../relay-market
+codex plugin add constraint-relay@relay-local
+```
 
-Remove project hooks with:
+Restart Codex in the trusted project. Use `/hooks` to review and trust the two commands. Recreate commands after moving the package. Enabling both installation paths can duplicate context.
 
-    constraint-relay uninstall --agent codex --project /path/to/your/project
+### Inspect what would be restored
 
-Uninstalling leaves the ledger in place. The forget command logically removes one project/agent/session record; it does not claim secure erasure from SQLite files, backups, or filesystem snapshots.
+Run `constraint-relay dashboard --project .` when you want the local read-only inspector. Keep the localhost link private. It contains a temporary access key. Use refresh to load new events. For custom hook budgets pass the same `--budget` here. The preview excludes temporary rules when the live turn is unknown. The graph uses actual compact positions, with illustrative line heights and widths. Delivery records count prepared output.
 
-Set a custom storage location with constraint-relay --home PATH install ... .
+Copy the session ID from settings for command-line inspection.
 
-## Data and privacy
+```sh
+constraint-relay status --agent codex --project . --session SESSION_ID
+constraint-relay pack --agent codex --project . --session SESSION_ID
+constraint-relay recall --agent codex --project . --session SESSION_ID --turn 4
+constraint-relay page --agent codex --project . --session SESSION_ID
+```
 
-Prompts are stored in a local SQLite database. Known token and key patterns are redacted before storage, but detection is incomplete. Review your prompts for sensitive data before enabling capture. Constraint Relay itself makes no model calls and sends no data to a Constraint Relay service.
+Use `--cursor NEXT_CURSOR --revision REVISION` for the next page of active snippets. A changed session requires a fresh first page. Fetch oversized sources separately with `recall --turn N` and adjust `--limit` if needed. Raw source can include superseded instructions.
 
-Windows uses %LOCALAPPDATA%/ConstraintRelay by default. macOS and Linux use XDG_STATE_HOME or ~/.local/state/constraint-relay. Worktrees at different resolved paths are isolated. Existing conversation history is never imported automatically.
+## What the plugin can infer
 
-The recall, status, pack, and forget commands require an explicit project, agent, and session. Hook errors fail open so the agent can continue without restored context.
+- **Capture.** UserPromptSubmit records a sanitized prompt. A standalone “continue” advances the turn without displacing earlier goals. When an already delivered single-turn preference expires, Codex may receive a short correction.
+- **Restore.** SessionStart on compact or resume rebuilds excerpts from source. It prioritizes constraints and revisions and groups surviving spans by source turn under a default 3,600 UTF-8 byte limit. Oversized handoffs report omissions.
+- **Revision.** A small English and Chinese grammar handles scoped package-manager preferences, explicit cancellation, temporary reply language, and some replacements, pauses and completions. Ambiguous requests may remain together. Labels and source filtering are heuristic. The plugin cannot verify task progress, infer arbitrary intent, or enforce permissions.
 
-## Limits
+## Privacy and limits
 
-- This is a source-recovery prototype, not general semantic memory.
-- It captures user prompts only. It does not read tool output or project files and cannot verify task progress.
-- Secret redaction is a limited pattern list, not a complete secret scanner.
-- Restored context consumes tokens. In six short synthetic cases the pack averaged 326 UTF-8 bytes and the complete histories averaged 214 bytes, so framing cost more than raw history for these short examples.
-- The six-case evidence check measures literal text presence, not answer quality.
-- The one-run real-model smoke test is exploratory and not a benchmark.
-- Codex CLI 0.177.4 manual and automatic compact hooks were exercised with a local scripted provider. In a short synthetic conversation, the candidate expired a turn-only instruction on the next user turn while the old baseline kept replaying it; the candidate added 332 more UTF-8 context bytes at that point. Native Codex still had the original user prompts in these requests, so this does not establish an advantage over native behavior or improved model actions. See evaluation/RESULTS.md.
-- A separate native Goals probe did not observe paired PreCompact/PostCompact events. Its goal-state read is not evidence of goal survival through compaction or delivery to a model.
-- Directly overlapping tools and benchmarks already exist, including local Codex memory, constraint-aware Claude hooks, and multi-cycle compaction evaluations. See RESEARCH.md; no unique market gap or advantage has been established. The scoped assignment behavior added in the 2026-12-16 research is a correctness improvement to this prototype, not a breakthrough claim.
+The plugin makes no model calls. Restored excerpts travel with the host's request to its selected model and consume context. The optional inspector runs only on loopback while open. The local SQLite database stores submitted prompts going forward, scoped by resolved project path, host and session. Known secret patterns are redacted, but detection is incomplete. Storage is not separately encrypted. Avoid confidential pastes. A compact hook may read the end of a Codex transcript to identify the active turn.
 
-## Verify
+Default state lives under `%LOCALAPPDATA%/ConstraintRelay` on Windows or `$XDG_STATE_HOME/constraint-relay` (fallback `~/.local/state/constraint-relay`) elsewhere. To override, use `constraint-relay --home PATH ...` consistently.
 
-Run the standard-library test suite:
+This alpha has been exercised in an isolated Windows Codex CLI with a scripted local provider. Delivery is distinct from model compliance. No reduction in real-world hallucination rates has been established. Hook failures let the agent continue without extra context. The relay never approves, blocks, or reruns actions.
 
-    python -m unittest discover -s tests -v
+## Remove
 
-The optional Codex wiring probe starts a scripted Responses API server on loopback, then creates a temporary Git project and isolated CODEX_HOME. It checks that a synthetic saved marker reaches the resumed model request once. It uses Codex's hook-trust bypass only for that throwaway project. Set CODEX_BIN to the Codex CLI executable path before running it. This probe verifies delivery, not model compliance.
+```sh
+# For project hooks
+constraint-relay uninstall --agent codex --project .
 
-See evaluation/RESULTS.md for the measured results, PROTOCOL.md for the evaluation plan, and RESEARCH.md for related projects.
+# Or for the native plugin
+codex plugin remove constraint-relay@relay-local
+codex plugin marketplace remove relay-local
 
-Host references: [Codex hooks](https://developers.openai.com/codex/hooks) and [Claude Code hooks](https://code.claude.com/docs/en/hooks).
+# Optional logical deletion of a single session
+constraint-relay forget --agent codex --project . --session SESSION_ID
+```
 
-Recent source-attribution checks and a real Codex tool-boundary fixture are documented in evaluation/RESULTS.md. These fix known prototype defects; they do not establish a breakthrough or better real task completion. Structured hints support a small explicit imperative grammar. Unrecognized text remains a historical quotation and must not be treated as an automatically enforceable policy.
+Uninstall leaves records in place. Logical deletion cannot guarantee secure erasure from SQLite files or backups.
 
-The subsequent scoped-action experiment rejected an evaluation-only regex guard: stored state tied direct source replay, and shell counterexamples produced both false blocks and actual forbidden writes. No automatic action guard is installed by this package. Explicit revocation wording is also a known limit: it currently remains a quotation rather than clearing an older typed package-manager hint. See research/2026-12-16/ACTION_GUARD_DECISION.md for the full negative result and reproduction.
+## Development
+
+Run `python -m unittest discover -s tests -v` with full Git history for the historical migration test. The optional `python evaluation/plugin_smoke.py` probe installs into a temporary CODEX_HOME, trusts only the two generated definitions there, and uses a loopback scripted provider. See the [design and limitations](docs/PLUGIN-PLAN.zh-CN.md), [baseline](docs/PLUGIN-BASELINE.zh-CN.md) and [negative experiments](evaluation/RESULTS.md).
+
+Host references include [Codex hooks](https://learn.chatgpt.com/docs/hooks), [plugin packaging](https://developers.openai.com/plugins/build/plugins) and [Claude Code hooks](https://code.claude.com/docs/en/hooks). Local icons use [Lucide](constraint_relay/static/LUCIDE-LICENSE.txt).
