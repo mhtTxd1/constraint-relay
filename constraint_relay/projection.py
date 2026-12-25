@@ -1,13 +1,13 @@
-"""Opt-in source_flex_6 transport for complete, already selected compact packets.
+"""Optional tabular format for complete, already selected packets.
 
-Keep the original for receipts and legacy readers. After the unchanged safety
+Keep the original for legacy readers. After the unchanged safety
 prefix, one sources table holds its column names and ordered quote arrays.
 Never cut it to fit or recover a prefix from a broken value.
 """
 import json
 
 from .assignments import relay_prose
-from .brief import EXPIRY, HEADER
+from .brief import EXPIRY, HEADER, WITHHELD
 from .engine import safe_json
 
 _COLUMNS = ["turn", "quote", "kind?", "metadata?"]
@@ -27,7 +27,7 @@ def _parts(text):
     # quotation. Unicode line separators can be literal JSON string content.
     lines = text.split("\n")
     i = 1
-    for start in (EXPIRY, "Partial", ("[Check scope: ", "[Scope review: "), "[Verify #"):
+    for start in (EXPIRY, WITHHELD, "Partial", ("[Check scope: ", "[Scope review: "), "[Verify #"):
         if i < len(lines) and lines[i].startswith(start):
             line = lines[i]
             if relay_prose(line, "header") != (len(line), len(line), "header"):

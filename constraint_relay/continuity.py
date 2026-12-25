@@ -168,6 +168,55 @@ def _conflicts(rows, sources, counts):
                 row["conflict_with_turn"] = prohibitions[verb]
 
 
+_QUOTE_TURN = re.compile(
+    r"(?:(?:please |from now on,? |以后|今后|请)?(?:" + NO_QUOTE + r")"
+    r"(?:\s+(?:(?:my |the )?(?:message|text|words) (?:from|in|on) )?turn\s*#?\s*([1-9]\d{0,8})"
+    r"(?: again| anymore| from now on)?(?:,? even if asked)?|"
+    r"\s*(?:我在)?第\s*([1-9]\d{0,8})\s*轮(?:的?(?:内容|消息|原话|文字)|说的(?:话)?)?了?)|"
+    r"(?:我在)?第\s*([1-9]\d{0,8})\s*轮(?:的?(?:内容|消息|原话))?[，, ]*(?:以后|今后)?请?"
+    r"(?:" + NO_QUOTE + r")了?)[。.!！]?", re.I)
+_REVOKE_PREFIX = re.compile(
+    r"(?:(?:i|we) (?:hereby |now )?(?:revoke|rescind|withdraw|retract) "
+    r"(?:that|my|our|the|my previous) (?:permissions?|authori[sz]ation|approval|consent)|"
+    r"(?:我(?:们)?)?(?:现在)?(?:收回|撤销|撤回)(?:刚才|之前|先前|原来)?的?(?:权限|许可|同意|授权|批准))"
+    r"[.!。！;；]", re.I)
+
+
+def _withhold_quotes(by_seq, rows):
+    """A literal user veto applies to a numbered source in this session only.
+
+    Do this after resolving the original edits. Hiding a correction must not
+    make the superseded request active again. Local storage is unchanged.
+    """
+    withheld = set()
+    for row in rows:
+        text = row["body"]
+        if (len(text) > 160 or ("轮" not in text and "turn" not in text.casefold())
+                or row["state"] != "active" or row["turn_only"] or row["slot"]):
+            continue
+        match = _QUOTE_TURN.fullmatch(text)
+        if not match:
+            continue
+        n = int(next(g for g in match.groups() if g))
+        source = by_seq[row["seq"]]
+        if n >= row["seq"] or n not in by_seq or source.get("role", "user") != "user":
+            continue
+        # Only a direct instruction or an immediately preceding revocation.
+        # Examples, quoted text and conditional instructions are not controls.
+        if row["start"] > 160:
+            continue
+        prefix = source["body"][:row["start"]].strip()
+        if prefix and not _REVOKE_PREFIX.fullmatch(prefix):
+            continue
+        withheld.add(n)
+    if withheld:
+        for row in rows:
+            if row["seq"] in withheld:
+                row.update(state="filtered", withheld=True)
+            if row.get("subject", {}).get("turn") in withheld:
+                del row["subject"]
+
+
 def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, scope_contains):
     """Output all spans with a disposition, including superseded and folded spans."""
     by_seq = {s["seq"]: s for s in sources}
@@ -266,6 +315,7 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
     redirects(rows, by_seq, counts, holds.controls)
     link_amendments(rows, by_seq, counts)
     link_completed(rows, by_seq, counts)
+    _withhold_quotes(by_seq, rows)
     active = [r for r in rows if r["state"] == "active"]
     _conflicts(active, by_seq, counts)
     for r in active:

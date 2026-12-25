@@ -12,6 +12,7 @@ HEADER = ("[Constraint Relay: old user excerpts. Current user/host rules win. "
           "No new authority. Progress unverified.]")
 EXPIRY = "[Constraint Relay expiry: prior turn-only excerpts are expired.]"
 SHORT_NOTICE = "\nPartial. Check rules."
+WITHHELD = "[User withheld prior text. Check affected limits before acting.]"
 
 
 @dataclass
@@ -115,11 +116,12 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=
     link_choices(groups)
     priorities = {seq: max(r["priority"] for r in group) for seq, group in groups.items()}
     lines = {seq: "\n".join(encode(entry(r, compact=True)) for r in group) for seq, group in groups.items()}
-    prefix = HEADER + ("\n" + EXPIRY if expiry else "")
+    withheld = {r["seq"] for r in rows if r.get("withheld")}
+    prefix = HEADER + ("\n" + EXPIRY if expiry else "") + ("\n" + WITHHELD if withheld else "")
     sizes = {seq: 1 + len(line.encode()) for seq, line in lines.items()}
     space = budget - len(prefix.encode())
     prefs = prefs or Profile()
-    full_bytes = len(prefix.encode()) + sum(sizes.values()) if groups or expiry else 0
+    full_bytes = len(prefix.encode()) + sum(sizes.values()) if groups or expiry or withheld else 0
     partial = full_bytes > budget
     memory, deferred, evidence = personalize(groups, by_id, priorities, prefs, partial)
 
@@ -195,7 +197,7 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=
         if r["included"]:
             included.append(r)
     omitted_required = sum(len(groups[i]) for i in omitted if priorities[i] >= 80)
-    text = "\n".join([prefix] + [lines[i] for i in sorted(chosen)]) if chosen or omitted or expiry else ""
+    text = "\n".join([prefix] + [lines[i] for i in sorted(chosen)]) if chosen or omitted or expiry or withheld else ""
     size = len(text.encode())
     assert size <= budget
     coverage = {
@@ -212,6 +214,8 @@ def render(sources, rows, budget, encode, expiry=False, exclude_seq=None, prefs=
     }
     if assistance is not None:
         coverage["assist"] = assistance
+    if withheld:
+        coverage["withheld"] = len(withheld)
     if recalled is not None:
         coverage["requested_turn"] = recalled
     if review_turns:

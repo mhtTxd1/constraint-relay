@@ -101,7 +101,7 @@ def _pasted_end(text: str, start: int) -> int | None:
 
 def relay_prose(line: str, section: str | None):
     """Return the original prose bounds and the section expected on the next line."""
-    from .brief import EXPIRY, HEADER
+    from .brief import EXPIRY, HEADER, WITHHELD
 
     value = line.strip()
     left = len(line) - len(line.lstrip())
@@ -111,7 +111,7 @@ def relay_prose(line: str, section: str | None):
         return left + len(HEADER), len(line), None
     link = r'#[0-9]+ vs #[0-9]+(?:, #[0-9]+){0,3}'
     if section == 'header' and (notice := re.match(
-            re.escape(EXPIRY) +
+            re.escape(EXPIRY) + "|" + re.escape(WITHHELD) +
             r'|Partial coverage: [0-9]+ omitted turns \(e\.g\. [0-9]+(?:,[0-9]+){0,3}\)\. Check constraints\.'
             r'|Partial\. Check rules\.'
             rf'|\[Check scope: {link}\. No guessing\.\]'
