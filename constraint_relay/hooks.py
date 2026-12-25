@@ -1,4 +1,5 @@
 from __future__ import annotations
+import hashlib
 import json
 import os
 import re
@@ -81,6 +82,17 @@ def active_codex_turn(transcript_path):
     return context_id
 
 
+def _submission_id(turn_id, event_id):
+    """Scope Codex and Claude message IDs to the turn that accepted them."""
+    if not turn_id or not (isinstance(event_id, str) and event_id.isprintable() and event_id.strip()):
+        # Preserve legacy single-ID keys and the ledger's no-ID sequence path.
+        return turn_id or event_id
+    # Legacy turn keys lost the message ID. Matching those as well would
+    # suppress a reassertion after an edit. Keep the new pair opaque.
+    pair = json.dumps([turn_id, event_id], separators=(",", ":")).encode()
+    return "submit-v1:" + hashlib.sha256(pair).hexdigest()
+
+
 def handle(agent,event,payload,home=None,budget=DEFAULT_BUDGET):
     if event not in EVENTS.get(agent, ()):return {}
     if not isinstance(payload,dict):return {}
@@ -148,13 +160,11 @@ def handle(agent,event,payload,home=None,budget=DEFAULT_BUDGET):
             prompt=payload.get('prompt')
             if not isinstance(prompt,str):return {}
             turn_id=payload.get('turn_id')
-            # A single host turn can carry several accepted submissions.
-            # Repeating a former choice after an edit is a new instruction.
             identifier = payload.get("event_id")
             if agent == "workbuddy":
                 identifier = identifier or payload.get("generation_id")
-            if agent not in ("deepseek", "workbuddy", "doubao"):
-                identifier = turn_id or identifier
+            if agent in ("codex", "claude"):
+                identifier = _submission_id(turn_id, identifier)
             else:
                 identifier = identifier or turn_id
             capture = ledger.record(project, agent, session, prompt, identifier, turn_id=turn_id,
