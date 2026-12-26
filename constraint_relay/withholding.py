@@ -105,10 +105,41 @@ def _dependents(by_seq, rows, withheld):
             queued.append(seq)
 
 
-def apply(by_seq, rows):
+def _include_legacy_retries(by_seq, withheld, legacy_submissions):
+    """Keep both local records, but don't republish an ambiguous old retry.
+
+    A pre-upgrade Codex/Claude hook retained a host turn ID without its
+    message ID. Require that older key, the same nonblank host turn and
+    identical captured text. New messages with distinct pairs stay distinct.
+    """
+    host_turns = {by_seq[n].get("turn_id") for n in withheld}
+    host_turns = {t for t in host_turns if isinstance(t, str) and t.strip()}
+    if not host_turns:
+        return
+    groups = defaultdict(set)
+    for n, source in by_seq.items():
+        turn = source.get("turn_id")
+        if turn not in host_turns:
+            continue
+        body = source["body"]
+        if "codex-clipboard-" in body:
+            from .attachments import for_capture
+            body = for_capture(body)
+        groups[turn, body].add(n)
+    duplicates = [ids for ids in groups.values() if len(ids) > 1 and ids & withheld]
+    if duplicates:
+        legacy = legacy_submissions()
+        for ids in duplicates:
+            if ids & legacy:
+                withheld.update(ids)
+
+
+def apply(by_seq, rows, legacy_submissions=None):
     withheld = _targets(by_seq, rows)
     if not withheld:
         return
+    if legacy_submissions is not None:
+        _include_legacy_retries(by_seq, withheld, legacy_submissions)
     dependent = set(_dependents(by_seq, rows, withheld))
     for row in rows:
         if row["seq"] in withheld:

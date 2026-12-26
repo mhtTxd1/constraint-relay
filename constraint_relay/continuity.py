@@ -167,7 +167,8 @@ def _conflicts(rows, sources, counts):
                 row["conflict_with_turn"] = prohibitions[verb]
 
 
-def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, scope_contains):
+def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, scope_contains,
+              *, legacy_submissions=None):
     """Output all spans with a disposition, including superseded and folded spans."""
     by_seq = {s["seq"]: s for s in sources}
     current = sources[-1]["seq"] if sources else 0
@@ -280,7 +281,7 @@ def reconcile(sources, rows, include_turn_only, active_turn_id, package_scope, s
                          else 80 if r["kind"] == "requirement" else 60)
     link_spellings(active, by_seq, counts)
     from .withholding import apply as withhold
-    withhold(by_seq, rows)
+    withhold(by_seq, rows, legacy_submissions)
     # Keep short spaces and line breaks between adjacent surviving excerpts
     # of the same prompt. JSON-escape them on the wire. Never bridge removed
     # snippets, Markdown markers or filtered text. Receipt keys stay stable.

@@ -450,6 +450,14 @@ class Ledger:
         result.sort(key=lambda row: row["seq"])
         return result
 
+    def _legacy_submissions(self, sid):
+        """Read only sequence numbers for ambiguous pre-pair submission keys."""
+        return {r[0] for r in self.db.execute("""
+            SELECT t.seq FROM sources t JOIN sessions s ON s.id=t.session_id
+            WHERE t.session_id=? AND s.agent IN ('codex','claude')
+              AND t.turn_id IS NOT NULL AND t.event_key=(t.turn_id || ':' || t.digest)
+        """, (sid,))}
+
     def _history(self, sid, include_turn_only, active_turn_id, *, snapshot=None):
         def records(sql):
             # dict(sqlite3.Row) repeats a linear name lookup per column.
@@ -498,7 +506,8 @@ class Ledger:
         # cold path free of revision parsers until a preview or restore.
         from .continuity import reconcile
         return sources, reconcile(sources, rows, include_turn_only, active_turn_id,
-                                  package_scope, scope_contains)
+                                  package_scope, scope_contains,
+                                  legacy_submissions=lambda: self._legacy_submissions(sid))
 
     def candidates(self, sid, include_turn_only=True, active_turn_id=None):
         sources, rows = self._history(sid, include_turn_only, active_turn_id)
