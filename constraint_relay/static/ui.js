@@ -798,11 +798,34 @@ async function saveMemory(node,op,value){
     busy=false;
   }
 }
+function surroundingQuotes(item){
+  // Only visible excerpts at the exact neighboring turn numbers. A gap can
+  // be deliberate. Never step across it or look past the selected receipt.
+  const receipt=past()?selectedReceipt():null;
+  const sides=[item.seq-1,item.seq+1].map(seq=>{
+    if(seq<1||(receipt&&seq>receipt.turn))return "";
+    const rows=data.rows.filter(r=>r.seq===seq&&!r.turn_only&&!r.withheld&&
+      !["filtered","continuation","expired"].includes(r.state));
+    if(!rows.length)return "";
+    const quotes=rows.map(r=>{
+      const status=!receipt?label(r):!receipt.indexes?"当时仅有统计":
+        receipt.indexes.includes(r.index)?"当时已带入":"当时未带入";
+      return `<div class="nearbyLine"><small>第 ${esc(seq)} 轮 · ${esc(status)}</small>
+        <span dir="auto">${esc(r.body)}</span></div>`;
+    }).join("");
+    return `<div class="nearbyTurn">${quotes}</div>`;
+  });
+  if(!sides.some(Boolean))return "";
+  const name=sides.every(Boolean)?"查看前后原话":sides[0]?"查看上一轮原话":"查看下一轮原话";
+  return `<details class="nearbyQuotes"><summary>${icon("ChevronRight",14)}${name}</summary>
+    <div class="nearbyBody">${sides.join("")}</div></details>`;
+}
 function quoteDetails(item,allowCopy=true) {
   return `<div class="detail ${item.category}"><span class="badge">${icon(types[item.category][1],16)}${types[item.category][0]}</span>
     <span>第 ${item.seq} 轮 · ${past()?"当前状态为":""}${label(item)}</span></div><blockquote>${esc(item.body)}</blockquote>
     <p>摘自脱敏后的用户输入。${item.scope&&item.scope!=="project"?"范围为 "+esc(item.scope):""}${item.turn_only?"只在指定轮次有效。":""}</p>
     ${item.image_omitted===true?"<p>这条消息引用了图片。Relay 只保留文字，请回到原会话核对原图。</p>":""}
+    ${surroundingQuotes(item)}
     ${turnMemory(item)}
     ${item.restored_by?`<h3>这条要求的变动</h3>${[item.prior_cancellation,item.restored_by].map(n=>data.rows.filter(r=>r.seq===n).map(r=>`<button class="hit eventQuote" data-do="row:${r.index}"><small>第 ${r.seq} 轮 · ${n===item.restored_by?"恢复":"取消"}</small>${esc(r.body)}</button>`).join("")).join("")}`:""}
     ${item.subject?`<p>原目标摘自第 ${item.subject.turn} 轮 · ${esc(item.subject.quote)}</p>`:""}

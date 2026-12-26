@@ -266,6 +266,14 @@ Relay ranks evidence locally and adds it to the host’s existing request. It ne
 <a name="lookback"></a>
 ## Ask for one missing detail
 
+**What if a quote says “the same for alternatives”?** In the latest source
+checkout, open **记忆清单** (Memory), choose the quote and expand **查看前后原话**
+to see the neighboring turns. In the demo try turn 2. On a phone, tap the
+row to open its details. The control may offer just one side. It uses
+visible excerpts already on the page and never jumps over a missing turn.
+When viewing a past handoff it stops at that handoff. Opening it adds
+nothing to the next request. The v0.8.0 downloads predate this control.
+
 In **adaptive mode** on Codex, Claude Code or Gemini CLI, ask a short English or Chinese question in the **same session** after compaction or resume. This works with extra review off and without MCP.
 
 | If you know | Ask |

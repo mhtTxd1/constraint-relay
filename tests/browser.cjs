@@ -805,6 +805,60 @@ async function exportJourney(browser) {
   await page.close();
 }
 
+async function adjacentJourney(browser){
+  const page=await browser.newPage({viewport:{width:1240,height:820},reducedMotion:"reduce"});
+  const errors=[],calls=[];
+  page.on("pageerror",error=>errors.push(error.message));
+  page.on("request",request=>{
+    const url=new URL(request.url());
+    if(url.origin!==demo.origin)errors.push("external request");
+    if(url.pathname==="/api")calls.push(request.method());
+  });
+  page.setDefaultTimeout(6000);
+  await page.clock.install();
+  await page.goto(demo.href);
+  await page.locator('nav [data-do="page:list"]').click();
+  await page.locator(".excerpt").filter({hasText:"全程不要修改源代码"}).click();
+  const panel=page.locator("#reader .nearbyQuotes");
+  const before=await page.evaluate(()=>[data.brief,JSON.stringify(data.history)]);
+  const start=calls.length;
+  assert.equal(await panel.getAttribute("open"),null);
+  await panel.locator("summary").press("Enter");
+  assert.equal(await panel.locator(".nearbyTurn:visible").count(),2);
+  assert.deepEqual(await panel.locator("small").allTextContents(),["第 1 轮 · 预览已包含","第 3 轮 · 预览已包含"]);
+  await panel.locator("summary").press("Space");
+  assert.equal(await panel.locator(".nearbyBody").isVisible(),false);
+  assert.deepEqual(await page.evaluate(()=>[data.brief,JSON.stringify(data.history)]),before);
+  assert.equal(calls.length,start);
+  await page.locator("#reader .taken").first().click();
+  await page.locator(".excerpt").filter({hasText:"各一版"}).click();
+  const dialog=page.locator("dialog[open]");
+  await dialog.locator(".nearbyQuotes summary").click();
+  const past=dialog.locator(".nearbyBody");
+  assert.match(await past.innerText(),/第 2 轮 · 当时已带入/);
+  assert.doesNotMatch(await past.innerText(),/第 4 轮|PDF/);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({width:320,height:700});
+  await page.evaluate(()=>{
+    const row=(seq,body,extra={})=>({seq,body,state:"active",included:false,category:"goal",...extra});
+    data.rows=[row(3,"EARLIER"),row(4,"HIDDEN",{state:"filtered"}),row(4,"TEMP",{turn_only:true}),
+      row(4,"WITHHELD",{withheld:true}),row(5,"备选词也一样。"),row(6,"<b>原样</b>"+"x".repeat(140)),
+      row(6,"第二句",{included:true}),row(7,"LATER")];
+    data.rows.forEach((r,index)=>r.index=index);
+    describe(data.rows[4]);
+  });
+  await dialog.locator(".nearbyQuotes summary").click();
+  assert.equal(await past.locator(".nearbyLine").count(),2);
+  assert.equal(await past.locator("b").count(),0);
+  assert.match(await past.innerText(),/<b>原样<\/b>/);
+  assert.match(await past.innerText(),/第 6 轮 · 未带入预览/);
+  assert.doesNotMatch(await past.innerText(),/EARLIER|LATER|HIDDEN|TEMP|WITHHELD/);
+  assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  assert.deepEqual(errors,[]);
+  await page.close();
+}
+
 async function journey(browser) {
   if(process.argv[2])return hostJourney(browser, process.argv[2]);
   await require("./first_run.cjs")(browser);
@@ -817,6 +871,7 @@ async function journey(browser) {
   await reassertionJourney(browser);
   await topicJourney(browser);
   await connectionJourney(browser);
+  await adjacentJourney(browser);
   const page = await browser.newPage({viewport: {width: 1440, height: 960}, acceptDownloads: true});
   page.setDefaultTimeout(10000);
   const errors = [];
