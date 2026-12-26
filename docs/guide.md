@@ -283,13 +283,17 @@ Use one line of up to 240 printable characters, **180 for a subject or setting q
 <a name="withhold"></a>
 ## Prevent Relay from quoting a numbered turn
 
+**Update every entry point to 0.8.0 or later first.** Follow the [upgrade steps](#remove) for project hooks, local plugins and MCP, then restart the host and any running MCP process. Opening a new inspector leaves old hooks in place. Older programs can still quote a withheld turn.
+
+A Codex or Claude retry during upgrade can arrive under a new message ID. When the same nonempty host turn ID and recorded text match and one submission has only the older turn key, the new reader withholds those copies together. `coverage.withheld` can then exceed the number requested. The original records and numbers remain. Name separate copies individually if the host turn differs or both are distinct modern submissions.
+
 1. Find the **user turn number** in **记忆清单**. Send a separate message in that same captured session **before** the next handoff. Use plain text without surrounding quotation marks. For one turn, send `Do not quote turn #1.` For a list, send `Do not quote turns #1 and #2.` Chinese also works, for example `请勿引用第 1 轮和第 2 轮原话。`
 2. Use **1–16 earlier turn numbers per instruction**, each 1–9 decimal digits with no leading zero. Keep each instruction within **240 characters**. Split longer lists into separate sentences. Avoid ranges, future turns, quoted examples, questions, conditions and vague references such as “don’t quote that”.
-3. Refresh and run [`pack`](#settings). Check `coverage.withheld` and the warning to verify affected limits. The count covers directly withheld turns with excerpts. Related exclusions can hide more. If the count is missing or unexpected, check the session and wording before sharing anything.
+3. Refresh and run [`pack`](#settings). Check `coverage.withheld` and the warning to verify affected limits. The count covers withheld turns with excerpts, including recognized retries. Related exclusions can hide more. If the count is missing or unexpected, check the session and wording before sharing anything.
 
 In **both modes**, this excludes the whole numbered message from future Relay handoffs, `page`, refreshed inspector views, searches, exports, direct and assisted lookup, and MCP results. Linked actions, stale values or dependent edits may also disappear. Hiding a cancellation does not reopen a task. A separate prohibition can remain. A new veto can invalidate **all** earlier [checkpoint](#checkpoint) items, even those citing another turn.
 
-**The text stays in the local ledger.** [`recall`](#settings) can still return the sanitized source. Asking the model for a turn number or undoing a rating does not lift the veto. Other messages containing copies, prior exports, host history and other sessions are unaffected. To remove the local session, use [`forget`](#privacy).
+**The text stays in the local ledger.** [`recall`](#settings) can still return the sanitized source. Asking the model for a turn number or undoing a rating does not lift the veto. Copies outside the recognized retry group, prior exports, host history and other sessions are unaffected. To remove the local session, use [`forget`](#privacy).
 
 <a name="mcp" id="mcp"></a>
 ## Connect an agent with MCP
@@ -378,6 +382,8 @@ constraint-relay checkpoint --agent codex --project . --session SESSION_ID --cle
 
 <a name="privacy"></a>
 ## Storage and deletion
+
+**Pasted screenshots.** If the host supplies the complete recognized temporary screenshot template, Relay replaces its generated `codex-clipboard-…png` name and path with a generic marker before storage. The handoff quotes the request below “My request”. An `image_omitted: true` flag points to missing visual context. Check the original session for the image. The same template in an older ledger is skipped on read, leaving the old record intact. Ordinary project filenames, mixed file lists, paths in the request itself and other templates may remain. Hosts can supply different inputs.
 
 **Capture writes new user prompts to an unencrypted local SQLite database.** `ledger.sqlite3` also holds extracted text, project and session identifiers, event information for retry detection, handoff records, preferences, votes, fingerprints of rated openings and optional checkpoints. The default directory depends on the platform.
 

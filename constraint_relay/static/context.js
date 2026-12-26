@@ -111,6 +111,7 @@ const relayContext = (() => {
           ${details("暂缓的目标",paused,paused.length+" 条")}
         </section></div>
         <aside class="card reviewTools"><div class="cardhead"><h2>交接范围</h2></div>
+        ${snapshot.coverage.withheld?'<p><strong>已按轮次禁止引用。</strong> 请将钩子、插件和 MCP 一起更新到 0.8.0 或更高版本。旧程序仍可能带入这些原话。</p>':""}
         <p>对照本次预览与当前会话中的用户原话。这里能查到被替换、未带入的内容，以及部分互相矛盾的操作要求。</p>
         <p>插件无法判断助手是否执行。核对时不会改写记忆或授予操作权限。</p>
         ${snapshot.coverage.host_review_turns?.length?button("scope","查看待助手核对的改动","ArrowRightLeft","link"):""}
