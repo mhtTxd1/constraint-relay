@@ -15,6 +15,30 @@
 
 Only five handoffs changed between the two orderings. Two of the three additional successes had identical input. When repeated, only the booking change consistently flipped an answer. Shorter tasks tied a plain recent-turn window. One earlier long exercise also regressed. [All conditions, losses and same-input controls](../evaluation/blind08/results.md#controls)
 
+### Did the code pass?
+
+We ran 192 small Python implementations on 1,384 hidden example runs.
+Each cell below counts the implementations that passed **all** examples.
+Each study used 12 synthetic histories and two attempts per condition.
+
+| Handoff budget | Summary alone | + Recent | + Standard Relay | + Compact Relay |
+| --- | ---: | ---: | ---: | ---: |
+| 1,700–2,900 B | 6/24 | 20/24 | 20/24 | Untested |
+| 3,600 B | 14/24 | 24/24 | 22/24 | 22/24 |
+
+In one long task Relay kept “same deal” and missed the rule that the
+later slot wins a tie. The recent window caught both. All four stale
+summaries in this exercise had late corrections. The recent window and
+both Relay formats fixed them twice. Independent contexts of the same
+assistant family wrote the cases, summaries and code. These are deliberately
+challenging summaries and correlated attempts. [Inputs, code and outcomes](../evaluation/blind08/coding/README.md#long)
+
+A [separate experiment](../evaluation/blind08/refill/README.md) spent the
+bytes saved by compact formatting. That restored 20 extra necessary turns
+on 24 new histories and also brought back five extra obsolete ones.
+The released format keeps the savings. [Windows concurrency checks](../evaluation/README.md)
+also verified 200 restores on normalized test events.
+
 ### When is compact formatting useful?
 
 **Try it when the selected quotes already look right.** It groups repeated fields without using the saved space to select more text. In a replay of 200 synthetic sessions over 464 checkpoints, the original handoff could be reconstructed byte for byte in every case. These are local `o200k_base` estimates, excluding the rest of the request, output and billing rules. A different model may tokenize the same text differently.

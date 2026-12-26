@@ -170,6 +170,8 @@ For an agent that needs to check its own citations, connect [read-only MCP tools
 
 ## Evidence and limits
 
+**Did the code actually work?** In 12 synthetic long tasks, each attempted twice, 14/24 implementations passed every hidden example using the summary alone. Standard and compact Relay each passed 22/24. A recent-message window passed 24/24. In a shorter exercise Relay and recent messages tied at 20/24. [See the code and the missed tie-break rule](evaluation/blind08/coding/README.md#long)
+
 **Does it recover revisions?** For 24 new synthetic long tasks, the default handoff carried the final instruction for 67 of 120 settings. The previous release carried 63 and a recent-turn window carried 60. The new handoff still included older choices for 12 settings. [See gains, losses and repeated answers to identical inputs](docs/review.md#release-08)
 
 **Can I count on 90% of tasks keeping every detail?** No. Some summaries are already sufficient. Some long tasks still lose key changes. [Compare both modes on your own session](docs/guide.md#memory) or [review earlier coverage tests](docs/review.md#coverage).
