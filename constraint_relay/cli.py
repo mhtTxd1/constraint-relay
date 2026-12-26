@@ -4,6 +4,7 @@ import argparse
 import sqlite3
 import sys
 from contextlib import closing
+from functools import partial
 import json
 from pathlib import Path
 
@@ -57,12 +58,16 @@ def _install(args, home, explicit_budget):
 
 
 def main():
-    parser = argparse.ArgumentParser(allow_abbrev=False, description="Recover user goals after coding-agent compaction")
+    # argparse validates metavars while registering options. Avoid importing
+    # shutil for terminal width until help or an error needs rendering.
+    registration_formatter = partial(argparse.HelpFormatter, width=78)
+    parser = argparse.ArgumentParser(allow_abbrev=False, formatter_class=registration_formatter,
+                                     description="Recover user goals after coding-agent compaction")
     parser.add_argument("--home", type=_path, default=None)
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name in ("hook", "recall", "status", "forget", "pack", "page", "install", "uninstall",
                  "dashboard", "bundle", "doctor", "setup", "prepare", "preferences", "compare", "checkpoint", "mcp"):
-        p = sub.add_parser(name, allow_abbrev=False)
+        p = sub.add_parser(name, allow_abbrev=False, formatter_class=registration_formatter)
         scoped = name in ("recall", "status", "forget", "pack", "page", "compare", "checkpoint", "mcp")
         if name != "bundle":
             agents = PACKAGED if name == "prepare" else PROJECT_CONFIGS if name in ("install", "uninstall") else HOSTS
@@ -119,7 +124,9 @@ def main():
         if name in ("install", "uninstall"):
             p.add_argument("--dry-run", action="store_true",
                            help="Preview Relay hooks, change counts and local paths without writing settings")
+        p.formatter_class = argparse.HelpFormatter
 
+    parser.formatter_class = argparse.HelpFormatter
     args = parser.parse_args()
     explicit_budget = getattr(args, "budget", None) is not None
     if hasattr(args, "budget") and not explicit_budget:
