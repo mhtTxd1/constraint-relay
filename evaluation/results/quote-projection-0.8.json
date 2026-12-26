@@ -1,0 +1,591 @@
+{
+  "tokenizer": {
+    "encoding": "o200k_base",
+    "tiktoken": "0.14.0"
+  },
+  "fixtures": {
+    "everyday": "e18110f999e02b2faa8b9ff7dcb915fcc0351cbba392d623b922dec68c95ccfc",
+    "unseen": "fdebdd20ff28518221936f7ba132ede02d1b8f6690d79ec92cb46745d17c261c",
+    "field": "b0a4d7b114bc41a0ac400777ee5ef9e0324e96d27f0fdab56bd015761c37ff97",
+    "transfer": "ead5ee75e77a6f323f72e02da16ec6c1d5b5661d3e31aaefbdd60eb6eae263f5",
+    "diagnostic": "be4294f8526373853eccbc791a2e0d3208138bc5e9b7ce5740aed91950c0a151",
+    "confirmation": "804ca2c799a00d86e70e69a18268ad6cc2710a9948c34ecb362071c79b3cb34e"
+  },
+  "notes": [
+    "Default offline selection. All restored packets and original source spans checked.",
+    "Each arm hashes the ordered concatenation of raw SHA-256 digests of complete UTF-8 packets.",
+    "Full packet only. No host framing, model, billing or compliance measurement.",
+    "Paired savings are original minus opt-in including unchanged packets. Nearest-rank percentiles.",
+    "Legacy rejections simulate sending the opt-in wire directly to the old fixture reader."
+  ],
+  "runs": [
+    {
+      "budget": 900,
+      "all": {
+        "sessions": 200,
+        "packets": 464,
+        "quotes": 3447,
+        "projected": 404,
+        "legacy_rejections_on_opt_in_wire": 404,
+        "original_sha256": "786355d1b2eec00a9d4041f44e947cb4a856713f6ca8332fd8244604e77be382",
+        "opt_in_sha256": "d175d1e1b4cddb24ee497051c15e86ca5002655875c305a83f053936cb14ef69",
+        "bytes": {
+          "original": {
+            "total": 360876,
+            "min": 185,
+            "median": 853.0,
+            "max": 898,
+            "p05": 404,
+            "p25": 728,
+            "p75": 879,
+            "p90": 890,
+            "p95": 893,
+            "p99": 896
+          },
+          "opt_in": {
+            "total": 322824,
+            "min": 185,
+            "median": 751.5,
+            "max": 836,
+            "p05": 388,
+            "p25": 649,
+            "p75": 779,
+            "p90": 796,
+            "p95": 808,
+            "p99": 817
+          },
+          "saved": {
+            "total": 38052,
+            "min": 0,
+            "median": 88.0,
+            "max": 162,
+            "p05": 0,
+            "p25": 73,
+            "p75": 104,
+            "p90": 119,
+            "p95": 131,
+            "p99": 146
+          },
+          "saved_percent": 10.544,
+          "reduced": 404,
+          "unchanged": 60,
+          "increased": 0
+        },
+        "tokens": {
+          "original": {
+            "total": 99830,
+            "min": 44,
+            "median": 225.5,
+            "max": 283,
+            "p05": 103,
+            "p25": 201,
+            "p75": 246,
+            "p90": 260,
+            "p95": 266,
+            "p99": 276
+          },
+          "opt_in": {
+            "total": 88801,
+            "min": 44,
+            "median": 194.0,
+            "max": 256,
+            "p05": 101,
+            "p25": 177,
+            "p75": 224,
+            "p90": 237,
+            "p95": 243,
+            "p99": 249
+          },
+          "saved": {
+            "total": 11029,
+            "min": 0,
+            "median": 25.0,
+            "max": 51,
+            "p05": 0,
+            "p25": 19,
+            "p75": 32,
+            "p90": 36,
+            "p95": 39,
+            "p99": 44
+          },
+          "saved_percent": 11.048,
+          "reduced": 404,
+          "unchanged": 60,
+          "increased": 0
+        }
+      },
+      "by_language": {
+        "en": {
+          "sessions": 100,
+          "packets": 229,
+          "quotes": 1781,
+          "projected": 204,
+          "legacy_rejections_on_opt_in_wire": 204,
+          "original_sha256": "0ca8f166bba984d90452542f83bdab562ff5b6f152ee8f2ddfd14789a4c9666b",
+          "opt_in_sha256": "0c6718e3ba4008ed3e86bab366e63be1d2b46293bdbb042b6d817bd32da05c95",
+          "bytes": {
+            "original": {
+              "total": 178796,
+              "min": 190,
+              "median": 857,
+              "max": 898,
+              "p05": 405,
+              "p25": 735,
+              "p75": 879,
+              "p90": 890,
+              "p95": 891,
+              "p99": 896
+            },
+            "opt_in": {
+              "total": 158085,
+              "min": 190,
+              "median": 748,
+              "max": 808,
+              "p05": 388,
+              "p25": 648,
+              "p75": 772,
+              "p90": 783,
+              "p95": 789,
+              "p99": 800
+            },
+            "saved": {
+              "total": 20711,
+              "min": 0,
+              "median": 102,
+              "max": 162,
+              "p05": 0,
+              "p25": 80,
+              "p75": 110,
+              "p90": 125,
+              "p95": 132,
+              "p99": 148
+            },
+            "saved_percent": 11.584,
+            "reduced": 204,
+            "unchanged": 25,
+            "increased": 0
+          },
+          "tokens": {
+            "original": {
+              "total": 46360,
+              "min": 44,
+              "median": 217,
+              "max": 252,
+              "p05": 101,
+              "p25": 194,
+              "p75": 228,
+              "p90": 236,
+              "p95": 240,
+              "p99": 247
+            },
+            "opt_in": {
+              "total": 39873,
+              "min": 44,
+              "median": 186,
+              "max": 217,
+              "p05": 95,
+              "p25": 168,
+              "p75": 193,
+              "p90": 199,
+              "p95": 202,
+              "p99": 208
+            },
+            "saved": {
+              "total": 6487,
+              "min": 0,
+              "median": 31,
+              "max": 51,
+              "p05": 0,
+              "p25": 26,
+              "p75": 35,
+              "p90": 39,
+              "p95": 41,
+              "p99": 49
+            },
+            "saved_percent": 13.993,
+            "reduced": 204,
+            "unchanged": 25,
+            "increased": 0
+          }
+        },
+        "zh": {
+          "sessions": 100,
+          "packets": 235,
+          "quotes": 1666,
+          "projected": 200,
+          "legacy_rejections_on_opt_in_wire": 200,
+          "original_sha256": "8b6a249d46b34cc1fe3e56314d177ad33c35d78795ca048ac0da17d672af291e",
+          "opt_in_sha256": "50124dde883fc12bca026b1621c99d6de7b01634c0d4964570b69dbcf4e50ac4",
+          "bytes": {
+            "original": {
+              "total": 182080,
+              "min": 185,
+              "median": 848,
+              "max": 897,
+              "p05": 379,
+              "p25": 728,
+              "p75": 880,
+              "p90": 891,
+              "p95": 894,
+              "p99": 896
+            },
+            "opt_in": {
+              "total": 164739,
+              "min": 185,
+              "median": 759,
+              "max": 836,
+              "p05": 379,
+              "p25": 656,
+              "p75": 787,
+              "p90": 807,
+              "p95": 814,
+              "p99": 822
+            },
+            "saved": {
+              "total": 17341,
+              "min": 0,
+              "median": 74,
+              "max": 149,
+              "p05": 0,
+              "p25": 65,
+              "p75": 89,
+              "p90": 118,
+              "p95": 131,
+              "p99": 138
+            },
+            "saved_percent": 9.524,
+            "reduced": 200,
+            "unchanged": 35,
+            "increased": 0
+          },
+          "tokens": {
+            "original": {
+              "total": 53470,
+              "min": 48,
+              "median": 246,
+              "max": 283,
+              "p05": 108,
+              "p25": 214,
+              "p75": 257,
+              "p90": 266,
+              "p95": 272,
+              "p99": 276
+            },
+            "opt_in": {
+              "total": 48928,
+              "min": 48,
+              "median": 224,
+              "max": 256,
+              "p05": 108,
+              "p25": 198,
+              "p75": 234,
+              "p90": 243,
+              "p95": 247,
+              "p99": 254
+            },
+            "saved": {
+              "total": 4542,
+              "min": 0,
+              "median": 19,
+              "max": 39,
+              "p05": 0,
+              "p25": 17,
+              "p75": 23,
+              "p90": 31,
+              "p95": 35,
+              "p99": 37
+            },
+            "saved_percent": 8.494,
+            "reduced": 200,
+            "unchanged": 35,
+            "increased": 0
+          }
+        }
+      }
+    },
+    {
+      "budget": 3600,
+      "all": {
+        "sessions": 200,
+        "packets": 464,
+        "quotes": 10043,
+        "projected": 415,
+        "legacy_rejections_on_opt_in_wire": 415,
+        "original_sha256": "4a22493aa40fb4c1e7eff518e21c35ffd0eb4670974f129265108bcfc5c90f62",
+        "opt_in_sha256": "d9fc7f5b7a11336deaba64c78d417cf39b5fe6ada12399570cdac2b2a4711d6a",
+        "bytes": {
+          "original": {
+            "total": 898225,
+            "min": 185,
+            "median": 1778.0,
+            "max": 3596,
+            "p05": 404,
+            "p25": 779,
+            "p75": 3391,
+            "p90": 3579,
+            "p95": 3587,
+            "p99": 3594
+          },
+          "opt_in": {
+            "total": 759123,
+            "min": 185,
+            "median": 1465.5,
+            "max": 3154,
+            "p05": 388,
+            "p25": 689,
+            "p75": 2823,
+            "p90": 3003,
+            "p95": 3049,
+            "p99": 3137
+          },
+          "saved": {
+            "total": 139102,
+            "min": 0,
+            "median": 272.0,
+            "max": 748,
+            "p05": 0,
+            "p25": 88,
+            "p75": 508,
+            "p90": 590,
+            "p95": 627,
+            "p99": 703
+          },
+          "saved_percent": 15.486,
+          "reduced": 415,
+          "unchanged": 49,
+          "increased": 0
+        },
+        "tokens": {
+          "original": {
+            "total": 253767,
+            "min": 44,
+            "median": 505.5,
+            "max": 1123,
+            "p05": 103,
+            "p25": 222,
+            "p75": 896,
+            "p90": 1024,
+            "p95": 1086,
+            "p99": 1109
+          },
+          "opt_in": {
+            "total": 212293,
+            "min": 44,
+            "median": 424.5,
+            "max": 1001,
+            "p05": 101,
+            "p25": 195,
+            "p75": 708,
+            "p90": 885,
+            "p95": 962,
+            "p99": 986
+          },
+          "saved": {
+            "total": 41474,
+            "min": 0,
+            "median": 79.5,
+            "max": 249,
+            "p05": 0,
+            "p25": 26,
+            "p75": 139,
+            "p90": 195,
+            "p95": 206,
+            "p99": 230
+          },
+          "saved_percent": 16.343,
+          "reduced": 415,
+          "unchanged": 49,
+          "increased": 0
+        }
+      },
+      "by_language": {
+        "en": {
+          "sessions": 100,
+          "packets": 229,
+          "quotes": 5454,
+          "projected": 209,
+          "legacy_rejections_on_opt_in_wire": 209,
+          "original_sha256": "bc735fe0c9016f8a548adffcde21374502392aff4543be3905ab9946353b70dd",
+          "opt_in_sha256": "74c3e62d2481a510d8a1fc56d43696f5111e200f4a73338f2e3e6c33c5abe1fa",
+          "bytes": {
+            "original": {
+              "total": 461675,
+              "min": 190,
+              "median": 1881,
+              "max": 3596,
+              "p05": 405,
+              "p25": 803,
+              "p75": 3544,
+              "p90": 3585,
+              "p95": 3592,
+              "p99": 3595
+            },
+            "opt_in": {
+              "total": 384612,
+              "min": 190,
+              "median": 1583,
+              "max": 3053,
+              "p05": 388,
+              "p25": 712,
+              "p75": 2892,
+              "p90": 2989,
+              "p95": 3005,
+              "p99": 3033
+            },
+            "saved": {
+              "total": 77063,
+              "min": 0,
+              "median": 298,
+              "max": 748,
+              "p05": 0,
+              "p25": 102,
+              "p75": 579,
+              "p90": 627,
+              "p95": 677,
+              "p99": 717
+            },
+            "saved_percent": 16.692,
+            "reduced": 209,
+            "unchanged": 20,
+            "increased": 0
+          },
+          "tokens": {
+            "original": {
+              "total": 120669,
+              "min": 44,
+              "median": 497,
+              "max": 991,
+              "p05": 101,
+              "p25": 208,
+              "p75": 893,
+              "p90": 917,
+              "p95": 960,
+              "p99": 983
+            },
+            "opt_in": {
+              "total": 95663,
+              "min": 44,
+              "median": 406,
+              "max": 754,
+              "p05": 95,
+              "p25": 175,
+              "p75": 703,
+              "p90": 724,
+              "p95": 741,
+              "p99": 752
+            },
+            "saved": {
+              "total": 25006,
+              "min": 0,
+              "median": 99,
+              "max": 249,
+              "p05": 0,
+              "p25": 31,
+              "p75": 190,
+              "p90": 206,
+              "p95": 220,
+              "p99": 234
+            },
+            "saved_percent": 20.723,
+            "reduced": 209,
+            "unchanged": 20,
+            "increased": 0
+          }
+        },
+        "zh": {
+          "sessions": 100,
+          "packets": 235,
+          "quotes": 4589,
+          "projected": 206,
+          "legacy_rejections_on_opt_in_wire": 206,
+          "original_sha256": "ad778f67aaf8e1bbed0902b73a7f05292ed62cb11198e23642f12df6d50777f3",
+          "opt_in_sha256": "802ea472129e1ea167a4241c26fa5c185dc70f93d315397fd662d3b22e27cfbc",
+          "bytes": {
+            "original": {
+              "total": 436550,
+              "min": 185,
+              "median": 1684,
+              "max": 3595,
+              "p05": 379,
+              "p25": 774,
+              "p75": 2982,
+              "p90": 3556,
+              "p95": 3583,
+              "p99": 3594
+            },
+            "opt_in": {
+              "total": 374511,
+              "min": 185,
+              "median": 1427,
+              "max": 3154,
+              "p05": 379,
+              "p25": 688,
+              "p75": 2491,
+              "p90": 3039,
+              "p95": 3123,
+              "p99": 3143
+            },
+            "saved": {
+              "total": 62039,
+              "min": 0,
+              "median": 253,
+              "max": 644,
+              "p05": 0,
+              "p25": 80,
+              "p75": 440,
+              "p90": 523,
+              "p95": 538,
+              "p99": 589
+            },
+            "saved_percent": 14.211,
+            "reduced": 206,
+            "unchanged": 29,
+            "increased": 0
+          },
+          "tokens": {
+            "original": {
+              "total": 133098,
+              "min": 48,
+              "median": 509,
+              "max": 1123,
+              "p05": 108,
+              "p25": 230,
+              "p75": 959,
+              "p90": 1086,
+              "p95": 1103,
+              "p99": 1120
+            },
+            "opt_in": {
+              "total": 116630,
+              "min": 48,
+              "median": 440,
+              "max": 1001,
+              "p05": 108,
+              "p25": 207,
+              "p75": 820,
+              "p90": 962,
+              "p95": 979,
+              "p99": 988
+            },
+            "saved": {
+              "total": 16468,
+              "min": 0,
+              "median": 67,
+              "max": 171,
+              "p05": 0,
+              "p25": 21,
+              "p75": 117,
+              "p90": 139,
+              "p95": 143,
+              "p99": 157
+            },
+            "saved_percent": 12.373,
+            "reduced": 206,
+            "unchanged": 29,
+            "increased": 0
+          }
+        }
+      }
+    }
+  ]
+}

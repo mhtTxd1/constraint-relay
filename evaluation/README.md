@@ -1,5 +1,22 @@
 # Reproducing the evidence
 
+## 0.8 corrections, compact formatting and follow-up latency
+
+[Reader exercises and local scoring](blind08/results.md#run) · [中文解读](blind08/results.md#zh) · [Review](../docs/review.md#release-08) · [中文评测](../docs/review.zh-CN.md#release-08)
+
+Use a full checkout for the archived inputs. The three commands below use synthetic data. Only the token estimate needs `tiktoken` (0.14.0 in this run) and a cached `o200k_base` vocabulary. Run timings on an idle machine.
+
+```sh
+python -IB evaluation/reopened_cycles.py
+python -IB evaluation/quote_projection.py
+python -IB evaluation/long_followup.py --sizes 64 250 1000 2047 --repeats 5
+```
+
+- The first check enumerates 5,848 valid reopen and close sequences in English and Chinese. The sequences share templates and are correlated.
+- [Quote validation](results/quote-projection-0.8.json) reconstructs the standard packet, checks the original excerpts and estimates the token count of the handoff only.
+- [Cold process timings](results/long-followup-0.8.json) pair the current hook with v0.7.0. The English and Chinese cases deliberately repeat overlapping topics. The mixed case also includes unrelated messages.
+- [Client probes](results/host-probes-0.8.json) use the Codex, DeepSeek and CodeBuddy commands below. The Codex repeat case uses `--history short`, direct lookup uses split history and MCP uses the default connection settings. The output includes the fourth prompt of each CodeBuddy run and omits random session IDs.
+
 ## 0.7 local adaptation and retrieval
 
 Use a full Git clone with Python 3.10+ and the original history. Historical comparisons use `git archive` at fixed commits and current code from your checkout. The scripts below use synthetic messages. [Results and limitations](../docs/review.md#adaptive) · [中文](../docs/review.zh-CN.md#adaptive)

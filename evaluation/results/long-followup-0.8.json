@@ -1,0 +1,1148 @@
+{
+  "baseline_commit": "a69cf0e51e7e614aedc3601cf11b9367562dbf6f",
+  "package_sha256": {
+    "v0.7.0": "fdde5882e01a9ad83a44a582f0255a0b66753ad7fe3b2607fc6e352f29fcb6b2",
+    "current": "12df4fb89eb6150d5845474c7359c786d5af75b27858e5b76e81184dbb841860"
+  },
+  "python": "3.12.10",
+  "sqlite": "3.49.1",
+  "platform": "win32",
+  "mode": "cold Codex runner, host assist",
+  "budget_bytes": 3600,
+  "extra_bytes": 512,
+  "warmup_pairs": 1,
+  "measured_pairs": 5,
+  "order": "alternating per pair",
+  "speedup": "v0.7.0 ms / current ms",
+  "percentile": "nearest rank if n >= 20",
+  "results": [
+    {
+      "case": "en",
+      "turns": 64,
+      "first_measured": "v0.7.0",
+      "checks": {
+        "current": {
+          "handoff_bytes": 3536,
+          "handoff_quotes": 30,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 234,
+          "followup_quotes": 2
+        },
+        "v0.7.0": {
+          "handoff_bytes": 3536,
+          "handoff_quotes": 30,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 234,
+          "followup_quotes": 2
+        }
+      },
+      "timings": {
+        "handoff": {
+          "v0.7.0": {
+            "median_ms": 232.769,
+            "samples_ms": [
+              222.689,
+              232.769,
+              227.359,
+              246.823,
+              235.013
+            ]
+          },
+          "current": {
+            "median_ms": 204.858,
+            "samples_ms": [
+              210.056,
+              204.858,
+              198.643,
+              217.739,
+              202.562
+            ]
+          },
+          "median_paired_speedup": 1.1362
+        },
+        "quiet": {
+          "v0.7.0": {
+            "median_ms": 79.318,
+            "samples_ms": [
+              80.245,
+              79.535,
+              71.771,
+              76.979,
+              79.318
+            ]
+          },
+          "current": {
+            "median_ms": 81.251,
+            "samples_ms": [
+              82.052,
+              86.999,
+              80.934,
+              81.251,
+              76.963
+            ]
+          },
+          "median_paired_speedup": 0.9474
+        },
+        "followup": {
+          "v0.7.0": {
+            "median_ms": 244.912,
+            "samples_ms": [
+              241.717,
+              244.703,
+              273.736,
+              250.876,
+              244.912
+            ]
+          },
+          "current": {
+            "median_ms": 236.491,
+            "samples_ms": [
+              231.017,
+              239.437,
+              261.238,
+              236.491,
+              235.238
+            ]
+          },
+          "median_paired_speedup": 1.0463
+        }
+      }
+    },
+    {
+      "case": "zh",
+      "turns": 64,
+      "first_measured": "current",
+      "checks": {
+        "v0.7.0": {
+          "handoff_bytes": 3536,
+          "handoff_quotes": 32,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 231,
+          "followup_quotes": 2
+        },
+        "current": {
+          "handoff_bytes": 3536,
+          "handoff_quotes": 32,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 231,
+          "followup_quotes": 2
+        }
+      },
+      "timings": {
+        "handoff": {
+          "v0.7.0": {
+            "median_ms": 235.011,
+            "samples_ms": [
+              243.276,
+              230.9,
+              241.298,
+              229.612,
+              235.011
+            ]
+          },
+          "current": {
+            "median_ms": 207.893,
+            "samples_ms": [
+              201.713,
+              204.829,
+              210.451,
+              207.893,
+              214.113
+            ]
+          },
+          "median_paired_speedup": 1.1273
+        },
+        "quiet": {
+          "v0.7.0": {
+            "median_ms": 82.666,
+            "samples_ms": [
+              85.632,
+              79.429,
+              86.158,
+              82.666,
+              78.407
+            ]
+          },
+          "current": {
+            "median_ms": 85.681,
+            "samples_ms": [
+              87.552,
+              84.44,
+              89.737,
+              77.259,
+              85.681
+            ]
+          },
+          "median_paired_speedup": 0.9601
+        },
+        "followup": {
+          "v0.7.0": {
+            "median_ms": 246.604,
+            "samples_ms": [
+              243.768,
+              246.381,
+              246.604,
+              257.777,
+              254.46
+            ]
+          },
+          "current": {
+            "median_ms": 237.113,
+            "samples_ms": [
+              249.975,
+              230.33,
+              237.113,
+              233.98,
+              252.176
+            ]
+          },
+          "median_paired_speedup": 1.04
+        }
+      }
+    },
+    {
+      "case": "mixed",
+      "turns": 64,
+      "first_measured": "v0.7.0",
+      "checks": {
+        "current": {
+          "handoff_bytes": 3595,
+          "handoff_quotes": 37,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 199,
+          "followup_quotes": 2
+        },
+        "v0.7.0": {
+          "handoff_bytes": 3595,
+          "handoff_quotes": 37,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 199,
+          "followup_quotes": 2
+        }
+      },
+      "timings": {
+        "handoff": {
+          "v0.7.0": {
+            "median_ms": 219.131,
+            "samples_ms": [
+              237.677,
+              232.945,
+              216.254,
+              215.099,
+              219.131
+            ]
+          },
+          "current": {
+            "median_ms": 215.837,
+            "samples_ms": [
+              220.036,
+              237.873,
+              206.471,
+              205.362,
+              215.837
+            ]
+          },
+          "median_paired_speedup": 1.0474
+        },
+        "quiet": {
+          "v0.7.0": {
+            "median_ms": 78.071,
+            "samples_ms": [
+              80.95,
+              91.644,
+              71.246,
+              70.865,
+              78.071
+            ]
+          },
+          "current": {
+            "median_ms": 76.784,
+            "samples_ms": [
+              81.317,
+              93.961,
+              74.939,
+              76.784,
+              76.343
+            ]
+          },
+          "median_paired_speedup": 0.9753
+        },
+        "followup": {
+          "v0.7.0": {
+            "median_ms": 228.215,
+            "samples_ms": [
+              259.981,
+              232.244,
+              223.157,
+              228.215,
+              227.582
+            ]
+          },
+          "current": {
+            "median_ms": 220.387,
+            "samples_ms": [
+              236.838,
+              218.635,
+              220.387,
+              225.976,
+              219.622
+            ]
+          },
+          "median_paired_speedup": 1.0362
+        }
+      }
+    },
+    {
+      "case": "en",
+      "turns": 250,
+      "first_measured": "current",
+      "checks": {
+        "v0.7.0": {
+          "handoff_bytes": 3483,
+          "handoff_quotes": 29,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 234,
+          "followup_quotes": 2
+        },
+        "current": {
+          "handoff_bytes": 3483,
+          "handoff_quotes": 29,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 234,
+          "followup_quotes": 2
+        }
+      },
+      "timings": {
+        "handoff": {
+          "v0.7.0": {
+            "median_ms": 234.868,
+            "samples_ms": [
+              236.687,
+              236.442,
+              234.651,
+              234.868,
+              233.307
+            ]
+          },
+          "current": {
+            "median_ms": 218.68,
+            "samples_ms": [
+              230.657,
+              215.233,
+              218.847,
+              218.68,
+              216.402
+            ]
+          },
+          "median_paired_speedup": 1.074
+        },
+        "quiet": {
+          "v0.7.0": {
+            "median_ms": 71.07,
+            "samples_ms": [
+              68.61,
+              71.07,
+              72.649,
+              72.166,
+              70.988
+            ]
+          },
+          "current": {
+            "median_ms": 75.787,
+            "samples_ms": [
+              78.833,
+              72.937,
+              76.684,
+              75.787,
+              72.83
+            ]
+          },
+          "median_paired_speedup": 0.9522
+        },
+        "followup": {
+          "v0.7.0": {
+            "median_ms": 269.662,
+            "samples_ms": [
+              269.662,
+              268.293,
+              277.509,
+              268.509,
+              274.865
+            ]
+          },
+          "current": {
+            "median_ms": 259.554,
+            "samples_ms": [
+              259.554,
+              259.942,
+              256.995,
+              264.943,
+              257.541
+            ]
+          },
+          "median_paired_speedup": 1.0389
+        }
+      }
+    },
+    {
+      "case": "zh",
+      "turns": 250,
+      "first_measured": "v0.7.0",
+      "checks": {
+        "current": {
+          "handoff_bytes": 3494,
+          "handoff_quotes": 31,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 231,
+          "followup_quotes": 2
+        },
+        "v0.7.0": {
+          "handoff_bytes": 3494,
+          "handoff_quotes": 31,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 231,
+          "followup_quotes": 2
+        }
+      },
+      "timings": {
+        "handoff": {
+          "v0.7.0": {
+            "median_ms": 218.644,
+            "samples_ms": [
+              219.96,
+              225.238,
+              214.869,
+              216.575,
+              218.644
+            ]
+          },
+          "current": {
+            "median_ms": 197.086,
+            "samples_ms": [
+              197.086,
+              216.537,
+              201.156,
+              191.562,
+              188.449
+            ]
+          },
+          "median_paired_speedup": 1.1161
+        },
+        "quiet": {
+          "v0.7.0": {
+            "median_ms": 72.578,
+            "samples_ms": [
+              74.885,
+              68.725,
+              70.512,
+              72.578,
+              72.734
+            ]
+          },
+          "current": {
+            "median_ms": 74.987,
+            "samples_ms": [
+              74.806,
+              72.637,
+              78.455,
+              74.987,
+              75.177
+            ]
+          },
+          "median_paired_speedup": 0.9675
+        },
+        "followup": {
+          "v0.7.0": {
+            "median_ms": 253.041,
+            "samples_ms": [
+              259.088,
+              252.461,
+              253.041,
+              258.049,
+              250.438
+            ]
+          },
+          "current": {
+            "median_ms": 207.901,
+            "samples_ms": [
+              221.092,
+              207.901,
+              209.712,
+              207.333,
+              205.882
+            ]
+          },
+          "median_paired_speedup": 1.2143
+        }
+      }
+    },
+    {
+      "case": "mixed",
+      "turns": 250,
+      "first_measured": "current",
+      "checks": {
+        "v0.7.0": {
+          "handoff_bytes": 3585,
+          "handoff_quotes": 36,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 199,
+          "followup_quotes": 2
+        },
+        "current": {
+          "handoff_bytes": 3585,
+          "handoff_quotes": 36,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 199,
+          "followup_quotes": 2
+        }
+      },
+      "timings": {
+        "handoff": {
+          "v0.7.0": {
+            "median_ms": 223.139,
+            "samples_ms": [
+              236.818,
+              221.351,
+              220.563,
+              224.663,
+              223.139
+            ]
+          },
+          "current": {
+            "median_ms": 208.467,
+            "samples_ms": [
+              204.727,
+              205.686,
+              208.589,
+              208.595,
+              208.467
+            ]
+          },
+          "median_paired_speedup": 1.0762
+        },
+        "quiet": {
+          "v0.7.0": {
+            "median_ms": 69.264,
+            "samples_ms": [
+              69.264,
+              67.073,
+              71.117,
+              69.435,
+              68.921
+            ]
+          },
+          "current": {
+            "median_ms": 73.068,
+            "samples_ms": [
+              75.058,
+              72.903,
+              73.068,
+              73.403,
+              72.806
+            ]
+          },
+          "median_paired_speedup": 0.9459
+        },
+        "followup": {
+          "v0.7.0": {
+            "median_ms": 229.154,
+            "samples_ms": [
+              229.154,
+              225.774,
+              227.802,
+              230.93,
+              229.382
+            ]
+          },
+          "current": {
+            "median_ms": 220.939,
+            "samples_ms": [
+              220.781,
+              226.989,
+              219.37,
+              229.069,
+              220.939
+            ]
+          },
+          "median_paired_speedup": 1.0379
+        }
+      }
+    },
+    {
+      "case": "en",
+      "turns": 1000,
+      "first_measured": "v0.7.0",
+      "checks": {
+        "current": {
+          "handoff_bytes": 3485,
+          "handoff_quotes": 29,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 234,
+          "followup_quotes": 2
+        },
+        "v0.7.0": {
+          "handoff_bytes": 3485,
+          "handoff_quotes": 29,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 234,
+          "followup_quotes": 2
+        }
+      },
+      "timings": {
+        "handoff": {
+          "v0.7.0": {
+            "median_ms": 305.172,
+            "samples_ms": [
+              305.172,
+              304.834,
+              307.918,
+              302.675,
+              317.927
+            ]
+          },
+          "current": {
+            "median_ms": 319.94,
+            "samples_ms": [
+              320.611,
+              319.94,
+              309.097,
+              306.306,
+              320.614
+            ]
+          },
+          "median_paired_speedup": 0.9881
+        },
+        "quiet": {
+          "v0.7.0": {
+            "median_ms": 68.649,
+            "samples_ms": [
+              68.712,
+              68.649,
+              66.582,
+              66.311,
+              68.761
+            ]
+          },
+          "current": {
+            "median_ms": 72.774,
+            "samples_ms": [
+              72.974,
+              70.595,
+              72.754,
+              72.774,
+              76.732
+            ]
+          },
+          "median_paired_speedup": 0.9152
+        },
+        "followup": {
+          "v0.7.0": {
+            "median_ms": 686.054,
+            "samples_ms": [
+              686.054,
+              691.346,
+              685.197,
+              687.077,
+              675.77
+            ]
+          },
+          "current": {
+            "median_ms": 422.001,
+            "samples_ms": [
+              418.814,
+              495.47,
+              425.235,
+              416.731,
+              422.001
+            ]
+          },
+          "median_paired_speedup": 1.6113
+        }
+      }
+    },
+    {
+      "case": "zh",
+      "turns": 1000,
+      "first_measured": "current",
+      "checks": {
+        "v0.7.0": {
+          "handoff_bytes": 3496,
+          "handoff_quotes": 31,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 231,
+          "followup_quotes": 2
+        },
+        "current": {
+          "handoff_bytes": 3496,
+          "handoff_quotes": 31,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 231,
+          "followup_quotes": 2
+        }
+      },
+      "timings": {
+        "handoff": {
+          "v0.7.0": {
+            "median_ms": 250.735,
+            "samples_ms": [
+              253.154,
+              252.388,
+              250.671,
+              250.735,
+              243.796
+            ]
+          },
+          "current": {
+            "median_ms": 234.567,
+            "samples_ms": [
+              227.962,
+              236.133,
+              234.567,
+              243.705,
+              229.686
+            ]
+          },
+          "median_paired_speedup": 1.0687
+        },
+        "quiet": {
+          "v0.7.0": {
+            "median_ms": 68.358,
+            "samples_ms": [
+              70.665,
+              68.713,
+              66.072,
+              68.358,
+              63.512
+            ]
+          },
+          "current": {
+            "median_ms": 73.0,
+            "samples_ms": [
+              74.404,
+              74.614,
+              70.893,
+              73.0,
+              68.798
+            ]
+          },
+          "median_paired_speedup": 0.932
+        },
+        "followup": {
+          "v0.7.0": {
+            "median_ms": 703.453,
+            "samples_ms": [
+              705.206,
+              704.728,
+              700.113,
+              698.705,
+              703.453
+            ]
+          },
+          "current": {
+            "median_ms": 236.049,
+            "samples_ms": [
+              245.17,
+              231.467,
+              236.049,
+              237.028,
+              235.554
+            ]
+          },
+          "median_paired_speedup": 2.966
+        }
+      }
+    },
+    {
+      "case": "mixed",
+      "turns": 1000,
+      "first_measured": "v0.7.0",
+      "checks": {
+        "current": {
+          "handoff_bytes": 3587,
+          "handoff_quotes": 36,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 199,
+          "followup_quotes": 2
+        },
+        "v0.7.0": {
+          "handoff_bytes": 3587,
+          "handoff_quotes": 36,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 199,
+          "followup_quotes": 2
+        }
+      },
+      "timings": {
+        "handoff": {
+          "v0.7.0": {
+            "median_ms": 280.882,
+            "samples_ms": [
+              280.622,
+              287.996,
+              280.882,
+              290.885,
+              278.287
+            ]
+          },
+          "current": {
+            "median_ms": 282.294,
+            "samples_ms": [
+              282.294,
+              277.07,
+              288.394,
+              282.828,
+              276.223
+            ]
+          },
+          "median_paired_speedup": 1.0075
+        },
+        "quiet": {
+          "v0.7.0": {
+            "median_ms": 68.794,
+            "samples_ms": [
+              75.733,
+              68.794,
+              69.317,
+              67.04,
+              66.653
+            ]
+          },
+          "current": {
+            "median_ms": 74.564,
+            "samples_ms": [
+              72.696,
+              75.234,
+              74.564,
+              72.85,
+              74.655
+            ]
+          },
+          "median_paired_speedup": 0.9202
+        },
+        "followup": {
+          "v0.7.0": {
+            "median_ms": 285.419,
+            "samples_ms": [
+              285.419,
+              291.618,
+              275.349,
+              281.847,
+              286.23
+            ]
+          },
+          "current": {
+            "median_ms": 281.326,
+            "samples_ms": [
+              285.538,
+              281.326,
+              269.452,
+              285.921,
+              273.687
+            ]
+          },
+          "median_paired_speedup": 1.0219
+        }
+      }
+    },
+    {
+      "case": "en",
+      "turns": 2047,
+      "first_measured": "current",
+      "checks": {
+        "v0.7.0": {
+          "handoff_bytes": 3542,
+          "handoff_quotes": 29,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 234,
+          "followup_quotes": 2
+        },
+        "current": {
+          "handoff_bytes": 3542,
+          "handoff_quotes": 29,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 234,
+          "followup_quotes": 2
+        }
+      },
+      "timings": {
+        "handoff": {
+          "v0.7.0": {
+            "median_ms": 424.81,
+            "samples_ms": [
+              416.639,
+              426.139,
+              427.205,
+              424.81,
+              420.172
+            ]
+          },
+          "current": {
+            "median_ms": 463.427,
+            "samples_ms": [
+              448.211,
+              471.503,
+              463.9,
+              463.427,
+              456.322
+            ]
+          },
+          "median_paired_speedup": 0.9208
+        },
+        "quiet": {
+          "v0.7.0": {
+            "median_ms": 68.931,
+            "samples_ms": [
+              68.415,
+              72.617,
+              70.779,
+              68.931,
+              68.777
+            ]
+          },
+          "current": {
+            "median_ms": 74.729,
+            "samples_ms": [
+              74.729,
+              74.517,
+              76.832,
+              72.713,
+              74.876
+            ]
+          },
+          "median_paired_speedup": 0.9212
+        },
+        "followup": {
+          "v0.7.0": {
+            "median_ms": 2025.399,
+            "samples_ms": [
+              2059.246,
+              2042.018,
+              2025.399,
+              1999.473,
+              1996.515
+            ]
+          },
+          "current": {
+            "median_ms": 671.957,
+            "samples_ms": [
+              669.847,
+              680.687,
+              674.93,
+              668.096,
+              671.957
+            ]
+          },
+          "median_paired_speedup": 2.9999
+        }
+      }
+    },
+    {
+      "case": "zh",
+      "turns": 2047,
+      "first_measured": "v0.7.0",
+      "checks": {
+        "current": {
+          "handoff_bytes": 3557,
+          "handoff_quotes": 31,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 231,
+          "followup_quotes": 2
+        },
+        "v0.7.0": {
+          "handoff_bytes": 3557,
+          "handoff_quotes": 31,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 231,
+          "followup_quotes": 2
+        }
+      },
+      "timings": {
+        "handoff": {
+          "v0.7.0": {
+            "median_ms": 313.111,
+            "samples_ms": [
+              327.168,
+              310.748,
+              314.885,
+              313.111,
+              312.855
+            ]
+          },
+          "current": {
+            "median_ms": 300.448,
+            "samples_ms": [
+              301.085,
+              300.448,
+              295.978,
+              308.89,
+              297.812
+            ]
+          },
+          "median_paired_speedup": 1.0505
+        },
+        "quiet": {
+          "v0.7.0": {
+            "median_ms": 71.013,
+            "samples_ms": [
+              71.047,
+              71.152,
+              71.013,
+              68.702,
+              68.962
+            ]
+          },
+          "current": {
+            "median_ms": 76.525,
+            "samples_ms": [
+              76.525,
+              73.07,
+              76.702,
+              74.712,
+              76.75
+            ]
+          },
+          "median_paired_speedup": 0.9258
+        },
+        "followup": {
+          "v0.7.0": {
+            "median_ms": 2202.753,
+            "samples_ms": [
+              2187.121,
+              2217.687,
+              2246.429,
+              2169.307,
+              2202.753
+            ]
+          },
+          "current": {
+            "median_ms": 289.516,
+            "samples_ms": [
+              298.464,
+              286.94,
+              289.516,
+              290.998,
+              288.968
+            ]
+          },
+          "median_paired_speedup": 7.6228
+        }
+      }
+    },
+    {
+      "case": "mixed",
+      "turns": 2047,
+      "first_measured": "current",
+      "checks": {
+        "v0.7.0": {
+          "handoff_bytes": 3556,
+          "handoff_quotes": 35,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 199,
+          "followup_quotes": 2
+        },
+        "current": {
+          "handoff_bytes": 3556,
+          "handoff_quotes": 35,
+          "handoff_extra_bytes": 0,
+          "quiet_bytes": 0,
+          "followup_bytes": 199,
+          "followup_quotes": 2
+        }
+      },
+      "timings": {
+        "handoff": {
+          "v0.7.0": {
+            "median_ms": 386.905,
+            "samples_ms": [
+              442.999,
+              378.585,
+              386.905,
+              377.115,
+              393.557
+            ]
+          },
+          "current": {
+            "median_ms": 395.71,
+            "samples_ms": [
+              440.445,
+              417.15,
+              392.852,
+              390.221,
+              395.71
+            ]
+          },
+          "median_paired_speedup": 0.9849
+        },
+        "quiet": {
+          "v0.7.0": {
+            "median_ms": 71.184,
+            "samples_ms": [
+              77.227,
+              70.947,
+              71.184,
+              73.453,
+              68.481
+            ]
+          },
+          "current": {
+            "median_ms": 75.038,
+            "samples_ms": [
+              77.912,
+              73.235,
+              74.626,
+              75.038,
+              76.524
+            ]
+          },
+          "median_paired_speedup": 0.9688
+        },
+        "followup": {
+          "v0.7.0": {
+            "median_ms": 386.76,
+            "samples_ms": [
+              394.244,
+              386.688,
+              386.76,
+              384.143,
+              391.661
+            ]
+          },
+          "current": {
+            "median_ms": 369.03,
+            "samples_ms": [
+              378.748,
+              364.838,
+              369.03,
+              363.295,
+              373.942
+            ]
+          },
+          "median_paired_speedup": 1.048
+        }
+      }
+    }
+  ]
+}

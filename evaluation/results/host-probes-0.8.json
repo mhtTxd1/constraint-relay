@@ -1,0 +1,552 @@
+{
+  "relay": "0.8.0",
+  "revision": "50b6f742323e920224bfb917acd3249c3904bb6f",
+  "scope": [
+    "Each configuration ran once with disposable synthetic sessions and scripted loopback providers.",
+    "Checks cover CLI events and outgoing request content. No model quality, billing or desktop compatibility measured.",
+    "Lists of quotes in the CodeBuddy results are synthetic prompt numbers. The random DeepSeek session identifier is omitted."
+  ],
+  "codex_assist_smoke": {
+    "base_budget": 900,
+    "provider": "scripted loopback",
+    "passed": true,
+    "off": {
+      "codex": "0.180.0",
+      "user_turns": 13,
+      "loopback_requests": 14,
+      "compact_bytes": 865,
+      "added_bytes": 0,
+      "checks": [],
+      "target_in_replacement_history": false,
+      "wire_target_count": 0,
+      "extra_submit_bytes": 0
+    },
+    "host": {
+      "codex": "0.180.0",
+      "user_turns": 13,
+      "loopback_requests": 14,
+      "compact_bytes": 1111,
+      "added_bytes": 246,
+      "checks": [
+        3,
+        4,
+        5
+      ],
+      "target_in_replacement_history": false,
+      "wire_target_count": 1,
+      "extra_submit_bytes": 0
+    },
+    "host_table": {
+      "codex": "0.180.0",
+      "user_turns": 13,
+      "loopback_requests": 14,
+      "compact_bytes": 963,
+      "added_bytes": 246,
+      "checks": [
+        3,
+        4,
+        5
+      ],
+      "target_in_replacement_history": false,
+      "wire_target_count": 1,
+      "extra_submit_bytes": 0
+    },
+    "displaced": 0
+  },
+  "codex_question_smoke": {
+    "base_budget": 900,
+    "provider": "scripted loopback",
+    "passed": true,
+    "off": {
+      "codex": "0.180.0",
+      "compact_bytes": 771,
+      "compact_extra": 0,
+      "user_turns": 9,
+      "loopback_requests": 10,
+      "followup_bytes": 0,
+      "wire_target_counts": [
+        0,
+        0
+      ],
+      "repeat_hook_bytes": 0,
+      "native_copies": 0
+    },
+    "host": {
+      "codex": "0.180.0",
+      "compact_bytes": 771,
+      "compact_extra": 0,
+      "user_turns": 9,
+      "loopback_requests": 10,
+      "followup_bytes": 190,
+      "wire_target_counts": [
+        1,
+        1
+      ],
+      "repeat_hook_bytes": 0,
+      "native_copies": 0
+    }
+  },
+  "codex_native_lookback": [
+    {
+      "mode": "adaptive",
+      "input": "question",
+      "history": "split",
+      "budget": 900,
+      "codex": "0.180.0",
+      "recorded_before_compact": 6,
+      "compact_bytes": 769,
+      "selected_rules": 3,
+      "turn_1_omitted": true,
+      "summary_quotes": 0,
+      "native_quotes": 0,
+      "hook_bytes": 178,
+      "wire_quotes": 1,
+      "user_quotes": 0,
+      "developer_quotes": 1,
+      "loopback_requests": 8,
+      "passed": true
+    },
+    {
+      "mode": "adaptive",
+      "input": "ordinary",
+      "history": "split",
+      "budget": 900,
+      "codex": "0.180.0",
+      "recorded_before_compact": 6,
+      "compact_bytes": 769,
+      "selected_rules": 3,
+      "turn_1_omitted": true,
+      "summary_quotes": 0,
+      "native_quotes": 0,
+      "hook_bytes": 0,
+      "wire_quotes": 0,
+      "user_quotes": 0,
+      "developer_quotes": 0,
+      "loopback_requests": 8,
+      "passed": true
+    },
+    {
+      "mode": "classic",
+      "input": "question",
+      "history": "split",
+      "budget": 900,
+      "codex": "0.180.0",
+      "recorded_before_compact": 6,
+      "compact_bytes": 769,
+      "selected_rules": 3,
+      "turn_1_omitted": true,
+      "summary_quotes": 0,
+      "native_quotes": 0,
+      "hook_bytes": 0,
+      "wire_quotes": 0,
+      "user_quotes": 0,
+      "developer_quotes": 0,
+      "loopback_requests": 8,
+      "passed": true
+    },
+    {
+      "mode": "classic",
+      "input": "ordinary",
+      "history": "split",
+      "budget": 900,
+      "codex": "0.180.0",
+      "recorded_before_compact": 6,
+      "compact_bytes": 769,
+      "selected_rules": 3,
+      "turn_1_omitted": true,
+      "summary_quotes": 0,
+      "native_quotes": 0,
+      "hook_bytes": 0,
+      "wire_quotes": 0,
+      "user_quotes": 0,
+      "developer_quotes": 0,
+      "loopback_requests": 8,
+      "passed": true
+    }
+  ],
+  "codex_repeat_smoke": {
+    "relay": "0.8.0",
+    "history": "short",
+    "budget": 900,
+    "passed": true,
+    "adaptive": {
+      "codex": "0.180.0",
+      "sources": 13,
+      "compactions": 2,
+      "loopback_requests": 15,
+      "first": {
+        "bytes": 863,
+        "selected": [
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "omitted": [
+          3,
+          4
+        ],
+        "repeated": 0,
+        "short_notice": false,
+        "pack_reassertions": 0,
+        "native_target_hits": 1,
+        "user_target_hits": 2,
+        "native_original_messages": 1,
+        "user_original_messages": 1,
+        "native_reassertions": 0,
+        "summary_target_hits": 0,
+        "user_reassertions": 1,
+        "developer_reassertions": 0,
+        "wire_reassertions": 1,
+        "wire_target_hits": 2,
+        "exact_developer_packs": 1,
+        "prompt_bytes": 33,
+        "submit_bytes": 0
+      },
+      "second": {
+        "bytes": 876,
+        "selected": [
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "omitted": [
+          3,
+          4
+        ],
+        "repeated": 1,
+        "short_notice": true,
+        "pack_reassertions": 1,
+        "native_target_hits": 2,
+        "user_target_hits": 2,
+        "native_original_messages": 1,
+        "user_original_messages": 1,
+        "native_reassertions": 1,
+        "summary_target_hits": 0,
+        "user_reassertions": 1,
+        "developer_reassertions": 1,
+        "wire_reassertions": 2,
+        "wire_target_hits": 3,
+        "exact_developer_packs": 1,
+        "prompt_bytes": 17,
+        "submit_bytes": 0
+      }
+    },
+    "classic": {
+      "codex": "0.180.0",
+      "sources": 13,
+      "compactions": 2,
+      "loopback_requests": 15,
+      "first": {
+        "bytes": 863,
+        "selected": [
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "omitted": [
+          3,
+          4
+        ],
+        "repeated": 0,
+        "short_notice": false,
+        "pack_reassertions": 0,
+        "native_target_hits": 1,
+        "user_target_hits": 2,
+        "native_original_messages": 1,
+        "user_original_messages": 1,
+        "native_reassertions": 0,
+        "summary_target_hits": 0,
+        "user_reassertions": 1,
+        "developer_reassertions": 0,
+        "wire_reassertions": 1,
+        "wire_target_hits": 2,
+        "exact_developer_packs": 1,
+        "prompt_bytes": 33,
+        "submit_bytes": 0
+      },
+      "second": {
+        "bytes": 866,
+        "selected": [
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "omitted": [
+          3,
+          4,
+          12
+        ],
+        "repeated": 0,
+        "short_notice": false,
+        "pack_reassertions": 0,
+        "native_target_hits": 2,
+        "user_target_hits": 2,
+        "native_original_messages": 1,
+        "user_original_messages": 1,
+        "native_reassertions": 1,
+        "summary_target_hits": 0,
+        "user_reassertions": 1,
+        "developer_reassertions": 0,
+        "wire_reassertions": 1,
+        "wire_target_hits": 2,
+        "exact_developer_packs": 1,
+        "prompt_bytes": 17,
+        "submit_bytes": 0
+      }
+    },
+    "comparison": {
+      "retained": 9,
+      "displaced": 0,
+      "added": 1,
+      "unique_delivery": false,
+      "detailed_bytes": 919,
+      "notice_saved_bytes": 43,
+      "net_bytes": 10
+    }
+  },
+  "codex_mcp_smoke": {
+    "provider": "scripted loopback SSE",
+    "mcp_connection_sharing": "default",
+    "loopback_requests": 2,
+    "passed": true,
+    "checkpoint_write_listed": false,
+    "relay_tools": [
+      "relay_context",
+      "relay_search",
+      "relay_turn"
+    ],
+    "query": "What was the cache ceiling we agreed on earlier?",
+    "match": "topic",
+    "evidence_only": true,
+    "turn": 2,
+    "quote": "The cache ceiling is 147 MB.",
+    "codex_version": "0.180.0-alpha.5.1",
+    "codex_exit": 0
+  },
+  "dsh_smoke": {
+    "dsh": "0.4.0-alpha.1",
+    "isSeeded": false,
+    "parent_turns": 4,
+    "provider_calls": 8,
+    "loopback_connections": 8,
+    "seeded_fork_turns": 2,
+    "inherited_recall_on_wire": [
+      true,
+      true
+    ],
+    "pressure": [
+      50005,
+      49501
+    ],
+    "compact_end_seqs": [
+      36,
+      52
+    ],
+    "user_seqs": [
+      9,
+      24,
+      40,
+      60
+    ],
+    "recall_seqs": [
+      23,
+      39,
+      59
+    ],
+    "deliveries": [
+      [
+        1,
+        "resume",
+        201
+      ],
+      [
+        2,
+        "compact",
+        283
+      ],
+      [
+        3,
+        "compact",
+        364
+      ]
+    ],
+    "manual": "Compacted 6 history items (~723 tokens)."
+  },
+  "wb-manual": {
+    "version": "2.191.6",
+    "node": "v22.22.1",
+    "python": "3.14.4",
+    "mode": "manual",
+    "interfaces": [
+      "lo"
+    ],
+    "captured_prompts": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "prepared_event_seq_bytes": [
+      [
+        "resume",
+        1,
+        169
+      ],
+      [
+        "compact",
+        3,
+        303
+      ]
+    ],
+    "failed": [],
+    "fourth_prompt": {
+      "kind": "prompt",
+      "prompt": 4,
+      "control": [
+        "compact"
+      ],
+      "all_first_three": [
+        1,
+        2,
+        3
+      ],
+      "relay_headers": 1,
+      "quotes": [
+        1,
+        2,
+        3
+      ],
+      "after_summary": true,
+      "scripted_summary": false,
+      "seed_in_history": true
+    }
+  },
+  "wb-auto": {
+    "version": "2.191.6",
+    "node": "v22.22.1",
+    "python": "3.14.4",
+    "mode": "auto",
+    "interfaces": [
+      "lo"
+    ],
+    "captured_prompts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "prepared_event_seq_bytes": [
+      [
+        "resume",
+        1,
+        169
+      ],
+      [
+        "compact",
+        3,
+        303
+      ]
+    ],
+    "failed": [],
+    "fourth_prompt": {
+      "kind": "prompt",
+      "prompt": 4,
+      "control": [
+        "compact"
+      ],
+      "all_first_three": [
+        1,
+        2,
+        3
+      ],
+      "relay_headers": 1,
+      "quotes": [
+        1,
+        2,
+        3
+      ],
+      "after_summary": true,
+      "scripted_summary": true,
+      "seed_in_history": false
+    }
+  },
+  "wb-control": {
+    "version": "2.191.6",
+    "node": "v22.22.1",
+    "python": "3.14.4",
+    "mode": "manual",
+    "interfaces": [
+      "lo"
+    ],
+    "captured_prompts": [],
+    "prepared_event_seq_bytes": [],
+    "failed": [],
+    "fourth_prompt": {
+      "kind": "prompt",
+      "prompt": 4,
+      "control": [
+        "compact"
+      ],
+      "all_first_three": [
+        1,
+        2,
+        3
+      ],
+      "relay_headers": 0,
+      "quotes": [],
+      "after_summary": true,
+      "scripted_summary": false,
+      "seed_in_history": true
+    }
+  },
+  "wb-auto-control": {
+    "version": "2.191.6",
+    "node": "v22.22.1",
+    "python": "3.14.4",
+    "mode": "auto",
+    "interfaces": [
+      "lo"
+    ],
+    "captured_prompts": [],
+    "prepared_event_seq_bytes": [],
+    "failed": [],
+    "fourth_prompt": {
+      "kind": "prompt",
+      "prompt": 4,
+      "control": [],
+      "all_first_three": [],
+      "relay_headers": 0,
+      "quotes": [],
+      "after_summary": true,
+      "scripted_summary": true,
+      "seed_in_history": false
+    }
+  }
+}
