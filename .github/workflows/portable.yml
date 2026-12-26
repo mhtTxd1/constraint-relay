@@ -27,6 +27,9 @@ jobs:
       - run: python -m pip install pyinstaller==6.22.3
       - run: python packaging/portable.py
       - run: python -m pip wheel . --no-deps --wheel-dir dist
+      - name: Checksum the Python wheel alongside both ZIP files
+        run: |
+          python -c "from pathlib import Path; import hashlib; wheel, = Path('dist').glob('*.whl'); wheel.with_name(wheel.name+'.sha256').write_text(hashlib.sha256(wheel.read_bytes()).hexdigest()+'  '+wheel.name+'\n', encoding='ascii', newline='\n')"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: portable
@@ -51,19 +54,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > notes.md <<'NOTES'
-          ## Local memory that adapts to your session
-          Open the reading-notes demo and compare two handoffs under the same budget. Relay can notice when you repeat an omitted request and adjust what it carries next. Cross-session preferences require your feedback. Switch to Classic or clear your feedback at any time.
+          ## Keep the correction after compaction
 
-          **Optional host review.** Use **管理交接偏好 → 交接偏好 → 当前助手** or `constraint-relay preferences --agent codex --project . --assist host`. Local selection is the default. Review and one compound follow-up share up to 512 extra UTF-8 bytes. No separate API key or model call. Input can count toward your allowance. [Limits and opt-out](https://github.com/mhtTxd1/constraint-relay/blob/v0.7.0/docs/guide.md#assist)
+          When space is tight, clear revisions and saved settings move up among ordinary requests. Send `Do not quote turn 1.` as a separate message to withhold a turn from future handoffs. The local record remains. [What is withheld](https://github.com/mhtTxd1/constraint-relay/blob/v0.8.0/docs/guide.md#withhold)
 
-          Ask a short question about a missing detail in Codex, Claude Code or Gemini CLI. For harder questions, search the current session with Ctrl+K or connect an agent to a saved session over read-only MCP. Progress notes are optional. [Setup](https://github.com/mhtTxd1/constraint-relay/blob/v0.7.0/docs/guide.md#memory) · [Results and misses](https://github.com/mhtTxd1/constraint-relay/blob/v0.7.0/docs/review.md#adaptive)
+          **Start locally.** Before the first turn, open Handoff preferences. Standard quotes and local selection are the defaults. Try compact quotes to save space or use your current assistant for an optional review. Review and a later multi-part question share up to 512 extra UTF-8 bytes per compaction. No separate request or API key. A direct single-detail lookup has its own limit. [Costs and support](https://github.com/mhtTxd1/constraint-relay/blob/v0.8.0/docs/guide.md#assist)
 
-          ## 让交接跟着你的习惯调整
-          在演示中打开「整理读书笔记 → 交接偏好 → 对比两种交接」。如果交接漏了某个目标，你很快又重提，Relay 会尝试提高新一轮的优先级。只有主动反馈才会影响其他会话。可以随时切回经典模式或清空反馈。
+          **Updating from 0.7.0?** Keep the existing data directory. Update every hook, plugin and MCP process before using numbered exclusions. Restart your assistant. An older hook can still quote a withheld message. Back up and update recognized DeepSeek and Doubao packages via the launcher or `prepare --upgrade`. [Upgrade](https://github.com/mhtTxd1/constraint-relay/blob/v0.8.0/docs/guide.md#remove) · [Results and failures](https://github.com/mhtTxd1/constraint-relay/blob/v0.8.0/docs/review.md#release-08)
 
-          **可选额外核对。** 默认纯离线筛选。在「管理交接偏好 → 交接偏好 → 当前助手」开启，核对和一次多项追问共用最多 512 个额外 UTF-8 字节。沿用助手已有请求，无需另配密钥，额外输入可能消耗额度。[适用范围与关闭方法](https://github.com/mhtTxd1/constraint-relay/blob/v0.7.0/docs/guide.zh-CN.md#assist)
+          ## 压缩后，保留改口时的原话
 
-          在 Codex、Claude Code 或 Gemini CLI 里，可以直接追问漏掉的细节。不记得原话时，按 Ctrl+K 在当前会话查找线索，也可通过只读 MCP 让助手查指定会话。进度笔记需要单独开启。[接入指南](https://github.com/mhtTxd1/constraint-relay/blob/v0.7.0/docs/guide.zh-CN.md#memory) · [效果与局限](https://github.com/mhtTxd1/constraint-relay/blob/v0.7.0/docs/review.zh-CN.md#adaptive)
+          空间不足时，明确修改和保存的设置会优先于普通请求。单独发送 `不要再引用第 1 轮。`，可让 Relay 在后续交接中避开这一轮。本机记录仍会保留。[禁止引用的范围](https://github.com/mhtTxd1/constraint-relay/blob/v0.8.0/docs/guide.zh-CN.md#withhold)
+
+          **默认本机筛选、标准格式。** 第一条消息前就能在「管理交接偏好」里切换紧凑格式，或让当前助手额外核对。每次压缩的核对和之后一次多项追问共用最多 512 个额外 UTF-8 字节，无需另发请求或另配密钥。直接追问单项有独立上限。[用量与支持范围](https://github.com/mhtTxd1/constraint-relay/blob/v0.8.0/docs/guide.zh-CN.md#assist)
+
+          **从 0.7.0 升级**时保留原数据目录。按轮次禁止引用前，请更新所有钩子、插件和 MCP 进程并重启助手，旧程序仍可能引用已排除的消息。DeepSeek 和豆包的原装本地包可通过启动器或 `prepare --upgrade` 备份更新。[升级步骤](https://github.com/mhtTxd1/constraint-relay/blob/v0.8.0/docs/guide.zh-CN.md#remove) · [效果与局限](https://github.com/mhtTxd1/constraint-relay/blob/v0.8.0/docs/review.zh-CN.md#release-08)
 
           | Download / 下载 | How to use it / 用法 |
           | --- | --- |
