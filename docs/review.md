@@ -2,6 +2,60 @@
 
 [简体中文](review.zh-CN.md) · [Reproduce](#reproduce)
 
+<a name="release-08"></a>
+## 0.8.0 · Can an agent follow a correction after compaction?
+
+**A correction survived three repeated comparisons.** [A desk-booking task](../evaluation/blind08/transfer/slow-h.json) started with a 28-day limit. Turn 11 shortened it to 21 days. The summary still said 28. At 3,600 bytes the new priority order carried turn 11 and all three readers answered 21. The previous ordering missed it and all three answered 28. A photo export task lost its newer watermark instruction.
+
+| 24 synthetic long tasks | Recent turns | v0.7.0 | Before reordering | New default |
+| --- | ---: | ---: | ---: | ---: |
+| Final source present, out of 120 settings | 60 | 63 | 64 | 67 |
+| Older choice also exposed, out of 46 settings with earlier values | 8 | 12 | 11 | 12 |
+| Exact five-key answers on the first attempt | 12 | 13 | 13 | 16 |
+
+Only five handoffs changed between the two orderings. Two of the three additional successes had identical input. When repeated, only the booking change consistently flipped an answer. Shorter tasks tied a plain recent-turn window. One earlier long exercise also regressed. [All conditions, losses and same-input controls](../evaluation/blind08/results.md#controls)
+
+### When is compact formatting useful?
+
+**Try it when the selected quotes already look right.** It groups repeated fields without using the saved space to select more text. In a replay of 200 synthetic sessions over 464 checkpoints, the original handoff could be reconstructed byte for byte in every case. These are local `o200k_base` estimates, excluding the rest of the request, output and billing rules. A different model may tokenize the same text differently.
+
+| Budget | Reformatted | Standard tokens | Compact tokens | Total reduction |
+| --- | ---: | ---: | ---: | ---: |
+| 900 B | 404/464 | 99,830 | 88,801 | 11.0% |
+| 3,600 B | 415/464 | 253,767 | 212,293 | 16.3% |
+
+The older fixture reader rejected all reformatted packets. Leave [standard quotes](guide.md#quotes) on for consumers that expect one JSON object per quote. [Token counts and validation](../evaluation/results/quote-projection-0.8.json) · [Script](../evaluation/quote_projection.py)
+
+### Where does the wait get shorter?
+
+[Windows measurements](../evaluation/results/long-followup-0.8.json) used Python 3.12.10, a new hook process every time and one warm-up followed by five alternating pairs. Host review was on. Times include starting Python and reading the ledger. Excludes model latency.
+
+| 2,047 preceding turns | v0.7.0 median | 0.8 candidate median |
+| --- | ---: | ---: |
+| Two questions, many similar Chinese messages | 2,203 ms | 290 ms |
+| Two questions, many similar English messages | 2,025 ms | 672 ms |
+| Two questions, mixed history | 387 ms | 369 ms |
+| Ordinary message, mixed history | 71 ms | 75 ms |
+| Compaction, English history | 425 ms | 463 ms |
+
+The first two workloads deliberately stress repeated matches. At 64 turns the same questions took about 220–237 ms in this build. Ordinary messages emitted zero extra bytes in every run. They still incur a small local processing cost. [Workloads and reproduction](../evaluation/README.md)
+
+### Did the host actually send the missing text?
+
+We ran real command-line clients with synthetic prompts and scripted providers on this computer. Each configuration ran once. We inspected outgoing requests. No model chose or executed an action.
+
+- **Codex 0.180.0.** With 13 prompts and one compaction, all three settings made 14 local requests. The target was missing with review off (865 B). Review sent it once (1,111 B), as did review plus compact formatting (963 B). In another run, one two-part follow-up recovered both quotes in 190 B and its repeat added zero. In the short repeat test the client already had the text.
+- **CodeBuddy Code 2.191.6.** After automatic compaction with a deliberately incomplete summary, the next prompt included 3/3 earlier rules with Relay and 0/3 without. Manual compaction already kept all three either way.
+- **DeepSeek Harness 0.4.0-alpha.1.** We observed resume and two compaction handoffs. A seeded fork also inherited earlier context. This cannot establish a unique benefit on forks.
+
+This exercise did not cover desktop apps, Claude Code or Gemini CLI. [Results, including direct lookup and MCP](../evaluation/results/host-probes-0.8.json) · [Reproduce](../evaluation/README.md)
+
+### What still goes wrong?
+
+Finding a source, sending it and getting the right answer are three different things. When a later message retracts part of a task, old and new requests can both be quoted. In a deliberately difficult [second replay](../evaluation/blind08/results.md#questions), all 228 required excerpts reached the default handoff alongside 124 of 132 superseded excerpts. The strict replay passed 9/48 checkpoints. The optional check was especially conservative on indirect questions. A missing supplement is not evidence that the conversation had no answer.
+
+**Can the reader discard the old choices?** With each case's original budget, ten readers from one assistant family were explicitly asked to select all still-active turns. Standard handoffs yielded 44/48 exact sets, recent turns alone 19/48, and v0.7.0 43/48. The one changed score between versions came from identical text. One missing rule left three actions unguarded. This reuses known synthetic cases and measures turn selection only. [All five conditions](../evaluation/blind08/results.md#live)
+
 <a name="adaptive"></a>
 ## 0.7.0 · Does adaptation keep more of the right messages?
 

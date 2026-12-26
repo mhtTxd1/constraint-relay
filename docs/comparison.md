@@ -4,6 +4,8 @@
 
 If your agent already carries the right instructions through compaction, skip the extra hooks. Relay is useful when requirements change mid-session and you want to check **which instruction replaced which, who said it, and what fits in the next handoff**.
 
+For a short task, recent turns alone can be enough. In [24 synthetic short tasks](../evaluation/blind08/results.md#tasks) a recent window tied Relay and used fewer bytes. On new longer histories the default retained seven more final settings across 120 fields than the recent window, but also kept four more old settings. [See the trade-offs](review.md#release-08).
+
 ## Choose by task
 
 | What you need | Where to start |

@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="README.md">English</a> · <strong>简体中文</strong>
-  &nbsp; · &nbsp; <a href="https://github.com/mhtTxd1/constraint-relay/releases/download/v0.7.0/ConstraintRelay-0.7.0-windows-x64.zip"><strong>下载 Windows 版</strong></a>
+  &nbsp; · &nbsp; <a href="https://github.com/mhtTxd1/constraint-relay/releases/download/v0.8.0/ConstraintRelay-0.8.0-windows-x64.zip"><strong>下载 Windows 版</strong></a>
   &nbsp; · &nbsp; <a href="#start">快速开始</a>
   &nbsp; · &nbsp; <a href="#agents">接入助手</a>
   &nbsp; · &nbsp; <a href="docs/guide.zh-CN.md#memory">本机自适应</a>
@@ -50,14 +50,18 @@
 
 如果报表和存档都用 CSV，而你只说“把 CSV 改成 JSON”，指的是哪一份？遇到这类歧义，Relay 会尽量保留相关原话。预算允许时，还会请当前助手核对范围。整个过程不另发模型请求。
 
-**压缩后，直接问“之前定的缓存上限是多少？”** 如果那条原话没装进上一次交接，Relay 会在本机会话里找。只有找到唯一、仍有效的短句，才尝试把原文和轮次补给助手。普通的“继续”不会触发这次回查。[适用范围和例子](docs/guide.zh-CN.md#lookback)
+**只剩一点空间时，优先带入哪句？** 如果前面聊了几十轮，最后把“提前 28 天预约”改成了“提前 21 天预约”，Relay 会优先考虑明确改口和保存的设置。禁令和明确条件仍然靠前。[看这道题的得失](docs/review.zh-CN.md#release-08)
+
+**想撤回一条原话？** 先把钩子、插件和 MCP 一起更新到 0.8.0 或以上版本，再在同一会话单独发送 `不要再引用第 1 轮。`。后续交接会避开该轮及可识别的关联内容。它仍在本机记录里，已发给助手的内容也无法追回。[按轮次禁止引用](docs/guide.zh-CN.md#withhold)
+
+**压缩后找不到细节？** 在 Codex、Claude Code 或 Gemini CLI 里直接问“第 1 轮说了什么？”或“之前定的缓存上限是多少？”自适应模式会尝试补回一条符合条件的原话。只说“继续”不会触发这次回查。[适用范围和例子](docs/guide.zh-CN.md#lookback)
 
 <a name="start"></a>
 ## 快速开始
 
 **先体验一次压缩。** 演示只使用临时数据，不读你的聊天记录，不修改项目，也不调用模型。
 
-- **Windows x64**　[下载 0.7.0 预览版](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.7.0/ConstraintRelay-0.7.0-windows-x64.zip)，完整解压，打开 `ConstraintRelay.exe`，点 **体验临时演示**。免装 Python，程序未签名。
+- **Windows x64**　[下载 0.8.0 预览版](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.8.0/ConstraintRelay-0.8.0-windows-x64.zip)，完整解压，打开 `ConstraintRelay.exe`，点 **体验临时演示**。免装 Python，程序未签名。
 - **有 Git 和 Python 3.10+**　打开终端，运行下面三行。
 
 ```sh
@@ -76,7 +80,7 @@ python -m constraint_relay dashboard --demo
 
 | 平台 | 打开启动器 |
 | :--- | :--- |
-| Windows x64 | [下载便携版 ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.7.0/ConstraintRelay-0.7.0-windows-x64.zip) · [SHA-256](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.7.0/ConstraintRelay-0.7.0-windows-x64.zip.sha256) · 解压到长期保留的目录，运行 `ConstraintRelay.exe`。 |
+| Windows x64 | [下载便携版 ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.8.0/ConstraintRelay-0.8.0-windows-x64.zip) · [SHA-256](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.8.0/ConstraintRelay-0.8.0-windows-x64.zip.sha256) · 解压到长期保留的目录，运行 `ConstraintRelay.exe`。 |
 | Windows 源码 | [下载源码 ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip)，解压后双击 `Launch.cmd`。需 Python 3.10+ 和 Tk。 |
 | macOS / Linux | 解压[源码 ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip)，在该目录运行 `bash Launch.command`。需 Python 3.10+ 和 Tk。 |
 | 终端 | 通过 [pip 安装](docs/guide.zh-CN.md#cli)，可在启用前预览将写入的配置。 |
@@ -96,23 +100,23 @@ python -m constraint_relay dashboard --demo
 | Gemini CLI | 恢复时，或压缩标记后的下一条消息 | [项目钩子](docs/guide.zh-CN.md#hosts) |
 | DeepSeek Harness | 本地主会话恢复或压缩成功后的下一个有效步骤 | [生成 DSH 本地补丁](docs/guide.zh-CN.md#deepseek) |
 | 豆包 PC 个人插件 | 记录新输入，恢复时在面板复制交接。网页聊天不适用 | [准备个人插件](docs/guide.zh-CN.md#doubao) |
-| WorkBuddy 桌面端 | 按需整理或接续你提供的 Markdown，没有后台记录 | [技能 ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.7.0/ConstraintRelay-0.7.0-workbuddy-skill.zip) · [导入步骤](docs/guide.zh-CN.md#workbuddy) |
+| WorkBuddy 桌面端 | 按需整理或接续你提供的 Markdown，没有后台记录 | [技能 ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.8.0/ConstraintRelay-0.8.0-workbuddy-skill.zip) · [导入步骤](docs/guide.zh-CN.md#workbuddy) |
 | WorkBuddy Code CLI | 同一项目压缩或恢复时，在 CodeBuddy Code 上验证 | [启用 Code CLI 钩子](docs/guide.zh-CN.md#workbuddy) |
 
 除 Codex 外的接入仍在测试中。[查看各助手的验证范围](docs/review.zh-CN.md)。启动器支持中英文，浏览器面板目前为中文。默认不弹窗。只有明确禁令被预算挤掉、要求直接冲突等情况，总览才显示提醒。
 
 ## 让正在用的助手帮忙核对
 
-默认在本机筛选原话。如果你常常要重说细节，打开 **管理交接偏好 → 交接偏好 → 额外核对 → 当前助手**。它沿用助手原本就要发出的请求，无需另配 API 密钥，也不会单独调用模型。额外输入可能占用额度或产生费用。
+**默认在本机筛选，额外核对关闭。** 选好项目和助手后，第一条消息前就能打开 **管理交接偏好**。选择 **额外核对 → 当前助手**，可让助手在原本的请求里检查冲突或遗漏。Relay 不读取助手的密钥，也不另发模型请求。交接内容可能发给模型服务商并占用额度。
 
 <details>
 <summary><strong>先用演示试一下</strong>，看看会核对哪几轮、多用多少字节</summary>
 
-在演示中打开 **前端发布前检查 → 交接偏好 → 当前助手**。这份预览请助手核对第 2 轮和第 13 轮可能冲突的原话，增加 72 字节。切回 **纯离线** 即可停用。两种模式下，常规交接原话都可能发给模型。
+在演示中打开 **前端发布前检查**，把预览预算调到 900 字节。进入 **交接偏好**，选择 **当前助手** 和 **紧凑**。这次核对第 2 轮和第 13 轮，增加 72 字节。紧凑格式保留同样的 11 条原话，节省 128 字节。可以随时改回 **关闭** 和 **标准**。
 
 ![开启当前助手后，预览显示核对轮次和额外用量](docs/assist.png)
 
-压缩时的核对和之后一次多项追问共用最多 **512 个额外 UTF-8 字节**。追问回查支持 Codex、Claude Code 和 Gemini CLI。[开关、适用范围和命令行](docs/guide.zh-CN.md#assist) · [助手作答盲测](docs/review.zh-CN.md#reader-trials)
+压缩时的核对和之后一次多项追问共用最多 **512 个额外 UTF-8 字节**，按精简前计算。单项追问有独立的上限，每次最多 900 字节，关闭额外核对后仍可用。两类追问都只支持 Codex、Claude Code 和 Gemini CLI。[开关、费用和限制](docs/guide.zh-CN.md#assist) · [核对效果](docs/review.zh-CN.md#release-08)
 
 </details>
 
@@ -166,11 +170,11 @@ python -m constraint_relay dashboard --demo
 
 ## 效果与边界
 
-**能一直不漏吗？** 在 56 段合成对话里，默认交接带回了 622 个必需片段中的 562 个。按整段会话计算，只有 36 段在每次检查时都没漏掉必需片段。[看看原话在哪一步丢了](docs/review.zh-CN.md#coverage)。
+**更容易找回改过的要求吗？** 在 24 个新编的长任务里，默认交接带回了 120 个字段中 67 个字段的最终设置原话。0.7 版带回 63 个，只保留最近几轮带回 60 个。新版仍带回了 12 个字段的旧设置。[查看得失、同输入复测与复现步骤](docs/review.zh-CN.md#release-08)
 
-**自适应在什么情况下有用？** 连续发背景、反复改要求或容易用完交接预算时，试试上面的两种模式对比。两批独立编写的合成对话里，一批经调整后有改善，另一批总体持平。[查看初测、退步和复测记录](docs/review.zh-CN.md#adaptive)
+**能保证九成任务不漏吗？** 不能。合成测试里有些摘要保留得已经足够好，有些长任务仍会丢掉关键改动。你可以在自己的会话里[对比两种模式](docs/guide.zh-CN.md#memory)，也可以[看早期评测](docs/review.zh-CN.md#coverage)。
 
-在 [0.7 版的复测](evaluation/results/host-probes-0.7.json)中，我们让真实的 CodeBuddy Code 2.191.6 连接本机测试服务。先发三条限制，压缩后再发第四条消息，检查这次请求里还能找回几条原话。
+在 [0.8 版的复测](evaluation/results/host-probes-0.8.json)中，我们让真实的 CodeBuddy Code 2.191.6 连接本机测试服务。先发三条限制，压缩后再发第四条消息，检查这次请求里还能找回几条原话。
 
 | 测试场景 | 未启用 | 启用 Relay |
 | :--- | ---: | ---: |

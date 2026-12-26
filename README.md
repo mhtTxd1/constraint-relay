@@ -17,7 +17,7 @@
 
 <p align="center">
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
-  &nbsp; · &nbsp; <a href="https://github.com/mhtTxd1/constraint-relay/releases/download/v0.7.0/ConstraintRelay-0.7.0-windows-x64.zip"><strong>Download for Windows</strong></a>
+  &nbsp; · &nbsp; <a href="https://github.com/mhtTxd1/constraint-relay/releases/download/v0.8.0/ConstraintRelay-0.8.0-windows-x64.zip"><strong>Download for Windows</strong></a>
   &nbsp; · &nbsp; <a href="#start">Quick start</a>
   &nbsp; · &nbsp; <a href="#agents">Integrations</a>
   &nbsp; · &nbsp; <a href="docs/guide.md#memory">Local adaptation</a>
@@ -50,14 +50,18 @@ You ask your coding agent for a bilingual guide. Twelve turns later you've chang
 
 If the report and the archive both use CSV, which one did “switch CSV to JSON” refer to? Relay tries to keep both originals. When space permits, it asks the current agent to check the scope in the same request. No second model call.
 
-**“What was the cache ceiling we agreed on earlier?”** If the last handoff missed the answer, Relay can look it up in this session. A unique, eligible match gives the agent one short quote and its turn number. An ordinary “continue” skips this lookup. [Examples and limits](docs/guide.md#lookback)
+**Which requests get space?** Change a booking window from 28 to 21 days deep into a session. When space runs short, explicit revisions and saved settings move up among ordinary requests. Prohibitions and explicit conditions still come first. [See a worked example](docs/review.md#release-08)
+
+**Want to keep one turn out?** Update all hooks, plugins and MCP processes to 0.8.0 or later. Send `Do not quote turn 1.` on its own in the same session. Relay withholds that turn and recognized dependencies from future handoffs. Your local record and anything the agent has already received remain. [Scope and limits](docs/guide.md#withhold)
+
+**Missing a detail?** In Codex, Claude Code or Gemini CLI, ask “What did I say in turn 1?” or “What was the cache ceiling we agreed on earlier?” Adaptive mode can supply one eligible quote. An ordinary “continue” skips this lookup. [Examples and limits](docs/guide.md#lookback)
 
 <a name="start"></a>
 ## Quick start
 
 **Try one compaction.** The demo uses disposable sample data. It never reads your chats, edits project settings or calls a model.
 
-- **Windows x64** · [Download the 0.7.0 preview](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.7.0/ConstraintRelay-0.7.0-windows-x64.zip), extract the whole ZIP, open `ConstraintRelay.exe`, click **English** (Ctrl+L), then choose **Try disposable demo**. No Python required. The app is unsigned.
+- **Windows x64** · [Download the 0.8.0 preview](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.8.0/ConstraintRelay-0.8.0-windows-x64.zip), extract the whole ZIP, open `ConstraintRelay.exe`, click **English** (Ctrl+L), then choose **Try disposable demo**. No Python required. The app is unsigned.
 - **With Git and Python 3.10+** · Run these commands in a terminal.
 
 ```sh
@@ -76,7 +80,7 @@ Use `python3` if needed. Press Ctrl+C to stop. On Windows you can also double-cl
 
 | Platform | Open the launcher |
 | :--- | :--- |
-| Windows x64 | [Download portable ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.7.0/ConstraintRelay-0.7.0-windows-x64.zip) · [SHA-256](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.7.0/ConstraintRelay-0.7.0-windows-x64.zip.sha256) · Extract to a permanent folder and open `ConstraintRelay.exe`. |
+| Windows x64 | [Download portable ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.8.0/ConstraintRelay-0.8.0-windows-x64.zip) · [SHA-256](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.8.0/ConstraintRelay-0.8.0-windows-x64.zip.sha256) · Extract to a permanent folder and open `ConstraintRelay.exe`. |
 | Windows from source | Extract the [source ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip) and double-click `Launch.cmd`. Requires Python 3.10+ with Tk. |
 | macOS / Linux | Extract the [source ZIP](https://github.com/mhtTxd1/constraint-relay/archive/refs/heads/main.zip) and run `bash Launch.command` there. Requires Python 3.10+ with Tk. |
 | Terminal | [Install with pip](docs/guide.md#cli) and preview configuration changes before enabling hooks. |
@@ -96,23 +100,23 @@ For **Codex**, select the directory where you normally start Codex, choose **Ena
 | Gemini CLI | On resume or the first prompt after a compression marker | [Project hooks](docs/guide.md#hosts) |
 | DeepSeek Harness | Next active step after a local session resumes or compacts successfully | [Generate a DSH patch](docs/guide.md#deepseek) |
 | Doubao PC personal plugin | Captures new prompts. Copy a handoff manually to resume. Web chat is unsupported. | [Prepare a personal plugin](docs/guide.md#doubao) |
-| WorkBuddy Desktop | Create or resume from Markdown on demand. No background capture. | [Skill ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.7.0/ConstraintRelay-0.7.0-workbuddy-skill.zip) · [Import](docs/guide.md#workbuddy) |
+| WorkBuddy Desktop | Create or resume from Markdown on demand. No background capture. | [Skill ZIP](https://github.com/mhtTxd1/constraint-relay/releases/download/v0.8.0/ConstraintRelay-0.8.0-workbuddy-skill.zip) · [Import](docs/guide.md#workbuddy) |
 | WorkBuddy Code CLI | On compaction or resume in the bound project, tested with CodeBuddy Code | [Enable Code CLI hooks](docs/guide.md#workbuddy) |
 
 Integrations outside Codex are experimental. [See what was tested](docs/review.md). The launcher supports English and Chinese. The browser dashboard is currently in Chinese. No pop-ups after compaction. The overview flags high-priority issues such as a direct conflict or a prohibition dropped for lack of space.
 
 ## Use the assistant you already have
 
-Relay selects quotes locally by default. If you keep having to repeat details, open **管理交接偏好 → 交接偏好 → 额外核对 → 当前助手**. The project setting uses the host's next model request. It needs no API key and makes no separate model call. Extra input may count toward your allowance or bill.
+**Selection runs locally. Extra review starts off.** Choose a project and agent, then open **Handoff preferences** even before your first message. Select **额外核对 → 当前助手** to check for conflicts or missing details in the host's existing request. Relay makes no separate model call and needs no access to the host's credentials. Handoffs can reach your provider and count toward your allowance or bill.
 
 <details>
 <summary><strong>Try it without changing a real project</strong> · See the exact turns and extra bytes</summary>
 
-Open the **前端发布前检查** demo, then **交接偏好 → 当前助手**. A possible conflict between turns 2 and 13 costs 72 extra bytes in this preview. Pick **纯离线** to turn the extra checks off. Both modes can send the standard handoff to your model.
+Open the **前端发布前检查** demo. Set the preview budget to 900 bytes. Under **交接偏好**, select **当前助手** (current assistant) and **紧凑** (compact). Checking turns 2 and 13 adds 72 bytes here. Compact formatting saves 128 bytes with the same 11 quotes. Restore **关闭** (off) and **标准** (standard) at any time.
 
 ![Opt-in review of two existing quotes and a 72-byte preview](docs/assist.png)
 
-The optional check and one later multi-part question share up to **512 extra UTF-8 bytes** per compaction. Question lookup is available in Codex, Claude Code and Gemini CLI. [Setup, limits and CLI](docs/guide.md#assist) · [Blind reader test](docs/review.md#reader-trials)
+Review and one multi-part follow-up share up to **512 extra UTF-8 bytes** per compaction before compact formatting. Single-detail lookup has its own limit of 900 bytes per question and works with extra review off. Both question features support Codex, Claude Code and Gemini CLI. [Setup, cost and limits](docs/guide.md#assist) · [Reader results](docs/review.md#release-08)
 
 </details>
 
@@ -166,11 +170,11 @@ For an agent that needs to check its own citations, connect [read-only MCP tools
 
 ## Evidence and limits
 
-**How often is everything still there?** Across 56 synthetic conversations, 562 of 622 required excerpts reached the default handoff. Only 36 conversations kept every required excerpt at every checkpoint. [See where the rest went](docs/review.md#coverage).
+**Does it recover revisions?** For 24 new synthetic long tasks, the default handoff carried the final instruction for 67 of 120 settings. The previous release carried 63 and a recent-turn window carried 60. The new handoff still included older choices for 12 settings. [See gains, losses and repeated answers to identical inputs](docs/review.md#release-08)
 
-**When does adaptation help?** Try the comparison above if you send many observations, revise your requests or run short of context. We tested two independently written sets of synthetic conversations. After revisions, one set improved and the other tied overall. [See first runs, regressions and replays](docs/review.md#adaptive)
+**Can I count on 90% of tasks keeping every detail?** No. Some summaries are already sufficient. Some long tasks still lose key changes. [Compare both modes on your own session](docs/guide.md#memory) or [review earlier coverage tests](docs/review.md#coverage).
 
-In [our 0.7 retest](evaluation/results/host-probes-0.7.json) we connected the real CodeBuddy Code 2.191.6 CLI to a scripted local provider. We sent three restrictions, compacted the session and sent a fourth prompt. How many originals were present verbatim in that next user request?
+In [our 0.8 retest](evaluation/results/host-probes-0.8.json) we connected the real CodeBuddy Code 2.191.6 CLI to a scripted local provider. We sent three restrictions, compacted the session and sent a fourth prompt. How many originals were present verbatim in that next user request?
 
 | Test condition | Without Relay | With Relay |
 | :--- | ---: | ---: |
