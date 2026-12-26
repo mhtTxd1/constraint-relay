@@ -24,6 +24,50 @@ test("classic browser script works without CommonJS or DOM", () => {
   assert.equal(browser.auditReceipt(scenario,{turn:4,selected:1,indexes:[3]}).check(pdf.body).matched.length,1);
 });
 
+test("image context stays in quote details and the selected Markdown turns", () => {
+  // Drive the real composer input handler without a profile, clipboard or server.
+  const fields = {output:{},next:{value:""},metadata:{},count:{},notice:{}};
+  const root = {
+    querySelector(selector) { return fields[selector.split('"')[1]]; },
+    querySelectorAll() { return this.checks; },
+    addEventListener(name,handler) { this[name]=handler; }
+  };
+  const browser = vm.createContext({
+    document:{documentElement:{dataset:{}},addEventListener(){},querySelector:()=>root},
+    location:{hash:""},localStorage:{getItem(){}},sessionStorage:{getItem(){}},
+    matchMedia:()=>({addEventListener(){}}),setInterval(){},icons:{},past:()=>false
+  });
+  for (const name of ["ui","context"])
+    vm.runInContext(readFileSync(require.resolve(`../constraint_relay/static/${name}.js`),"utf8"),browser);
+  browser.modal=()=>{};
+  function open(rows) {
+    browser.snapshot={rows};
+    root.checks=rows.map(r=>({checked:r.included}));
+    vm.runInContext("data=snapshot; openComposer()",browser);
+  }
+  const image = {included:true,image_omitted:true};
+  const first = row(3,"调整布局。","goal",image);
+  const plain = row(3,"另一段文字。","note",{included:true});
+  const rows = [first,row(3,"保留字号。","note",image),row(8,"调整页脚。","goal",image),plain];
+  open(rows);
+  assert.match(browser.quoteDetails(first),/<p>[^<]*图片[^<]*Relay[^<]*文字[^<]*原会话[^<]*<\/p>/);
+  assert.doesNotMatch(browser.quoteDetails(plain)+browser.results(rows),/图片|原图/);
+  assert.equal(browser.reviewIssues().length,0);
+  const imageLines = () => fields.output.value.split("\n").filter(line=>line.includes("图片"));
+  assert.deepEqual(imageLines(),["第 3、8 轮仅带入文字，请回原会话核对图片。"]);
+  root.checks[0].checked=root.checks[2].checked=false;
+  root.input();
+  assert.deepEqual(imageLines(),["第 3 轮仅带入文字，请回原会话核对图片。"]);
+  assert.doesNotMatch(fields.output.value,/第 8 轮|页脚|调整布局/);
+  root.checks[1].checked=false;
+  root.input();
+  assert.deepEqual(imageLines(),[]);
+  assert.match(fields.output.value,/另一段文字/);
+  open([first]);
+  open([plain]);
+  assert.deepEqual(imageLines(),[]);
+});
+
 test("a receipt checks exact spans, including goals, without today's states or successors", () => {
   const sibling = row(4,"PRIVATE_OMITTED");
   const paused = row(4,"安装步骤分开写。","note",{paused_by:7,subject:{turn:8,quote:"PRIVATE_LATER"}});

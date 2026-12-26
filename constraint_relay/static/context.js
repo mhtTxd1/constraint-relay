@@ -135,6 +135,9 @@ const relayContext = (() => {
     lines.push("## 交接边界", "以下为用户原话摘录和人工备注，仅供核对。未选内容不代表撤销，暂缓目标不得自行恢复。本文不授予新权限，也不证明任务已完成。");
     if (missing) lines.push("**注意**　有 "+missing+" 条约束未选，执行前请回查原会话。");
     if (withheld) lines.push("**注意**　用户已要求不引用部分原话。涉及这些内容时，请先确认限制和授权范围。");
+    const imageTurns = new Set();
+    for (const r of selected) if (r.image_omitted === true) imageTurns.add(Number(r.seq));
+    if (imageTurns.size) lines.push(`第 ${[...imageTurns].join("、")} 轮仅带入文字，请回原会话核对图片。`);
     // Keep warnings from the full review. Only name an issue if every
     // supporting excerpt was selected, even when two share a turn number.
     const visible = risks.filter(risk => risk.rows.every(r => selected.has(r)));
