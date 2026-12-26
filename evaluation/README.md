@@ -17,6 +17,22 @@ python -IB evaluation/long_followup.py --sizes 64 250 1000 2047 --repeats 5
 - [Cold process timings](results/long-followup-0.8.json) pair the current hook with v0.7.0. The English and Chinese cases deliberately repeat overlapping topics. The mixed case also includes unrelated messages.
 - [Client probes](results/host-probes-0.8.json) use the Codex, DeepSeek and CodeBuddy commands below. The Codex repeat case uses `--history short`, direct lookup uses split history and MCP uses the default connection settings. The output includes the fourth prompt of each CodeBuddy run and omits random session IDs.
 
+### Does working code survive compaction?
+
+[Two coding exercises](blind08/coding/README.md) · [中文](blind08/coding/README.md#zh) ·
+[Experiments with the space saved by compact formatting](blind08/refill/README.md)
+
+```sh
+python -IB evaluation/blind08/coding_tasks.py
+python -IB evaluation/blind08/coding_tasks.py --long
+python -IB evaluation/blind08/refill.py
+```
+
+These checks use the published source from Git history. They reproduce the
+handoffs and check the archived results without executing any submitted
+solution. An optional [separate runner](blind08/coding/README.md#run)
+also checks the actual outputs of all 192 implementations.
+
 ### Does the Windows package keep sessions separate?
 
 Use a trusted, fully extracted [v0.8.0 Windows x64 archive](https://github.com/mhtTxd1/constraint-relay/releases/tag/v0.8.0).
