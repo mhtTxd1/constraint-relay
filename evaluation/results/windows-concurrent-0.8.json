@@ -1,0 +1,35 @@
+{
+  "exe_sha256": "91a9ba1f1111c9222e506a0cd56c00e6a7f7c0ef88b6fe31b18cb96108a73348",
+  "workers": 2,
+  "period": 30,
+  "sessions": 12,
+  "latency": {
+    "handoff": {
+      "samples": 200,
+      "median_ms": 233.0,
+      "p95_ms": 329.3
+    },
+    "hook": {
+      "samples": 7632,
+      "median_ms": 88.5,
+      "p95_ms": 122.7
+    },
+    "preferences": {
+      "samples": 10,
+      "median_ms": 120.8,
+      "p95_ms": 170.1
+    },
+    "status": {
+      "samples": 12,
+      "median_ms": 77.8,
+      "p95_ms": 103.5
+    }
+  },
+  "totals": {
+    "rows": 7200,
+    "retries": 432,
+    "quiet": 7160,
+    "restores": 200,
+    "saved_bytes": 22710
+  }
+}

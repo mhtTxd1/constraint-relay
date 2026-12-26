@@ -17,6 +17,40 @@ python -IB evaluation/long_followup.py --sizes 64 250 1000 2047 --repeats 5
 - [Cold process timings](results/long-followup-0.8.json) pair the current hook with v0.7.0. The English and Chinese cases deliberately repeat overlapping topics. The mixed case also includes unrelated messages.
 - [Client probes](results/host-probes-0.8.json) use the Codex, DeepSeek and CodeBuddy commands below. The Codex repeat case uses `--history short`, direct lookup uses split history and MCP uses the default connection settings. The output includes the fourth prompt of each CodeBuddy run and omits random session IDs.
 
+### Does the Windows package keep sessions separate?
+
+Use a trusted, fully extracted [v0.8.0 Windows x64 archive](https://github.com/mhtTxd1/constraint-relay/releases/tag/v0.8.0).
+Check the ZIP against the release checksum. The [recorded hash](results/windows-concurrent-0.8.json)
+is for the executable inside it. Keep the adjacent runtime files in place.
+
+```powershell
+python -IB evaluation/concurrent_hooks.py --exe "C:\path\to\ConstraintRelay.exe" --turns 600 --period 30 --workers 2
+```
+
+Two workers used one temporary ledger, two projects with spaces and Chinese
+characters, the same session identifier and six agent formats. Each process
+handled one CLI invocation. These are normalized test events, including
+synthetic Doubao capture. They do not launch six clients. Doubao has no
+automatic restore here. One project used compact quotes and host review
+for the five other formats. The base handoff limit was 1,150 bytes.
+
+- All 7,200 turns remained in order after 432 duplicate submissions. Of
+  the original submits, 7,160 returned no added text. The other 40 were
+  Gemini's first prompts after simulated compression.
+- All 200 restores and 12 final previews kept their own marker, omitted
+  all other markers and excluded a withheld test phrase. The retained
+  ledger passed SQLite integrity and foreign key checks.
+- Median wall time including process startup was 88.5 ms across 7,632
+  hooks without a handoff and 233.0 ms across the 200 handoffs. The 95th
+  percentiles were 122.7 and 329.3 ms on this machine. Timing varies with
+  disk, process load and security software. Omit the last three switches
+  to run a short smoke test.
+
+Windows 并发回放只使用临时目录。两组项目共享同一个本机数据库，六种输入格式
+复用同一个会话标识。7,200 条记录和 432 次重试后没有重复记账。200 次交接和
+12 次最终预览都没有串入其他范围的标记，也没有带出禁引文字。这是模拟钩子事件，
+真实客户端的验证范围见[评测记录](../docs/review.zh-CN.md#release-08)。
+
 ## 0.7 local adaptation and retrieval
 
 Use a full Git clone with Python 3.10+ and the original history. Historical comparisons use `git archive` at fixed commits and current code from your checkout. The scripts below use synthetic messages. [Results and limitations](../docs/review.md#adaptive) · [中文](../docs/review.zh-CN.md#adaptive)
