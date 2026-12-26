@@ -48,11 +48,19 @@ jobs:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: portable
-      - run: sha256sum -c *.sha256
       - name: Publish the verified tag
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          version="${GITHUB_REF_NAME#v}"
+          assets=()
+          for file in "ConstraintRelay-$version-windows-x64.zip" "ConstraintRelay-$version-workbuddy-skill.zip" "constraint_relay-$version-py3-none-any.whl"
+          do
+            test -s "$file"
+            test -s "$file.sha256"
+            sha256sum "$file" | cmp - "$file.sha256"
+            assets+=("$file" "$file.sha256")
+          done
           cat > notes.md <<'NOTES'
           ## Keep the correction after compaction
 
@@ -84,4 +92,4 @@ jobs:
           **Privacy / 隐私** · Prompts are stored locally without separate encryption. Redaction can miss secrets. Excerpts can reach the selected model and remain in host history. 新输入在本机明文保存，脱敏可能遗漏。交接片段可能发送给配置的模型，并留在宿主历史中。
           NOTES
           printf '\n[English guide](https://github.com/%s/blob/%s/docs/guide.md) · [中文指南](https://github.com/%s/blob/%s/docs/guide.zh-CN.md)\n' "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" >> notes.md
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "Constraint Relay $GITHUB_REF_NAME" --notes-file notes.md *.zip *.sha256 *.whl
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "Constraint Relay $GITHUB_REF_NAME" --notes-file notes.md "${assets[@]}"
