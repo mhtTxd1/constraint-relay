@@ -1,0 +1,331 @@
+# item 1
+def solve(data):
+    grid = [list(row) for row in data["rows"]]
+    height, width = len(grid), len(grid[0])
+    wind = data["wind"]
+    pops = []
+
+    def pack(span):
+        chips = span.replace(".", "")
+        gaps = "." * (len(span) - len(chips))
+        return chips + gaps if wind == "left" else gaps + chips
+
+    for r, c in data["taps"]:
+        color = grid[r][c]
+        if color not in "RGBY":
+            pops.append(0)
+            continue
+        group = {(r, c)}
+        stack = [(r, c)]
+        while stack:
+            y, x = stack.pop()
+            for i, j in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= i < height and 0 <= j < width:
+                    if grid[i][j] == color and (i, j) not in group:
+                        group.add((i, j))
+                        stack.append((i, j))
+        if len(group) < 3:
+            pops.append(0)
+            continue
+        pops.append(len(group))
+        for i, j in group:
+            grid[i][j] = "."
+        for i, row in enumerate(grid):
+            spans = "".join(row).split("#")
+            grid[i] = list("#".join(pack(span) for span in spans))
+        wind = "right" if wind == "left" else "left"
+    return {"rows": ["".join(row) for row in grid], "pops": pops, "wind": wind}
+
+# item 2
+def solve(data):
+    order = data["order"]
+    positions = {name: i for i, name in enumerate(order)}
+    disabled = set(data["disabled"])
+    selected = set(data["selected"])
+    anchor = data["anchor"]
+    for click in data["clicks"]:
+        name = click["id"]
+        ctrl = click.get("ctrl", False)
+        shift = click.get("shift", False)
+        if name is None:
+            if not ctrl and not shift:
+                selected.clear()
+                anchor = None
+            continue
+        if name not in positions or name in disabled:
+            continue
+        if shift and anchor is not None:
+            lo, hi = sorted((positions[anchor], positions[name]))
+            span = set(order[lo:hi + 1]) - disabled
+            selected = selected | span if ctrl else span
+        else:
+            anchor = name
+            if ctrl:
+                selected.symmetric_difference_update({name})
+            else:
+                selected = {name}
+    return {"selected": [name for name in order if name in selected], "anchor": anchor}
+
+# item 3
+def solve(data):
+    rules = data["rules"]
+    hits = [0] * len(rules)
+    candidates = {}
+    for i, rule in enumerate(rules):
+        if rule["enabled"]:
+            candidates.setdefault(rule["old"][0], []).append(i)
+    lines = []
+    for line in data["lines"]:
+        parts = []
+        pos = 0
+        while pos < len(line):
+            if line[pos] == "{":
+                end = line.find("}", pos + 1)
+                stop = len(line) if end == -1 else end + 1
+                parts.append(line[pos:stop])
+                pos = stop
+                continue
+            for i in candidates.get(line[pos], ()):
+                rule = rules[i]
+                if line.startswith(rule["old"], pos):
+                    parts.append(rule["new"])
+                    hits[i] += 1
+                    pos += len(rule["old"])
+                    break
+            else:
+                parts.append(line[pos])
+                pos += 1
+        lines.append("".join(parts))
+    return {"lines": lines, "hits": hits}
+
+# item 4
+def solve(data):
+    origins = {path: path for path in data["initial"]}
+    edited = set()
+    removed = []
+    for event in data["events"]:
+        op, path = event[:2]
+        if op == "create":
+            origins[path] = None
+        elif op == "move":
+            origins[event[2]] = origins.pop(path)
+        elif op == "edit":
+            if origins[path] is not None:
+                edited.add(origins[path])
+        else:
+            original = origins.pop(path)
+            if original is not None:
+                removed.append(original)
+    added, moved, modified = [], [], []
+    for path, original in origins.items():
+        if original is None:
+            added.append(path)
+            continue
+        if original != path:
+            moved.append([original, path])
+        if original in edited:
+            modified.append(path)
+    return {"added": sorted(added), "removed": sorted(removed),
+            "modified": sorted(modified), "moved": sorted(moved)}
+
+# item 5
+def solve(data):
+    aliases = data["aliases"]
+    muted = set(data["muted"])
+    groups = {}
+    for clip in data["clips"]:
+        if clip["archived"]:
+            continue
+        names = [topic.strip() for topic in clip["topics"]]
+        topics = dict.fromkeys(aliases.get(name, name) for name in names if name)
+        for topic in topics or [""]:
+            if topic in muted:
+                continue
+            starred, regular = groups.setdefault(topic, ([], []))
+            bucket = starred if clip["starred"] else regular
+            bucket.append(clip["id"])
+    if "" in groups:
+        groups[""] = groups.pop("")
+    return [{"topic": name, "ids": starred + regular}
+            for name, (starred, regular) in groups.items()]
+
+# item 6
+def solve(data):
+    captions = {src: sorted(rows) for src, rows in data["captions"].items()}
+    result = []
+    offset = 0
+    for clip in data["clips"]:
+        lo, hi = clip["start"], clip["end"]
+        if clip["subs"]:
+            for start, end, text in captions.get(clip["src"], ()):
+                if start >= hi:
+                    break
+                if end <= lo:
+                    continue
+                text = text.strip()
+                if not text:
+                    continue
+                left = offset + max(start, lo) - lo
+                right = offset + min(end, hi) - lo
+                if result and result[-1][1] == left and result[-1][2] == text:
+                    result[-1][1] = right
+                else:
+                    result.append([left, right, text])
+        offset += hi - lo
+    return [row for row in result if row[1] - row[0] >= 200]
+
+# item 7
+def solve(data):
+    plan = {}
+    for item in data["plan"]:
+        sku = item["sku"]
+        plan[sku] = plan.get(sku, 0) + item["qty"]
+    batches = {sku: [] for sku in plan}
+    for event in data["events"]:
+        sku, kind, qty = event["sku"], event["kind"], event["qty"]
+        if kind != "undo":
+            batches.setdefault(sku, []).append([kind, qty])
+            continue
+        stack = batches.get(sku, [])
+        while stack and qty:
+            take = min(qty, stack[-1][1])
+            stack[-1][1] -= take
+            qty -= take
+            if stack[-1][1] == 0:
+                stack.pop()
+    rows = []
+    for sku, stack in batches.items():
+        received = sum(qty for kind, qty in stack)
+        bad = sum(qty for kind, qty in stack if kind == "bad")
+        delta = received - plan.get(sku, 0)
+        if delta or bad:
+            rows.append({"sku": sku, "short": max(0, -delta),
+                         "over": max(0, delta), "bad": bad})
+    return rows
+
+# item 8
+def solve(data):
+    consumers = {}
+    for entry in data["catalog"]:
+        if not entry["frozen"]:
+            for source in entry["uses"]:
+                consumers.setdefault(source, []).append(entry["name"])
+    distance = dict.fromkeys(data["changed"], 0)
+    queue = list(distance)
+    head = 0
+    while head < len(queue):
+        source = queue[head]
+        head += 1
+        for name in consumers.get(source, ()):
+            if name not in distance:
+                distance[name] = distance[source] + 1
+                queue.append(name)
+    groups = {}
+    for entry in data["catalog"]:
+        name = entry["name"]
+        if entry["preview"] and name in distance:
+            groups.setdefault(distance[name], []).append(name)
+    return [groups[d] for d in sorted(groups)]
+
+# item 9
+def solve(data):
+    text, rules = data["text"], data["rules"]
+    counts = [0] * len(rules)
+    candidates = {}
+    for i, rule in enumerate(rules):
+        candidates.setdefault(rule["find"][0], []).append(i)
+    for indices in candidates.values():
+        indices.sort(key=lambda i: -len(rules[i]["find"]))
+    parts = []
+    pos = 0
+    for left, right in data["protected"] + [[len(text), len(text)]]:
+        while pos < left:
+            for i in candidates.get(text[pos], ()):
+                rule = rules[i]
+                if text.startswith(rule["find"], pos, left):
+                    parts.append(rule["to"])
+                    counts[i] += 1
+                    pos += len(rule["find"])
+                    break
+            else:
+                parts.append(text[pos])
+                pos += 1
+        parts.append(text[left:right])
+        pos = right
+    return {"preview": "".join(parts), "counts": counts}
+
+# item 10
+def solve(data):
+    text = data["text"]
+    pairs = [tuple(pair) for pair in data["selections"]]
+    for start, end, insert in data["edits"]:
+        text = text[:start] + insert + text[end:]
+
+        def cut(p):
+            if p <= start:
+                return p
+            return max(start, p - (end - start))
+
+        def shift(p, other):
+            if p > start or (p == start and p <= other):
+                return p + len(insert)
+            return p
+
+        updated = []
+        for anchor, head in pairs:
+            a, h = cut(anchor), cut(head)
+            updated.append((shift(a, h), shift(h, a)))
+        pairs = updated
+    unique = list(dict.fromkeys(pairs))
+    primary = unique.index(pairs[data["primary"]])
+    return {"text": text, "selections": [list(pair) for pair in unique], "primary": primary}
+
+# item 11
+def solve(data):
+    def normalize(phrase):
+        return " ".join(phrase.lower().split())
+
+    gaps = [[normalize(answer) for answer in gap] for gap in data["gaps"]]
+    cards = [normalize(card) if card is not None else None for card in data["placed"]]
+    marks = ["blank" if card is None else "extra" for card in cards]
+    to = [None] * len(cards)
+    free = set(range(len(gaps)))
+    for i, card in enumerate(cards):
+        if card in gaps[i]:
+            marks[i] = "fits"
+            to[i] = i
+            free.remove(i)
+    for i, card in enumerate(cards):
+        if marks[i] != "extra":
+            continue
+        choices = (j for j in free if card in gaps[j])
+        target = min(choices, key=lambda j: (card != gaps[j][0], abs(i - j), j),
+                     default=None)
+        if target is not None:
+            marks[i] = "move"
+            to[i] = target
+            free.remove(target)
+    return {"marks": marks, "to": to, "open": sorted(free)}
+
+# item 12
+def solve(data):
+    scores = {name: [0, 0] for name in data["topics"]}
+    aliases = data["aliases"]
+    latest = {}
+    for ballot in data["ballots"]:
+        choices = []
+        for pick in ballot["picks"]:
+            name = aliases.get(pick, pick)
+            if name in scores and name not in choices:
+                choices.append(name)
+                if len(choices) == 3:
+                    break
+        if choices:
+            latest[ballot["voter"]] = choices
+    for choices in latest.values():
+        scores[choices[0]][1] += 1
+        for i, name in enumerate(choices):
+            scores[name][0] += 3 - i
+    ranked = sorted(scores, key=lambda name: scores[name], reverse=True)
+    return [{"topic": name, "points": scores[name][0], "firsts": scores[name][1]}
+            for name in ranked if scores[name][0]]
