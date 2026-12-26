@@ -1,0 +1,242 @@
+# item 1
+def solve(data):
+    used = {row["anchor"] for row in data if row["shown"] and row["anchor"]}
+    next_suffix = {}
+    targets = []
+    for row in data:
+        if not row["shown"]:
+            continue
+        if row["anchor"]:
+            targets.append(row["anchor"])
+            continue
+        title = row["title"].lower()
+        words = "".join(ch if ch.isalnum() else " " for ch in title).split()
+        base = "-".join(words) or "section"
+        target = base
+        number = next_suffix.get(base, 2)
+        while target in used:
+            target = f"{base}-{number}"
+            number += 1
+        next_suffix[base] = number
+        used.add(target)
+        targets.append(target)
+    return targets
+
+# item 2
+def solve(data):
+    total = loaded = remaining = 0
+    states = set()
+    for item in data:
+        state = item["state"]
+        if state == "skipped":
+            continue
+        states.add(state)
+        size = item["size"]
+        total += size
+        if state == "ready":
+            loaded += size
+        else:
+            remaining += 1
+            if state in ("loading", "failed"):
+                loaded += min(size, item["loaded"])
+    if not total:
+        return {"mode": "empty", "percent": 0, "remaining": 0}
+    mode = next(s for s in ("failed", "loading", "queued", "ready") if s in states)
+    percent = min(98, loaded * 100 // total) if remaining else 100
+    return {"mode": mode, "percent": percent, "remaining": remaining}
+
+# item 3
+def solve(data):
+    available = {}
+    for board in data["boards"]:
+        if not board["archived"]:
+            available[board["id"]] = board["name"].strip() or "未命名画板"
+    menu = []
+    for key in data["pins"]:
+        if key in available:
+            menu.append({"id": key, "text": available.pop(key), "pinned": True})
+    slots = data["limit"]
+    for key in reversed(data["opens"]):
+        if not slots:
+            break
+        if key in available:
+            menu.append({"id": key, "text": available.pop(key), "pinned": False})
+            slots -= 1
+    return menu
+
+# item 4
+def solve(data):
+    quantities = {}
+    for line in data:
+        key = (line["art"], line["stock"])
+        quantities[key] = quantities.get(key, 0) + line["qty"]
+    totals = {"white": 0, "kraft": 0, "unused": 0}
+    for (_, stock), qty in quantities.items():
+        capacity = 12 if stock == "white" else 6
+        labels = qty + (qty + 19) // 20
+        sheets = (labels + capacity - 1) // capacity
+        totals[stock] += sheets
+        totals["unused"] += sheets * capacity - labels
+    for stock in ("white", "kraft"):
+        if totals[stock]:
+            totals[stock] += 1
+    return totals
+
+# item 5
+def solve(data):
+    keys = []
+    used = set()
+    next_suffix = {}
+    for label in data:
+        cleaned = "".join(ch if ch.isalnum() else " " for ch in label.lower())
+        base = "_".join(cleaned.split()) or "column"
+        if base[0].isdigit():
+            base = "n_" + base
+        key = base
+        number = next_suffix.get(base, 2)
+        while key in used:
+            key = f"{base}_{number}"
+            number += 1
+        next_suffix[base] = number
+        used.add(key)
+        keys.append(key)
+    return keys
+
+# item 6
+def solve(data):
+    groups = {}
+    errors = set()
+    for finding in data:
+        if finding["level"] == "info":
+            continue
+        key = (finding["path"].removeprefix("./"), finding["rule"])
+        groups.setdefault(key, set()).add(finding["line"])
+        if finding["level"] == "error":
+            errors.add(key)
+    rows = []
+    for (path, rule), lines in groups.items():
+        rows.append({
+            "path": path,
+            "rule": rule,
+            "level": "error" if (path, rule) in errors else "warning",
+            "lines": sorted(lines)[:3],
+            "more": max(0, len(lines) - 3),
+        })
+    return rows
+
+# item 7
+def solve(data):
+    locale = data["locale"]
+    languages = dict.fromkeys((locale, locale.split("-")[0], "en"))
+    fields = ("short", "full") if data["compact"] else ("full", "short")
+
+    def display_name(exhibit):
+        for language in languages:
+            label = exhibit["labels"].get(language, {})
+            for field in fields:
+                name = label.get(field, "").strip()
+                if name:
+                    return name
+        return exhibit["code"]
+
+    return [display_name(exhibit) for exhibit in data["exhibits"]]
+
+# item 8
+def solve(data):
+    grid = data["grid"]
+    height, width = len(grid), len(grid[0])
+    ignored = set(data["ignore"]) | {"."}
+    seen = [bytearray(width) for _ in grid]
+    warnings = []
+    for row, line in enumerate(grid):
+        for col, color in enumerate(line):
+            if color in ignored or seen[row][col]:
+                continue
+            seen[row][col] = 1
+            stack = [(row, col)]
+            size = 0
+            while stack:
+                r, c = stack.pop()
+                size += 1
+                for y in range(max(0, r - 1), min(height, r + 2)):
+                    for x in range(max(0, c - 1), min(width, c + 2)):
+                        if not seen[y][x] and grid[y][x] == color:
+                            seen[y][x] = 1
+                            stack.append((y, x))
+            if size <= 3:
+                warnings.append({"row": row, "col": col, "color": color, "size": size})
+    return warnings
+
+# item 9
+def solve(data):
+    pages = data["pages"]
+    current = data["current"]
+    keep = {1, pages, *data["pinned"]}
+    keep.update(range(max(1, current - 1), min(pages, current + 1) + 1))
+    tokens = []
+    for page in sorted(keep):
+        if tokens:
+            gap = page - tokens[-1]
+            if gap == 2:
+                tokens.append(page - 1)
+            elif gap > 2:
+                tokens.append("...")
+        tokens.append(page)
+    return tokens
+
+# item 10
+def solve(data):
+    total = data["total"]
+    if total <= 8:
+        return list(range(1, total + 1))
+    page = data["page"]
+    radius = 1 if data["compact"] else 2
+    keep = {1, total}
+    keep.update(range(max(1, page - radius), min(total, page + radius) + 1))
+    if not data["compact"]:
+        keep.update(data["marks"])
+    tokens = []
+    for number in sorted(keep):
+        if tokens:
+            gap = number - tokens[-1]
+            if gap == 2:
+                tokens.append(number - 1)
+            elif gap > 2:
+                tokens.append("…")
+        tokens.append(number)
+    return tokens
+
+# item 11
+def solve(data):
+    gaps = []
+
+    def add_gap(start, end):
+        aligned = (start + 9) // 10 * 10
+        if end - aligned >= 20:
+            gaps.append([aligned, end])
+
+    cursor = data["open"]
+    stop = data["close"]
+    for start, end in sorted(data["busy"]):
+        if start >= stop:
+            break
+        if start > cursor:
+            add_gap(cursor, start)
+        cursor = max(cursor, end + 5)
+        if cursor >= stop:
+            break
+    add_gap(cursor, stop)
+    return gaps
+
+# item 12
+def solve(data):
+    orders = []
+    for row in data:
+        balance = row["on_hand"] + row["inbound"] - row["held"]
+        gap = row["target"] - balance
+        if balance > row["trigger"] or gap <= 0:
+            continue
+        size = row["pack"]
+        packs = (gap + size - 1) // size
+        orders.append({"sku": row["sku"], "packs": packs, "units": packs * size})
+    return orders

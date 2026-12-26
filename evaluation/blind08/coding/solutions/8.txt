@@ -1,0 +1,247 @@
+# item 1
+def solve(data):
+    groups = {}
+    errors = set()
+    for finding in data:
+        if finding["level"] == "info":
+            continue
+        key = (finding["path"].removeprefix("./"), finding["rule"])
+        groups.setdefault(key, set()).add(finding["line"])
+        if finding["level"] == "error":
+            errors.add(key)
+
+    rows = []
+    for (path, rule), lines in groups.items():
+        rows.append({
+            "path": path,
+            "rule": rule,
+            "level": "error" if (path, rule) in errors else "warning",
+            "lines": sorted(lines)[:3],
+            "more": max(0, len(lines) - 3),
+        })
+    return rows
+
+# item 2
+def solve(data):
+    quantities = {}
+    for line in data:
+        key = (line["art"], line["stock"])
+        quantities[key] = quantities.get(key, 0) + line["qty"]
+
+    totals = {"white": 0, "kraft": 0, "unused": 0}
+    for (_, stock), qty in quantities.items():
+        needed = qty + (qty + 19) // 20
+        capacity = 12 if stock == "white" else 6
+        sheets = (needed + capacity - 1) // capacity
+        totals[stock] += sheets
+        totals["unused"] += sheets * capacity - needed
+    for stock in ("white", "kraft"):
+        if totals[stock]:
+            totals[stock] += 1
+    return totals
+
+# item 3
+def solve(data):
+    locale = data["locale"]
+    languages = dict.fromkeys((locale, locale.split("-")[0], "en"))
+    fields = ("short", "full") if data["compact"] else ("full", "short")
+
+    def display_name(exhibit):
+        for language in languages:
+            labels = exhibit["labels"].get(language, {})
+            for field in fields:
+                title = labels.get(field, "").strip()
+                if title:
+                    return title
+        return exhibit["code"]
+
+    return [display_name(exhibit) for exhibit in data["exhibits"]]
+
+# item 4
+def solve(data):
+    keys = []
+    used = set()
+    next_suffix = {}
+    for label in data:
+        cleaned = "".join(ch if ch.isalnum() else " " for ch in label.lower())
+        base = "_".join(cleaned.split()) or "column"
+        if base[0].isdigit():
+            base = "n_" + base
+        key = base
+        suffix = next_suffix.get(base, 2)
+        while key in used:
+            key = f"{base}_{suffix}"
+            suffix += 1
+        next_suffix[base] = suffix
+        used.add(key)
+        keys.append(key)
+    return keys
+
+# item 5
+def solve(data):
+    gaps = []
+
+    def add_gap(start, end):
+        aligned = (start + 9) // 10 * 10
+        if end - aligned >= 20:
+            gaps.append([aligned, end])
+
+    cursor = data["open"]
+    stop = data["close"]
+    for start, end in sorted(data["busy"]):
+        if start >= stop:
+            break
+        if start > cursor:
+            add_gap(cursor, start)
+        cursor = max(cursor, end + 5)
+    add_gap(cursor, stop)
+    return gaps
+
+# item 6
+def solve(data):
+    pages = data["pages"]
+    current = data["current"]
+    kept = {1, pages, *data["pinned"]}
+    kept.update(range(max(1, current - 1), min(pages, current + 1) + 1))
+
+    tokens = []
+    previous = 0
+    for page in sorted(kept):
+        if page - previous == 2:
+            tokens.append(previous + 1)
+        elif page - previous > 2:
+            tokens.append("...")
+        tokens.append(page)
+        previous = page
+    return tokens
+
+# item 7
+def solve(data):
+    orders = []
+    for row in data:
+        stock = row["on_hand"] + row["inbound"] - row["held"]
+        gap = row["target"] - stock
+        if stock > row["trigger"] or gap <= 0:
+            continue
+        size = row["pack"]
+        packs = (gap + size - 1) // size
+        orders.append({"sku": row["sku"], "packs": packs, "units": packs * size})
+    return orders
+
+# item 8
+def solve(data):
+    used = {row["anchor"] for row in data if row["shown"] and row["anchor"]}
+    next_suffix = {}
+    targets = []
+    for row in data:
+        if not row["shown"]:
+            continue
+        if row["anchor"]:
+            targets.append(row["anchor"])
+            continue
+        title = row["title"].lower()
+        cleaned = "".join(ch if ch.isalnum() else " " for ch in title)
+        base = "-".join(cleaned.split()) or "section"
+        target = base
+        suffix = next_suffix.get(base, 2)
+        while target in used:
+            target = f"{base}-{suffix}"
+            suffix += 1
+        next_suffix[base] = suffix
+        used.add(target)
+        targets.append(target)
+    return targets
+
+# item 9
+def solve(data):
+    available = {}
+    for board in data["boards"]:
+        if not board["archived"]:
+            available[board["id"]] = board["name"].strip() or "未命名画板"
+
+    menu = []
+    for key in data["pins"]:
+        if key in available:
+            menu.append({"id": key, "text": available.pop(key), "pinned": True})
+
+    remaining = data["limit"]
+    for key in reversed(data["opens"]):
+        if remaining == 0:
+            break
+        if key in available:
+            menu.append({"id": key, "text": available.pop(key), "pinned": False})
+            remaining -= 1
+    return menu
+
+# item 10
+def solve(data):
+    grid = [list(line) for line in data["grid"]]
+    height, width = len(grid), len(grid[0])
+    ignored = set(data["ignore"]) | {"."}
+    warnings = []
+    for r, line in enumerate(grid):
+        for c, color in enumerate(line):
+            if color in ignored:
+                continue
+            stack = [(r, c)]
+            grid[r][c] = "."
+            size = 0
+            while stack:
+                y, x = stack.pop()
+                size += 1
+                for i in range(max(0, y - 1), min(height, y + 2)):
+                    for j in range(max(0, x - 1), min(width, x + 2)):
+                        if grid[i][j] == color:
+                            grid[i][j] = "."
+                            stack.append((i, j))
+            if size <= 3:
+                warnings.append({"row": r, "col": c, "color": color, "size": size})
+    return warnings
+
+# item 11
+def solve(data):
+    states = set()
+    total = loaded = remaining = 0
+    for item in data:
+        state = item["state"]
+        if state == "skipped":
+            continue
+        states.add(state)
+        size = item["size"]
+        total += size
+        if state == "ready":
+            loaded += size
+        else:
+            remaining += 1
+            if state in ("loading", "failed"):
+                loaded += min(size, item["loaded"])
+
+    if not states:
+        return {"mode": "empty", "percent": 0, "remaining": 0}
+    mode = next(s for s in ("failed", "loading", "queued", "ready") if s in states)
+    percent = min(98, loaded * 100 // total) if remaining else 100
+    return {"mode": mode, "percent": percent, "remaining": remaining}
+
+# item 12
+def solve(data):
+    total = data["total"]
+    if total <= 8:
+        return list(range(1, total + 1))
+
+    page = data["page"]
+    radius = 1 if data["compact"] else 2
+    kept = {1, total}
+    kept.update(range(max(1, page - radius), min(total, page + radius) + 1))
+    if not data["compact"]:
+        kept.update(data["marks"])
+
+    tokens = []
+    previous = 0
+    for number in sorted(kept):
+        if number - previous == 2:
+            tokens.append(previous + 1)
+        elif number - previous > 2:
+            tokens.append("…")
+        tokens.append(number)
+        previous = number
+    return tokens
