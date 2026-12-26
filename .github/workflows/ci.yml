@@ -63,6 +63,8 @@ jobs:
           python -IB evaluation/blind08/config_tasks.py --transfer
           python -IB evaluation/blind08/recheck.py
           python -IB evaluation/blind08/live_turns.py
+          python -IB evaluation/blind08/coding_tasks.py
+          python -IB evaluation/blind08/coding_tasks.py --long
           python -IB evaluation/blind08/source_turns.py
           python -IB evaluation/blind08/source_turns.py --transfer
       - run: python -m pip wheel . --no-deps --wheel-dir dist
