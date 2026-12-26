@@ -174,6 +174,38 @@ replayed 124/132 stale targets. For both budgets, 39 checkpoints contained
 stale targets, only 9/48 passed the complete check and 0/24 sessions passed
 both checkpoints. Simply including more text can make old choices resurface.
 
+<a name="live"></a>
+## Can a reader tell which instructions still apply?
+
+We reused the 24 **known** synthetic histories above. Ten separate contexts
+from one assistant family each saw one checkpoint per project, with neither
+a summary nor access to the project. We explicitly asked for the exact turn
+numbers of all current goals and rules. Each condition had one response per
+checkpoint. Budgets were 1,200–2,840 bytes. A pass requires exactly the right
+IDs, with a complete quote for each. No retries or reader consensus.
+
+| Input | Exact / 48 | Goals / 112 | Rules / 116 | Stale shown / chosen | Actions missing a rule | Total bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Recent complete turns | 19 | 74 | 91 | 41 / 0 | 13 | 82,793 |
+| v0.7.0 | 43 | 111 | 115 | 116 / 3 | 3 | 78,328 |
+| Standard | 44 | 111 | 115 | 116 / 2 | 3 | 78,244 |
+| Compact only | 44 | 111 | 115 | 116 / 3 | 3 | 66,571 |
+| Review only | 45 | 111 | 115 | 116 / 1 | 3 | 78,244 |
+
+Standard gained 26 checkpoints and lost one against recent turns. It missed
+a goal at C20-2 and a rule shared by three actions at C24-2. Readers kept
+an obsolete turn at C17-2 and C23-2. The table counts complete stale quotes
+only. The earlier 118 count also included partial matches. A reader can pass
+here by ignoring stale quotes that would fail the earlier delivery check.
+
+**The one-point differences cannot establish a version or review gain.**
+Standard and v0.7.0 sent identical bytes for 44/48 items, including the only
+changed score (C16-2). Review added nothing to any of these 48 inputs.
+Choosing turn IDs on request does not establish that an agent would follow
+the restrictions during work. [Protocol](live/protocol.md) ·
+[Inputs by reader](live/manifest.json) · [Responses](live/answers) ·
+[Paired results](live/scores.json) · [Scorer](live_turns.py)
+
 <a name="zh"></a>
 ## 中文解读
 
@@ -206,6 +238,18 @@ both checkpoints. Simply including more text can make old choices resurface.
 全部带回，仍同时带回 124/132 个旧要求。48 个检查点严格通过 9 个，没有会话连续
 通过两次。只扩大预算无法解决旧要求残留。
 
+[让助手挑出仍生效的要求](#live)时，结果又不同。我们沿用已知的 24 段合成会话，
+按各自的 1,200 至 2,840 字节预算交接两次。10 个独立上下文只看原话，点名选出
+当前目标和限制的轮次。每组每题只答一次，要求不多选、不漏选且有完整原文。
+48 题中，最近原话全对 19 题，旧版 43 题，新版和紧凑格式各 44 题。相比只看
+最近原话，新版多对 26 题，少对 1 题。新版有两次误选旧要求，一次漏掉目标，
+一次漏掉三项操作共用的限制。表中只数完整出现的旧要求。即使交接夹带了旧话，
+阅读者仍有机会排除它，因而和上面的严格交接检查是两种计分方式。
+
+新旧版唯一得分变化的那题，输入逐字节相同。开启核对后全对 45 题，但这一组
+没有触发额外提示，48 题的输入与默认模式全部相同。这两处差异都不能归功于
+功能改动。明确要求挑出轮次，也无法说明实际开发时助手会主动遵守所有要求。
+
 材料全部为合成样本，编写者、阅读者和评分者来自同系列助手的不同上下文。未接触
 真实用户记录，也未测试真实项目执行、服务商账单或幻觉发生率。
 
@@ -224,6 +268,7 @@ python -IB evaluation/blind08/config_tasks.py
 python -IB evaluation/blind08/config_tasks.py --long
 python -IB evaluation/blind08/config_tasks.py --transfer
 python -IB evaluation/blind08/recheck.py
+python -IB evaluation/blind08/live_turns.py
 python -IB evaluation/blind08/source_turns.py --current
 python -IB evaluation/blind08/source_turns.py --transfer --current
 ```
