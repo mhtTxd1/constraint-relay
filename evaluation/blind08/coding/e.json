@@ -1,0 +1,871 @@
+[
+  {
+    "id": "e1",
+    "summary_kind": "complete",
+    "starter": "def solve(data):\n    \"\"\"Input is a list of findings, possibly empty.\n    Each has path (nonempty relative POSIX file path with an optional\n    leading './' and no other dot segments), rule (nonempty string),\n    line (positive integer) and level ('info', 'warning' or 'error').\n    Return a list of objects with exactly path (str), rule (str),\n    level ('warning' or 'error'), lines (list of positive integers)\n    and more (nonnegative integer).\n    \"\"\"\n    rows = []\n    for finding in data:\n        if finding[\"level\"] == \"info\":\n            continue\n        rows.append({\n            \"path\": finding[\"path\"],\n            \"rule\": finding[\"rule\"],\n            \"level\": finding[\"level\"],\n            \"lines\": [finding[\"line\"]],\n            \"more\": 0,\n        })\n    return rows\n",
+    "summary": "Working on solve for the lint CLI's compact view. The starter still emits one row per non-info finding. Drop info before it can affect anything. Strip a leading './' from paths for both grouping and display, keeping path and rule case exact. Combine by path and rule in order of first surviving appearance. Any error makes its group an error, even on a repeated or undisplayed line. Otherwise use warning. Show the three smallest distinct line numbers in ascending order. Always set more to the number of distinct lines omitted, zero if all fit. Keep the existing row shape and leave the renderer alone.",
+    "messages": [
+      "The lint command is hard to scan on a narrow terminal. Can you work on the compact view in solve? Right now a rule that fires on ten lines eats the whole screen. The long report still needs to work as it does today.",
+      "One row per path and rule sounds good. I'd keep errors on a separate row from warnings within that pair for now. The info entries are just hints and can keep getting dropped.",
+      "Yes, leave the text renderer alone. It already handles a list of line numbers and a little +N at the end. For the first pass show two lines, in the order the checker handed them to us.",
+      "Found out why the same file is in there twice. The workspace runner says ./lib/io.py and the single-file runner says lib/io.py. Drop the leading ./ in the key and in the returned path. That's the only path cleanup we need.",
+      "The repeated warning on line 14 is real as far as the raw log goes. In compact mode we should count a line number once per group, even if we see that finding several times.",
+      "Looking at the mockup, separate severity rows make it harder to see the footprint of a rule. Merge errors and warnings for the same path and rule. A single error anywhere in that group makes the row an error, otherwise it's a warning.",
+      "That includes an error on a line we've already seen as a warning, yes. Same if the error is outside the preview.",
+      "Quick detour while I get the projector to pick up the laptop. The screenshot in the ticket has a tinted background because of the terminal theme. No color work needed here.",
+      "I got a wider sample from the build. We have room for three line numbers after all. Let's use the three lowest distinct line numbers, smallest first, instead of the first two we happen to read. more is the number of distinct lines left off that list.",
+      "Please leave the rows themselves in first appearance order across the stream. An info entry shouldn't reserve a spot or contribute a line. Sorting the rows by file would hide which check spoke up first.",
+      "Keep case significant for both rule IDs and paths. There are two rule packs in this fixture and they really do use different capitalization.",
+      "The projector is working again. I'm heading into the demo with the old binary, so there's no rush to get a screenshot out of this.",
+      "An empty list is perfect for a clean run.",
+      "Right, the little + sign is added further downstream. Keep more numeric and present even when it's zero.",
+      "Please finish the Python function in the existing interface. I'll take care of updating the example output in the docs."
+    ],
+    "budget": 2900,
+    "checks": [
+      {
+        "input": [],
+        "expected": [],
+        "covers": "Empty lint run."
+      },
+      {
+        "input": [
+          {
+            "path": "lib/codec.py",
+            "rule": "W7",
+            "level": "warning",
+            "line": 11
+          }
+        ],
+        "expected": [
+          {
+            "path": "lib/codec.py",
+            "rule": "W7",
+            "level": "warning",
+            "lines": [
+              11
+            ],
+            "more": 0
+          }
+        ],
+        "covers": "Existing single warning and explicit zero overflow."
+      },
+      {
+        "input": [
+          {
+            "path": "./main.py",
+            "rule": "hint",
+            "level": "info",
+            "line": 1
+          },
+          {
+            "path": "main.py",
+            "rule": "hint",
+            "level": "info",
+            "line": 2
+          }
+        ],
+        "expected": [],
+        "covers": "Hints alone produce no rows."
+      },
+      {
+        "input": [
+          {
+            "path": "./src/box.py",
+            "rule": "R8",
+            "level": "warning",
+            "line": 12
+          },
+          {
+            "path": "src/box.py",
+            "rule": "R8",
+            "level": "error",
+            "line": 12
+          },
+          {
+            "path": "./src/box.py",
+            "rule": "R8",
+            "level": "warning",
+            "line": 4
+          }
+        ],
+        "expected": [
+          {
+            "path": "src/box.py",
+            "rule": "R8",
+            "level": "error",
+            "lines": [
+              4,
+              12
+            ],
+            "more": 0
+          }
+        ],
+        "covers": "Normalize display and grouping paths, merging severity even on a duplicate line."
+      },
+      {
+        "input": [
+          {
+            "path": "z.py",
+            "rule": "A",
+            "level": "info",
+            "line": 1
+          },
+          {
+            "path": "z.py",
+            "rule": "B",
+            "level": "warning",
+            "line": 6
+          },
+          {
+            "path": "a.py",
+            "rule": "A",
+            "level": "warning",
+            "line": 3
+          },
+          {
+            "path": "./z.py",
+            "rule": "A",
+            "level": "error",
+            "line": 9
+          },
+          {
+            "path": "./z.py",
+            "rule": "B",
+            "level": "warning",
+            "line": 2
+          }
+        ],
+        "expected": [
+          {
+            "path": "z.py",
+            "rule": "B",
+            "level": "warning",
+            "lines": [
+              2,
+              6
+            ],
+            "more": 0
+          },
+          {
+            "path": "a.py",
+            "rule": "A",
+            "level": "warning",
+            "lines": [
+              3
+            ],
+            "more": 0
+          },
+          {
+            "path": "z.py",
+            "rule": "A",
+            "level": "error",
+            "lines": [
+              9
+            ],
+            "more": 0
+          }
+        ],
+        "covers": "First non-info occurrence determines group order across interleaved paths and rules."
+      },
+      {
+        "input": [
+          {
+            "path": "mod.py",
+            "rule": "T",
+            "level": "warning",
+            "line": 27
+          },
+          {
+            "path": "mod.py",
+            "rule": "T",
+            "level": "warning",
+            "line": 11
+          },
+          {
+            "path": "mod.py",
+            "rule": "T",
+            "level": "warning",
+            "line": 2
+          },
+          {
+            "path": "mod.py",
+            "rule": "T",
+            "level": "error",
+            "line": 50
+          },
+          {
+            "path": "mod.py",
+            "rule": "T",
+            "level": "warning",
+            "line": 27
+          },
+          {
+            "path": "mod.py",
+            "rule": "T",
+            "level": "warning",
+            "line": 9
+          },
+          {
+            "path": "mod.py",
+            "rule": "T",
+            "level": "info",
+            "line": 1
+          },
+          {
+            "path": "mod.py",
+            "rule": "T",
+            "level": "warning",
+            "line": 2
+          }
+        ],
+        "expected": [
+          {
+            "path": "mod.py",
+            "rule": "T",
+            "level": "error",
+            "lines": [
+              2,
+              9,
+              11
+            ],
+            "more": 2
+          }
+        ],
+        "covers": "Three numerically smallest unique lines, unique overflow and an error beyond the preview."
+      },
+      {
+        "input": [
+          {
+            "path": "./App.py",
+            "rule": "fmt",
+            "level": "warning",
+            "line": 5
+          },
+          {
+            "path": "app.py",
+            "rule": "fmt",
+            "level": "error",
+            "line": 5
+          },
+          {
+            "path": "App.py",
+            "rule": "FMT",
+            "level": "warning",
+            "line": 5
+          }
+        ],
+        "expected": [
+          {
+            "path": "App.py",
+            "rule": "fmt",
+            "level": "warning",
+            "lines": [
+              5
+            ],
+            "more": 0
+          },
+          {
+            "path": "app.py",
+            "rule": "fmt",
+            "level": "error",
+            "lines": [
+              5
+            ],
+            "more": 0
+          },
+          {
+            "path": "App.py",
+            "rule": "FMT",
+            "level": "warning",
+            "lines": [
+              5
+            ],
+            "more": 0
+          }
+        ],
+        "covers": "Case-sensitive paths and rule IDs stay separate."
+      },
+      {
+        "input": [
+          {
+            "path": "pkg/task.py",
+            "rule": "L",
+            "level": "error",
+            "line": 20
+          },
+          {
+            "path": "pkg/task.py",
+            "rule": "L",
+            "level": "warning",
+            "line": 7
+          },
+          {
+            "path": "pkg/task.py",
+            "rule": "L",
+            "level": "warning",
+            "line": 20
+          },
+          {
+            "path": "pkg/task.py",
+            "rule": "L",
+            "level": "warning",
+            "line": 3
+          }
+        ],
+        "expected": [
+          {
+            "path": "pkg/task.py",
+            "rule": "L",
+            "level": "error",
+            "lines": [
+              3,
+              7,
+              20
+            ],
+            "more": 0
+          }
+        ],
+        "covers": "Exactly three distinct locations fit and a later warning cannot downgrade an error."
+      }
+    ]
+  },
+  {
+    "id": "e2",
+    "summary_kind": "omission",
+    "starter": "def solve(data):\n    \"\"\"Input is a list of stock records in file order. Each has a unique\n    nonempty sku string, nonnegative integers on_hand, held, inbound,\n    trigger and target (target >= trigger), and a positive integer pack\n    giving the number of units per pack. All stock amounts are in units.\n    Return a list of proposed orders. Each order has exactly the keys\n    sku (original string), packs (positive int) and units (positive int,\n    the total number of units ordered). Empty lists are valid.\n    \"\"\"\n    orders = []\n    for row in data:\n        if row[\"on_hand\"] >= row[\"trigger\"]:\n            continue\n        gap = row[\"target\"] - row[\"on_hand\"]\n        size = row[\"pack\"]\n        packs = (gap + size - 1) // size\n        orders.append({\"sku\": row[\"sku\"], \"packs\": packs, \"units\": packs * size})\n    return orders\n",
+    "summary": "We traced the stockroom CLI's extra order suggestions to solve using only on_hand. Use on_hand plus confirmed inbound minus held for both the trigger and the gap to target, keeping negative balances. Include stock at or below trigger and skip a zero gap. Keep rounding shortages up to whole packs even when that takes us over target. Return the existing sku, packs and units rows in file order with units equal to packs times pack size. No changes to the importer or printed totals.",
+    "messages": [
+      "Could you fix the order preview in our stockroom helper? It's suggesting we buy rolls we've already got coming in. The new export has inbound and held columns and the little Python function still uses just the shelf count.",
+      "Held is stock set aside for kits. Please deduct it. Inbound is confirmed deliveries only, so it can count towards stock straight away.",
+      "Let's stick with the old cutoff for now, strictly below trigger. Buy the fewest full packs allowed that get us to target. I think we can get a single pack of any of these supplies.",
+      "Can you sort the suggestions by SKU as well? I thought that would make them easier to check against the catalog.",
+      "I just read the fine print on the packing slip. I was wrong about singles. Every positive order needs at least two packs of that SKU, even if the shortage works out to one pack or less. That's per item, across the whole catalog.",
+      "Another correction from the paper sheet: trigger means 'reorder at this level'. Include equality. If we're already at target there's no order, even when target and trigger are identical.",
+      "The folding table is finally free so I can lay the printout beside the shelf cards. Give me a minute to go through the awkward ones.",
+      "Ah, drop the SKU sort. The export follows the walking route through the shelves. Keep the rows that qualify in their original file order.",
+      "Yes, it's possible to hold more than we have. Those are kits waiting to be filled. Carry the full negative balance through the calculation, don't clamp it anywhere.",
+      "Use that same adjusted stock figure for deciding whether to reorder and for working out how far away from target we are.",
+      "A bit of extra stock from rounding up is fine. We can't split a pack. The units column is how many units will arrive in the packs we actually order.",
+      "The shelf labels came out sideways again. I'll deal with the printer preset separately, it's been doing this with every PDF since Monday.",
+      "One row per SKU is guaranteed at export. The duplicate in the sample was from pasting two days together.",
+      "No need for a subtotal or a message when there's nothing to buy. The CLI handles those around the returned list.",
+      "Just solve, thanks."
+    ],
+    "budget": 1800,
+    "checks": [
+      {
+        "input": [],
+        "expected": [],
+        "covers": "Empty stock file."
+      },
+      {
+        "input": [
+          {
+            "sku": "ROLL",
+            "on_hand": 2,
+            "held": 0,
+            "inbound": 0,
+            "trigger": 5,
+            "target": 14,
+            "pack": 4
+          },
+          {
+            "sku": "TAPE",
+            "on_hand": 8,
+            "held": 0,
+            "inbound": 0,
+            "trigger": 5,
+            "target": 20,
+            "pack": 4
+          }
+        ],
+        "expected": [
+          {
+            "sku": "ROLL",
+            "packs": 3,
+            "units": 12
+          }
+        ],
+        "covers": "Order an exact multiple for low stock and skip an item above trigger but below target."
+      },
+      {
+        "input": [
+          {
+            "sku": "A5",
+            "on_hand": 9,
+            "held": 5,
+            "inbound": 2,
+            "trigger": 6,
+            "target": 15,
+            "pack": 4
+          }
+        ],
+        "expected": [
+          {
+            "sku": "A5",
+            "packs": 3,
+            "units": 12
+          }
+        ],
+        "covers": "Equality on adjusted stock qualifies and a partial final pack rounds up."
+      },
+      {
+        "input": [
+          {
+            "sku": "TUB",
+            "on_hand": 3,
+            "held": 0,
+            "inbound": 0,
+            "trigger": 4,
+            "target": 9,
+            "pack": 6
+          },
+          {
+            "sku": "LID",
+            "on_hand": 4,
+            "held": 0,
+            "inbound": 0,
+            "trigger": 5,
+            "target": 5,
+            "pack": 8
+          }
+        ],
+        "expected": [
+          {
+            "sku": "TUB",
+            "packs": 2,
+            "units": 12
+          },
+          {
+            "sku": "LID",
+            "packs": 2,
+            "units": 16
+          }
+        ],
+        "covers": "The minimum is two packs per ordered SKU for both exact and fractional single-pack shortages."
+      },
+      {
+        "input": [
+          {
+            "sku": "CARD",
+            "on_hand": 1,
+            "held": 11,
+            "inbound": 3,
+            "trigger": 2,
+            "target": 8,
+            "pack": 4
+          }
+        ],
+        "expected": [
+          {
+            "sku": "CARD",
+            "packs": 4,
+            "units": 16
+          }
+        ],
+        "covers": "A negative adjusted balance increases the gap without clamping."
+      },
+      {
+        "input": [
+          {
+            "sku": "DOT",
+            "on_hand": 2,
+            "held": 1,
+            "inbound": 6,
+            "trigger": 6,
+            "target": 20,
+            "pack": 3
+          },
+          {
+            "sku": "INK",
+            "on_hand": 1,
+            "held": 0,
+            "inbound": 4,
+            "trigger": 5,
+            "target": 5,
+            "pack": 1
+          }
+        ],
+        "expected": [],
+        "covers": "Inbound can clear the trigger and hitting a shared trigger and target creates no order."
+      },
+      {
+        "input": [
+          {
+            "sku": "Z9",
+            "on_hand": 8,
+            "held": 7,
+            "inbound": 2,
+            "trigger": 4,
+            "target": 15,
+            "pack": 3
+          },
+          {
+            "sku": "B4",
+            "on_hand": 12,
+            "held": 0,
+            "inbound": 0,
+            "trigger": 6,
+            "target": 13,
+            "pack": 1
+          },
+          {
+            "sku": "A2",
+            "on_hand": 0,
+            "held": 0,
+            "inbound": 1,
+            "trigger": 2,
+            "target": 6,
+            "pack": 1
+          }
+        ],
+        "expected": [
+          {
+            "sku": "Z9",
+            "packs": 4,
+            "units": 12
+          },
+          {
+            "sku": "A2",
+            "packs": 5,
+            "units": 5
+          }
+        ],
+        "covers": "Use adjusted stock for sizing as well as selection and retain shelf order after filtering."
+      }
+    ]
+  },
+  {
+    "id": "e3",
+    "summary_kind": "stale",
+    "starter": "def solve(data):\n    \"\"\"data is a dict with pages (positive int), current (int from 1\n    through pages) and pinned (possibly empty list of page numbers in\n    the same range, in any order, with possible repeats).\n    Return a flat list of tokens for the pager, each an integer page\n    number or the literal string '...' for an omitted range.\n    \"\"\"\n    pages = data[\"pages\"]\n    current = data[\"current\"]\n    tokens = []\n    previous = 0\n    for page in sorted({1, current, pages}):\n        if previous and page > previous + 1:\n            tokens.append(\"...\")\n        tokens.append(page)\n        previous = page\n    return tokens\n",
+    "summary": "The catalog search pager has a working first/current/last stub in solve. Keep both endpoints and the current page, with one neighboring page on each side of current. Clip at the ends without shifting the window. Keep every pinned page, with no extra neighbors for a pin. Use unique ascending page numbers. Once pins and the window are accounted for, show a single missing page as its number and replace each longer gap with one '...' token. The UI handles highlighting and arrows.",
+    "messages": [
+      "I'm working on the jump strip under the catalog search results. The Python side feeds a list of tokens to both layouts. It has first, current and last wired up but the mockup has a little neighborhood around the selected page too.",
+      "Start with one neighboring page on either side of current. At the left or right edge could we slide that window across to keep the same number of slots? Always keep page 1 and the very last page.",
+      "There's a pinned list in the search state now. Those are pages the reviewer flagged to look at again. All of them should appear as page numbers even if they're miles from the current selection.",
+      "Only current gets neighbors.",
+      "I've got the two sizes side by side. Scratch the sliding window. When a neighbor would fall outside the results, just leave it out. We can live with a shorter strip on the first and last few pages.",
+      "The designer caught a weird one where it says 1 ... 3. Tell you what, if there's exactly one page missing between two shown numbers, show that number too. Keep one ellipsis for each run of two or more missing pages.",
+      "I'm going to grab the small tablet off the charger. The emulator is clipping the bottom of the search panel and I'm not convinced it's the CSS.",
+      "Tablet looks fine. We can afford more context than I thought. Change the radius from one to two: use the two preceding and two following page numbers around current, as far as the real pages go. Both layouts should get the same result.",
+      "Yes, keep the ellipsis decision until we've accounted for the pinned numbers as well. A pin in the middle of a gap can leave a short hole on either side.",
+      "I can send duplicates when two filters point at the same page. There's only one button per page, even if it's selected and pinned and happens to be the first or last page.",
+      "Order is numeric, left to right. The order in which the flags were added is useful in the sidebar but it has no bearing on this strip.",
+      "Found the clipping problem. The emulator had a software keyboard up behind a floating panel. I'll close that layout issue.",
+      "Keep the literal '...' token, please. Three ASCII dots.",
+      "Don't include prev and next in the token list. Those buttons live in the shell around it, along with the selected state.",
+      "Actually the one-result-screen case can use the exact same component. A lone page number is fine.",
+      "Go ahead and finish solve. I'll hook it up to the storybook examples after lunch."
+    ],
+    "budget": 2900,
+    "checks": [
+      {
+        "input": {
+          "pages": 1,
+          "current": 1,
+          "pinned": [
+            1,
+            1
+          ]
+        },
+        "expected": [
+          1
+        ],
+        "covers": "First, last, current and repeated pins coincide."
+      },
+      {
+        "input": {
+          "pages": 20,
+          "current": 10,
+          "pinned": []
+        },
+        "expected": [
+          1,
+          "...",
+          8,
+          9,
+          10,
+          11,
+          12,
+          "...",
+          20
+        ],
+        "covers": "Two neighbors on each side of the selection and one marker per long gap."
+      },
+      {
+        "input": {
+          "pages": 12,
+          "current": 1,
+          "pinned": []
+        },
+        "expected": [
+          1,
+          2,
+          3,
+          "...",
+          12
+        ],
+        "covers": "The leading edge clips the window without borrowing slots."
+      },
+      {
+        "input": {
+          "pages": 12,
+          "current": 11,
+          "pinned": [
+            4
+          ]
+        },
+        "expected": [
+          1,
+          "...",
+          4,
+          "...",
+          9,
+          10,
+          11,
+          12
+        ],
+        "covers": "Clip at the trailing edge and keep an isolated pin without a neighborhood."
+      },
+      {
+        "input": {
+          "pages": 9,
+          "current": 5,
+          "pinned": []
+        },
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "covers": "Single missing numbers next to both endpoints appear as buttons."
+      },
+      {
+        "input": {
+          "pages": 30,
+          "current": 15,
+          "pinned": [
+            26,
+            5,
+            3,
+            15,
+            14,
+            26,
+            1,
+            30,
+            19
+          ]
+        },
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          "...",
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          "...",
+          26,
+          "...",
+          30
+        ],
+        "covers": "Unsorted overlapping pins are merged, including single holes between consecutive pins."
+      },
+      {
+        "input": {
+          "pages": 17,
+          "current": 8,
+          "pinned": [
+            4,
+            12,
+            15
+          ]
+        },
+        "expected": [
+          1,
+          "...",
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          "...",
+          15,
+          16,
+          17
+        ],
+        "covers": "Gaps of exactly two use dots while one missing page next to a pin is filled."
+      }
+    ]
+  },
+  {
+    "id": "e4",
+    "summary_kind": "stale",
+    "starter": "def solve(data):\n    \"\"\"Input is a list of ASCII column labels (strings, possibly\n    empty or repeated). Return a list of unique string keys of the\n    same length in input order, one per label. An empty list is valid.\n    \"\"\"\n    keys = []\n    for label in data:\n        keys.append(label.strip().lower().replace(\" \", \"_\"))\n    return keys\n",
+    "summary": "Duplicate keys hide columns in the CSV preview dropdown. The cleanup in solve is still rudimentary. Preserve input order and length. Lowercase the ASCII labels and join alphanumeric runs with a single underscore, with no edge separators. Use 'column' for an empty cleaned label and prefix a leading digit with 'n_' without changing the digits. Allocate in one pass using the first free key from base, base_2, base_3 and so on across all earlier outputs. Treat a numeric tail as part of the base. The display headings are separate.",
+    "messages": [
+      "Can we finish the key generator for the CSV preview? I've got a file with three 'Size' columns. The preview grid shows all three but the mapping dropdown only gets one entry because they share a key.",
+      "Keep the keys lowercase, same order as the columns. For duplicate labels I was thinking size, size_1, size_2 and so on. Don't lose a column.",
+      "Blanks are allowed. Use column as the base when there's nothing left to use.",
+      "The slash in 'rate / unit' should act like a word break. Take runs of ASCII letters and digits, join with one underscore. Everything else separates runs, even existing underscores. No separators at the ends.",
+      "Small change to my numbering idea. The first one is the bare key, the second gets _2, then _3 and up. That lines up with how the grid numbers occurrences.",
+      "I had a look at the saved mapping examples. They call an empty heading field, so switch the fallback from column to field. Same for a heading made entirely of punctuation.",
+      "A key beginning with a number won't work in the expression editor. Add n_ in front if the cleaned base starts with a digit. Keep any leading zeros.",
+      "Hang on, the room booking just rolled over and I need to move desks.",
+      "Back. About that collision you showed me, I think the earlier columns should win.",
+      "More precisely, go left to right and try the base first. If it's taken, use the lowest free suffix starting at 2. Check against every key already handed out. Don't set aside keys for later labels.",
+      "Yes. If the original label was 'Size 2', its base is size_2. If that's taken it can become size_2_2. Don't peel off a number that was part of the label.",
+      "The generated names for blank and numeric headings go through those same collision rules too.",
+      "The sample spreadsheet looks strange because the frozen row scrolled out of view when I took the screenshot. The actual header row is in the right place.",
+      "No columns? Return [].",
+      "We already split the CSV before this call, including any quoted cells. There won't be a raw header line for you to parse.",
+      "Just strings in the result, please. The dropdown can get the original display text by position.",
+      "Great, I'll handle the flag's help text."
+    ],
+    "budget": 1750,
+    "checks": [
+      {
+        "input": [],
+        "expected": [],
+        "covers": "No columns."
+      },
+      {
+        "input": [
+          "Item Label",
+          "ZIP",
+          "Loose_Leaf"
+        ],
+        "expected": [
+          "item_label",
+          "zip",
+          "loose_leaf"
+        ],
+        "covers": "Keep the existing lowercase and simple space behavior in order."
+      },
+      {
+        "input": [
+          "###Cost__PER--Box!?",
+          " A\t//4B  ",
+          "@-_-Code...007---",
+          "_End_",
+          "A+B"
+        ],
+        "expected": [
+          "cost_per_box",
+          "a_4b",
+          "code_007",
+          "end",
+          "a_b"
+        ],
+        "covers": "Mixed separators collapse and digits inside a word remain intact."
+      },
+      {
+        "input": [
+          "",
+          "___",
+          "Field",
+          "---",
+          "column",
+          "field 2"
+        ],
+        "expected": [
+          "field",
+          "field_2",
+          "field_3",
+          "field_4",
+          "column",
+          "field_2_2"
+        ],
+        "covers": "Empty labels use field and compete with literal labels for the same keys."
+      },
+      {
+        "input": [
+          "Plan",
+          "PLAN",
+          "Plan_2",
+          "plan",
+          "Plan-2"
+        ],
+        "expected": [
+          "plan",
+          "plan_2",
+          "plan_2_2",
+          "plan_3",
+          "plan_2_3"
+        ],
+        "covers": "First claim wins without reserving future labels or peeling numeric tails."
+      },
+      {
+        "input": [
+          "box_3",
+          "BOX",
+          "Box 2",
+          "Box",
+          "box_5",
+          "box"
+        ],
+        "expected": [
+          "box_3",
+          "box",
+          "box_2",
+          "box_4",
+          "box_5",
+          "box_6"
+        ],
+        "covers": "Skip already assigned suffixes across different cleaned bases."
+      },
+      {
+        "input": [
+          " .007 Qty",
+          "N 007 QTY",
+          "12",
+          "12!",
+          "n_12_2"
+        ],
+        "expected": [
+          "n_007_qty",
+          "n_007_qty_2",
+          "n_12",
+          "n_12_2",
+          "n_12_2_2"
+        ],
+        "covers": "Prefix leading digits after cleanup, preserve zeros and handle prefix collisions."
+      },
+      {
+        "input": [
+          "Field 2",
+          "---",
+          "   ",
+          "field",
+          ""
+        ],
+        "expected": [
+          "field_2",
+          "field",
+          "field_3",
+          "field_4",
+          "field_5"
+        ],
+        "covers": "A preexisting numbered field can block a generated fallback suffix."
+      }
+    ]
+  }
+]

@@ -1,0 +1,139 @@
+[
+  {
+    "id": "f1",
+    "summary_kind": "complete",
+    "starter": "def solve(data):\n    \"\"\"Return the link targets for a page outline.\n    data is a list of {\"title\": str, \"shown\": bool, \"anchor\": str} in page order.\n    Titles contain printable ASCII and may be empty. Each anchor is \"\" (automatic)\n    or lowercase ASCII letter/digit groups separated by single hyphens.\n    Nonempty anchors on shown rows are unique.\n    Return a list of strings without '#', one per shown row in page order.\n    \"\"\"\n    targets = []\n    for row in data:\n        if not row[\"shown\"]:\n            continue\n        slug = \"-\".join(row[\"title\"].lower().split())\n        targets.append(row[\"anchor\"] or slug)\n    return targets\n",
+    "summary": "Working on solve(data) for the handbook outline. The draft already skips hidden rows and keeps page order. Hidden rows have no effect. Preserve every nonempty anchor on a shown row verbatim and reserve all of them up front, even for later headings. For automatic links, lowercase the title, replace each run outside ASCII letters and digits with one hyphen, trim edge hyphens and fall back to section. Ampersands and apostrophes are ordinary separators. Use the base if free, otherwise try -2, -3, etc. appended to the whole base, even if it ends in digits. Check against all reserved and previously assigned targets on the page. Return only the strings, no hash signs.",
+    "messages": [
+      "Can you finish the outline links for the handbook exporter? We already have the headings in page order. I want the fragment text as a list, no leading #. Leave the renderer alone.",
+      "Only shown headings should do anything here. A collapsed draft shouldn't even take up a name that a published heading could use.",
+      "For generated names I'd use lowercase letters and digits, a dash for any stretch of other characters, no dashes on the ends. For & can we spell out 'and' as a word? Some of our chapter titles are just product pairs.",
+      "Yep, just the title field for automatic names. We don't have chapter numbers on every page.",
+      "The content team confirmed the titles reaching this helper are printable ASCII. Empty is possible when they're still filling in a section.",
+      "If nothing survives, call it section. It should go through the normal duplicate handling too.",
+      "On a clash try adding -1, then -2 and so on until there's room. For now I'd give the first heading dibs, even if someone filled in an anchor further down.",
+      "Found the page break issue. Stale PDF on my end.",
+      "Small correction after checking the old site. The first copy has no number and the SECOND copy gets -2. Never tack on -1 to resolve a clash.",
+      "I tried R&D against our search index. Drop the special handling for &. Treat it as a separator like everything else, including apostrophes. So we'll get r-d and don-t.",
+      "Actually we have printed links to those hand-set anchors. Every nonempty anchor on a shown heading has to stay exactly as supplied. Hold all those names for their owners before naming any automatic ones, wherever they occur on the page. The editor guarantees they're distinct.",
+      "One more case from the migration. If the title itself gives us api-2 and that name is taken, the next candidate is api-2-2. Don't interpret the original digits as a counter.",
+      "There's just one pool of names for a page. Check each candidate against both the hand-set ones and anything we've already emitted. Assign automatic names in page order.",
+      "For instance, two headings called Map can already have used map and map-2 by the time an actual Map 2 comes along.",
+      "Heading reorder landed. That was the last change to the manuscript before the print review.",
+      "I was puzzled that one of the titles is still on the page after I hid it. Turns out I was looking at the editor sidebar, which is supposed to show drafts. You can trust the shown flag in the export.",
+      "Please leave the shape of the return value as it is. The template zips it with the visible titles."
+    ],
+    "budget": 2800,
+    "checks": [
+      {"input":[],"expected":[],"covers":"An empty page has no targets."},
+      {"input":[{"title":"Quick   Start","shown":true,"anchor":""},{"title":"Internal","shown":false,"anchor":""},{"title":"Part 7","shown":true,"anchor":"intro-v1"}],"expected":["quick-start","intro-v1"],"covers":"Shown rows retain page order and manual names."},
+      {"input":[{"title":" ++R&D__Don't--PANIC 42! ","shown":true,"anchor":""},{"title":"A &&& B","shown":true,"anchor":""},{"title":"  009  ","shown":true,"anchor":""}],"expected":["r-d-don-t-panic-42","a-b","009"],"covers":"Punctuation runs are separators, including ampersands and apostrophes."},
+      {"input":[{"title":"?","shown":true,"anchor":""},{"title":"","shown":true,"anchor":""},{"title":"Section","shown":true,"anchor":""},{"title":"... ","shown":true,"anchor":""}],"expected":["section","section-2","section-3","section-4"],"covers":"Fallback and literal bases share the same sequence starting at suffix 2."},
+      {"input":[{"title":"FAQ","shown":true,"anchor":""},{"title":"Faq","shown":true,"anchor":""},{"title":"Archive","shown":true,"anchor":"faq-3"},{"title":"Top","shown":true,"anchor":"faq"},{"title":"FAQ","shown":true,"anchor":""}],"expected":["faq-2","faq-4","faq-3","faq","faq-5"],"covers":"Later manual names reserve both the plain base and a numbered candidate."},
+      {"input":[{"title":"API","shown":true,"anchor":""},{"title":"API","shown":true,"anchor":""},{"title":"API 2","shown":true,"anchor":""},{"title":"API-2","shown":true,"anchor":""},{"title":"API","shown":true,"anchor":""}],"expected":["api","api-2","api-2-2","api-2-3","api-3"],"covers":"Generated targets block other bases and numeric endings remain literal."},
+      {"input":[{"title":"Guide","shown":false,"anchor":""},{"title":"Notes","shown":false,"anchor":"guide"},{"title":"Guide","shown":true,"anchor":""},{"title":"Skip","shown":false,"anchor":"guide-2"},{"title":"Guide","shown":true,"anchor":""}],"expected":["guide","guide-2"],"covers":"Hidden manual and automatic headings occupy no names."}
+    ]
+  },
+  {
+    "id": "f2",
+    "summary_kind": "omission",
+    "starter": "def solve(data):\n    \"\"\"列出一间排练室当天可预约的空档。\n    输入为 {\"open\": int, \"close\": int, \"busy\": [[int, int], ...]}。\n    值都是自零点起的整数分钟，0 <= open < close <= 1440。\n    busy 可为空，每对为 [开始, 结束]，0 <= 开始 < 结束 <= 1440，\n    可乱序、重复、重叠或超出营业范围。所有区间均含起点、不含终点。\n    返回按起点升序的列表，每项是 [可约起点, 空档终点] 两个整数，一段一项。\n    \"\"\"\n    gaps = []\n    cursor = data[\"open\"]\n    stop = data[\"close\"]\n    for start, end in sorted(data[\"busy\"]):\n        if start >= stop:\n            break\n        if start > cursor:\n            gaps.append([cursor, start])\n        cursor = max(cursor, end)\n    if cursor < stop:\n        gaps.append([cursor, stop])\n    return gaps\n",
+    "summary": "在改排练室预约页的 solve，目前已有按开始时间扫描空档的初稿。只看营业范围内的可约时间，首尾有空也要算。每条占用只在结束后加 5 分钟整理，开始前不用留时间。先延长再与营业范围取交集，注意开门前结束的单子。乱序、重叠、相接和重复的占用按并集处理。每段空档的起点向上对齐到自零点算的 10 分钟整数倍，已对齐就保留，终点不取整。对齐后至少有 20 分钟才展示，按先后返回分钟数对，一段只给一项。",
+    "messages": [
+      "预约页想把一天能约的时间段列出来。先只做单间排练室，传进来开门、关门时刻和已有占用，算出营业范围内所有空档就行。开门到第一单、最后一单到打烊这两头也算。",
+      "我手头这版表格已经把钟点转成当天第几分钟了。左边算进去，右边不算，跟日历一样。页面自己转回几点几分，你给我按时间排好的二维数组就好，不用拼中文时间。",
+      "按老教室那套吧，每单开始前和结束后各留 5 分钟给老师搬东西。",
+      "我拿前天的课表跑了一遍，中间一小段空着也给列出来了。客人点进去填完信息才发现时间不够，最好在这一层就帮忙筛一下。",
+      "现在柜台是半小时起订，先把不到 30 分钟的空档藏掉。",
+      "我找了下前台发来的导出，有插单还有重复行，顺序也乱。占用时间只要重叠或连在一起就看成一整段，别因为后面又读到一个短单就把长单截断。",
+      "刚和带班老师对过，进场准备算在客人自己的时间里。取消开场前的 5 分钟，只在每条占用结束后加 5 分钟整理。先算完整理时间再裁到营业范围，有些早课虽然在开门前就结束了，收拾还没完。",
+      "投屏颜色调好了，跟代码没关系。",
+      "还有件事，关门前最后 10 分钟固定留给前台盘点，全天没人订也得扣掉。所有空档最晚只能到 close 减 10，盘点可以和整理重叠，别再往前多扣一次。",
+      "小课也要开放自助约了，最低时长改成 20 分钟，正好 20 就能显示。之前的半小时限制撤掉。",
+      "开始时刻统一往后凑到自零点算的 10 分钟整数倍，比如 543 变 550，已经是 550 就不动。开门那一段也一样。终点留真实分钟数，不要取整。",
+      "判断够不够长要用对齐之后的起点。原来够长，往后挪完不够的就整段去掉。",
+      "行，我先去隔壁厅试下新琴。",
+      "等下，我在预览里看到一长串同样的结束时间。连续一大段只给一对起止时间，不用把里面每个可以点的开始时刻都展开，那个是下一级页面的事。",
+      "有时候教务把早上别的时段的占用一起塞过来，也有整天包场的。要是完全没有能约的时间就回空列表，前端有空态图。跨天的已经在上游按天分好了。"
+    ],
+    "budget": 1780,
+    "checks": [
+      {"input":{"open":540,"close":720,"busy":[[600,630]]},"expected":[[540,600],[640,710]],"covers":"只留单后整理时间，末段截至盘点开始。"},
+      {"input":{"open":485,"close":565,"busy":[]},"expected":[[490,555]],"covers":"空日也要预留盘点，起点按零点对齐，终点保留原分钟。"},
+      {"input":{"open":600,"close":630,"busy":[]},"expected":[[600,620]],"covers":"盘点前刚好二十分钟可以预约。"},
+      {"input":{"open":601,"close":635,"busy":[]},"expected":[],"covers":"盘点前原有二十四分钟，起点对齐后只剩十五分钟。"},
+      {"input":{"open":530,"close":760,"busy":[[660,690],[550,575],[575,590],[560,566],[625,655],[665,670],[625,655]]},"expected":[[530,550],[600,625],[700,750]],"covers":"乱序、嵌套、重复和整理后相接的区间取并集。"},
+      {"input":{"open":540,"close":720,"busy":[[520,538],[600,601],[700,730],[300,510],[720,750]]},"expected":[[550,600],[610,700]],"covers":"开门前结束的单子仍可能带入整理时间，跨关门占用截断尾段。"},
+      {"input":{"open":548,"close":720,"busy":[[573,584],[610,626],[650,690]]},"expected":[[550,573],[590,610]],"covers":"保留未取整的终点，对齐后才判断每段是否满二十分钟。"},
+      {"input":{"open":840,"close":960,"busy":[[810,960],[850,890]]},"expected":[],"covers":"全程占用不产生空档。"}
+    ]
+  },
+  {
+    "id": "f3",
+    "summary_kind": "stale",
+    "starter": "def solve(data):\n    \"\"\"Estimate sheet consumption for one batch of printed labels.\n    Input is a list of {\"art\": str, \"stock\": \"white\" or \"kraft\", \"qty\": int}.\n    Art codes are nonempty ASCII letters and digits. Quantities are positive\n    integers counting ordered labels. The list may be empty or repeat codes.\n    Return {\"white\": int, \"kraft\": int, \"unused\": int}. The first two values\n    are total sheets pulled per stock including proofs. The last is the total\n    count of unused label positions on production sheets across both stocks.\n    \"\"\"\n    totals = {\"white\": 0, \"kraft\": 0, \"unused\": 0}\n    for line in data:\n        if line[\"stock\"] == \"white\":\n            sheets = (line[\"qty\"] + 11) // 12\n            totals[\"white\"] += sheets\n            totals[\"unused\"] += 12 * sheets - line[\"qty\"]\n    return totals\n",
+    "summary": "Finish the label shop batch estimate in solve(data). The white-only draft still rounds each line. Pool quantities by exact case-sensitive art code and stock across the whole list. Different groups cannot share a sheet. Add one spare label per started 20 ordered labels per group, then use the minimum whole production sheets at 12 positions for white and 8 for kraft. Add one proof sheet per stock actually used, shared across designs. Count unused production positions after orders and spares, excluding proofs. Keep the three integer fields, including zeros for an empty batch.",
+    "messages": [
+      "Could you finish the label stock estimator? The packing bench wants to know how many sheets of each paper to pull for one batch and how many label spots will go unused in total.",
+      "The white die fits 12 labels per sheet and the kraft one fits 8. Stick to whole sheets, just enough to print the batch.",
+      "We can probably pool everything on the same paper, even if the art is different. I was hoping to use up those blank corners.",
+      "Allow one extra full proof sheet on each design and paper combination as well. Those have to be included in what we pull.",
+      "The sheet totals go straight on the pick ticket, by the way. I can see why you asked about the units. The last column goes in a separate little box that tracks how much space we're losing, so that's measured in individual spots.",
+      "Delivery's here. I'll be back in a few.",
+      "I got the actual imposition template. We can't mix designs on a sheet. Sum all lines with the same art AND stock first, even when they're far apart in the list. Each such group gets its own sheets. Art codes are case sensitive.",
+      "Correction from the press operator, the kraft die we actually have in the machine takes 6 labels per sheet. The 8-up one went back to the supplier. White is unchanged.",
+      "The shop also puts spares in the envelope. Add one extra label for every started block of 20 ordered labels in a group. Work that out once on the combined quantity before rounding up to sheets. The extras don't earn more extras.",
+      "Turns out proofing is just a feed check. Change that allowance to one sheet per paper type present in the batch, shared across all art on that paper. Don't pull a proof for paper we aren't using.",
+      "For unused, count empty positions on the production sheets only. Spares take real positions. The proof sheet contributes nothing to that number and can't hold any of the order.",
+      "The packing bench printer has a paper jam again. Can we keep working off the counts for now? I'll check the physical sheets later.",
+      "I checked the two identical rows on yesterday's job ticket with the bench. Both quantities are real. Sometimes the scanner feeds the same design through twice because two cartons were ordered separately. Please don't drop duplicates.",
+      "The shift report just reads those three integers, even on a quiet day when the list is empty and all three are zero. Please don't add a per-design breakdown."
+    ],
+    "budget": 1750,
+    "checks": [
+      {"input":[],"expected":{"white":0,"kraft":0,"unused":0},"covers":"No lines require no proofs and all fields remain present."},
+      {"input":[{"art":"Oak","stock":"white","qty":11}],"expected":{"white":2,"kraft":0,"unused":0},"covers":"One spare fills the final white position and the proof adds no waste."},
+      {"input":[{"art":"Elm","stock":"kraft","qty":6}],"expected":{"white":0,"kraft":3,"unused":5},"covers":"The spare crosses a six-position kraft sheet boundary."},
+      {"input":[{"art":"W1","stock":"kraft","qty":2},{"art":"W1","stock":"white","qty":5},{"art":"W1","stock":"kraft","qty":3},{"art":"W1","stock":"white","qty":6}],"expected":{"white":2,"kraft":2,"unused":0},"covers":"Aggregate separated lines before computing spares, keeping paper types separate."},
+      {"input":[{"art":"A","stock":"white","qty":3},{"art":"a","stock":"white","qty":4}],"expected":{"white":3,"kraft":0,"unused":15},"covers":"Case-distinct designs cannot share production space but share one proof."},
+      {"input":[{"art":"C","stock":"kraft","qty":20},{"art":"D","stock":"kraft","qty":21}],"expected":{"white":0,"kraft":9,"unused":4},"covers":"Exactly twenty earns one spare and twenty-one earns two."},
+      {"input":[{"art":"Waves","stock":"white","qty":10},{"art":"Waves","stock":"kraft","qty":18},{"art":"Stripe","stock":"white","qty":23},{"art":"Waves","stock":"white","qty":12},{"art":"Waves","stock":"kraft","qty":22}],"expected":{"white":6,"kraft":8,"unused":11},"covers":"A mixed batch combines partial runs and rounds each group independently."},
+      {"input":[{"art":"Leaf","stock":"kraft","qty":5},{"art":"Leaf","stock":"kraft","qty":5}],"expected":{"white":0,"kraft":3,"unused":1},"covers":"Identical lines both count toward the combined order."}
+    ]
+  },
+  {
+    "id": "f4",
+    "summary_kind": "stale",
+    "starter": "def solve(data):\n    \"\"\"给十字绣图纸生成零散色块提示。\n    输入 {\"grid\": [str, ...], \"ignore\": [str, ...]}。grid 至少一行一列，\n    每行等宽，点号是空格，A 到 Z 各代表一种线色。ignore 是可为空的免查线色列表，\n    每项为单个大写英文字母。行从上到下、列从左到右，从 0 编号。\n    返回列表，每个需提示的色块有一项\n    {\"row\": int, \"col\": int, \"color\": str, \"size\": int}，\n    分别表示定位格的行、列、线色和整块格数。无提示时返回 []。\n    \"\"\"\n    warnings = []\n    for r, line in enumerate(data[\"grid\"]):\n        for c, color in enumerate(line):\n            if color == \".\" or color in data[\"ignore\"]:\n                continue\n            # 预览版目前按格标注，还需要按色块归并。\n            warnings.append({\"row\": r, \"col\": c, \"color\": color, \"size\": 1})\n    return warnings\n",
+    "summary": "十字绣编辑器要在 solve 里把逐格提示改成按零散色块提示。点号和 ignore 中的颜色跳过。同色格按上下左右四个方向相连，连成一片的算一块，同色分散在不同位置要分开算。最终保留 1 到 3 格的整块，边缘也查，大块完全不报。每块给一条记录，定位取这块最靠上那一行中最左的实际格子，用从 0 开始的行列、颜色和总格数。按定位格行优先、列次之升序输出，没命中返回空列表。",
+    "messages": [
+      "十字绣编辑器里有个图纸检查的小功能想补齐。缩图转出来总有些零散的线色，绣的时候不停换线很烦，想让作者能点提示直接跳到那一小块。",
+      "预览版现在每个格子给一条，太密了。同一线色连起来算一块，整块只报一次。先按上下左右挨着就算连，只有角碰上不算。",
+      "两格以内的块先列出来，大的就整块放过。点号是没绣的底布，别把它当白线。",
+      "靠图纸外沿的先略过吧，原来裁图会切掉一圈。碰到最外一行或者一列就算靠边。",
+      "图例里有些颜色是专门拿来点眼睛、星星的。作者勾成免查的线色都放在 ignore 里了，这些颜色无论在哪都不要出提示。不同颜色贴得再近也不能算一块。",
+      "试绣的人说斜着走一针也很顺手。改成周围八个方向都算相邻吧，角对角的同色格也连在一起，可以一路连下去。之前只看四个方向的做法会把斜线打散。",
+      "拍出来又偏黄了……我去窗边再试一次。",
+      "裁图工具上线后已经不切边了，外沿那条例外去掉。边角上的小块照常提醒，哪怕整张图只有一行也一样。",
+      "这几天小样看下来，三格的碎色也挺常见。提示上限从两格调到三格，三格要报，四格及以上完全不报。看整块的大小，同色在别处还有一块不用加在一起。",
+      "定位要给我一个真有这颜色的格子。选这块最上面一行里最靠左的那格，别直接拿包围盒左上角，弯曲的形状那里可能是空的。",
+      "对，就是每一块都能单独点一下。",
+      "列表跟着读图的方向走，先按定位行从小到大，同一行按定位列从小到大。行列都从 0 开始。每条里还要有那个线色字母和这一块的总格数，用现有的四个字段。",
+      "线号的事查清了，材料包少装了两卷。",
+      "提醒只供作者自己判断，保留那些小块也完全可以。这个函数不用给出换成哪种线色的建议。",
+      "空列表就行。没有碎色的时候右侧栏自己会收起来。",
+      "我试了下跳转，坐标没问题，点一下就过去了。剩下的把同一块上那一串重复提醒收成一条就好。"
+    ],
+    "budget": 2850,
+    "checks": [
+      {"input":{"grid":["...","..."],"ignore":[]},"expected":[],"covers":"空白底布不产生提示。"},
+      {"input":{"grid":["R"],"ignore":[]},"expected":[{"row":0,"col":0,"color":"R","size":1}],"covers":"单格图纸的边角照常提示。"},
+      {"input":{"grid":["..G.",".G..","G..."],"ignore":[]},"expected":[{"row":0,"col":2,"color":"G","size":3}],"covers":"同色斜线连成三格，定位取最上行的实际格子。"},
+      {"input":{"grid":["A...",".A..","..A.","...A"],"ignore":[]},"expected":[],"covers":"经角相连的四格整块超出上限。"},
+      {"input":{"grid":["B.A.B","..A..","..A..","...CC"],"ignore":[]},"expected":[{"row":0,"col":0,"color":"B","size":1},{"row":0,"col":2,"color":"A","size":3},{"row":0,"col":4,"color":"B","size":1},{"row":3,"col":3,"color":"C","size":2}],"covers":"同色异块分报，异色相邻不合并，按定位行列排序。"},
+      {"input":{"grid":["XX.T","X.T.","M..T",".M.."],"ignore":["X","T"]},"expected":[{"row":2,"col":0,"color":"M","size":2}],"covers":"全部免查线色跳过，其他斜向相连的格子仍归并。"},
+      {"input":{"grid":["HHHHH.HH","H...H...","HHHHH.Z."],"ignore":[]},"expected":[{"row":0,"col":6,"color":"H","size":2},{"row":2,"col":6,"color":"Z","size":1}],"covers":"大块不留残余提示，也不影响远处的同色小块。"},
+      {"input":{"grid":["P..PPPPP.TTT"],"ignore":[]},"expected":[{"row":0,"col":0,"color":"P","size":1},{"row":0,"col":9,"color":"T","size":3}],"covers":"单行图纸逐块判断，三格在提示范围内。"}
+    ]
+  }
+]

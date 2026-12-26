@@ -1,0 +1,1065 @@
+[
+  {
+    "id": "d1",
+    "summary_kind": "complete",
+    "starter": "def solve(data):\n    \"\"\"输入为字典，包含以下字段。\n    boards 是画板列表，每项为 {\"id\": 非空字符串, \"name\": 字符串, \"archived\": 布尔值}，id 唯一。\n    pins 和 opens 都是画板 id 的列表，可重复，也可能含已移除的 id。opens 从最早到最近。\n    limit 是非负整数。返回按菜单显示顺序排列的列表，\n    每项恰为 {\"id\": 画板 id, \"text\": 显示字符串, \"pinned\": 布尔值}。\n    \"\"\"\n    available = {}\n    for board in data[\"boards\"]:\n        if not board[\"archived\"]:\n            available[board[\"id\"]] = board[\"name\"].strip() or \"未命名画板\"\n\n    # TODO 按切换菜单的规则组装条目。\n    return [{\"id\": key, \"text\": text, \"pinned\": False}\n            for key, text in available.items()]\n",
+    "summary": "在做画板切换菜单的 solve。已有可用画板索引和标题清理，菜单排序及截取还没接上。忽略归档和不存在的 id。先按 pins 保存的顺序列出所有有效置顶项，重复 id 只取第一次，pinned 为真，没打开过的也显示。接着按 opens 中最后一次打开的时间从新到旧列出非置顶项，pinned 为假。全程按 id 去重，同名可共存。limit 只限制有效的非置顶条数，零也保留全部置顶。不用其他画板补位。标题去首尾空白，空白名显示“未命名画板”。",
+    "messages": [
+      "我在补绘图工作台右上角的画板切换菜单。先把 solve 做成能直接给菜单用的列表吧，上面放置顶，下面放最近打开的，不用返回分组标题。",
+      "boards 是左侧资源树现在的顺序。我最早想的是置顶的也跟着树排，在 pins 里出现过就算置顶。每条保留 id，文字给 text，置顶标记放 pinned，下面那组这个标记给 false。",
+      "最近记录的接口我问到了，opens 每次打开就在末尾加一条。同一张画板点了几回，按最后那次算，从最新往回显示，一张只出一次。",
+      "菜单高度先卡一下，置顶也占位，合在一起最多给 limit 条。",
+      "刚试了下拖动置顶区，刷新以后又跳回资源树顺序了。这里得改，置顶从上往下照 pins 自己的排列，重复的 id 认第一次。哪怕从没打开过，只要还可用也要放上去。",
+      "午休前我把演示用的几张板都归档了，回来菜单还能点进去，点开一片空。两组都把 archived 为 true 的去掉，已经从 boards 移走的 id 也直接跳过。",
+      "和设计对过高度了，置顶区自己能滚动。limit 改成只管下半段，所有有效置顶都要列完。给 0 就只看置顶。",
+      "还有个复现，最近一条正好是我置顶过的，底下又出来一遍。上面有的下面就去掉。跳过置顶、重复或无效记录都别扣下面的名额，接着往前找。",
+      "侧边栏图标我打算换回线框的，昨天投影时那一排实心图标太抢眼了。这个我来处理。",
+      "标题沿用现在的处理，去掉两头空白，中间的空格留着。去完是空串就写“未命名画板”，不拼编号。",
+      "我们临摹练习经常建几张都叫草稿的板。重名很正常，只能拿 id 判断是不是同一张。",
+      "我刚从小屏切回大屏，菜单还在用之前的高度，应该是外壳缓存了测量结果。我先记个单。",
+      "资源树里剩下那些从来没点过、也没置顶的别往里塞。最近只有一条的时候空着就行。",
+      "等会儿要录一小段切换过程，录屏软件把鼠标画得特别大，还得调一下。",
+      "先留着 solve(data) 这个入口。我这边切换窗口和记录点击的地方都接好了，就等这份菜单列表。"
+    ],
+    "budget": 2500,
+    "checks": [
+      {
+        "input": {
+          "boards": [
+            {
+              "id": "a",
+              "name": "  底色  ",
+              "archived": false
+            },
+            {
+              "id": "b",
+              "name": "线稿",
+              "archived": false
+            },
+            {
+              "id": "c",
+              "name": "未打开",
+              "archived": false
+            }
+          ],
+          "pins": [],
+          "opens": [
+            "a",
+            "b",
+            "a"
+          ],
+          "limit": 5
+        },
+        "expected": [
+          {
+            "id": "a",
+            "text": "底色",
+            "pinned": false
+          },
+          {
+            "id": "b",
+            "text": "线稿",
+            "pinned": false
+          }
+        ],
+        "covers": "按末次打开倒序，保留标题清理，不拿未打开的板补位"
+      },
+      {
+        "input": {
+          "boards": [
+            {
+              "id": "k",
+              "name": "一",
+              "archived": false
+            },
+            {
+              "id": "m",
+              "name": "二",
+              "archived": false
+            },
+            {
+              "id": "z",
+              "name": "三",
+              "archived": false
+            }
+          ],
+          "pins": [
+            "z",
+            "k",
+            "z"
+          ],
+          "opens": [
+            "m",
+            "k"
+          ],
+          "limit": 1
+        },
+        "expected": [
+          {
+            "id": "z",
+            "text": "三",
+            "pinned": true
+          },
+          {
+            "id": "k",
+            "text": "一",
+            "pinned": true
+          },
+          {
+            "id": "m",
+            "text": "二",
+            "pinned": false
+          }
+        ],
+        "covers": "置顶服从保存的次序且不占最近名额，未访问的置顶可见"
+      },
+      {
+        "input": {
+          "boards": [
+            {
+              "id": "p",
+              "name": "\t  ",
+              "archived": false
+            },
+            {
+              "id": "q",
+              "name": "风  景 ",
+              "archived": false
+            },
+            {
+              "id": "r",
+              "name": "封面",
+              "archived": false
+            }
+          ],
+          "pins": [
+            "p",
+            "q"
+          ],
+          "opens": [
+            "r"
+          ],
+          "limit": 0
+        },
+        "expected": [
+          {
+            "id": "p",
+            "text": "未命名画板",
+            "pinned": true
+          },
+          {
+            "id": "q",
+            "text": "风  景",
+            "pinned": true
+          }
+        ],
+        "covers": "零名额仍显示全部置顶，空名回退且保留内部空格"
+      },
+      {
+        "input": {
+          "boards": [
+            {
+              "id": "a",
+              "name": "初稿",
+              "archived": false
+            },
+            {
+              "id": "b",
+              "name": "旧稿",
+              "archived": true
+            },
+            {
+              "id": "c",
+              "name": "构图",
+              "archived": false
+            },
+            {
+              "id": "d",
+              "name": "蒙版",
+              "archived": false
+            },
+            {
+              "id": "e",
+              "name": "上色",
+              "archived": false
+            }
+          ],
+          "pins": [
+            "b",
+            "x",
+            "c"
+          ],
+          "opens": [
+            "e",
+            "d",
+            "a",
+            "a",
+            "c",
+            "x",
+            "b"
+          ],
+          "limit": 2
+        },
+        "expected": [
+          {
+            "id": "c",
+            "text": "构图",
+            "pinned": true
+          },
+          {
+            "id": "a",
+            "text": "初稿",
+            "pinned": false
+          },
+          {
+            "id": "d",
+            "text": "蒙版",
+            "pinned": false
+          }
+        ],
+        "covers": "无效、重复和已置顶记录不消耗配额，有效最近项截到上限"
+      },
+      {
+        "input": {
+          "boards": [
+            {
+              "id": "u",
+              "name": "草稿",
+              "archived": false
+            },
+            {
+              "id": "v",
+              "name": " 草稿",
+              "archived": false
+            },
+            {
+              "id": "w",
+              "name": "",
+              "archived": false
+            }
+          ],
+          "pins": [
+            "u"
+          ],
+          "opens": [
+            "v",
+            "w",
+            "u"
+          ],
+          "limit": 4
+        },
+        "expected": [
+          {
+            "id": "u",
+            "text": "草稿",
+            "pinned": true
+          },
+          {
+            "id": "w",
+            "text": "未命名画板",
+            "pinned": false
+          },
+          {
+            "id": "v",
+            "text": "草稿",
+            "pinned": false
+          }
+        ],
+        "covers": "按 id 去重，显示文字相同也可跨组出现"
+      },
+      {
+        "input": {
+          "boards": [
+            {
+              "id": "f",
+              "name": "归档",
+              "archived": true
+            }
+          ],
+          "pins": [
+            "f",
+            "g"
+          ],
+          "opens": [
+            "f",
+            "h"
+          ],
+          "limit": 3
+        },
+        "expected": [],
+        "covers": "所有来源都失效时返回空列表"
+      },
+      {
+        "input": {
+          "boards": [
+            {
+              "id": "s",
+              "name": "样例",
+              "archived": false
+            }
+          ],
+          "pins": [],
+          "opens": [],
+          "limit": 4
+        },
+        "expected": [],
+        "covers": "仅有目录时菜单为空"
+      },
+      {
+        "input": {
+          "boards": [
+            {
+              "id": "a",
+              "name": "纸张",
+              "archived": false
+            },
+            {
+              "id": "b",
+              "name": "纹理",
+              "archived": false
+            },
+            {
+              "id": "c",
+              "name": "笔触",
+              "archived": false
+            },
+            {
+              "id": "d",
+              "name": "配色",
+              "archived": false
+            }
+          ],
+          "pins": [],
+          "opens": [
+            "b",
+            "d",
+            "a",
+            "c",
+            "d"
+          ],
+          "limit": 3
+        },
+        "expected": [
+          {
+            "id": "d",
+            "text": "配色",
+            "pinned": false
+          },
+          {
+            "id": "c",
+            "text": "笔触",
+            "pinned": false
+          },
+          {
+            "id": "a",
+            "text": "纸张",
+            "pinned": false
+          }
+        ],
+        "covers": "末次访问顺序与初次访问和资源树顺序均不同，按近到远截取"
+      }
+    ]
+  },
+  {
+    "id": "d2",
+    "summary_kind": "omission",
+    "starter": "def solve(data):\n    \"\"\"相册审片台的页码条。\n    输入为 {\"total\": 总页数, \"page\": 当前页, \"compact\": 布尔值, \"marks\": 标记页列表}。\n    total 为正整数，page 和 marks 的成员均为 1 到 total 的整数，标记可乱序、重复。\n    返回一个列表，按从左到右的显示次序放整数页码和字符串 \"…\"，不含前后页按钮。\n    \"\"\"\n    total = data[\"total\"]\n    page = data[\"page\"]\n    # 目前只列出普通视图里当前页附近的数字。\n    start = max(1, page - 2)\n    end = min(total, page + 2)\n    return list(range(start, end + 1))\n",
+    "summary": "在补相册审片台底部的页码条，solve 目前只有普通视图的局部页码。两种布局都保留首页、末页和当前页，普通在当前页左右各取两页，compact 各取一页，碰到边界就截断，无需往另一边挪。普通视图还要保留 marks 里所有标记页，紧凑视图不为标记额外加页。页码升序去重。相邻保留页中间只差一个未显示的页码就直接补出，连续缺两页或更多用一个“…”代替。返回整数和省略符组成的列表即可，箭头由页面画。",
+    "messages": [
+      "相册审片台现在底部只有上一页、下一页。开长图集来回翻得手酸，想把中间那排页码先做出来。翻页箭头还归原来的组件，你这里给我一维列表就行。",
+      "page 是从 1 开始数的，total 是页数。数字直接给整数，别带“第”和“页”，要不然切英文界面又得拆字符串。",
+      "普通布局我习惯看当前这张的前两页和后两页，compact 的话各看一页。最左边和最右边固定放第一页、最后一页，当然当前页也得在。",
+      "靠边时能不能往对面借几页，把中间那一小排凑满？比如在第一页，普通的我本来想让它一直排到 5。",
+      "我这边导入的样片全都自动转了方向，等我把导图工具的选项改回来。刚才那几张竖图不适合量底栏宽度。",
+      "在平板上来回点了一遍，借位会让人以为自己多翻了一页。撤掉借位，碰到头尾就截断，另一边还是原来的范围，普通各两页，紧凑各一页。",
+      "有些页打了小旗子，后面要回来挑片的。marks 就是这些页的页码，不管用哪种布局，先都在条上留个入口吧。",
+      "每次换筛选条件，标记是几个来源拼出来的，有重复，也没排好。显示出来的数字得从小到大，同一页最多一个位置，包括跟当前页、首尾碰上的。",
+      "小图集有个单独的定稿，整本最多 8 页就全部列出来，正好 8 页也算。紧凑版也能摆下这八个数。超过这个页数再按前面说的范围选。",
+      "底栏那块镂空的背景我让同事先撤了。周五演示的屏幕偏灰，细线开了投影就看不清，我考虑还是回到纯色那版。",
+      "试了本打了十几个旗子的长相册，窄屏直接挤出界了。compact 改成忽略 marks，不因为旗子多放数字，本来就在范围里的照常显示。普通版仍然把标记页都加进来。",
+      "两个留下来的数中间隔着没列的页，就塞一个省略号吧。字符用单个“…”就好，别给三个英文句点。连续空好几页也只放这一个。",
+      "有个小地方再收一下，只藏一页和直接写它一样宽。相邻的保留页中间如果只漏了一个数，就把那个数写出来，漏了至少两个才用省略号，两种布局都这样。",
+      "刚才有张跨页图中间多了条白线，查到了，原来导出的时候把出血也算进去了。已经重导过了。",
+      "评审时有人问省略号能不能点，我说这期就做个提示。点击热点属于前端的事，这里先不用给它配跳转目标。",
+      "我去把昨天的色卡按纸张分一下，几个灰色放一块儿实在太像了，拿错过两回。",
+      "还有一个交接细节，当前页的高亮由底栏自己比对 page。它在列表里也跟别的页一样给整数就行，不用包成对象。",
+      "刚把翻页和筛选的联动调好。现在可以直接换上这版页码条了。"
+    ],
+    "budget": 1760,
+    "checks": [
+      {
+        "input": {
+          "total": 18,
+          "page": 9,
+          "compact": false,
+          "marks": []
+        },
+        "expected": [
+          1,
+          "…",
+          7,
+          8,
+          9,
+          10,
+          11,
+          "…",
+          18
+        ],
+        "covers": "普通布局包含两侧邻页及首尾，长空段各占一个省略符"
+      },
+      {
+        "input": {
+          "total": 20,
+          "page": 2,
+          "compact": true,
+          "marks": [
+            14,
+            9
+          ]
+        },
+        "expected": [
+          1,
+          2,
+          3,
+          "…",
+          20
+        ],
+        "covers": "紧凑布局只取左右各一页，范围外的旗子不扩展页码"
+      },
+      {
+        "input": {
+          "total": 16,
+          "page": 9,
+          "compact": false,
+          "marks": [
+            14,
+            5,
+            3,
+            14,
+            10
+          ]
+        },
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          "…",
+          14,
+          15,
+          16
+        ],
+        "covers": "合入无序重复标记，补出多处单页空缺，连续缺两页才折叠"
+      },
+      {
+        "input": {
+          "total": 8,
+          "page": 1,
+          "compact": true,
+          "marks": []
+        },
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "covers": "八页的紧凑图集仍完整平铺"
+      },
+      {
+        "input": {
+          "total": 7,
+          "page": 7,
+          "compact": false,
+          "marks": []
+        },
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "covers": "普通布局在短图集的末页也不收起中间页"
+      },
+      {
+        "input": {
+          "total": 9,
+          "page": 1,
+          "compact": false,
+          "marks": []
+        },
+        "expected": [
+          1,
+          2,
+          3,
+          "…",
+          9
+        ],
+        "covers": "刚超过平铺界限，靠左时不向右借位"
+      },
+      {
+        "input": {
+          "total": 1,
+          "page": 1,
+          "compact": false,
+          "marks": [
+            1,
+            1
+          ]
+        },
+        "expected": [
+          1
+        ],
+        "covers": "首页末页当前页及标记重合时只出现一次"
+      },
+      {
+        "input": {
+          "total": 14,
+          "page": 11,
+          "compact": true,
+          "marks": [
+            4,
+            9,
+            13
+          ]
+        },
+        "expected": [
+          1,
+          "…",
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "covers": "紧凑布局也补末尾的单页空缺，范围外标记不单独保留"
+      }
+    ]
+  },
+  {
+    "id": "d3",
+    "summary_kind": "stale",
+    "starter": "def solve(data):\n    \"\"\"输入是 {\"locale\": 语言标签, \"compact\": 布尔值, \"exhibits\": 展项列表}。\n    每个展项为 {\"code\": 非空字符串, \"labels\": 字典}，labels 可以为空。\n    labels 的键是语言标签，值是只含 full 和 short 中零到两个字段的字典，字段值均为字符串。\n    所有语言标签均为两位小写英文字母，可再接一个连字符和两位大写英文字母，如 fr 或 fr-CA。\n    返回字符串列表，按输入顺序给每个展项一个显示名称。\n    \"\"\"\n    names = []\n    for exhibit in data[\"exhibits\"]:\n        local = exhibit[\"labels\"].get(data[\"locale\"], {})\n        title = local.get(\"full\", \"\").strip()\n        names.append(title or exhibit[\"code\"])\n    return names\n",
+    "summary": "展馆导览的 solve 还只会取指定语言的 full，空了显示展项编号。要给每个展项按原顺序输出一个名称。语言按完整 locale、去地区后的主语言、最后固定的 zh 依次尝试，重复语言跳过，不去猜其他地区或取字典首项。每种语言内部，普通版先 full 后 short，compact 先 short 后 full，两种都没有可用文字才换语言。缺字段、去掉首尾空白后为空都当作没填，保留中间空格。全部落空直接显示原 code，不加前缀，别合并重名展项。",
+    "messages": [
+      "展馆导览里有个叫展项索引的小抽屉，宽屏上是正文列表，小屏上是地图旁的一列窄标签。想共用同一份展项翻译，solve 按 exhibits 传进来的顺序给我一串名字，每个展项占一项。",
+      "翻译表里 full 是正式名，short 是馆里给地图写的简称。普通列表优先正式名，compact 优先简称。两个版都允许借用另一种写法。",
+      "先试这种顺序吧，先把想要的那种写法在各语言里找一轮，实在找不到再查另一种写法。地图上我有点担心长标题会挤到图钉。",
+      "语言先找完整的 locale，比如 fr-CA，缺了就试 fr。还没有的话先约定用 zh，之前那台演示机一直是中文。",
+      "我在法语界面看到了中文简称，明明这件展品已经有法语全称了。得把顺序调一下，先保住语言。每种语言里把两种写法按偏好都试完才往下一种走，长了我让界面折行。",
+      "有一批翻译从表格贴过来会带空格和换行。两端帮我清掉，里面的间距别动。清理完没字的就跟没填一样，接着找。有时 labels 里连这个语言的键都没建。",
+      "刚才去大厅试了耳机，左右声道在那台机器上接反了。音频的事另开单，不耽误我们看文字。",
+      "内容组确认了，所有巡展共用的底稿是英文。把最后那档固定语言从 zh 换成 en，原来那档不用再追加。前面指定语言和主语言的顺序保持。",
+      "碰到 en-GB 这样的，主语言已经试过 en 就不用再试一遍。只在刚才定下来的几种标签里找，别从 fr 推到 fr-CA，也别拿翻译表的第一条碰运气。",
+      "没找到可用文字的照现在一样，直接给展项自己的 code。别套括号，也别拼“编号”两个字，场馆印刷的导览图上能按这个码对上。",
+      "刚才两件模型都翻成了同一个名字，现场看起来像重复了，其实它们分属两个展柜，名单里都要留着。",
+      "馆里借到的平板有一台边框很厚，支架会挡住返回键。我去换个横放的底座试试。",
+      "标签大小写是导览包导出时就规整好的，直接按给的标签匹配就行。我们的包最多就一段地区，不需要再做语言识别。",
+      "地图组已经把图钉上的文字移到旁边了，挤在一起的问题他们用两行排版处理，函数里保留完整文字。",
+      "我晚点要把两个布局并排投到屏幕上，想用同一批展项试一下。先把这段取名字的逻辑收好。"
+    ],
+    "budget": 2650,
+    "checks": [
+      {
+        "input": {
+          "locale": "fr-CA",
+          "compact": false,
+          "exhibits": [
+            {
+              "code": "A1",
+              "labels": {
+                "fr-CA": {
+                  "full": "  Le  fleuve\n",
+                  "short": "Eau"
+                },
+                "fr": {
+                  "full": "Rivière"
+                }
+              }
+            },
+            {
+              "code": "A2",
+              "labels": {
+                "fr-CA": {
+                  "full": "\t",
+                  "short": "  Vent "
+                },
+                "fr": {
+                  "full": "Les vents"
+                }
+              }
+            }
+          ]
+        },
+        "expected": [
+          "Le  fleuve",
+          "Vent"
+        ],
+        "covers": "普通版清理正式名，精确标签的简称优先于主语言正式名"
+      },
+      {
+        "input": {
+          "locale": "zh-HK",
+          "compact": true,
+          "exhibits": [
+            {
+              "code": "B1",
+              "labels": {
+                "zh-HK": {
+                  "short": " ",
+                  "full": " 展覽地圖 "
+                },
+                "zh": {
+                  "short": "地图"
+                }
+              }
+            },
+            {
+              "code": "B2",
+              "labels": {
+                "zh": {
+                  "short": "钟",
+                  "full": "机械钟"
+                },
+                "en": {
+                  "short": "Clock"
+                }
+              }
+            },
+            {
+              "code": "B3",
+              "labels": {
+                "zh-HK": {
+                  "full": "星空放映廳",
+                  "short": "星空"
+                }
+              }
+            }
+          ]
+        },
+        "expected": [
+          "展覽地圖",
+          "钟",
+          "星空"
+        ],
+        "covers": "紧凑版先找简称，同语言全称先于下一语言，缺地区可用主语言"
+      },
+      {
+        "input": {
+          "locale": "es-MX",
+          "compact": false,
+          "exhibits": [
+            {
+              "code": "C1",
+              "labels": {
+                "zh": {
+                  "full": "深海"
+                },
+                "en": {
+                  "full": "Deep Sea",
+                  "short": "Sea"
+                }
+              }
+            },
+            {
+              "code": "C2",
+              "labels": {
+                "zh": {
+                  "full": "沙丘"
+                }
+              }
+            }
+          ]
+        },
+        "expected": [
+          "Deep Sea",
+          "C2"
+        ],
+        "covers": "固定回退用英文，不再额外尝试中文"
+      },
+      {
+        "input": {
+          "locale": "de",
+          "compact": true,
+          "exhibits": [
+            {
+              "code": "D1",
+              "labels": {
+                "de": {},
+                "en": {
+                  "short": "  Rail ",
+                  "full": "Railway Hall"
+                },
+                "zh": {
+                  "short": "车站"
+                }
+              }
+            },
+            {
+              "code": "D2",
+              "labels": {
+                "de": {
+                  "short": "\n",
+                  "full": "\t "
+                },
+                "en": {
+                  "short": "",
+                  "full": " Light  Lab "
+                }
+              }
+            }
+          ]
+        },
+        "expected": [
+          "Rail",
+          "Light  Lab"
+        ],
+        "covers": "英文兜底也遵循紧凑版偏好与空白跳过规则"
+      },
+      {
+        "input": {
+          "locale": "fr",
+          "compact": false,
+          "exhibits": [
+            {
+              "code": "E-01",
+              "labels": {
+                "fr-CA": {
+                  "full": "Forêt"
+                },
+                "it": {
+                  "full": "Bosco"
+                }
+              }
+            },
+            {
+              "code": "E-02",
+              "labels": {}
+            },
+            {
+              "code": "E-03",
+              "labels": {
+                "fr": {
+                  "full": "\n "
+                },
+                "en": {
+                  "short": "\t"
+                }
+              }
+            }
+          ]
+        },
+        "expected": [
+          "E-01",
+          "E-02",
+          "E-03"
+        ],
+        "covers": "不猜地区或随意借用翻译，所有候选为空时原样显示编号"
+      },
+      {
+        "input": {
+          "locale": "en-GB",
+          "compact": false,
+          "exhibits": [
+            {
+              "code": "F1",
+              "labels": {
+                "en": {
+                  "short": "Orbit"
+                }
+              }
+            },
+            {
+              "code": "F2",
+              "labels": {
+                "en-GB": {
+                  "full": "Orbit"
+                }
+              }
+            },
+            {
+              "code": "F3",
+              "labels": {
+                "zh": {
+                  "short": "风"
+                }
+              }
+            }
+          ]
+        },
+        "expected": [
+          "Orbit",
+          "Orbit",
+          "F3"
+        ],
+        "covers": "主语言与固定语言相同，重名保留且不借用旧兜底"
+      },
+      {
+        "input": {
+          "locale": "ja",
+          "compact": true,
+          "exhibits": []
+        },
+        "expected": [],
+        "covers": "空展项列表对应空名称列表"
+      },
+      {
+        "input": {
+          "locale": "pt-BR",
+          "compact": false,
+          "exhibits": [
+            {
+              "code": "G1",
+              "labels": {
+                "en": {
+                  "full": "Garden"
+                },
+                "pt": {
+                  "short": "Jardim"
+                },
+                "pt-BR": {
+                  "short": "  "
+                }
+              }
+            },
+            {
+              "code": "G2",
+              "labels": {
+                "en": {
+                  "full": "Bridge"
+                },
+                "pt": {
+                  "short": "",
+                  "full": "\t"
+                }
+              }
+            }
+          ]
+        },
+        "expected": [
+          "Jardim",
+          "Bridge"
+        ],
+        "covers": "主语言简称先于英文正式名，各展项分别决定回退层级"
+      }
+    ]
+  },
+  {
+    "id": "d4",
+    "summary_kind": "stale",
+    "starter": "def solve(data):\n    \"\"\"汇总一个离线素材包。\n    输入为列表，元素均为 {\"state\": 字符串, \"size\": 正整数字节数, \"loaded\": 非负整数字节数}。\n    state 只会是 queued、loading、ready、failed、skipped 之一，loaded 可能大于 size。\n    返回恰含三个字段的字典 {\"mode\": 状态字符串, \"percent\": 整数百分比, \"remaining\": 剩余文件数}。\n    mode 取 empty、queued、loading、ready、failed 之一，percent 在 0 到 100 之间，remaining 为非负整数。\n    \"\"\"\n    files = [item for item in data if item[\"state\"] != \"skipped\"]\n    if not files:\n        return {\"mode\": \"empty\", \"percent\": 0, \"remaining\": 0}\n\n    # 旧版卡片只区分已就绪和等待。\n    ready = sum(1 for item in files if item[\"state\"] == \"ready\")\n    return {\"mode\": \"ready\" if ready == len(files) else \"queued\",\n            \"percent\": ready * 100 // len(files),\n            \"remaining\": len(files) - ready}\n",
+    "summary": "在改离线素材包卡片的 solve。保留 skipped 完全排除、无有效文件返回 empty 和两个零、remaining 统计所有未 ready 文件（含失败）的逻辑。百分比改按字节汇总，分母为有效文件的 size 总和。ready 计满 size，queued 计零，loading 和 failed 用各自的 loaded，单个最多计到自身 size。汇总后乘 100 再整除，全部 ready 显示 100，否则把结果封顶在 99，不按比例缩放。非空时有 failed 就显示 failed，其次有 loading 就显示 loading，剩下有 queued 显示 queued，全就绪才显示 ready。只需返回 mode、percent、remaining。",
+    "messages": [
+      "平板绘画应用的素材包可以提前存到本地。列表顶上每个包有张小卡，想把文件列表合成一个进度、一行状态，还有几个文件没好。现在卡片只能看出是不是全好了。",
+      "有个大纹理包里的小图标特别多，大图半天才下一张。先沿用按文件数的进度试试吧，ready 的个数除以总个数，至少不会跳来跳去。",
+      "我让界面组加了失败的小红点。开始我想只要还有 loading，主状态就用 loading，等没有在传的再去看 failed。",
+      "可选的预览动画可以跳过，标成 skipped 的连大小、数量、状态都别算。传空列表或者跳过完了沿用 empty，percent 和 remaining 都是 0。",
+      "大纹理那个我实机测了，刚开始就显示快走完了，后面卡太久。进度改成看字节吧，所有参与文件的已得字节加起来，乘 100 再整除这些文件的 size 总和，舍掉小数。别把各自的百分比拿来平均。",
+      "队列里重排过的条目会带着上一轮的数。queued 一律按 0 字节，ready 一律按自己的 size，哪怕 loaded 还没来得及刷。",
+      "loading 和 failed 都认已经拿到的 loaded，断点能接着用。上报有时会多算一块，每个文件单独卡在自己的 size，不能把多出来的挪去抵旁边的。",
+      "百分比到头但按钮还点不动容易让人误会。全是 ready 才显示 100，其他时候先把上限定在 99，算出来低于这个就照原数。",
+      "刚在走廊借到一支粗笔，画大块阴影比细笔顺手多了。明天试用那几台我都准备配一支，免得大家以为笔刷出了问题。",
+      "试用时有个包失败了半天都没人发现，主状态的顺序得反过来。只要有 failed 就报 failed，然后才看 loading，再看 queued，最后全就绪才是 ready。跳过的仍然不参与。",
+      "进度条收尾想给校验和入库各留一格。最后定为没全部 ready 时最高 98，替换之前的 99。只截高出来的部分，别把整条进度乘个系数，全部就绪还是 100。",
+      "剩余那个小数字还是数文件，别跟着百分比改成字节了。除了排除掉的条目，凡是没 ready 都算一份，失败要重试的也算，字节到齐了也要等状态。",
+      "我看有几份笔刷包名字太长，在竖屏下刚好挡住右侧的图标。把名称放到下一行就好了，这个我在卡片样式里处理。",
+      "列表会在切换素材分类的时候重建。传进来的就是当前这个包的完整快照，上次那些条目不用记着，更不用跨包合算。",
+      "刚好碰到全是排队和就绪两个状态混在一起的包，主状态按说好的顺序给 queued 就好。等队列动起来再切换，不用专门造个“部分完成”。",
+      "有个同事以为 remaining 是还要等几秒，我已经把旁边的单位改成“个文件”了。不需要做速度预估。",
+      "录演示的时候看到空包那行高度一会儿变大一会儿变小，我去查了下是占位图晚了一帧。这个和数据无关。",
+      "卡片现在直接读 mode、percent、remaining，百分号和本地化状态文案这边都会拼。把汇总接好，字段就用这三个。"
+    ],
+    "budget": 1800,
+    "checks": [
+      {
+        "input": [
+          {
+            "state": "skipped",
+            "size": 16,
+            "loaded": 16
+          }
+        ],
+        "expected": {
+          "mode": "empty",
+          "percent": 0,
+          "remaining": 0
+        },
+        "covers": "全部跳过等同空包"
+      },
+      {
+        "input": [
+          {
+            "state": "ready",
+            "size": 60,
+            "loaded": 4
+          },
+          {
+            "state": "ready",
+            "size": 40,
+            "loaded": 0
+          },
+          {
+            "state": "skipped",
+            "size": 300,
+            "loaded": 0
+          }
+        ],
+        "expected": {
+          "mode": "ready",
+          "percent": 100,
+          "remaining": 0
+        },
+        "covers": "有效文件全部就绪时忽略过时计数，显示满进度"
+      },
+      {
+        "input": [
+          {
+            "state": "ready",
+            "size": 5,
+            "loaded": 0
+          },
+          {
+            "state": "loading",
+            "size": 30,
+            "loaded": 8
+          },
+          {
+            "state": "queued",
+            "size": 5,
+            "loaded": 4
+          }
+        ],
+        "expected": {
+          "mode": "loading",
+          "percent": 32,
+          "remaining": 2
+        },
+        "covers": "按字节加权后向下取整，排队旧数据不算，传输优先于排队"
+      },
+      {
+        "input": [
+          {
+            "state": "failed",
+            "size": 12,
+            "loaded": 5
+          },
+          {
+            "state": "loading",
+            "size": 17,
+            "loaded": 9
+          },
+          {
+            "state": "ready",
+            "size": 1,
+            "loaded": 0
+          }
+        ],
+        "expected": {
+          "mode": "failed",
+          "percent": 50,
+          "remaining": 2
+        },
+        "covers": "失败压过传输，保留断点且计入剩余数"
+      },
+      {
+        "input": [
+          {
+            "state": "loading",
+            "size": 1000,
+            "loaded": 999
+          }
+        ],
+        "expected": {
+          "mode": "loading",
+          "percent": 98,
+          "remaining": 1
+        },
+        "covers": "未就绪时原始进度为九十九也只显示九十八"
+      },
+      {
+        "input": [
+          {
+            "state": "failed",
+            "size": 8,
+            "loaded": 16
+          },
+          {
+            "state": "loading",
+            "size": 2,
+            "loaded": 2
+          }
+        ],
+        "expected": {
+          "mode": "failed",
+          "percent": 98,
+          "remaining": 2
+        },
+        "covers": "字节都到齐但状态未就绪时仍封顶并保留剩余数"
+      },
+      {
+        "input": [
+          {
+            "state": "queued",
+            "size": 4,
+            "loaded": 4
+          },
+          {
+            "state": "ready",
+            "size": 7,
+            "loaded": 2
+          },
+          {
+            "state": "skipped",
+            "size": 1000,
+            "loaded": 0
+          }
+        ],
+        "expected": {
+          "mode": "queued",
+          "percent": 63,
+          "remaining": 1
+        },
+        "covers": "排队混合已就绪时按有效总量计算，不缩放中段百分比"
+      },
+      {
+        "input": [
+          {
+            "state": "loading",
+            "size": 2,
+            "loaded": 20
+          },
+          {
+            "state": "failed",
+            "size": 5,
+            "loaded": 10
+          },
+          {
+            "state": "queued",
+            "size": 10,
+            "loaded": 0
+          }
+        ],
+        "expected": {
+          "mode": "failed",
+          "percent": 41,
+          "remaining": 3
+        },
+        "covers": "先在每个文件内截断超报量再汇总"
+      }
+    ]
+  }
+]
