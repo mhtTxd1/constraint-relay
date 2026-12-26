@@ -415,9 +415,13 @@ constraint-relay forget --agent codex --project . --session SESSION_ID
 
 更改已有配置时，Relay 会在同一目录创建以 `.constraint-relay-backup` 结尾的备份，不覆盖已有备份。这份首次备份可能含其他私密设置，也可能早于最近一次修改。恢复前请先核对差异。Relay 根据独立命令的调用格式、助手和事件识别生成的钩子，仅有 `--managed-hook` 标记并不足够。卸载会保留无关钩子组。请单独检查包装脚本或改写过的命令。
 
+**改过旧版程序名？** 如 `doctor` 或安装提示可能存在改名的启动程序，请检查提示中的项目文件和事件。先关闭助手、备份文件，只移除确认属于 Relay 且已过期的命令，然后重新预览。卸载会保留未识别的启动程序。包装脚本和用户级钩子也请单独检查。
+
 使用 Codex 原生插件时，请在新目录[重新打包](#native)并替换旧注册。重启宿主，审核钩子权限，[验证交接](#hosts)，重新复制仍指向旧运行环境的 [MCP 配置](#mcp)。
 
 ### 本地插件包
+
+**以前选过其他存储目录？** 把原来的 `--home` 写在 `prepare` 前。例如 `constraint-relay --home "D:/RelayData" prepare --agent deepseek --project . --upgrade`，请换成原来的真实路径。豆包将 `--agent deepseek` 换为 `--agent doubao`。传入空目录会按默认预算新建插件包，不会找到或备份另一个目录下的旧包。
 
 升级 DeepSeek 或豆包前，请先停用插件。在启动器中重新生成，核对路径和预算后确认**更新本地插件**。使用命令行时，在原项目和原存储目录下选对应的一行运行。
 

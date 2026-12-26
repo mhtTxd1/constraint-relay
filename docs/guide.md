@@ -415,9 +415,13 @@ The launcher also checks saved hook settings when enabling, inspecting or managi
 
 When editing an existing config, Relay creates a sibling `.constraint-relay-backup` if absent. This first backup can include unrelated private settings and may be older than your last edit. Check differences before restoring. Relay recognizes a standalone generated command by its invocation, host and event. The `--managed-hook` marker alone is insufficient. Uninstall keeps unrelated groups. Review any wrappers or edited commands separately.
 
+**Renamed an old launcher?** If `doctor` or installation reports a possible renamed launcher, check the named event in the indicated project file. Close the agent and back up that file. Remove only obsolete commands you have confirmed belong to Relay, then repeat the preview. Uninstall leaves unrecognized launchers untouched. Inspect wrappers and user-level hooks separately.
+
 For native Codex, [bundle](#native) into a new directory and replace the old registration. Restart the host, review hook permissions, [test the handoff](#hosts) and refresh any [MCP config](#mcp) that points to the old runtime.
 
 ### Local packages
+
+**Custom storage directory?** Use the same `--home` before the command. For example, replace the path in `constraint-relay --home "/path/to/existing/relay-data" prepare --agent deepseek --project . --upgrade`. For Doubao use `--agent doubao`. An empty home creates a new package with the default budget and no backup. It cannot find an installation in another home.
 
 For DeepSeek or Doubao, disable the plugin first. Use the launcher’s build action and confirm **Update local plugin** after checking the path and budget. In the terminal, run the matching command with the original project and home.
 

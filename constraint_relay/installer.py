@@ -80,7 +80,7 @@ class Binding(NamedTuple):
         return dict(home=str(self.home), budget=self.budget)
 
 
-def _managed(handler, agent, event, mixed):
+def _managed(handler, agent, event, mixed, *, check_launcher=False):
     if not isinstance(handler, dict) or handler.get('type', 'command') != 'command':
         return False
     text = handler.get('command')
@@ -111,7 +111,18 @@ def _managed(handler, agent, event, mixed):
     elif exe.name.lower() in ('constraintrelay.exe', 'constraintrelay') or (frozen and args[0] == sys.executable):
         args = args[1:]
     else:
+        # A renamed portable launcher may still run the old hook. A direct
+        # invocation with our exact options warrants review, never ownership.
+        if check_launcher and exe.name and _option_binding(args[1:], path, agent, event):
+            raise ValueError(
+                "Possible renamed Constraint Relay launcher (manual resolution required). "
+                f"Review the existing {event} hook in {PROJECT_CONFIGS[agent]}. "
+                "Back up the file and remove only confirmed obsolete Relay hooks before retrying.")
         return False
+    return _option_binding(args, path, agent, event)
+
+
+def _option_binding(args, path, agent, event):
     if len(args) != 11:
         return False
     home, host, trigger, size = args[1], args[4], args[6], args[8]
@@ -122,11 +133,11 @@ def _managed(handler, agent, event, mixed):
     return False
 
 
-def _binding(item, agent, event):
+def _binding(item, agent, event, *, check_launcher=False):
     hooks = item.get('hooks') if isinstance(item, dict) else None
     if isinstance(hooks, list):
         for handler in hooks:
-            if settings := _managed(handler, agent, event, len(hooks) > 1):
+            if settings := _managed(handler, agent, event, len(hooks) > 1, check_launcher=check_launcher):
                 return settings
     return None
 
@@ -248,7 +259,7 @@ def review(project,agent,home,budget=3600,remove=False):
         if not isinstance(existing,list):raise ValueError('existing event must be a hook list')
         preserved=[]
         for group in existing:
-            binding = _binding(group, agent, event)
+            binding = _binding(group, agent, event, check_launcher=not remove)
             if not binding:preserved.append(group)
             elif len(group['hooks'])!=1:raise ValueError('managed command mixed with another command; manual resolution required')
             else:
@@ -387,7 +398,7 @@ def bundle(target, project, home, budget):
     from . import __version__
     if not project.is_dir() or not 900 <= budget <= 32768:
         raise ValueError("Choose an existing project and a budget of 900..32768 bytes.")
-    if plan(project, "codex", home, budget, remove=True)[2]:
+    if review(project, "codex", home, budget).previous:
         raise ValueError("Remove existing Constraint Relay project hooks before using a plugin.")
     root = target.parent.resolve() / target.name
     plugin = root / "plugins" / "constraint-relay"
