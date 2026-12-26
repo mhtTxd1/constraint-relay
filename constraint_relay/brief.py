@@ -55,6 +55,8 @@ def entry(r, *, compact=False):
         item["scope"] = "turn-only"
     if "paused_by" in r:
         item["paused_by_turn"] = r["paused_by"]
+    if r.get("image_omitted"):
+        item["image_omitted"] = True
     return item
 
 

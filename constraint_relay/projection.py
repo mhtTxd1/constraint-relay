@@ -14,7 +14,7 @@ _COLUMNS = ["turn", "quote", "kind?", "metadata?"]
 _NAMED = ["turn", "quote", "metadata?"]
 # In brief.entry order. A new field needs a deliberate compatibility decision.
 _FIELDS = ("kind", "assignment", "applies_to", "corrects_turn", "user_reports_done_turn",
-           "possible_conflict_with_turn", "subject", "scope", "paused_by_turn")
+           "possible_conflict_with_turn", "subject", "scope", "paused_by_turn", "image_omitted")
 _MIN_ROWS = 6
 _MAX_BYTES = 32768
 
@@ -69,6 +69,7 @@ def _valid(row):
         if (ref <= row["turn"] if key == "paused_by_turn" else ref >= row["turn"]):
             return False
     return (("kind" not in row or row["kind"] in ("rule", "note", "change"))
+            and ("image_omitted" not in row or row["image_omitted"] is True)
             and ("scope" not in row or row["scope"] == "turn-only"))
 
 

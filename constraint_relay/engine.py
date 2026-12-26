@@ -19,7 +19,9 @@ def render(*args, **kwargs):
 DEFAULT_BUDGET = 3600
 # Older hooks refuse to open ledgers with a newer extractor number. The
 # source schema is unchanged. Track just the revised prose boundaries.
-SPAN_RULES = 2
+SPAN_RULES = 3
+_FILE_HEADER = "# Files mentioned by the user:"
+_FILE_STARTS = (_FILE_HEADER, "\n" + _FILE_HEADER, "\r\n" + _FILE_HEADER, "\ufeff" + _FILE_HEADER)
 _PRIVATE_BLOCK = re.compile(r'-----BEGIN [^-]*PRIVATE KEY-----[\s\S]*?(?:-----END [^-]*PRIVATE KEY-----|\Z)')
 SECRET_PATTERNS = [
     (re.compile(r'(?i)\bBearer\s+[A-Za-z0-9_.~+/=-]{12,}'), 'Bearer [REDACTED]'),
@@ -110,7 +112,10 @@ def clauses(text):
     prose_state={}
     relay=None
     scalar_indent=None
-    for line in paste_lines(syntax):
+    if text.startswith(_FILE_STARTS):
+        from .attachments import request_start
+        stop_offset = request_start(text)
+    for line in paste_lines(syntax[stop_offset:]):
         prior,relay=relay,None
         offset=stop_offset
         stop_offset+=len(line)
@@ -371,6 +376,9 @@ class Ledger:
 
     def record(self,project,agent,session,prompt,event_id=None,turn_id=None,*,capture=False):
         if not isinstance(prompt,str) or len(prompt.encode())>1024*1024:raise ValueError('invalid prompt size/type')
+        if prompt.startswith(_FILE_STARTS):
+            from .attachments import for_capture
+            prompt = for_capture(prompt)
         clean=redact(prompt);digest=hashlib.sha256(clean.encode()).hexdigest()
         with self._writer():
             if capture and agent == "gemini" and event_id:
@@ -457,12 +465,16 @@ class Ledger:
         # Older captures may have split a credential across snippets. Keep the
         # turn boundary, but never reconcile or cite spans from a changed body.
         # Only the dictionaries in this read snapshot are modified.
-        visible = {}
+        visible, images = {}, set()
         for source in sources:
             body = source["body"]
             source["body"] = redact(body)
             if body == source["body"]:
                 visible[source["id"]] = body
+                if body.startswith(_FILE_STARTS):
+                    from .attachments import request_start
+                    if request_start(body):
+                        images.add(source["id"])
             elif snapshot is not None:
                 # Different originals may redact identically. Retain only a
                 # comparison stamp for the optimistic restore recheck.
@@ -475,6 +487,10 @@ class Ledger:
                 del visible[row["source_id"]]
         rows = [row for row in rows if row["source_id"] in visible]
         rows = self._refresh_spans(sid, visible, sources, rows)
+        if images:
+            for row in rows:
+                if row["source_id"] in images:
+                    row["image_omitted"] = True
         if include_turn_only:
             watermark = self._watermark(sid) if snapshot is None else snapshot[0]
             include_turn_only = self._can_replay(sources, active_turn_id, watermark)

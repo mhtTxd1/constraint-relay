@@ -257,6 +257,8 @@ def _citations(groups):
                 state = "unknown"
         item = dict(turn=seq, start=row["start"], stop=row["stop"], state=state,
                     kind=row["category"], quote=row["body"])
+        if row.get("image_omitted"):
+            item["image_omitted"] = True
         for field in ("replaced_by", "paused_by", "conflict_with_turn", "restored_by",
                       "reported_done", "corrects_turn"):
             if row.get(field) in groups:

@@ -319,7 +319,7 @@ class Workspace:
                     "review_turns", "restored_by", "prior_cancellation", "cancelled_by", "reversed_by", "restores",
                     "corrects_turn", "recovered_from_turn", "reconsidered_after", "relevant_to_turn",
                     "memory_stream", "memory_match", "memory_auto", "memory_focus", "memory_superseded",
-                    "deferred", "can_rate", "can_reduce")
+                    "deferred", "can_rate", "can_reduce", "image_omitted")
             rows, by_span = [], {}
             for r in view.rows:
                 if r["state"] in ("filtered", "continuation"):
