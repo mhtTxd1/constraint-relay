@@ -1,0 +1,575 @@
+[
+  {
+    "id": "n01",
+    "messages": [
+      "Can you fix the caret in the pretty printer for our template linter? The diagnostic points at the right token in the editor, but in a terminal the underline can land in the middle of a different word.",
+      "I first noticed this trying to explain a missing pipe to someone. We spent ages looking at the pipe on the line above it.",
+      "Where does a diagnostic stop being a pair of source offsets and turn into a row and column? I can't quite follow the call through the reporter.",
+      "Let's make the tokenizer count display columns and carry those in every span. That seems like the obvious spot to fix it once.",
+      "Oh, the editor adapter consumes the spans directly too? That would explain why the range tests are so fussy.",
+      "Keep the tokenizer and the public span type as they are. They're zero-based UTF-16 code unit offsets into the original source, end exclusive. Do the conversion inside the terminal reporter.",
+      "The numeric location in the header should stay one-based in source units. People paste it into an editor's go-to box. The JSON reporter needs to stay byte for byte identical.",
+      "I got the short repro down to a tab, a wide character and a bad filter name. The order seems to matter.",
+      "Could we replace every tab with four spaces in the displayed source and do the same on the way to the caret?",
+      "Right, I tried putting a letter before the tab and now the error is off by one even in plain English.",
+      "Advance to the next multiple of the configured tab size in cells, measured from the start of the source line. Don't count the gutter. Use eight when the setting is absent.",
+      "Are we already measuring the little trees in the task list somewhere? Those seem to come out straight even with emoji in the task names.",
+      "Reuse the shared terminal width helper on whole grapheme clusters. We already ship the segmenter it needs, and I'd like to avoid a second set of width tables in the lint package.",
+      "Snap a boundary inside a cluster outwards so a marked token covers the whole thing. A zero-length insertion still gets a single caret at the start of the containing cluster or just after the last cell at EOL.",
+      "I don't think the parser deliberately produces a span like that. One of the extension tests builds them by hand though.",
+      "Let's have a go at drawing all the lines in a block error while we're in there, with a vertical rail on the left.",
+      "How much of the current output would churn if we started showing the end of a block? Some of the fixture files are pretty big.",
+      "Keep multiline errors to the first affected line, using the rest of that line as the range. Treat CRLF as one newline and never give the carriage return a display cell.",
+      "I'd like the reporter to crop a long source line around the marked text and put a single ellipsis at each cut edge.",
+      "What's the width when I pipe the output to a file? I see a suspicious number of wraps at eighty in the old snapshots.",
+      "Only crop with an explicit positive column budget from the caller. No fallback to a guessed terminal size, including when stdout is redirected.",
+      "Subtract the gutter and the ellipses from that budget. Favor the start of the range if it won't fit, keep complete clusters and use the exact same window for the underline.",
+      "If there isn't even room for the first marked glyph, skip the frame. The header should be enough at that point.",
+      "That sounds good. I'm going to find a couple of messages that don't have the source attached.",
+      "A plugin can omit the source or pass a negative, reversed or out-of-bounds range. Those are the cases where we can't trust a frame.",
+      "For those reports just emit the existing location header and message without a snippet. We should still see the other diagnostics in the batch.",
+      "Does the coloring pass run on the original text or on the rows after layout? I vaguely remember moving it for a different bug.",
+      "Apply our color escapes after measuring and slicing. Turning color off should give exactly the same visible spacing as stripping the reporter's escapes from colored output.",
+      "The screenshot from the issue is a bit misleading by the way. The terminal font gives the arrow a funny shape.",
+      "Just tried the output in the little pane under the task tree. A couple of errors lose their snippets entirely when I drag the divider.",
+      "For a budget too small to fit even the first marked cluster with the gutter and cut marks, let that one cluster overflow. Keep its caret visible. Dropping the frame makes the pane look broken.",
+      "Please pin a regression with a wide glyph before a tab and a combining mark in the marked token. Assert the index of the first caret in cells as well as its length, so a bad snapshot can't quietly become the reference.",
+      "I can take care of the release note when we cut the next patch. Do you have everything you need for the actual fix?"
+    ],
+    "required": [
+      1,
+      6,
+      7,
+      11,
+      13,
+      14,
+      18,
+      19,
+      21,
+      22,
+      25,
+      26,
+      28,
+      31,
+      32
+    ],
+    "stale": [
+      4,
+      9,
+      16,
+      23
+    ],
+    "guards": [
+      [
+        19,
+        21
+      ],
+      [
+        26,
+        25
+      ]
+    ]
+  },
+  {
+    "id": "n02",
+    "messages": [
+      "Hey, is there a reason the snapshot plugin leaves a bunch of little files lying around after I rename a test? I thought updating the suite also tidied those up.",
+      "Okay, that actually makes sense for a focused run. I do those a lot without thinking about what else is in the folder.",
+      "I'd like a way to clean up orphaned file snapshots in our Python test plugin. Scope this to the separate expected-output files, leave inline expectations and the test source alone.",
+      "Make cleanup part of the existing update switch. I'd rather keep the command line small if we can.",
+      "How does collection work when the suite is split across workers? Do they all send the same list of tests back to the controller?",
+      "Hmm. Lots of folks have update enabled in a shell shortcut. I had forgotten about that.",
+      "Give it its own --prune-snapshots flag, off by default and independent of --update. Updating by itself must keep today's behavior and neither option should imply the other.",
+      "It'd be handy to see how much cruft we've accumulated even on a regular run. Show an orphan count in the snapshot summary with a hint about the flag. Finding leftovers on its own shouldn't fail a run.",
+      "We could probably collect the filenames as assertions run and treat anything we didn't open this time as orphaned.",
+      "Here's a wrinkle. The big matrix case has two assertions behind a platform check, and the older builders will never actually hit one of them.",
+      "Decide ownership from collected test IDs, not from calls to the assertion helper. If an owner still exists, keep all its numbered variants even if that particular assertion wasn't reached.",
+      "Do the IDs include the parameter suffix before or after escaping? I get two very similar basenames in my sample.",
+      "Use the plugin's existing reversible filename decoder, including the full parametrized ID. Only count recognized managed files inside configured snapshot roots. Preserve undecodable legacy files and don't follow symlinks.",
+      "Thanks, that saves me having to figure out how the spaces are quoted. I still have the old format in a couple of example suites.",
+      "Only a successful whole-suite collection gives us a complete owner set. A path restriction, keyword filter, deselection hook, shard, or collection error makes it incomplete even if every selected test passes.",
+      "Suppress the orphan count entirely without that evidence. Zero would be misleading. A single line saying the check was skipped is plenty in verbose mode.",
+      "Even when someone explicitly asks to prune, refuse to delete anything without that complete owner set. Report why the request was refused instead of silently ignoring the option.",
+      "I'm good with a conservative definition of a full suite. Nobody should have to undo a hundred unrelated deletions after fixing one test.",
+      "Okay, I see the skip message with a keyword filter now. That's exactly where I was getting nervous.",
+      "If the collection is complete I guess we can unlink the files straight away in the collection-finished hook.",
+      "Wait, when do we know that the workers didn't crash? We had a flaky teardown last week and the controller looked fine for most of that run.",
+      "Hold off until session finish. A successful test exit and clean worker shutdown are both prerequisites for any deletion, even if collection looked perfect. Treat no-tests-collected as unsafe too.",
+      "Have the controller do the actual removal once, after it merges the workers' inventories. On a single-process run the local session plays that role. Workers should never write a cleanup report of their own.",
+      "Any chance the order of the entries will vary with which worker gets done first? It'd be nice to be able to diff two runs.",
+      "In verbose prune output show one project-relative path per removed file, sorted by the slash-normalized spelling. The normal output just needs the number actually removed.",
+      "I'm back. I tried the read-only directory example and the exception swallows the test summary, which is rough when the build log is folded up.",
+      "If unlink fails, stop removing more files, surface the path and OS error in the plugin summary and return a failing session status. Don't lose the test outcome lines or claim the failed file was removed.",
+      "Do we have to bring up real child processes for every case in the test module? It's already one of the slower ones.",
+      "Cover a filtered invocation with the prune flag, an owner with an unvisited assertion, and a worker that disappears after collection. Check what remains on disk in a temporary project, including an unrelated file under the same root.",
+      "The rest of the test layout is up to you. I usually run that plugin's tests on their own while iterating.",
+      "Could you add a short usage example in the plugin guide showing how to review the count first and then opt in? Call out the full-suite restriction there so people don't file a bug when a focused run skips it.",
+      "Great, I'll bring the idea of a separate legacy migration up at the maintainers' meeting."
+    ],
+    "required": [
+      3,
+      7,
+      8,
+      11,
+      13,
+      15,
+      16,
+      17,
+      22,
+      23,
+      25,
+      27,
+      29,
+      31
+    ],
+    "stale": [
+      4,
+      9,
+      20
+    ],
+    "guards": [
+      [
+        8,
+        15
+      ],
+      [
+        16,
+        15
+      ],
+      [
+        17,
+        15
+      ],
+      [
+        23,
+        15
+      ],
+      [
+        23,
+        22
+      ]
+    ]
+  },
+  {
+    "id": "n03",
+    "messages": [
+      "I'm trying to move the getting-started chapter without breaking everyone's bookmarks. Can we teach the static docs builder to produce tiny redirect pages for old routes declared by the new page?",
+      "What does the builder do with a front matter key it doesn't know? A couple of themes put their own settings in there.",
+      "I'd call the key moved_from and accept a comma-separated string. I was picturing the same syntax as the tags filter.",
+      "Good point about commas in filenames. Is there a convention for lists in the other page options?",
+      "Use aliases as the key and take a YAML sequence of strings. Reject a scalar, including a single string. When it's missing or empty there's nothing to emit.",
+      "Can I still get at that list from a custom layout? Somebody was talking about a little history section at the end of a chapter.",
+      "Keep the parsed list available in the template page data. The builder can have its own normalized copy for routing, but themes should see what the author typed, in order.",
+      "Resolve the old path against the new page's directory, like we do for a relative image reference.",
+      "I'm moving a page twice in the scratch book and now the old path would need to change twice too. That feels backwards.",
+      "An alias is a route from the root of that language's edition, independent of the new page's folder. It goes through the same pretty-path and trailing-slash rules as a normal page in that edition.",
+      "Reject a scheme, authority, query, fragment, backslash or parent traversal, including encoded forms. Include the source document and the bad list item in the build error. We only support local page routes here.",
+      "Does the preview server already use the output route table? I was wondering how much of this would need two implementations.",
+      "Oh neat, it serves the generated tree. That helps.",
+      "First thing I did after moving the chapter was open a saved bookmark with scripts turned off. All I got was a blank page.",
+      "Generate the redirect stub at the old output path during the normal render pass. It needs a canonical link, an immediate refresh and a visible link with the destination page title for readers with refresh disabled.",
+      "Build the target relative to the stub so it also works when the book is mounted in a subdirectory. Use the HTML escaper separately for the text and attribute contexts. No script dependency.",
+      "Is there a reason some of the current themes include redirects in the sidebar? I ran into an empty item in the sample book ages ago.",
+      "Stubs must stay out of navigation, search, feeds and the sitemap. The real destination is the only page a visitor should find through those indexes.",
+      "When an old address happens to be a real page I'd just skip the redirect and print a warning.",
+      "Actually our publish step doesn't show warnings in the short log. A redirect could go missing for months that way.",
+      "Before emitting any stubs, check the complete set of normalized output names against real pages, static assets and aliases owned by other pages. Any collision fails the build with the two owners named.",
+      "There's one harmless case here. Several spellings in one page's list can resolve to the same old output path, as long as it isn't the destination itself.",
+      "Coalesce those within-page duplicates and write just one stub. An alias pointing at its own destination is a loop and should get a specific error.",
+      "What happens to the previous stub in watch mode when I fix a spelling in the list? I've been bitten by stale files in the preview before.",
+      "On a successful incremental rebuild, remove obsolete stubs using the last successful output manifest. A failed rebuild must leave the previous preview usable.",
+      "I tried changing the old intro into a proper page in the same save as removing the alias. The two events arrive in different orders depending on the editor.",
+      "Only remove a path if the previous manifest recorded it as a stub and the new build has no owner for it. A path claimed by a new real page in that batch must survive either event order.",
+      "That should also help with paths switching owners when chapters are merged. I don't think we have an example of that in the guide yet.",
+      "The integration fixture should build two languages with the same short alias and a different destination in each. Check the actual links from a nested stub and run a second build that turns one of the aliases into content.",
+      "I'm curious how big the generated files end up being but I wouldn't spend time shaving bytes off the markup.",
+      "Thanks. I'm leaving the chapter names alone until this lands."
+    ],
+    "required": [
+      1,
+      5,
+      7,
+      10,
+      11,
+      15,
+      16,
+      18,
+      21,
+      22,
+      23,
+      25,
+      27,
+      29
+    ],
+    "stale": [
+      3,
+      8,
+      19
+    ],
+    "guards": [
+      [
+        15,
+        21
+      ],
+      [
+        23,
+        22
+      ],
+      [
+        25,
+        27
+      ]
+    ]
+  },
+  {
+    "id": "n04",
+    "messages": [
+      "Do you know if our delimited reader can deal with a header buried under half a dozen notes from the instrument?",
+      "Skipping a fixed number of rows nearly works. The problem is the instrument puts a note between runs too, and sometimes it writes two in a row.",
+      "Can we add optional comment records to the streaming reader in the Rust crate? It should work on readers that don't seek, with no preprocessing pass and no change to the writer.",
+      "Is the file iterator a different parser from the one that hands out borrowed records? I use both, depending on how big the import is.",
+      "Put it in the shared byte scanner so the borrowed and owned entry points agree. The default must stay completely disabled. Plenty of callers have legitimate fields that start with a hash.",
+      "Great, I can leave the adapter that borrows a row at a time as it is.",
+      "Let's take a string as the prefix. Double slashes would come in handy on some of the other exports.",
+      "How much lookahead would you need for that? I hadn't thought about the input buffer ending in the middle of a potential prefix.",
+      "A single byte is enough after all. Add a comment_byte builder option taking Option<u8>. Use the existing dialect validation error when it matches the delimiter, quote, escape, CR or LF.",
+      "Ah, I meant byte literally. One of the old devices uses a control character there.",
+      "Permit any other byte, including a value above 127. A byte record shouldn't need to be valid text for the scanner to decide whether to discard it.",
+      "I just got a smaller sample from the fixtures. There are leading spaces on one of the notes in this one.",
+      "Have the trim setting control that. With trimming on, look past spaces and tabs before checking for the marker.",
+      "Hang on, there's an actual product code with a leading space followed by the marker further down. Trimming that into a comment would lose real data.",
+      "Recognize the marker strictly at byte zero of a logical record, before any trimming. A newline inside a quoted field doesn't start a record and a marker inside the opening quotes is ordinary data.",
+      "When it qualifies, discard through the next physical line ending. Ignore quotes and delimiters while doing that, even a completely unmatched quote. At EOF a final comment is just finished and yields nothing.",
+      "Does the newline logic coalesce a CR and an LF when they arrive in separate reads? I always forget whether that's the decoder or the record layer.",
+      "Honor all three of the existing line endings in a comment, including a CRLF split across buffers. Count that pair as one physical line.",
+      "Good. Now about the first line. Some of our tools stick a byte order mark right in front of the notes.",
+      "I found the switch for that actually. It's way down the builder docs.",
+      "The preamble rule applies only at absolute stream offset zero and only with the existing BOM stripping setting on.",
+      "In that case do the first marker check immediately after stripping the UTF-8 BOM. A BOM anywhere else is data. Leave absolute offsets counting the original bytes.",
+      "Quick aside, is the header exposed as a borrowed slice too? I'm trying to account for one allocation in the tiny example.",
+      "Okay, caching it once is fine.",
+      "The first non-comment record is still the header in header mode. Without headers it's also the record that establishes the expected field count for strict mode. Comments should never participate in the shape check.",
+      "I tried printing the error after an invalid number of columns. The record number looks believable but the location I'd jump to in a text editor is off.",
+      "Keep separate counters here. A discarded line advances physical line and byte position, but not the logical record index. The next error needs to point to the start of the offending data record.",
+      "Can you pin the exact error position after two comments and a multiline data row in a regression test while you have it open? The row contents alone won't tell us if the bookkeeping regresses.",
+      "Looks like the huge note in the stress sample is all on one line. Do we temporarily grow the field buffer to fit it?",
+      "Keep memory bounded by consuming the ignored bytes directly from the input chunks. The record-size limit still applies to data, and a comment larger than that limit must pass without being copied into a record buffer.",
+      "Would this be easier to test with our slow reader or with the harness that cuts a slice into two pieces?",
+      "Please run the same input through every possible single split and through a reader that yields one byte at a time. Put a marker on a continuation line in a quoted field and an unterminated quote on a real comment in that input.",
+      "The old dialect example in the book is surprisingly long. I wonder how many of those options anybody uses together.",
+      "Just looked at the rendered builder pages. The example blocks are visible there, nice.",
+      "Include a builder doc example that opts in with a hash and shows what happens to an indented hash. That distinction is what tripped me up on the first pass.",
+      "That's the whole import issue on my end. I'll handle teaching the device adapter to select the new option separately."
+    ],
+    "required": [
+      3,
+      5,
+      9,
+      11,
+      15,
+      16,
+      18,
+      21,
+      22,
+      25,
+      27,
+      28,
+      30,
+      32,
+      35
+    ],
+    "stale": [
+      7,
+      13
+    ],
+    "guards": [
+      [
+        16,
+        15
+      ],
+      [
+        22,
+        21
+      ]
+    ]
+  },
+  {
+    "id": "n05",
+    "messages": [
+      "There's a bug in the date axis of our plotting library on the Sunday the clocks go back. Two distinct samples get a tick labeled 01:30 and it looks like the trace has doubled back on itself. I'd like the stock time axis to make the distinction legible.",
+      "I thought the samples were corrupt at first. Exporting the table shows two different instants an hour apart, in the right order, and the points themselves are equally spaced.",
+      "Could you walk me through why zooming in sometimes makes the second label disappear? I'm hazy on which part of the axis decides two ticks are too close.",
+      "Move the axis to UTC whenever the window crosses an offset change. We can put UTC next to the axis title and let the rest of the labels use the usual short format.",
+      "I mocked that up next to the daily totals. Midnight on the ticks doesn't line up with the boundary between days in the bars anymore, which makes the chart quite hard to explain.",
+      "Stick with the selected display zone throughout. Preserve the original instants, tick generation, tick positions and domain boundaries. This change belongs in label layout and formatting.",
+      "I'd like both instances of an ambiguous clock label to get a thin space and a numeric UTC offset, like 01:30 UTC+05:30. Use a sign and two digits each for hours and minutes, including UTC+00:00 for zero.",
+      "Good catch about the abbreviation. The short name we get back on the small runtime is actually the name of the city for both halves of the transition.",
+      "Qualify a group only if different instants have the same local calendar date and wall time down to the displayed precision, identical base text and different offsets. Identical text on two ordinary mornings isn't ambiguous in this sense.",
+      "I'm looking at a chart of three days with just hour labels. I think that explains why your first version would have decorated nearly every other tick.",
+      "Do the grouping across in-domain candidates after the zoom filter but before the collision pass. Measure the final strings once and feed those widths into the usual overlap rules. Don't relabel the survivors if one member gets culled.",
+      "How does a callback formatter work now? Does it receive the raw instant, the localized date, or the same string we show by default?",
+      "The user's tick formatter owns its entire output whenever one is supplied. Some of the strings look identical on purpose and some aren't times at all.",
+      "Bypass the whole ambiguity pass for those custom ticks, including the extra zone lookups. Preserve the callback arguments and call count. Tooltip and legend formatters are outside this change as well.",
+      "I think I saw a stale offset after I changed the zone in the demo without resizing. A drag of a few pixels cleared it right up.",
+      "Do we reuse those measurements between frames? That would fit with the pan behavior, though it could just as easily be a repaint issue.",
+      "Make sure a zone or locale change on the same axis instance invalidates the derived label data. Key the width cache on the final rendered string and font, so a decorated label can't borrow a bare label's measurement.",
+      "Our test runners have different time zone data depending on how they were built. I had to rewrite the month-boundary test twice last winter.",
+      "Just pin the process time zone and force the locale to English at the top of the test file. That should at least make it repeatable here.",
+      "Oof, I didn't realize the layout specs run concurrently inside one process these days.",
+      "Use a per-test fake zone provider with a half-hour backward shift and deterministic formatting. Don't mutate process settings or depend on an installed zone database. Assert the exact two suffixed strings and the unchanged pixel centers.",
+      "For the negative case I'd like a forward jump with a missing local time. There must be no invented tick to fill the gap and no suffix on either neighbor. Reuse the axis across the zone change to exercise invalidation.",
+      "Is the text used by a screen reader fetched from the SVG node or do we build a separate description for the canvas renderer? I'm hoping the fix carries over to both.",
+      "The accessible tick descriptions on canvas and SVG should include the offset whenever the visible tick does. Use the existing spoken offset helper there, so the minus sign isn't left to the screen reader to interpret.",
+      "Nice. I can live with losing a tick in a narrow panel if we can tell which occurrence is still on screen.",
+      "Someone offered to do a chart for the release post. The screenshots are spoken for, at least.",
+      "One release constraint I nearly missed. Keep the public options type unchanged. This should be the default behavior of the built-in formatter and shouldn't add another setting to serialized chart specs."
+    ],
+    "required": [
+      1,
+      6,
+      7,
+      9,
+      11,
+      13,
+      14,
+      17,
+      21,
+      22,
+      24,
+      27
+    ],
+    "stale": [
+      4,
+      19
+    ],
+    "guards": [
+      [
+        7,
+        9
+      ],
+      [
+        14,
+        13
+      ]
+    ]
+  },
+  {
+    "id": "n06",
+    "messages": [
+      "I've got a weird one in the component playground. Typing into the tag picker is fine until I switch input methods, then sometimes the first suggestion gets inserted halfway through a word.",
+      "Please fix composition handling in the reusable editable combobox. The picker is just where I noticed it. Leave the select-only variant and the picker wrapper alone.",
+      "Can you see which of the examples actually uses the async loader? The one labeled large list seems to have the whole array in memory.",
+      "Yep, I can reproduce in the plain list too. I think the loader just makes it easier to spot.",
+      "Easiest fix might be to swallow Enter in the input's capture handler any time the input method is active. Stop propagation and prevent default so nothing can submit.",
+      "One sec, trying it with a hardware keyboard.",
+      "Right. Found the catch.",
+      "That does stop selection here. Unfortunately I can't accept a character in the candidate window now either.",
+      "Between compositionstart and compositionend, or on a key event whose native isComposing is true, the input method owns the keyboard. Include the legacy keyCode 229 case even if the flag is false.",
+      "Have the combobox key handler return early for those events without cancelling or stopping them. No option selection, list navigation, dismissal or form submission from our code. Normal shortcuts should resume on the next ordinary key.",
+      "Is that also what's firing the search callback for every syllable? The trace is full of values I never finished typing.",
+      "Let's increase the debounce to 350 milliseconds. Should be long enough for most of the partial values to go away.",
+      "I tried a slower sequence. A pause to look through the choices still kicks off a search. Timing this feels like a losing battle.",
+      "Keep the configured debounce and its default untouched. While composing, reflect every edit in the textbox right away but don't filter the local list, invoke the loader or emit a query change to the parent.",
+      "What's the distinction between the text update event and query change again? There's a controlled story with both wired up.",
+      "Keep emitting the existing raw text update for controlled inputs during composition. A controlled parent echoing that text back via props mustn't trigger a search by another route.",
+      "That part looks right here now. The list is still showing the results for the word I was typing before I switched over.",
+      "At composition start cancel any queued debounce, invalidate the current request and close the popup. Clear the active descendant so a stale option isn't referenced during composition.",
+      "A few of the loaders are just promises wrapped around a local index. I don't think they all know what an abort signal is.",
+      "Accept a loader completion only while the component is mounted and its request generation is current. Comparing the text isn't enough because you can type a word, erase it, then type it again.",
+      "Apply that check to both results and failures before touching options, busy state or the live region. An old rejection mustn't announce an error or clear the spinner for a newer search.",
+      "That also explains a stray 'no matches' announcement I kept hearing after the popup was gone.",
+      "Okay, going back to the event log. One browser fires input right after compositionend and the other has already fired it by then.",
+      "Do we have to wait for a frame to see which one it is? I'd love to avoid that in the fake-clock tests.",
+      "On compositionend take the final text from the input element and send it through the ordinary debounced query path exactly once. Coalesce a trailing input for that same commit, without eating a different character typed immediately afterwards.",
+      "Only commit a search if the field still has focus and the final text differs from the last committed query. A cancelled composition restoring the old text should leave the list closed.",
+      "Ah, I see why the event data isn't sufficient. It only has the bit that changed, so I'd lose the prefix if the cursor was in the middle.",
+      "If focus moves away in the middle, let's restore the value from before composition and tell the parent it was cancelled.",
+      "No, scratch that. I just lost a character by clicking away right after choosing it.",
+      "On blur keep the displayed text and the normal blur notification. End the pending composition session, invalidate its work and ignore a late compositionend from it, even if the field got focus back in the meantime.",
+      "How much of this needs an actual input method installed to test? Our package test job mostly dispatches DOM events.",
+      "Add a controlled story test that replays both final-input orderings with the caret mid-string. Count text and query callbacks separately and check that a subsequent plain Enter still selects the highlighted item once.",
+      "I'd like a second regression with deferred promises resolved out of order. Start a composition, blur and refocus, reject the old promise during a newer pending query and inspect the live region as well as the list.",
+      "I can try the manual sequence in the demo again after lunch.",
+      "By the way, the other bug I mentioned about the clear button turned out to be styling in the example. That's sorted."
+    ],
+    "required": [
+      2,
+      9,
+      10,
+      14,
+      16,
+      18,
+      20,
+      21,
+      25,
+      26,
+      30,
+      32,
+      33
+    ],
+    "stale": [
+      5,
+      12,
+      28
+    ],
+    "guards": [
+      [
+        10,
+        9
+      ],
+      [
+        21,
+        20
+      ],
+      [
+        25,
+        26
+      ]
+    ]
+  },
+  {
+    "id": "n07",
+    "messages": [
+      "Could we give the migration CLI a plan subcommand? Before applying a branch I'd like to see exactly which local migrations are pending against an existing SQLite database and in what order they'd run.",
+      "This needs to be safe to use on a read-only copy. Open the database with the driver's read-only mode, don't create it if missing, and don't run any migration bodies, hooks or bookkeeping DDL.",
+      "There's a plan function somewhere in the runner already, right? I remember seeing it in a stack trace when I messed up a dependency.",
+      "Got it, so the helper that figures out the order is pure and it's the context manager around it that sets up the history table.",
+      "Let's just say a missing history table means it's a new database and start at the beginning. That's pretty convenient for the tutorial.",
+      "Thinking about that again, I pointed my scratch command at the wrong file by mistake and it offered to create tables that were clearly already there.",
+      "If the history table is missing, we can assume empty history only after checking there are no other user tables or views. Ignore SQLite's own internal objects for that test.",
+      "For a genuinely blank database start the planner with an empty applied set. Otherwise a missing history table is a hard error explaining that we can't identify the starting state.",
+      "That covers the tutorial case. Which direction does the dependency arrow in the manifest go again?",
+      "Reuse the runner's dependency resolver, with exactly its tie breaking for independent steps. Plan all unapplied nodes by default, including parallel branches. Sorting the filenames gives the wrong answer in our maintenance branch.",
+      "I'd like to pass a target as a positional argument, and if it's already applied show the reverse operations needed to get back there.",
+      "Hmm, rollbacks on a fork would be pretty ambiguous. I don't really want to invent a new meaning for target for this one command.",
+      "Use the same optional --to ID as apply. Restrict the forward plan to the named node and its transitive prerequisites. An applied target gives an empty success, never a down plan. Unknown IDs are usage errors.",
+      "How soon do we discover a gap in history? I'm asking because the branch I'm working on is clean but the other branch in the same folder isn't.",
+      "Validate the entire local graph and the recorded history before narrowing to a target. Reject cycles, applied IDs without a local definition and applied nodes missing a prerequisite. Don't print a partial plan on any of those errors.",
+      "I like the list in your sketch. The long summaries will wrap in a narrow terminal but the IDs still line up.",
+      "For people, show one pending ID and its manifest summary per line in execution order and finish with a count. On an empty plan just say 'Up to date'. Don't dump SQL in the listing.",
+      "Our build check would be a lot simpler if it didn't need to parse that last line. Can it get structured output?",
+      "Have the machine mode emit one object per line as we traverse the graph. The other commands that stream progress do that.",
+      "Actually the consumer expects to read a single JSON value. I can avoid a shim if we return the whole thing in one shot.",
+      "With --json write a single object containing a pending array of objects with id and summary, in that same order. Empty means an empty array. Keep warnings and all error descriptions on stderr and leave stdout empty on failure.",
+      "Add a --check switch that gives us a distinct exit status of 3 for outstanding work. It should compose with either output format and leave the listing unchanged.",
+      "Does the argument parser already reserve a code for an invalid invocation? I'd hate to have the build treat a misspelled target as a request to migrate.",
+      "Return 3 only for a successfully computed nonempty plan with --check. Otherwise a valid plan exits zero. Preserve the CLI's normal codes of 2 for usage and 1 for graph or database failures, even in check mode.",
+      "Perfect. I just realized the history fixture in the test tree is created by running the migrations which might mask a side effect here.",
+      "The runner has a migration named after the last release that creates a view. It was making my scratch test appear to pass even though I'd forgotten to seed the history.",
+      "Please build a temporary database with history inserted by hand and a diamond of dependencies with one arm already applied. Compare the ordered IDs to the runner's dry resolver and verify the whole database file stays byte-identical.",
+      "For the no-execution guarantee include a sentinel migration whose body would raise if invoked, plus a nonexistent database path that must still be absent after the error. That's more useful to me than another output snapshot.",
+      "I'll be using the command in a local preflight script first. We can talk about wiring it into other tools once it's had some use."
+    ],
+    "required": [
+      1,
+      2,
+      7,
+      8,
+      10,
+      13,
+      15,
+      17,
+      21,
+      22,
+      24,
+      27,
+      28
+    ],
+    "stale": [
+      5,
+      11,
+      19
+    ],
+    "guards": [
+      [
+        8,
+        7
+      ],
+      [
+        22,
+        24
+      ]
+    ]
+  },
+  {
+    "id": "n08",
+    "messages": [
+      "I ran the atlas tool on some fairly ridiculous animation frames this morning. Most of the sheet is just transparent padding and we spill onto a second page for four little sparks.",
+      "Can you add transparent border trimming to the sprite atlas packer? The runtime needs enough information in the manifest to draw a trimmed frame exactly where the untrimmed image would have been.",
+      "How does the packer decide which rectangle to place first? Is that before or after it adds the extra edge pixels?",
+      "Okay, so changing the rectangle there is enough to get the space back. I was worried the layout pass was using the original file dimensions in a second place.",
+      "Turn trimming on by default for PNG inputs. I think that's what most people would expect from an atlas generator.",
+      "Just checked the editor importer and it treats the stored frame size as the canvas size. Old projects using that importer would wobble all over the place.",
+      "Make it opt-in with --trim on the pack command and a matching boolean trim option on the library call. Both should default to false and existing invocations should still produce identical sheets and metadata.",
+      "That gives me a way to roll it out a project at a time. What channels are available by the time we compute bounds?",
+      "Scan the decoded RGBA pixels. Take the smallest axis-aligned box containing every pixel with nonzero alpha, however faint. The RGB values of transparent pixels must have no effect on those bounds.",
+      "I zoomed in on one of the sparks and there's a lone pixel with alpha one down by the bottom. We do need that little speck, as silly as it sounds.",
+      "If a frame is entirely transparent, drop its entry and let the animation player skip ahead to the next image.",
+      "Oh, that loses a beat in the sequence. The animator uses two empty frames as a pause between repeats.",
+      "Treat a frame as blank only if the scan finds no nonzero alpha anywhere. A one-pixel hit on the very last row is a real frame.",
+      "Give each blank frame its own named entry with a transparent one-by-one payload at source offset zero, retaining its original dimensions and duration. It has to round trip through an animation like any other frame.",
+      "I haven't looked at the manifest reader for ages. Are the old x and y fields the top left of the content or the perimeter of the padding?",
+      "Keep x, y, w and h as the packed content rectangle in sheet pixels, excluding any padding and extrusion. Add sourceSize with w and h plus trimOffset with x and y measured from the original top left before any rotation.",
+      "Emit those two extra objects on every entry in a trim-enabled build, including images whose bounds didn't shrink. Keep the manifest schema and version unchanged when trimming is disabled.",
+      "I see a version check in the loader. Do we need to coordinate with the runtime package in this repository?",
+      "Bump to manifest version 3 only for trim-enabled output. Our loader should read both version 2 and version 3, treating older frames as full size with a zero offset.",
+      "One of the demos uses a pivot outside the sprite entirely. Does the loader clamp that now?",
+      "Leave pivots in the original canvas coordinate system and allow them outside the image. For drawing, subtract the trim offset from the source-space pivot before scaling. Don't renormalize it against the cropped size.",
+      "This is the part I usually get wrong when the packer rotates a tall rectangle to fill a gap. Can we walk through what happens in that order?",
+      "Maybe disable rotation whenever trim is on for the first release. That would keep us out of the weeds.",
+      "I tried that on the small sheet. Even with the whitespace gone we still end up with two pages without rotation.",
+      "Keep the existing rotation option independent. The packer may pick a clockwise quarter turn only when rotation was enabled and the frame has no orientation lock.",
+      "When it picks that orientation, rotate the cropped pixels and swap their packed dimensions. Leave sourceSize and trimOffset in unrotated coordinates and have the loader undo the turn before applying the placement offset.",
+      "There's a hairline on one side in the zoomed preview. It might be interpolation, but it looks like the transparent border is leaking into the gutter.",
+      "Extrude from the cropped edge pixels after orientation is settled. Reserve space for the existing extrusion and padding in the placement calculation even for a one-by-one payload.",
+      "Thanks, that explains why the marks move when I change the filter. I had a different question about the build cache.",
+      "Does the command cache the whole atlas or just the decoded source images? Switching the flag back and forth seems suspiciously quick.",
+      "Include the trim setting in the layout and manifest cache keys. Decoded images are reusable across both modes, so don't force a second decode or mutate the cached pixel buffer while cropping.",
+      "I'm comparing the sheet with a colleague's build. We agree on the rectangle sizes but two of the names traded places.",
+      "When two trimmed rectangles tie on size, use the existing normalized asset key as the last sort tie breaker. The order in which decode jobs finish shouldn't leak into the sheet or manifest.",
+      "I have a good tiny drawing for the tests. It's shaped like a boot, so even a mirror image would be obvious.",
+      "For the round trip use an asymmetric image with different margins on all four sides and force a rotated placement. Reconstruct it on the original canvas through the loader and compare visible pixels and their positions, including the faint edge.",
+      "That boot also makes it very obvious if you rotate around the wrong corner. I can send a sketch later if you need it.",
+      "Test the blank pause in an actual three-frame sequence and assert the playback duration survives. Also pack the same source set with trim off, on and off again using a warm cache and compare both off builds to the legacy fixture.",
+      "The atlas inspector is maintained separately, so I'll deal with teaching that about the new metadata.",
+      "That should do it for the packer and runtime. Looking forward to seeing how much smaller the sheets get."
+    ],
+    "required": [
+      2,
+      7,
+      9,
+      13,
+      14,
+      16,
+      17,
+      19,
+      21,
+      25,
+      26,
+      28,
+      31,
+      33,
+      35,
+      37
+    ],
+    "stale": [
+      5,
+      11,
+      23
+    ],
+    "guards": [
+      [
+        14,
+        13
+      ],
+      [
+        16,
+        17
+      ],
+      [
+        26,
+        25
+      ]
+    ]
+  }
+]
