@@ -1,0 +1,1202 @@
+[
+  {
+    "id": "j1",
+    "summary_kind": "complete",
+    "starter": "def solve(data):\n    \"\"\"Replay one puzzle from a saved position.\n    rows: nonempty list of equal, positive width strings. R, G, B, Y are\n    chips, . is a hole, # is a fixed post. wind: 'left' or 'right'.\n    taps: list of in-bounds [row, column] pairs, zero-based from top left.\n    Return rows (list of strings), pops (count per tap), wind (next push).\n    Prototype removes individual chips and has no wind physics yet.\n    \"\"\"\n    grid = [list(row) for row in data[\"rows\"]]\n    pops = []\n    for r, c in data[\"taps\"]:\n        hit = grid[r][c] in \"RGBY\"\n        if hit:\n            grid[r][c] = \".\"\n        pops.append(int(hit))\n    return {\"rows\": [\"\".join(row) for row in grid], \"pops\": pops, \"wind\": data[\"wind\"]}\n",
+    "summary": "Finish the saved-game replay in solve. Use the supplied rows and wind as they stand, with no initial movement. Process zero-based [row, column] taps in order on the current grid. Pop the whole edge-connected group of the tapped chip's color (no diagonals or wrapping) only if it has at least three chips. A hole, post or smaller group gives zero and changes nothing. After each pop, pack every row toward the current wind, keeping chip order within each span between fixed posts or edges and filling gaps with dots. No vertical movement or automatic pops. Flip left/right once after that push. Return rows as strings, pops as the removed count per tap including misses, and wind for the next push.",
+    "messages": [
+      "I'm back on the little tablet game. Can we work on the part that replays a round from a save? I'd like to use the same bit of Python to check the puzzles we make on the train. No engine available there.",
+      "Calling this one Drift Tray for now. The chips are bits of colored glass, and the dark pegs are screwed into the tray.",
+      "The single tap demo runs. My kid has figured out you can clear literally any puzzle by tapping everything once. Time for the real rules.",
+      "Let's make touching pairs or bigger patches come off together. Touch any chip in the patch, not necessarily an end.",
+      "Same color, obviously. We're using the four letters from the level painter. There's no rainbow piece.",
+      "By touching I mean share an edge. A skinny L should work fine, even if part of it goes back up the screen.",
+      "oh, re the art, I found the missing blue swatch. It was another layer in the export.",
+      "Can you keep the return shape from solve? The scrubber uses pops to line up the little glass sounds with the recording.",
+      "That means there's a number even for a bad tap. Zero is fine. If a bigger patch goes, it's the number of chips, not the number of points from the arcade version.",
+      "I tried moving the tap map over to the tray widget this morning. On a tall tray the highlight is two rows off at the bottom. I'll poke at that while you do the replay.",
+      "The recording is fine, checked it. Row first then column, counting from 0, top left. I'll handle the screen scaling before that gets recorded.",
+      "Now the drift bit. After a patch comes out there's a sideways gust. We've got a wind value in the save which says which way this gust goes.",
+      "I'd like it to slide everything as far as it will go, closing up empty space. Leave the dots at the trailing end.",
+      "Even on the other rows. I want to be able to use a match down low to set up something along the top.",
+      "I've just sent a build to the other room and the sound plays too late. Ignore the audio stuff for now, that's all on my side.",
+      "About the posts, keep each # exactly where it is. If there's one in the middle of a row, the glass to its right can only go as far left as the square next to it.",
+      "Some of the art levels have fences made of several of those in a row, including right at the sides.",
+      "There's a funny thing in the scratch preview when wind is right. Green and yellow swap places on the way over. They should end up in the same order you saw them reading across before the gust.",
+      "No falling down to the next row, the channels are horizontal.",
+      "Then reverse the wind. The little arrow in the corner is supposed to show the direction that's coming next.",
+      "Is the library icon still using a boat? I think I put the new tray icon in the wrong folder.",
+      "found it, all good.",
+      "I watched a few rounds over lunch. Pairs are way too easy, you can still just peck away. Let's go with a minimum patch of three for all the levels including the intro. I'll redo the hints.",
+      "To be clear you lift the entire patch. Three is the minimum, you don't leave a tail on the tray if it's longer.",
+      "I'd like a tap that doesn't qualify to leave the tray entirely alone. Includes a tap on bare wood or on a peg. People hit those by accident a lot.",
+      "That goes for the arrow too. A miss doesn't spend your gust.",
+      "I have a save that opens with spaces between all the chips for a little star shape. The preview is flattening it immediately. Can we keep the arrangement from the save right up until the first successful move?",
+      "That should fix the thumbnail for a round with no moves as well.",
+      "An animation question came up. If we slide three reds into a line, leave them there for the player. No chain reactions in this mode.",
+      "I can get the cursor back in sync now. It seems like the second tap is hitting whatever was there at the beginning of the round though.",
+      "Use the position after all the earlier moves. A recording is just taps on the screen, there's no stable id attached to a piece.",
+      "That level with green all along both edges isn't meant to join across the seam either. The frame is solid.",
+      "I've taken the star counter out of the practice view. There's no need to work out stars in this helper.",
+      "One detail on wind in the result. If somebody finishes on a good move, save the flipped direction even if there isn't any glass left. It gets carried into the next puzzle in the same pack.",
+      "I'll be away from the tablet for a bit. The thing I need for tonight's build is just the finished solve(data) for replay, the painter can wait."
+    ],
+    "budget": 3600,
+    "checks": [
+      {
+        "input": {
+          "rows": [
+            "B..R#G..",
+            "#...#..Y",
+            "...Y#B.."
+          ],
+          "wind": "right",
+          "taps": []
+        },
+        "expected": {
+          "rows": [
+            "B..R#G..",
+            "#...#..Y",
+            "...Y#B.."
+          ],
+          "pops": [],
+          "wind": "right"
+        },
+        "covers": "A saved position with gaps and no taps stays intact."
+      },
+      {
+        "input": {
+          "rows": [
+            "RR.#R",
+            "..R#.",
+            "B..G."
+          ],
+          "wind": "left",
+          "taps": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        "expected": {
+          "rows": [
+            "RR.#R",
+            "..R#.",
+            "B..G."
+          ],
+          "pops": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "wind": "left"
+        },
+        "covers": "Pairs, corner contact, opposite edges, a post and a hole give no move."
+      },
+      {
+        "input": {
+          "rows": [
+            ".R.R..#B.G.",
+            ".RR.Y.#.G.B",
+            "B...G.##.Y."
+          ],
+          "wind": "left",
+          "taps": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "expected": {
+          "rows": [
+            "R.....#BG..",
+            "Y.....#GB..",
+            "BG....##Y.."
+          ],
+          "pops": [
+            3
+          ],
+          "wind": "right"
+        },
+        "covers": "An L of three leaves a diagonal survivor. All spans pack independently, even on an untouched row."
+      },
+      {
+        "input": {
+          "rows": [
+            "#G.BB.#.Y",
+            "#.BB..#.R",
+            "#.BBG.#..",
+            "R..G..#B."
+          ],
+          "wind": "right",
+          "taps": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        },
+        "expected": {
+          "rows": [
+            "#....G#.Y",
+            "#.....#.R",
+            "#....G#..",
+            "....RG#.B"
+          ],
+          "pops": [
+            6,
+            0
+          ],
+          "wind": "left"
+        },
+        "covers": "A large connected patch counts each chip once. Rightward motion keeps order and a miss preserves wind."
+      },
+      {
+        "input": {
+          "rows": [
+            "RRR.B..",
+            ".B..Y..",
+            "..B..G.",
+            "Y...G.."
+          ],
+          "wind": "left",
+          "taps": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              3,
+              6
+            ]
+          ]
+        },
+        "expected": {
+          "rows": [
+            ".......",
+            "......Y",
+            "......G",
+            ".....YG"
+          ],
+          "pops": [
+            3,
+            0,
+            3,
+            0
+          ],
+          "wind": "left"
+        },
+        "covers": "Later taps use current positions. A miss between two hits does not reverse the next push."
+      },
+      {
+        "input": {
+          "rows": [
+            "RRR...G",
+            "...G..B",
+            ".G..B.Y"
+          ],
+          "wind": "left",
+          "taps": [
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "expected": {
+          "rows": [
+            "G......",
+            "GB.....",
+            "GBY...."
+          ],
+          "pops": [
+            0,
+            3
+          ],
+          "wind": "right"
+        },
+        "covers": "A newly formed vertical patch waits for the player."
+      },
+      {
+        "input": {
+          "rows": [
+            "YYYG..R",
+            "G..R...",
+            ".GR...."
+          ],
+          "wind": "right",
+          "taps": [
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "expected": {
+          "rows": [
+            ".......",
+            ".......",
+            "......."
+          ],
+          "pops": [
+            3,
+            3,
+            0,
+            3
+          ],
+          "wind": "left"
+        },
+        "covers": "Use the saved starting side, alternate on hits and flip once more after clearing the final color."
+      }
+    ]
+  },
+  {
+    "id": "j2",
+    "summary_kind": "omission",
+    "starter": "def solve(data):\n    \"\"\"Check a row of phrase cards in a reading exercise.\n    gaps is a nonempty list of nonempty answer lists, headword first.\n    placed has one entry per gap, a phrase or None for an empty slot.\n    Phrases in both lists use printable ASCII with at least one non-space.\n    Return marks ('fits', 'move', 'extra', 'blank') and to (destination\n    index or None), both aligned with placed, plus open (unclaimed gap\n    indices). All indices are zero-based. The old checker only recognizes\n    a literal headword in its original slot and never suggests a move.\n    \"\"\"\n    marks, to, unused = [], [], []\n    for i, card in enumerate(data[\"placed\"]):\n        if card == data[\"gaps\"][i][0]:\n            marks.append(\"fits\")\n            to.append(i)\n        else:\n            marks.append(\"blank\" if card is None else \"extra\")\n            to.append(None)\n            unused.append(i)\n    return {\"marks\": marks, \"to\": to, \"open\": unused}\n",
+    "summary": "The reading app needs solve to check a single row of cards and suggest destinations without rearranging the input. For both cards and answers, ignore case and trim and collapse spaces, keeping punctuation. First reserve every card accepted by its own gap, including alternatives. Mark it fits and link it to itself. Then take the other cards left to right. A free gap may still have a misplaced card sitting in it. Prefer a free headword match to any alternative match, then choose the closest qualifying gap by absolute index distance. Claim it once, with mark move and a link to it. Unmatched cards are extra, null slots blank, both with null links. Return marks and to in original slot order, plus open listing remaining unclaimed gaps in ascending order. Use zero-based indices.",
+    "messages": [
+      "Could you pick up the checker for the reading practice page? The old version is in solve. Our teachers put a paragraph on the projector with gaps in it and the kids drag little cards into the gaps. They'd like Check to give them a clue about what to try next.",
+      "The bit I'm having trouble with is telling 'I don't need this word' apart from 'I have the right word somewhere else on the page'. Both are coming back red at the moment.",
+      "We're trying this with one sentence at a time. You can treat the whole list as one row even if it wraps on a narrow screen.",
+      "Here's roughly what the view does with it:\n- underline anything that fits\n- draw a little arrow from a card that belongs somewhere else\n- dim the spares\n- put a pencil on the gaps we still need words for",
+      "No HTML required. I'm sorting out the drawing separately.",
+      "A gap can take a few different answers. In the lesson files the first one is the word the teacher used in the original passage. I've been calling that the headword.",
+      "Everything after it is equally fine for getting the answer right. Sometimes there are no others.",
+      "Just noticed the worksheet preview has a separate Check button at the top. That's an old component, don't chase it.",
+      "With the new version I'd like to keep the three arrays we already return. A slot with nothing in it is null in the JSON. That still has a place in marks and to.",
+      "For a word that's right where it is, use fits, and point to the same slot. The underline code already works for those.",
+      "Can we try pointing a wrong word to the nearest gap that would accept it? That's a move. If none will take it it's extra.",
+      "Nearest as in number of positions along the row. The cards themselves can be quite different widths.",
+      "Quick question from the teaching group: can they put two words on the same card? Things like 'out of' look pretty silly when they're broken up.",
+      "I said yes. Treat the whole string as one phrase and match all of it, please. No need to split a card into separate answers.",
+      "I'm getting an extra for 'After' where the author entered 'after'. Can we ignore capitals on both sides? The source of these is a mix of titles and sentences.",
+      "Spaces are messy as well. Strip either end and take a run of spaces in the middle as one space. This comes up a lot when they paste from slides.",
+      "Leave apostrophes, dashes, commas etc. alone. We actually have a set of exercises on contractions.",
+      "Thanks, that fixed the import preview on my side too.",
+      "There's an odd result in the river passage. A child has put down two copies of pool. One is in a spot that accepts pond or pool and the other is further left where it doesn't fit. There's an arrow from the first one aimed right at the second one.",
+      "The card that's already in the right place should always win, even if it's one of the alternatives. Can we set aside ALL the good ones before trying to find homes for anything else?",
+      "Also only one arrow into any given gap please. Two words can't both move there.",
+      "I'd still like an arrow where there is a wrong card at the other end. Swapped words are one of the main things we're looking for.",
+      "So a pair of arrows pointing at each other is fine.",
+      "While I'm thinking of it, on the projector the word bank disappears if you hit Escape twice. I'll open a separate issue for that.",
+      "How about the case where two of the remaining cards want the same place? I'd give the one you come to first when reading the row first pick. Then it's easy for me to explain to the class.",
+      "Yes, left to right for the loose ones. Don't go back and move an arrow once you've given it out, even if a later card is closer.",
+      "I'm working through the sample about walking home and I think the nearest idea needs a tweak. It's suggesting the slot for 'to' when you drag 'toward', but the author actually wrote 'toward' a few words further along.",
+      "Let's look for an available headword match first when drawing arrows. Take the nearest of those. Only if there aren't any left, look for the nearest place where the card is listed as an alternative.",
+      "That change is just for hints. Don't disturb someone who has already filled in a perfectly good alternative.",
+      "On the projector, when two equally good destinations are the same distance away, point forward in the sentence. In other words choose the one with the larger index. They're usually reading along with the arrow.",
+      "Same deal if we're choosing between two alternatives. The order of the alternatives within a gap doesn't matter.",
+      "Do you know if the little pencil is in the font we use on the tablets?",
+      "Never mind, the art teacher gave me an SVG.",
+      "I've just tried it on an exercise where they didn't drag all the cards out. The empty positions are getting a mix of blank and move depending on whether an arrow points there.",
+      "Keep the results attached to the starting positions. An empty spot is always blank with null in to. The arrow belongs to the card at the other end. We aren't actually applying any of the moves.",
+      "For an extra, to is null too.",
+      "Could you check what goes in open? I think the old version is sending every slot that didn't get an underline.",
+      "What we need for the pencil is the gaps still unclaimed after accounting for both the underlines and the arrows. Some might have a wrong card sitting there, some might be empty.",
+      "Indices in reading order for open, starting at zero like to. Empty list if we've accounted for every gap.",
+      "I'm taking the answer count off the bottom of the screen. It confused the group when the same word was available more than once.",
+      "Please keep repeated cards as separate things throughout, by the way. We really do have two or three copies of 'the' out at once.",
+      "The view is ready to plug into this now. I'll use the original phrases for display, so please leave the input alone when doing the case and spacing cleanup.",
+      "That should be enough for the classroom trial. Just finish the Python function with the existing keys and I'll hook up Check."
+    ],
+    "budget": 3600,
+    "checks": [
+      {
+        "input": {
+          "gaps": [
+            [
+              "sail",
+              "set sail"
+            ],
+            [
+              "shore"
+            ],
+            [
+              "across",
+              "over"
+            ],
+            [
+              "again"
+            ]
+          ],
+          "placed": [
+            " SET   Sail ",
+            "ShOrE",
+            "over!",
+            null
+          ]
+        },
+        "expected": {
+          "marks": [
+            "fits",
+            "fits",
+            "extra",
+            "blank"
+          ],
+          "to": [
+            0,
+            1,
+            null,
+            null
+          ],
+          "open": [
+            2,
+            3
+          ]
+        },
+        "covers": "Normalize whole phrases, accept alternatives and keep punctuation significant."
+      },
+      {
+        "input": {
+          "gaps": [
+            [
+              "bank"
+            ],
+            [
+              "pond",
+              "pool"
+            ],
+            [
+              "reeds"
+            ],
+            [
+              "marsh",
+              "pool"
+            ]
+          ],
+          "placed": [
+            "pool",
+            "POOL",
+            "pool",
+            "pool"
+          ]
+        },
+        "expected": {
+          "marks": [
+            "extra",
+            "fits",
+            "extra",
+            "fits"
+          ],
+          "to": [
+            null,
+            1,
+            null,
+            3
+          ],
+          "open": [
+            0,
+            2
+          ]
+        },
+        "covers": "Reserve all acceptable placements, including alternatives to the right of identical loose cards."
+      },
+      {
+        "input": {
+          "gaps": [
+            [
+              "down"
+            ],
+            [
+              "to",
+              "toward"
+            ],
+            [
+              "the"
+            ],
+            [
+              "bay"
+            ],
+            [
+              "toward"
+            ]
+          ],
+          "placed": [
+            "toward",
+            "down",
+            "the",
+            "to",
+            null
+          ]
+        },
+        "expected": {
+          "marks": [
+            "move",
+            "move",
+            "fits",
+            "move",
+            "blank"
+          ],
+          "to": [
+            4,
+            0,
+            2,
+            1,
+            null
+          ],
+          "open": [
+            3
+          ]
+        },
+        "covers": "A farther free headword beats a nearer alternative. Blank sources and unclaimed destinations differ."
+      },
+      {
+        "input": {
+          "gaps": [
+            [
+              "read",
+              "scan"
+            ],
+            [
+              "then"
+            ],
+            [
+              "read",
+              "study"
+            ],
+            [
+              "quietly"
+            ]
+          ],
+          "placed": [
+            null,
+            "read",
+            "scan",
+            "quietly"
+          ]
+        },
+        "expected": {
+          "marks": [
+            "blank",
+            "move",
+            "move",
+            "fits"
+          ],
+          "to": [
+            null,
+            2,
+            0,
+            3
+          ],
+          "open": [
+            1
+          ]
+        },
+        "covers": "The forward headword wins an equal distance tie, leaving the earlier gap for another card."
+      },
+      {
+        "input": {
+          "gaps": [
+            [
+              "oak",
+              "tree"
+            ],
+            [
+              "grows"
+            ],
+            [
+              "pine",
+              "tree"
+            ],
+            [
+              "near"
+            ],
+            [
+              "water"
+            ]
+          ],
+          "placed": [
+            "grows",
+            "tree",
+            "near",
+            null,
+            "oak"
+          ]
+        },
+        "expected": {
+          "marks": [
+            "move",
+            "move",
+            "move",
+            "blank",
+            "move"
+          ],
+          "to": [
+            1,
+            2,
+            3,
+            null,
+            0
+          ],
+          "open": [
+            4
+          ]
+        },
+        "covers": "The forward preference applies to equal alternative matches and arrows can form a cycle."
+      },
+      {
+        "input": {
+          "gaps": [
+            [
+              "we"
+            ],
+            [
+              "walk"
+            ],
+            [
+              "up"
+            ],
+            [
+              "the"
+            ],
+            [
+              "hill"
+            ]
+          ],
+          "placed": [
+            "hill",
+            null,
+            "UP",
+            "hill",
+            "walk"
+          ]
+        },
+        "expected": {
+          "marks": [
+            "move",
+            "blank",
+            "fits",
+            "extra",
+            "move"
+          ],
+          "to": [
+            4,
+            null,
+            2,
+            null,
+            1
+          ],
+          "open": [
+            0,
+            3
+          ]
+        },
+        "covers": "The earlier loose card keeps a contested destination even against a closer duplicate."
+      },
+      {
+        "input": {
+          "gaps": [
+            [
+              "pick  up",
+              "lift"
+            ],
+            [
+              "your"
+            ],
+            [
+              "bag"
+            ],
+            [
+              "lift",
+              " Pull up "
+            ],
+            [
+              "now"
+            ],
+            [
+              "pick up"
+            ],
+            [
+              "coat"
+            ]
+          ],
+          "placed": [
+            "pull    UP",
+            "  Pick up ",
+            "now",
+            "your",
+            "bag",
+            "coat",
+            "pick up"
+          ]
+        },
+        "expected": {
+          "marks": [
+            "move",
+            "move",
+            "move",
+            "move",
+            "move",
+            "move",
+            "move"
+          ],
+          "to": [
+            3,
+            0,
+            4,
+            1,
+            2,
+            6,
+            5
+          ],
+          "open": []
+        },
+        "covers": "Normalize both sides and choose a closer headword on the left over a farther one on the right."
+      }
+    ]
+  },
+  {
+    "id": "j3",
+    "summary_kind": "stale",
+    "starter": "def solve(data):\n    \"\"\"Preview a patch in a dialogue editor. All text is ASCII, possibly\n    multiline. Offsets are gaps between characters, 0 through len(text).\n    selections is a nonempty list of [anchor, head] pairs in the input\n    text. primary is a zero-based index in that list. Each entry of edits\n    is [start, end, insert], valid in the text at that step, start <= end.\n    Return text, selections and primary in the same formats. For now only\n    the text changes. The selection data is still from before the patch.\n    \"\"\"\n    text = data[\"text\"]\n    for start, end, insert in data[\"edits\"]:\n        text = text[:start] + insert + text[end:]\n    return {\"text\": text, \"selections\": data[\"selections\"], \"primary\": data[\"primary\"]}\n",
+    "summary": "Finish solve for the dialogue editor's patch preview. Apply the half-open edits in order against the evolving ASCII text, counting each character including a newline once. Track every [anchor, head], retaining direction. For each edit delete first, sliding later endpoints left by the deleted length and clamping endpoints in the deleted interval to its start. Equal endpoints now count as a caret. When inserting, leave a caret exactly at the insertion point before the new text. Keep insertions at either edge of a nonempty selection outside it, include interior insertions, and shift positions past an insertion by its length. Finally keep the first occurrence of each exact ordered pair in original list order, even for an empty patch. Reversed pairs are distinct. Return text, selections and the zero-based index primary of the surviving pair corresponding to the original primary.",
+    "messages": [
+      "i've got a small editor fix if you have a minute. it's the preview for bulk changes to dialogue. text comes out right, selections are in the weeds after you accept.",
+      "specifically the python helper. the canvas doesn't know anything about the individual changes, just gets a new buffer with a bunch of ranges.",
+      "can we return the ranges as they should look in the new buffer? solve(data) is what the preview already calls.",
+      "example of what i'm doing: highlight a line in a scene, add another selection a couple of lines down, run the little tool to take speaker cues out of brackets. the second highlight now picks up a bit of the line below it and sometimes i lose the insertion point entirely.",
+      "i can take care of scroll position in the view",
+      "the pairs are anchor then head. head is the end you're moving with shift and arrows. so [8,3] is real, i made that one dragging backwards.",
+      "and a pair like [3,3] is just a regular blinking caret.",
+      "offset 0 is before the first character. end of buffer is legal. the text field is plain ascii for this tool, no need to deal with glyphs.",
+      "i'm editing the same sample with soft wrap off to get a comparison. one sec",
+      "yeah line breaks count as one. no offset for a visual wrap. we can forget lines exist here.",
+      "please leave the patch format as is. it was tempting to switch to separate insert and remove events but there's an undo viewer consuming these already.",
+      "the two numbers on an edit are start included, end excluded. can be equal for typing. empty string for cutting something out.",
+      "order is important btw. a few actions expand a section and go back into the new bit, so later offsets might not even exist in the original text.",
+      "would be good to get plain removal working first. stuff before the cut stays put, stuff past it comes back by the size of the cut.",
+      "if the cut eats one end of a highlight leave that end at the join. if it eats the whole thing leave a caret there. don't drop it from the list.",
+      "i've pushed the little popover down under the toolbar locally, that seems to fix the clipping. unrelated to this.",
+      "next is where to stick the ends on insert. suppose i have a name selected and the patch adds an opening quote immediately before it, then a closing quote immediately after. i still want just the name selected when i come back.",
+      "i.e. inserting at the lower offset slides both ends along. at the higher offset neither moves.",
+      "if i insert right in the middle, include it. there's no way to have a hole in a selection anyway.",
+      "and normal shifts everywhere else, anything strictly later than the insert moves right by however many characters came in.",
+      "for a lone caret sitting right on the insert i'd keep it on the left, before the new stuff. that should make it easier to inspect what got added.",
+      "could we treat a replace as doing the cut, then immediately typing at the join? i'd like those to behave the same as the two separate edits.",
+      "to be clear, look at whether the ends are equal AFTER the cut. a swallowed selection becomes a plain caret right then, before you deal with the new characters.",
+      "can we put the export shortcut discussion on hold? just noticed a crash with a totally empty scene.",
+      "ok crash was mine. i was trying to get the first line from an empty layout.",
+      "empty string is a perfectly good buffer here. it's possible for a patch to remove everything and write in a completely different line.",
+      "the drag direction thing has come up again. extending the selection after preview sometimes moves the wrong side.",
+      "please put anchor and head back in their original roles when you return. it's fine to think in terms of left and right for the calculation but don't sort the returned coordinates within a pair.",
+      "i've been trying that caret idea with the actual keyboard shortcuts. keeping the caret before inserted text is pretty annoying. when i go on typing the next word it comes out on the wrong side of the expansion.",
+      "change of plan for empty ranges: if the insert lands exactly on a caret, advance it to just AFTER the inserted string. same as typing in the main editor.",
+      "including when deleting the old part of a replacement has just made it a caret. keep the quote behavior for a selection that's still nonempty, that feels fine.",
+      "nice, the offsets in the text view make sense to me now. getting a doubled cursor in a couple of places though.",
+      "repro is two carets inside the same stage direction. run remove directions and they end up on top of one another. then the next key puts two copies of the letter into the scene.",
+      "can we weed out duplicates from the returned selections once the whole patch has been applied?",
+      "keep the first one in list order. i use the order i added them in to step through them with a shortcut so please don't sort by location.",
+      "the old scene loader can actually give us duplicates to start with. would be good to clean those up on a preview with zero edits too.",
+      "wait, there's a case we're calling a duplicate that i want to keep. two highlights on the same word but pointing in opposite directions.",
+      "only combine them when BOTH the anchor and the head are identical in that order. if one head is on the left and the other on the right they do different things on the next key.",
+      "what are we doing with primary when one of these goes away?",
+      "it's a zero based index into selections, not a text offset. it tells the view which head to scroll to.",
+      "the original primary should follow its own pair through all the changes. if that pair got folded into an earlier copy, point at the surviving copy. otherwise just account for any earlier entries that disappeared.",
+      "don't give primary special treatment in deciding which order to keep them in.",
+      "i have a failing check in the preview widget for two partially overlapping selections. looks like the widget assumes they're going to get joined up into one.",
+      "i'll fix the widget test. those should stay separate unless the pairs really end up identical. no merging neighbors either.",
+      "fyi the extra tab at the start of the sample is intentional, treat it as one character like the rest.",
+      "think that's all i need on the preview side. same three keys back please. the undo stack is handled outside solve."
+    ],
+    "budget": 3600,
+    "checks": [
+      {
+        "input": {
+          "text": "reeds",
+          "selections": [
+            [
+              4,
+              1
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "primary": 3,
+          "edits": []
+        },
+        "expected": {
+          "text": "reeds",
+          "selections": [
+            [
+              4,
+              1
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "primary": 0
+        },
+        "covers": "An empty patch still folds exact duplicates in encounter order, preserving reversed highlights and redirecting primary."
+      },
+      {
+        "input": {
+          "text": "abcdef",
+          "selections": [
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              6,
+              6
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "primary": 3,
+          "edits": [
+            [
+              2,
+              2,
+              "XY"
+            ]
+          ]
+        },
+        "expected": {
+          "text": "abXYcdef",
+          "selections": [
+            [
+              0,
+              2
+            ],
+            [
+              4,
+              6
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              8,
+              8
+            ],
+            [
+              6,
+              4
+            ]
+          ],
+          "primary": 3
+        },
+        "covers": "Distinguish insertion at both selection edges, in a backwards highlight and at a caret."
+      },
+      {
+        "input": {
+          "text": "0123456789",
+          "selections": [
+            [
+              0,
+              4
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              8,
+              5
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              6,
+              6
+            ],
+            [
+              10,
+              8
+            ],
+            [
+              6,
+              3
+            ]
+          ],
+          "primary": 7,
+          "edits": [
+            [
+              2,
+              6,
+              ""
+            ]
+          ]
+        },
+        "expected": {
+          "text": "016789",
+          "selections": [
+            [
+              0,
+              2
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              6,
+              4
+            ]
+          ],
+          "primary": 3
+        },
+        "covers": "A cut shortens partial overlaps and coalesces fully covered selections and boundary carets."
+      },
+      {
+        "input": {
+          "text": "bright sun",
+          "selections": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              5,
+              9
+            ],
+            [
+              7,
+              2
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              9,
+              7
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              10
+            ]
+          ],
+          "primary": 9,
+          "edits": [
+            [
+              2,
+              7,
+              "-"
+            ]
+          ]
+        },
+        "expected": {
+          "text": "br-sun",
+          "selections": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              3,
+              6
+            ]
+          ],
+          "primary": 6
+        },
+        "covers": "Classify collapsed carets between deletion and insertion. Preserve orientation and renumber a surviving primary."
+      },
+      {
+        "input": {
+          "text": "ab\ncd",
+          "selections": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              5,
+              5
+            ]
+          ],
+          "primary": 6,
+          "edits": [
+            [
+              0,
+              0,
+              "> "
+            ],
+            [
+              4,
+              5,
+              " / "
+            ],
+            [
+              7,
+              7,
+              "+"
+            ],
+            [
+              1,
+              3,
+              ""
+            ]
+          ]
+        },
+        "expected": {
+          "text": ">b / +cd",
+          "selections": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              8,
+              6
+            ],
+            [
+              6,
+              6
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              8,
+              8
+            ]
+          ],
+          "primary": 4
+        },
+        "covers": "Process successive offsets in a changing multiline buffer and carry a collapsed caret through another insertion."
+      },
+      {
+        "input": {
+          "text": "moss",
+          "selections": [
+            [
+              4,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "primary": 2,
+          "edits": [
+            [
+              0,
+              4,
+              ""
+            ],
+            [
+              0,
+              0,
+              "A\nB"
+            ],
+            [
+              0,
+              0,
+              "_"
+            ],
+            [
+              4,
+              4,
+              "!"
+            ]
+          ]
+        },
+        "expected": {
+          "text": "_A\nB!",
+          "selections": [
+            [
+              5,
+              5
+            ]
+          ],
+          "primary": 0
+        },
+        "covers": "Rebuild the entire scene through an empty buffer and keep a single caret after appended text."
+      }
+    ]
+  }
+]

@@ -19,6 +19,7 @@ from replay import package_snapshot, size
 
 REVISION = "5e688add63251dfe9b1ed260915e979eb23063c3"
 ARMS = ("summary", "recent", "relay", "cue")
+LONG_ARMS = ("summary", "recent", "relay", "compact")
 CUE = "\nCheck the summary against later user corrections. Keep limits that still apply."
 KINDS = ("complete", "omission", "stale", "stale")
 
@@ -37,16 +38,17 @@ def digest(value):
     return sha256(value.encode("utf-8")).hexdigest()
 
 
-def cases():
+def cases(folder=FOLDER):
+    long = folder != FOLDER
     tasks = {}
-    for key in "def":
-        rows = read(FOLDER / (key + ".json"))
-        if len(rows) != 4:
-            raise ValueError("Expected four tasks")
+    for key in ("ghjk" if long else "def"):
+        rows = read(folder / (key + ".json"))
+        if len(rows) != (3 if long else 4):
+            raise ValueError("Check task count")
         for i, record in enumerate(rows):
             name = key + str(i+1)
             if (record["id"] != name or record["summary_kind"] != KINDS[i]
-                    or not 1700 <= record["budget"] <= 3000
+                    or (record["budget"] != 3600 if long else not 1700 <= record["budget"] <= 3000)
                     or not all(isinstance(t, str) and t for t in record["messages"])
                     or any(not {"input", "expected", "covers"} <= row.keys() for row in record["checks"])):
                 raise ValueError(f"Check task {name}")
@@ -54,12 +56,14 @@ def cases():
     return tasks
 
 
-def worker():
+def worker(long=False):
     sys.path.insert(0, str(Path.cwd()))
+    from constraint_relay import adaptive
     from constraint_relay.engine import Ledger
+    from constraint_relay.projection import canonical
     packets = {}
     with TemporaryDirectory() as temp, closing(Ledger(Path(temp) / "state")) as db:
-        for name, task in cases().items():
+        for name, task in cases(FOLDER / "long" if long else FOLDER).items():
             key = (Path(temp) / name, "codex", name)
             cap = task["budget"]
             for n, msg in enumerate(task["messages"], 1):
@@ -68,25 +72,39 @@ def worker():
             suffix = recent(task["messages"], cap)
             if not size(pack.text) == pack.byte_count <= cap or size(suffix) > cap:
                 raise ValueError("Packet exceeded the byte limit")
-            packets[name] = dict(summary="", recent=suffix, relay=pack.text, cue=pack.text+CUE)
+            packets[name] = dict(summary="", recent=suffix, relay=pack.text)
+            if long:
+                other = (Path(temp) / "compact" / name, "codex", name)
+                adaptive.update(db, *other, "quotes", value="compact")
+                for n, msg in enumerate(task["messages"], 1):
+                    db.record(*other, msg, event_id=str(n), turn_id=str(n))
+                alt = db.pack(*other, budget=cap, event="compact", include_turn_only=False)
+                if not size(alt.text) == alt.byte_count <= size(pack.text) or canonical(alt.text) != pack.text:
+                    raise ValueError("Mismatched compact handoff")
+                packets[name]["compact"] = alt.text
+            else:
+                packets[name]["cue"] = pack.text+CUE
     return packets
 
 
-def build():
-    tasks = cases()
+def build(long=False):
+    tasks = cases(FOLDER / "long" if long else FOLDER)
+    arms = LONG_ARMS if long else ARMS
     with package_snapshot(REVISION) as directory:
         args = [sys.executable, "-IBS", "-X", "utf8", str(SCRIPT), "--worker"]
+        if long:
+            args.append("--long")
         packets = json.loads(subprocess.check_output(args, cwd=directory))
     order = list(tasks)
-    random.Random(262612).shuffle(order)
+    random.Random(262613 if long else 262612).shuffle(order)
     manifest, sheets = {}, {}
     for r in range(8):
         entries, items = [], []
         display = list(enumerate(order))
-        random.Random(262700+r).shuffle(display)
+        random.Random((262710 if long else 262700)+r).shuffle(display)
         for i, (p, name) in enumerate(display, 1):
             task = tasks[name]
-            arm = ARMS[(p+r) % 4]
+            arm = arms[(p+r) % 4]
             text = packets[name][arm]
             item = dict(item=i, starter=task["starter"], summary=task["summary"])
             if text:
@@ -116,13 +134,19 @@ def matches(a, b):
     return a == b
 
 
-def grade(manifest, outcomes):
-    tasks = cases()
-    totals = {arm: Counter() for arm in ARMS}
+def grade(manifest, outcomes, long=False):
+    folder = FOLDER / "long" if long else FOLDER
+    arms = LONG_ARMS if long else ARMS
+    tasks = cases(folder)
+    totals = {arm: Counter() for arm in arms}
+    if set(outcomes) != set(manifest["workers"]):
+        raise ValueError("Unexpected set of writers")
     details = {}
     for worker, entries in manifest["workers"].items():
         rep = (int(worker)-1)//4+1
-        source = split_solutions(FOLDER / "solutions" / f"{worker}.txt")
+        source = split_solutions(folder / "solutions" / f"{worker}.txt")
+        if set(outcomes[worker]) != {str(k) for k in source}:
+            raise ValueError("Unexpected set of answers")
         for entry in entries:
             i, name, arm = entry["item"], entry["task"], entry["arm"]
             item = outcomes[worker][str(i)]
@@ -140,10 +164,10 @@ def grade(manifest, outcomes):
             if arm in row:
                 raise ValueError("Duplicate condition")
             row[arm] = dict(worker=worker, item=i, failed=failed, passed=ok)
-    if len(details) != 24 or any(set(d) != set(ARMS) for d in details.values()):
+    if len(details) != 24 or any(set(d) != set(arms) for d in details.values()):
         raise ValueError("Incomplete pairing")
     pairs = {}
-    for a, b in (("relay", "summary"), ("relay", "recent"), ("cue", "relay")):
+    for a, b in (("relay", "summary"), ("relay", "recent"), (arms[-1], "relay")):
         delta = {k: d[a]["passed"] - d[b]["passed"] for k, d in details.items()}
         pairs[f"{a}_vs_{b}"] = {
             label: sorted(k for k, v in delta.items() if v == sign)
@@ -153,30 +177,32 @@ def grade(manifest, outcomes):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--long", action="store_true", help="Use the 3,600-byte follow-up")
     opts = parser.add_mutually_exclusive_group()
     opts.add_argument("--sheets", type=Path, help="Write anonymous sheets to a new folder")
     opts.add_argument("--save", type=Path, help="Write scores to a new file")
     args = parser.parse_args()
-    manifest, sheets = build()
+    folder = FOLDER / "long" if args.long else FOLDER
+    manifest, sheets = build(args.long)
     if args.sheets:
         args.sheets.mkdir(parents=True)
         save(args.sheets / "manifest.json", manifest)
         for name, data in sheets.items():
             save(args.sheets / (name + ".json"), data)
         return
-    if manifest != read(FOLDER / "manifest.json"):
+    if manifest != read(folder / "manifest.json"):
         raise ValueError("Different historical context")
-    results = grade(manifest, read(FOLDER / "outputs.json"))
+    results = grade(manifest, read(folder / "outputs.json"), args.long)
     if args.save:
         save(args.save, results)
-    elif results != read(FOLDER / "scores.json"):
+    elif results != read(folder / "scores.json"):
         raise ValueError("Archived grades differ")
     print(json.dumps(results["totals"], indent=2))
     print(json.dumps(results["paired"], indent=2))
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--worker"]:
-        print(json.dumps(worker()))
+    if sys.argv[1:] in (["--worker"], ["--worker", "--long"]):
+        print(json.dumps(worker("--long" in sys.argv[1:])))
     else:
         main()
