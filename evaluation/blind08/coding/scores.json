@@ -1,0 +1,843 @@
+{
+  "totals": {
+    "summary": {
+      "solved": 6,
+      "tested": 24,
+      "checks": 186,
+      "passed_checks": 124,
+      "bytes": 0,
+      "rep_1": 3,
+      "stale": 0,
+      "complete": 6,
+      "omission": 0,
+      "rep_2": 3
+    },
+    "recent": {
+      "solved": 20,
+      "tested": 24,
+      "checks": 186,
+      "passed_checks": 180,
+      "bytes": 51554,
+      "rep_1": 10,
+      "omission": 2,
+      "complete": 6,
+      "stale": 12,
+      "rep_2": 10
+    },
+    "relay": {
+      "solved": 20,
+      "tested": 24,
+      "checks": 186,
+      "passed_checks": 172,
+      "bytes": 53028,
+      "rep_1": 10,
+      "stale": 8,
+      "omission": 6,
+      "complete": 6,
+      "rep_2": 10
+    },
+    "cue": {
+      "solved": 20,
+      "tested": 24,
+      "checks": 186,
+      "passed_checks": 172,
+      "bytes": 54948,
+      "rep_1": 10,
+      "complete": 6,
+      "omission": 6,
+      "stale": 8,
+      "rep_2": 10
+    }
+  },
+  "paired": {
+    "relay_vs_summary": {
+      "gain": [
+        "d2-1",
+        "d2-2",
+        "d3-1",
+        "d3-2",
+        "d4-1",
+        "d4-2",
+        "e2-1",
+        "e2-2",
+        "e3-1",
+        "e3-2",
+        "f2-1",
+        "f2-2",
+        "f4-1",
+        "f4-2"
+      ],
+      "loss": []
+    },
+    "relay_vs_recent": {
+      "gain": [
+        "d2-1",
+        "d2-2",
+        "e2-1",
+        "e2-2"
+      ],
+      "loss": [
+        "e4-1",
+        "e4-2",
+        "f3-1",
+        "f3-2"
+      ]
+    },
+    "cue_vs_relay": {
+      "gain": [],
+      "loss": []
+    }
+  },
+  "trials": {
+    "d1-1": {
+      "summary": {
+        "worker": "1",
+        "item": 12,
+        "failed": [],
+        "passed": 1
+      },
+      "recent": {
+        "worker": "2",
+        "item": 8,
+        "failed": [],
+        "passed": 1
+      },
+      "relay": {
+        "worker": "3",
+        "item": 1,
+        "failed": [],
+        "passed": 1
+      },
+      "cue": {
+        "worker": "4",
+        "item": 3,
+        "failed": [],
+        "passed": 1
+      }
+    },
+    "d1-2": {
+      "summary": {
+        "worker": "5",
+        "item": 2,
+        "failed": [],
+        "passed": 1
+      },
+      "recent": {
+        "worker": "6",
+        "item": 8,
+        "failed": [],
+        "passed": 1
+      },
+      "relay": {
+        "worker": "7",
+        "item": 7,
+        "failed": [],
+        "passed": 1
+      },
+      "cue": {
+        "worker": "8",
+        "item": 9,
+        "failed": [],
+        "passed": 1
+      }
+    },
+    "d2-1": {
+      "cue": {
+        "worker": "1",
+        "item": 10,
+        "failed": [],
+        "passed": 1
+      },
+      "summary": {
+        "worker": "2",
+        "item": 10,
+        "failed": [
+          4,
+          5
+        ],
+        "passed": 0
+      },
+      "recent": {
+        "worker": "3",
+        "item": 2,
+        "failed": [
+          4,
+          5
+        ],
+        "passed": 0
+      },
+      "relay": {
+        "worker": "4",
+        "item": 10,
+        "failed": [],
+        "passed": 1
+      }
+    },
+    "d2-2": {
+      "cue": {
+        "worker": "5",
+        "item": 12,
+        "failed": [],
+        "passed": 1
+      },
+      "summary": {
+        "worker": "6",
+        "item": 6,
+        "failed": [
+          4,
+          5
+        ],
+        "passed": 0
+      },
+      "recent": {
+        "worker": "7",
+        "item": 9,
+        "failed": [
+          4,
+          5
+        ],
+        "passed": 0
+      },
+      "relay": {
+        "worker": "8",
+        "item": 12,
+        "failed": [],
+        "passed": 1
+      }
+    },
+    "d3-1": {
+      "relay": {
+        "worker": "1",
+        "item": 9,
+        "failed": [],
+        "passed": 1
+      },
+      "cue": {
+        "worker": "2",
+        "item": 9,
+        "failed": [],
+        "passed": 1
+      },
+      "summary": {
+        "worker": "3",
+        "item": 10,
+        "failed": [
+          3,
+          4,
+          6,
+          8
+        ],
+        "passed": 0
+      },
+      "recent": {
+        "worker": "4",
+        "item": 7,
+        "failed": [],
+        "passed": 1
+      }
+    },
+    "d3-2": {
+      "relay": {
+        "worker": "5",
+        "item": 11,
+        "failed": [],
+        "passed": 1
+      },
+      "cue": {
+        "worker": "6",
+        "item": 2,
+        "failed": [],
+        "passed": 1
+      },
+      "summary": {
+        "worker": "7",
+        "item": 6,
+        "failed": [
+          3,
+          4,
+          6,
+          8
+        ],
+        "passed": 0
+      },
+      "recent": {
+        "worker": "8",
+        "item": 3,
+        "failed": [],
+        "passed": 1
+      }
+    },
+    "d4-1": {
+      "summary": {
+        "worker": "1",
+        "item": 1,
+        "failed": [
+          5,
+          6
+        ],
+        "passed": 0
+      },
+      "recent": {
+        "worker": "2",
+        "item": 1,
+        "failed": [],
+        "passed": 1
+      },
+      "relay": {
+        "worker": "3",
+        "item": 6,
+        "failed": [],
+        "passed": 1
+      },
+      "cue": {
+        "worker": "4",
+        "item": 2,
+        "failed": [],
+        "passed": 1
+      }
+    },
+    "d4-2": {
+      "summary": {
+        "worker": "5",
+        "item": 7,
+        "failed": [
+          5,
+          6
+        ],
+        "passed": 0
+      },
+      "recent": {
+        "worker": "6",
+        "item": 9,
+        "failed": [],
+        "passed": 1
+      },
+      "relay": {
+        "worker": "7",
+        "item": 5,
+        "failed": [],
+        "passed": 1
+      },
+      "cue": {
+        "worker": "8",
+        "item": 11,
+        "failed": [],
+        "passed": 1
+      }
+    },
+    "e1-1": {
+      "recent": {
+        "worker": "1",
+        "item": 5,
+        "failed": [],
+        "passed": 1
+      },
+      "relay": {
+        "worker": "2",
+        "item": 2,
+        "failed": [],
+        "passed": 1
+      },
+      "cue": {
+        "worker": "3",
+        "item": 4,
+        "failed": [],
+        "passed": 1
+      },
+      "summary": {
+        "worker": "4",
+        "item": 6,
+        "failed": [],
+        "passed": 1
+      }
+    },
+    "e1-2": {
+      "recent": {
+        "worker": "5",
+        "item": 3,
+        "failed": [],
+        "passed": 1
+      },
+      "relay": {
+        "worker": "6",
+        "item": 10,
+        "failed": [],
+        "passed": 1
+      },
+      "cue": {
+        "worker": "7",
+        "item": 12,
+        "failed": [],
+        "passed": 1
+      },
+      "summary": {
+        "worker": "8",
+        "item": 1,
+        "failed": [],
+        "passed": 1
+      }
+    },
+    "e2-1": {
+      "relay": {
+        "worker": "1",
+        "item": 8,
+        "failed": [],
+        "passed": 1
+      },
+      "cue": {
+        "worker": "2",
+        "item": 5,
+        "failed": [],
+        "passed": 1
+      },
+      "summary": {
+        "worker": "3",
+        "item": 5,
+        "failed": [
+          4
+        ],
+        "passed": 0
+      },
+      "recent": {
+        "worker": "4",
+        "item": 12,
+        "failed": [
+          4
+        ],
+        "passed": 0
+      }
+    },
+    "e2-2": {
+      "relay": {
+        "worker": "5",
+        "item": 1,
+        "failed": [],
+        "passed": 1
+      },
+      "cue": {
+        "worker": "6",
+        "item": 11,
+        "failed": [],
+        "passed": 1
+      },
+      "summary": {
+        "worker": "7",
+        "item": 4,
+        "failed": [
+          4
+        ],
+        "passed": 0
+      },
+      "recent": {
+        "worker": "8",
+        "item": 7,
+        "failed": [
+          4
+        ],
+        "passed": 0
+      }
+    },
+    "e3-1": {
+      "recent": {
+        "worker": "1",
+        "item": 7,
+        "failed": [],
+        "passed": 1
+      },
+      "relay": {
+        "worker": "2",
+        "item": 11,
+        "failed": [],
+        "passed": 1
+      },
+      "cue": {
+        "worker": "3",
+        "item": 3,
+        "failed": [],
+        "passed": 1
+      },
+      "summary": {
+        "worker": "4",
+        "item": 9,
+        "failed": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "passed": 0
+      }
+    },
+    "e3-2": {
+      "recent": {
+        "worker": "5",
+        "item": 6,
+        "failed": [],
+        "passed": 1
+      },
+      "relay": {
+        "worker": "6",
+        "item": 12,
+        "failed": [],
+        "passed": 1
+      },
+      "cue": {
+        "worker": "7",
+        "item": 2,
+        "failed": [],
+        "passed": 1
+      },
+      "summary": {
+        "worker": "8",
+        "item": 6,
+        "failed": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "passed": 0
+      }
+    },
+    "e4-1": {
+      "cue": {
+        "worker": "1",
+        "item": 11,
+        "failed": [
+          4,
+          8
+        ],
+        "passed": 0
+      },
+      "summary": {
+        "worker": "2",
+        "item": 4,
+        "failed": [
+          4,
+          8
+        ],
+        "passed": 0
+      },
+      "recent": {
+        "worker": "3",
+        "item": 12,
+        "failed": [],
+        "passed": 1
+      },
+      "relay": {
+        "worker": "4",
+        "item": 5,
+        "failed": [
+          4,
+          8
+        ],
+        "passed": 0
+      }
+    },
+    "e4-2": {
+      "cue": {
+        "worker": "5",
+        "item": 5,
+        "failed": [
+          4,
+          8
+        ],
+        "passed": 0
+      },
+      "summary": {
+        "worker": "6",
+        "item": 1,
+        "failed": [
+          4,
+          8
+        ],
+        "passed": 0
+      },
+      "recent": {
+        "worker": "7",
+        "item": 8,
+        "failed": [],
+        "passed": 1
+      },
+      "relay": {
+        "worker": "8",
+        "item": 4,
+        "failed": [
+          4,
+          8
+        ],
+        "passed": 0
+      }
+    },
+    "f1-1": {
+      "cue": {
+        "worker": "1",
+        "item": 4,
+        "failed": [],
+        "passed": 1
+      },
+      "summary": {
+        "worker": "2",
+        "item": 7,
+        "failed": [],
+        "passed": 1
+      },
+      "recent": {
+        "worker": "3",
+        "item": 9,
+        "failed": [],
+        "passed": 1
+      },
+      "relay": {
+        "worker": "4",
+        "item": 1,
+        "failed": [],
+        "passed": 1
+      }
+    },
+    "f1-2": {
+      "cue": {
+        "worker": "5",
+        "item": 10,
+        "failed": [],
+        "passed": 1
+      },
+      "summary": {
+        "worker": "6",
+        "item": 7,
+        "failed": [],
+        "passed": 1
+      },
+      "recent": {
+        "worker": "7",
+        "item": 3,
+        "failed": [],
+        "passed": 1
+      },
+      "relay": {
+        "worker": "8",
+        "item": 8,
+        "failed": [],
+        "passed": 1
+      }
+    },
+    "f2-1": {
+      "recent": {
+        "worker": "1",
+        "item": 3,
+        "failed": [],
+        "passed": 1
+      },
+      "relay": {
+        "worker": "2",
+        "item": 3,
+        "failed": [],
+        "passed": 1
+      },
+      "cue": {
+        "worker": "3",
+        "item": 11,
+        "failed": [],
+        "passed": 1
+      },
+      "summary": {
+        "worker": "4",
+        "item": 11,
+        "failed": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7
+        ],
+        "passed": 0
+      }
+    },
+    "f2-2": {
+      "recent": {
+        "worker": "5",
+        "item": 4,
+        "failed": [],
+        "passed": 1
+      },
+      "relay": {
+        "worker": "6",
+        "item": 3,
+        "failed": [],
+        "passed": 1
+      },
+      "cue": {
+        "worker": "7",
+        "item": 11,
+        "failed": [],
+        "passed": 1
+      },
+      "summary": {
+        "worker": "8",
+        "item": 5,
+        "failed": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7
+        ],
+        "passed": 0
+      }
+    },
+    "f3-1": {
+      "relay": {
+        "worker": "1",
+        "item": 2,
+        "failed": [
+          3,
+          4,
+          6,
+          7,
+          8
+        ],
+        "passed": 0
+      },
+      "cue": {
+        "worker": "2",
+        "item": 6,
+        "failed": [
+          3,
+          4,
+          6,
+          7,
+          8
+        ],
+        "passed": 0
+      },
+      "summary": {
+        "worker": "3",
+        "item": 8,
+        "failed": [
+          3,
+          4,
+          6,
+          7,
+          8
+        ],
+        "passed": 0
+      },
+      "recent": {
+        "worker": "4",
+        "item": 4,
+        "failed": [],
+        "passed": 1
+      }
+    },
+    "f3-2": {
+      "relay": {
+        "worker": "5",
+        "item": 8,
+        "failed": [
+          3,
+          4,
+          6,
+          7,
+          8
+        ],
+        "passed": 0
+      },
+      "cue": {
+        "worker": "6",
+        "item": 5,
+        "failed": [
+          3,
+          4,
+          6,
+          7,
+          8
+        ],
+        "passed": 0
+      },
+      "summary": {
+        "worker": "7",
+        "item": 10,
+        "failed": [
+          3,
+          4,
+          6,
+          7,
+          8
+        ],
+        "passed": 0
+      },
+      "recent": {
+        "worker": "8",
+        "item": 2,
+        "failed": [],
+        "passed": 1
+      }
+    },
+    "f4-1": {
+      "summary": {
+        "worker": "1",
+        "item": 6,
+        "failed": [
+          3,
+          4,
+          6
+        ],
+        "passed": 0
+      },
+      "recent": {
+        "worker": "2",
+        "item": 12,
+        "failed": [],
+        "passed": 1
+      },
+      "relay": {
+        "worker": "3",
+        "item": 7,
+        "failed": [],
+        "passed": 1
+      },
+      "cue": {
+        "worker": "4",
+        "item": 8,
+        "failed": [],
+        "passed": 1
+      }
+    },
+    "f4-2": {
+      "summary": {
+        "worker": "5",
+        "item": 9,
+        "failed": [
+          3,
+          4,
+          6
+        ],
+        "passed": 0
+      },
+      "recent": {
+        "worker": "6",
+        "item": 4,
+        "failed": [],
+        "passed": 1
+      },
+      "relay": {
+        "worker": "7",
+        "item": 1,
+        "failed": [],
+        "passed": 1
+      },
+      "cue": {
+        "worker": "8",
+        "item": 10,
+        "failed": [],
+        "passed": 1
+      }
+    }
+  }
+}

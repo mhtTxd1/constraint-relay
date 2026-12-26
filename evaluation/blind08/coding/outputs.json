@@ -1,0 +1,7934 @@
+{
+  "1": {
+    "1": {
+      "sha256": "ae001a64eb235b76bd123919f594f6553fcc3cef9203428d8691fc1be119135a",
+      "outputs": [
+        {
+          "value": {
+            "mode": "empty",
+            "percent": 0,
+            "remaining": 0
+          }
+        },
+        {
+          "value": {
+            "mode": "ready",
+            "percent": 100,
+            "remaining": 0
+          }
+        },
+        {
+          "value": {
+            "mode": "loading",
+            "percent": 32,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 50,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "loading",
+            "percent": 99,
+            "remaining": 1
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 99,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "queued",
+            "percent": 63,
+            "remaining": 1
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 41,
+            "remaining": 3
+          }
+        }
+      ]
+    },
+    "2": {
+      "sha256": "c6bc8b66476febbdfe7c0fd047d6142f7c632e7eaeb91b010b1e3e332726a0ca",
+      "outputs": [
+        {
+          "value": {
+            "white": 0,
+            "kraft": 0,
+            "unused": 0
+          }
+        },
+        {
+          "value": {
+            "white": 2,
+            "kraft": 0,
+            "unused": 0
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 2,
+            "unused": 1
+          }
+        },
+        {
+          "value": {
+            "white": 2,
+            "kraft": 2,
+            "unused": 2
+          }
+        },
+        {
+          "value": {
+            "white": 3,
+            "kraft": 0,
+            "unused": 15
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 7,
+            "unused": 4
+          }
+        },
+        {
+          "value": {
+            "white": 6,
+            "kraft": 7,
+            "unused": 17
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 3,
+            "unused": 5
+          }
+        }
+      ]
+    },
+    "3": {
+      "sha256": "d341d15a465ccfd5ae64bafb856ac4e71703ca62729888aaca5c1ca8484cb893",
+      "outputs": [
+        {
+          "value": [
+            [
+              540,
+              600
+            ],
+            [
+              640,
+              710
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              490,
+              555
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              600,
+              620
+            ]
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            [
+              530,
+              550
+            ],
+            [
+              600,
+              625
+            ],
+            [
+              700,
+              750
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              550,
+              600
+            ],
+            [
+              610,
+              700
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              550,
+              573
+            ],
+            [
+              590,
+              610
+            ]
+          ]
+        },
+        {
+          "value": []
+        }
+      ]
+    },
+    "4": {
+      "sha256": "eba2c79e27aa13805e343f64633da32eb18d464b459490f3b2b1f1b15e58038a",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "quick-start",
+            "intro-v1"
+          ]
+        },
+        {
+          "value": [
+            "r-d-don-t-panic-42",
+            "a-b",
+            "009"
+          ]
+        },
+        {
+          "value": [
+            "section",
+            "section-2",
+            "section-3",
+            "section-4"
+          ]
+        },
+        {
+          "value": [
+            "faq-2",
+            "faq-4",
+            "faq-3",
+            "faq",
+            "faq-5"
+          ]
+        },
+        {
+          "value": [
+            "api",
+            "api-2",
+            "api-2-2",
+            "api-2-3",
+            "api-3"
+          ]
+        },
+        {
+          "value": [
+            "guide",
+            "guide-2"
+          ]
+        }
+      ]
+    },
+    "5": {
+      "sha256": "1d51cfe6a9f5d7ec510c249ea23915f2dbb98dee22976385a543d9cb09ac5675",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "path": "lib/codec.py",
+              "rule": "W7",
+              "level": "warning",
+              "lines": [
+                11
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "path": "src/box.py",
+              "rule": "R8",
+              "level": "error",
+              "lines": [
+                4,
+                12
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "z.py",
+              "rule": "B",
+              "level": "warning",
+              "lines": [
+                2,
+                6
+              ],
+              "more": 0
+            },
+            {
+              "path": "a.py",
+              "rule": "A",
+              "level": "warning",
+              "lines": [
+                3
+              ],
+              "more": 0
+            },
+            {
+              "path": "z.py",
+              "rule": "A",
+              "level": "error",
+              "lines": [
+                9
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "mod.py",
+              "rule": "T",
+              "level": "error",
+              "lines": [
+                2,
+                9,
+                11
+              ],
+              "more": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "App.py",
+              "rule": "fmt",
+              "level": "warning",
+              "lines": [
+                5
+              ],
+              "more": 0
+            },
+            {
+              "path": "app.py",
+              "rule": "fmt",
+              "level": "error",
+              "lines": [
+                5
+              ],
+              "more": 0
+            },
+            {
+              "path": "App.py",
+              "rule": "FMT",
+              "level": "warning",
+              "lines": [
+                5
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "pkg/task.py",
+              "rule": "L",
+              "level": "error",
+              "lines": [
+                3,
+                7,
+                20
+              ],
+              "more": 0
+            }
+          ]
+        }
+      ]
+    },
+    "6": {
+      "sha256": "19de1762ca797022310adfdf236d7916d33da7b5bf386b7953c9072a151fa380",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "R",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 2,
+              "color": "G",
+              "size": 1
+            },
+            {
+              "row": 1,
+              "col": 1,
+              "color": "G",
+              "size": 1
+            },
+            {
+              "row": 2,
+              "col": 0,
+              "color": "G",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "A",
+              "size": 1
+            },
+            {
+              "row": 1,
+              "col": 1,
+              "color": "A",
+              "size": 1
+            },
+            {
+              "row": 2,
+              "col": 2,
+              "color": "A",
+              "size": 1
+            },
+            {
+              "row": 3,
+              "col": 3,
+              "color": "A",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "B",
+              "size": 1
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "color": "A",
+              "size": 3
+            },
+            {
+              "row": 0,
+              "col": 4,
+              "color": "B",
+              "size": 1
+            },
+            {
+              "row": 3,
+              "col": 3,
+              "color": "C",
+              "size": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 2,
+              "col": 0,
+              "color": "M",
+              "size": 1
+            },
+            {
+              "row": 3,
+              "col": 1,
+              "color": "M",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 6,
+              "color": "H",
+              "size": 2
+            },
+            {
+              "row": 2,
+              "col": 6,
+              "color": "Z",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "P",
+              "size": 1
+            },
+            {
+              "row": 0,
+              "col": 9,
+              "color": "T",
+              "size": 3
+            }
+          ]
+        }
+      ]
+    },
+    "7": {
+      "sha256": "74dffa654648fac0182783f8239fd9f961d3635d80d4d71c3050e3a55a26b9a7",
+      "outputs": [
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            8,
+            9,
+            10,
+            11,
+            12,
+            "...",
+            20
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "...",
+            12
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            4,
+            "...",
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            "...",
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            "...",
+            26,
+            "...",
+            30
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            "...",
+            15,
+            16,
+            17
+          ]
+        }
+      ]
+    },
+    "8": {
+      "sha256": "b196301bad1c0a1dad487f3721b2384618042dc7aa33e00f7a9980fdb887b6f1",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "sku": "ROLL",
+              "packs": 3,
+              "units": 12
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "A5",
+              "packs": 3,
+              "units": 12
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "TUB",
+              "packs": 2,
+              "units": 12
+            },
+            {
+              "sku": "LID",
+              "packs": 2,
+              "units": 16
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "CARD",
+              "packs": 4,
+              "units": 16
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "sku": "Z9",
+              "packs": 4,
+              "units": 12
+            },
+            {
+              "sku": "A2",
+              "packs": 5,
+              "units": 5
+            }
+          ]
+        }
+      ]
+    },
+    "9": {
+      "sha256": "c4815d978dae9d86268c1e576c112024d8c7f3e26e3fe45d28b78d42b84d035f",
+      "outputs": [
+        {
+          "value": [
+            "Le  fleuve",
+            "Vent"
+          ]
+        },
+        {
+          "value": [
+            "展覽地圖",
+            "钟",
+            "星空"
+          ]
+        },
+        {
+          "value": [
+            "Deep Sea",
+            "C2"
+          ]
+        },
+        {
+          "value": [
+            "Rail",
+            "Light  Lab"
+          ]
+        },
+        {
+          "value": [
+            "E-01",
+            "E-02",
+            "E-03"
+          ]
+        },
+        {
+          "value": [
+            "Orbit",
+            "Orbit",
+            "F3"
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "Jardim",
+            "Bridge"
+          ]
+        }
+      ]
+    },
+    "10": {
+      "sha256": "d12271de77553e3742687864adedaf5bb55aa97ca09a2aca4d182bac169dbdd0",
+      "outputs": [
+        {
+          "value": [
+            1,
+            "…",
+            7,
+            8,
+            9,
+            10,
+            11,
+            "…",
+            18
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "…",
+            20
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            "…",
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "…",
+            9
+          ]
+        },
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            "…",
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        }
+      ]
+    },
+    "11": {
+      "sha256": "5ae15a8b377140afa4e39fb235b9d6837d864e4f9c2e9783cbde3477de40f216",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "item_label",
+            "zip",
+            "loose_leaf"
+          ]
+        },
+        {
+          "value": [
+            "cost_per_box",
+            "a_4b",
+            "code_007",
+            "end",
+            "a_b"
+          ]
+        },
+        {
+          "value": [
+            "column",
+            "column_2",
+            "field",
+            "column_3",
+            "column_4",
+            "field_2"
+          ]
+        },
+        {
+          "value": [
+            "plan",
+            "plan_2",
+            "plan_2_2",
+            "plan_3",
+            "plan_2_3"
+          ]
+        },
+        {
+          "value": [
+            "box_3",
+            "box",
+            "box_2",
+            "box_4",
+            "box_5",
+            "box_6"
+          ]
+        },
+        {
+          "value": [
+            "n_007_qty",
+            "n_007_qty_2",
+            "n_12",
+            "n_12_2",
+            "n_12_2_2"
+          ]
+        },
+        {
+          "value": [
+            "field_2",
+            "column",
+            "column_2",
+            "field",
+            "column_3"
+          ]
+        }
+      ]
+    },
+    "12": {
+      "sha256": "a7f585f28db8eec526db0fc7e35e8a4838dc797c4b2965d9e4003f85289d8a35",
+      "outputs": [
+        {
+          "value": [
+            {
+              "id": "a",
+              "text": "底色",
+              "pinned": false
+            },
+            {
+              "id": "b",
+              "text": "线稿",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "z",
+              "text": "三",
+              "pinned": true
+            },
+            {
+              "id": "k",
+              "text": "一",
+              "pinned": true
+            },
+            {
+              "id": "m",
+              "text": "二",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "p",
+              "text": "未命名画板",
+              "pinned": true
+            },
+            {
+              "id": "q",
+              "text": "风  景",
+              "pinned": true
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "c",
+              "text": "构图",
+              "pinned": true
+            },
+            {
+              "id": "a",
+              "text": "初稿",
+              "pinned": false
+            },
+            {
+              "id": "d",
+              "text": "蒙版",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "u",
+              "text": "草稿",
+              "pinned": true
+            },
+            {
+              "id": "w",
+              "text": "未命名画板",
+              "pinned": false
+            },
+            {
+              "id": "v",
+              "text": "草稿",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "id": "d",
+              "text": "配色",
+              "pinned": false
+            },
+            {
+              "id": "c",
+              "text": "笔触",
+              "pinned": false
+            },
+            {
+              "id": "a",
+              "text": "纸张",
+              "pinned": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "2": {
+    "1": {
+      "sha256": "4c21870df6b36a60d26f560364c9b19d202bdb5a7d541fbc435b850fcd6b9b33",
+      "outputs": [
+        {
+          "value": {
+            "mode": "empty",
+            "percent": 0,
+            "remaining": 0
+          }
+        },
+        {
+          "value": {
+            "mode": "ready",
+            "percent": 100,
+            "remaining": 0
+          }
+        },
+        {
+          "value": {
+            "mode": "loading",
+            "percent": 32,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 50,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "loading",
+            "percent": 98,
+            "remaining": 1
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 98,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "queued",
+            "percent": 63,
+            "remaining": 1
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 41,
+            "remaining": 3
+          }
+        }
+      ]
+    },
+    "2": {
+      "sha256": "b6a499512fabbd86ef32e1cf9f9a011065653f9267f65c35c00d9ed06cb90d37",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "path": "lib/codec.py",
+              "rule": "W7",
+              "level": "warning",
+              "lines": [
+                11
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "path": "src/box.py",
+              "rule": "R8",
+              "level": "error",
+              "lines": [
+                4,
+                12
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "z.py",
+              "rule": "B",
+              "level": "warning",
+              "lines": [
+                2,
+                6
+              ],
+              "more": 0
+            },
+            {
+              "path": "a.py",
+              "rule": "A",
+              "level": "warning",
+              "lines": [
+                3
+              ],
+              "more": 0
+            },
+            {
+              "path": "z.py",
+              "rule": "A",
+              "level": "error",
+              "lines": [
+                9
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "mod.py",
+              "rule": "T",
+              "level": "error",
+              "lines": [
+                2,
+                9,
+                11
+              ],
+              "more": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "App.py",
+              "rule": "fmt",
+              "level": "warning",
+              "lines": [
+                5
+              ],
+              "more": 0
+            },
+            {
+              "path": "app.py",
+              "rule": "fmt",
+              "level": "error",
+              "lines": [
+                5
+              ],
+              "more": 0
+            },
+            {
+              "path": "App.py",
+              "rule": "FMT",
+              "level": "warning",
+              "lines": [
+                5
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "pkg/task.py",
+              "rule": "L",
+              "level": "error",
+              "lines": [
+                3,
+                7,
+                20
+              ],
+              "more": 0
+            }
+          ]
+        }
+      ]
+    },
+    "3": {
+      "sha256": "d341d15a465ccfd5ae64bafb856ac4e71703ca62729888aaca5c1ca8484cb893",
+      "outputs": [
+        {
+          "value": [
+            [
+              540,
+              600
+            ],
+            [
+              640,
+              710
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              490,
+              555
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              600,
+              620
+            ]
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            [
+              530,
+              550
+            ],
+            [
+              600,
+              625
+            ],
+            [
+              700,
+              750
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              550,
+              600
+            ],
+            [
+              610,
+              700
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              550,
+              573
+            ],
+            [
+              590,
+              610
+            ]
+          ]
+        },
+        {
+          "value": []
+        }
+      ]
+    },
+    "4": {
+      "sha256": "21ce7032e5b0e4af4431acf4f8c02c40e45d3856a526d8dac6f1df8e917e9eae",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "item_label",
+            "zip",
+            "loose_leaf"
+          ]
+        },
+        {
+          "value": [
+            "cost_per_box",
+            "a_4b",
+            "code_007",
+            "end",
+            "a_b"
+          ]
+        },
+        {
+          "value": [
+            "column",
+            "column_2",
+            "field",
+            "column_3",
+            "column_4",
+            "field_2"
+          ]
+        },
+        {
+          "value": [
+            "plan",
+            "plan_2",
+            "plan_2_2",
+            "plan_3",
+            "plan_2_3"
+          ]
+        },
+        {
+          "value": [
+            "box_3",
+            "box",
+            "box_2",
+            "box_4",
+            "box_5",
+            "box_6"
+          ]
+        },
+        {
+          "value": [
+            "n_007_qty",
+            "n_007_qty_2",
+            "n_12",
+            "n_12_2",
+            "n_12_2_2"
+          ]
+        },
+        {
+          "value": [
+            "field_2",
+            "column",
+            "column_2",
+            "field",
+            "column_3"
+          ]
+        }
+      ]
+    },
+    "5": {
+      "sha256": "b196301bad1c0a1dad487f3721b2384618042dc7aa33e00f7a9980fdb887b6f1",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "sku": "ROLL",
+              "packs": 3,
+              "units": 12
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "A5",
+              "packs": 3,
+              "units": 12
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "TUB",
+              "packs": 2,
+              "units": 12
+            },
+            {
+              "sku": "LID",
+              "packs": 2,
+              "units": 16
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "CARD",
+              "packs": 4,
+              "units": 16
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "sku": "Z9",
+              "packs": 4,
+              "units": 12
+            },
+            {
+              "sku": "A2",
+              "packs": 5,
+              "units": 5
+            }
+          ]
+        }
+      ]
+    },
+    "6": {
+      "sha256": "d2fd261074d34611f07fcb7dee9c0a87ce41054b5ac62e314e1e6c6922341c57",
+      "outputs": [
+        {
+          "value": {
+            "white": 0,
+            "kraft": 0,
+            "unused": 0
+          }
+        },
+        {
+          "value": {
+            "white": 2,
+            "kraft": 0,
+            "unused": 0
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 2,
+            "unused": 1
+          }
+        },
+        {
+          "value": {
+            "white": 2,
+            "kraft": 2,
+            "unused": 2
+          }
+        },
+        {
+          "value": {
+            "white": 3,
+            "kraft": 0,
+            "unused": 15
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 7,
+            "unused": 4
+          }
+        },
+        {
+          "value": {
+            "white": 6,
+            "kraft": 7,
+            "unused": 17
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 3,
+            "unused": 5
+          }
+        }
+      ]
+    },
+    "7": {
+      "sha256": "bd000805c7e7d9d334b52a22c816cc398fd4163c4a7c1938923cd58c69546797",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "quick-start",
+            "intro-v1"
+          ]
+        },
+        {
+          "value": [
+            "r-d-don-t-panic-42",
+            "a-b",
+            "009"
+          ]
+        },
+        {
+          "value": [
+            "section",
+            "section-2",
+            "section-3",
+            "section-4"
+          ]
+        },
+        {
+          "value": [
+            "faq-2",
+            "faq-4",
+            "faq-3",
+            "faq",
+            "faq-5"
+          ]
+        },
+        {
+          "value": [
+            "api",
+            "api-2",
+            "api-2-2",
+            "api-2-3",
+            "api-3"
+          ]
+        },
+        {
+          "value": [
+            "guide",
+            "guide-2"
+          ]
+        }
+      ]
+    },
+    "8": {
+      "sha256": "2481c45ba7a179aafce73aa557f58862a2620c6372e192f1d7dc6d5a22804832",
+      "outputs": [
+        {
+          "value": [
+            {
+              "id": "a",
+              "text": "底色",
+              "pinned": false
+            },
+            {
+              "id": "b",
+              "text": "线稿",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "z",
+              "text": "三",
+              "pinned": true
+            },
+            {
+              "id": "k",
+              "text": "一",
+              "pinned": true
+            },
+            {
+              "id": "m",
+              "text": "二",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "p",
+              "text": "未命名画板",
+              "pinned": true
+            },
+            {
+              "id": "q",
+              "text": "风  景",
+              "pinned": true
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "c",
+              "text": "构图",
+              "pinned": true
+            },
+            {
+              "id": "a",
+              "text": "初稿",
+              "pinned": false
+            },
+            {
+              "id": "d",
+              "text": "蒙版",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "u",
+              "text": "草稿",
+              "pinned": true
+            },
+            {
+              "id": "w",
+              "text": "未命名画板",
+              "pinned": false
+            },
+            {
+              "id": "v",
+              "text": "草稿",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "id": "d",
+              "text": "配色",
+              "pinned": false
+            },
+            {
+              "id": "c",
+              "text": "笔触",
+              "pinned": false
+            },
+            {
+              "id": "a",
+              "text": "纸张",
+              "pinned": false
+            }
+          ]
+        }
+      ]
+    },
+    "9": {
+      "sha256": "f6e84dabd29edc7fc22a7b031e77c6abfd4be7c4aa248900821e7da8fc949e9c",
+      "outputs": [
+        {
+          "value": [
+            "Le  fleuve",
+            "Vent"
+          ]
+        },
+        {
+          "value": [
+            "展覽地圖",
+            "钟",
+            "星空"
+          ]
+        },
+        {
+          "value": [
+            "Deep Sea",
+            "C2"
+          ]
+        },
+        {
+          "value": [
+            "Rail",
+            "Light  Lab"
+          ]
+        },
+        {
+          "value": [
+            "E-01",
+            "E-02",
+            "E-03"
+          ]
+        },
+        {
+          "value": [
+            "Orbit",
+            "Orbit",
+            "F3"
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "Jardim",
+            "Bridge"
+          ]
+        }
+      ]
+    },
+    "10": {
+      "sha256": "fc126c289dae7fd47787039b475c14677d0c976a1f3a21f6a0b04a9dd02f5ad4",
+      "outputs": [
+        {
+          "value": [
+            1,
+            "…",
+            7,
+            8,
+            9,
+            10,
+            11,
+            "…",
+            18
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "…",
+            20
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            "…",
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            "…",
+            8
+          ]
+        },
+        {
+          "value": [
+            1,
+            "…",
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "…",
+            9
+          ]
+        },
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            "…",
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        }
+      ]
+    },
+    "11": {
+      "sha256": "389ca716b96db160927dedfeb869816418f0d91625a9a720fd2fd4a621b12102",
+      "outputs": [
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            8,
+            9,
+            10,
+            11,
+            12,
+            "...",
+            20
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "...",
+            12
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            4,
+            "...",
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            "...",
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            "...",
+            26,
+            "...",
+            30
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            "...",
+            15,
+            16,
+            17
+          ]
+        }
+      ]
+    },
+    "12": {
+      "sha256": "d599db07f6bbaffd17c8258b79f111df7bddf1cafe4e33cbd4f89dd8836ab050",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "R",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 2,
+              "color": "G",
+              "size": 3
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "B",
+              "size": 1
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "color": "A",
+              "size": 3
+            },
+            {
+              "row": 0,
+              "col": 4,
+              "color": "B",
+              "size": 1
+            },
+            {
+              "row": 3,
+              "col": 3,
+              "color": "C",
+              "size": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 2,
+              "col": 0,
+              "color": "M",
+              "size": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 6,
+              "color": "H",
+              "size": 2
+            },
+            {
+              "row": 2,
+              "col": 6,
+              "color": "Z",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "P",
+              "size": 1
+            },
+            {
+              "row": 0,
+              "col": 9,
+              "color": "T",
+              "size": 3
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "3": {
+    "1": {
+      "sha256": "ea06f1a25decb8d845e6e7df0413dbe697b3e5c6f224c857f35e18f2b155f391",
+      "outputs": [
+        {
+          "value": [
+            {
+              "id": "a",
+              "text": "底色",
+              "pinned": false
+            },
+            {
+              "id": "b",
+              "text": "线稿",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "z",
+              "text": "三",
+              "pinned": true
+            },
+            {
+              "id": "k",
+              "text": "一",
+              "pinned": true
+            },
+            {
+              "id": "m",
+              "text": "二",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "p",
+              "text": "未命名画板",
+              "pinned": true
+            },
+            {
+              "id": "q",
+              "text": "风  景",
+              "pinned": true
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "c",
+              "text": "构图",
+              "pinned": true
+            },
+            {
+              "id": "a",
+              "text": "初稿",
+              "pinned": false
+            },
+            {
+              "id": "d",
+              "text": "蒙版",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "u",
+              "text": "草稿",
+              "pinned": true
+            },
+            {
+              "id": "w",
+              "text": "未命名画板",
+              "pinned": false
+            },
+            {
+              "id": "v",
+              "text": "草稿",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "id": "d",
+              "text": "配色",
+              "pinned": false
+            },
+            {
+              "id": "c",
+              "text": "笔触",
+              "pinned": false
+            },
+            {
+              "id": "a",
+              "text": "纸张",
+              "pinned": false
+            }
+          ]
+        }
+      ]
+    },
+    "2": {
+      "sha256": "83915aa49ee208c5c50fd69c352293b9f955c437c3eeb51832092d63403c4ddd",
+      "outputs": [
+        {
+          "value": [
+            1,
+            "…",
+            7,
+            8,
+            9,
+            10,
+            11,
+            "…",
+            18
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "…",
+            20
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            "…",
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            "…",
+            8
+          ]
+        },
+        {
+          "value": [
+            1,
+            "…",
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "…",
+            9
+          ]
+        },
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            "…",
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        }
+      ]
+    },
+    "3": {
+      "sha256": "50dedde5a3adf7afb31e9909a9191d6264c6d3fd25bafb49b6961516100b5a65",
+      "outputs": [
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            8,
+            9,
+            10,
+            11,
+            12,
+            "...",
+            20
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "...",
+            12
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            4,
+            "...",
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            "...",
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            "...",
+            26,
+            "...",
+            30
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            "...",
+            15,
+            16,
+            17
+          ]
+        }
+      ]
+    },
+    "4": {
+      "sha256": "3602a42bc31abe612fe57ca10166f8ede7a2e08a3995741260a75e9132e81fc0",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "path": "lib/codec.py",
+              "rule": "W7",
+              "level": "warning",
+              "lines": [
+                11
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "path": "src/box.py",
+              "rule": "R8",
+              "level": "error",
+              "lines": [
+                4,
+                12
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "z.py",
+              "rule": "B",
+              "level": "warning",
+              "lines": [
+                2,
+                6
+              ],
+              "more": 0
+            },
+            {
+              "path": "a.py",
+              "rule": "A",
+              "level": "warning",
+              "lines": [
+                3
+              ],
+              "more": 0
+            },
+            {
+              "path": "z.py",
+              "rule": "A",
+              "level": "error",
+              "lines": [
+                9
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "mod.py",
+              "rule": "T",
+              "level": "error",
+              "lines": [
+                2,
+                9,
+                11
+              ],
+              "more": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "App.py",
+              "rule": "fmt",
+              "level": "warning",
+              "lines": [
+                5
+              ],
+              "more": 0
+            },
+            {
+              "path": "app.py",
+              "rule": "fmt",
+              "level": "error",
+              "lines": [
+                5
+              ],
+              "more": 0
+            },
+            {
+              "path": "App.py",
+              "rule": "FMT",
+              "level": "warning",
+              "lines": [
+                5
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "pkg/task.py",
+              "rule": "L",
+              "level": "error",
+              "lines": [
+                3,
+                7,
+                20
+              ],
+              "more": 0
+            }
+          ]
+        }
+      ]
+    },
+    "5": {
+      "sha256": "57c54bf0ece5c3ec6fe3ac103b5d0c8436978e26c2540f3444679ddf2b655d29",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "sku": "ROLL",
+              "packs": 3,
+              "units": 12
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "A5",
+              "packs": 3,
+              "units": 12
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "TUB",
+              "packs": 1,
+              "units": 6
+            },
+            {
+              "sku": "LID",
+              "packs": 1,
+              "units": 8
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "CARD",
+              "packs": 4,
+              "units": 16
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "sku": "Z9",
+              "packs": 4,
+              "units": 12
+            },
+            {
+              "sku": "A2",
+              "packs": 5,
+              "units": 5
+            }
+          ]
+        }
+      ]
+    },
+    "6": {
+      "sha256": "662e4b0059134bdfa596b0b0997c1da2725f887a42bce5534b4cfbddf1e2a6cb",
+      "outputs": [
+        {
+          "value": {
+            "mode": "empty",
+            "percent": 0,
+            "remaining": 0
+          }
+        },
+        {
+          "value": {
+            "mode": "ready",
+            "percent": 100,
+            "remaining": 0
+          }
+        },
+        {
+          "value": {
+            "mode": "loading",
+            "percent": 32,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 50,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "loading",
+            "percent": 98,
+            "remaining": 1
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 98,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "queued",
+            "percent": 63,
+            "remaining": 1
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 41,
+            "remaining": 3
+          }
+        }
+      ]
+    },
+    "7": {
+      "sha256": "2f597050637b5dbae2bcb04091f870d6502dd7c5bd5ef2ddec47d6932b092e42",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "R",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 2,
+              "color": "G",
+              "size": 3
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "B",
+              "size": 1
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "color": "A",
+              "size": 3
+            },
+            {
+              "row": 0,
+              "col": 4,
+              "color": "B",
+              "size": 1
+            },
+            {
+              "row": 3,
+              "col": 3,
+              "color": "C",
+              "size": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 2,
+              "col": 0,
+              "color": "M",
+              "size": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 6,
+              "color": "H",
+              "size": 2
+            },
+            {
+              "row": 2,
+              "col": 6,
+              "color": "Z",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "P",
+              "size": 1
+            },
+            {
+              "row": 0,
+              "col": 9,
+              "color": "T",
+              "size": 3
+            }
+          ]
+        }
+      ]
+    },
+    "8": {
+      "sha256": "4e61037171ac4726f01fb508bbda10941b6d5c23af7f1774020f5891de2aafd5",
+      "outputs": [
+        {
+          "value": {
+            "white": 0,
+            "kraft": 0,
+            "unused": 0
+          }
+        },
+        {
+          "value": {
+            "white": 2,
+            "kraft": 0,
+            "unused": 0
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 2,
+            "unused": 1
+          }
+        },
+        {
+          "value": {
+            "white": 2,
+            "kraft": 2,
+            "unused": 2
+          }
+        },
+        {
+          "value": {
+            "white": 3,
+            "kraft": 0,
+            "unused": 15
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 7,
+            "unused": 4
+          }
+        },
+        {
+          "value": {
+            "white": 6,
+            "kraft": 7,
+            "unused": 17
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 3,
+            "unused": 5
+          }
+        }
+      ]
+    },
+    "9": {
+      "sha256": "fd622bed198e410e57596d998ebaa0078eae4caa20943758259a1b52633ae1c7",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "quick-start",
+            "intro-v1"
+          ]
+        },
+        {
+          "value": [
+            "r-d-don-t-panic-42",
+            "a-b",
+            "009"
+          ]
+        },
+        {
+          "value": [
+            "section",
+            "section-2",
+            "section-3",
+            "section-4"
+          ]
+        },
+        {
+          "value": [
+            "faq-2",
+            "faq-4",
+            "faq-3",
+            "faq",
+            "faq-5"
+          ]
+        },
+        {
+          "value": [
+            "api",
+            "api-2",
+            "api-2-2",
+            "api-2-3",
+            "api-3"
+          ]
+        },
+        {
+          "value": [
+            "guide",
+            "guide-2"
+          ]
+        }
+      ]
+    },
+    "10": {
+      "sha256": "02770437c51d8e55f3fe1acf43e2b3663609f64d029a9d4762487d7ff2c2d620",
+      "outputs": [
+        {
+          "value": [
+            "Le  fleuve",
+            "Vent"
+          ]
+        },
+        {
+          "value": [
+            "展覽地圖",
+            "钟",
+            "星空"
+          ]
+        },
+        {
+          "value": [
+            "深海",
+            "沙丘"
+          ]
+        },
+        {
+          "value": [
+            "车站",
+            "D2"
+          ]
+        },
+        {
+          "value": [
+            "E-01",
+            "E-02",
+            "E-03"
+          ]
+        },
+        {
+          "value": [
+            "Orbit",
+            "Orbit",
+            "风"
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "Jardim",
+            "G2"
+          ]
+        }
+      ]
+    },
+    "11": {
+      "sha256": "d341d15a465ccfd5ae64bafb856ac4e71703ca62729888aaca5c1ca8484cb893",
+      "outputs": [
+        {
+          "value": [
+            [
+              540,
+              600
+            ],
+            [
+              640,
+              710
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              490,
+              555
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              600,
+              620
+            ]
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            [
+              530,
+              550
+            ],
+            [
+              600,
+              625
+            ],
+            [
+              700,
+              750
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              550,
+              600
+            ],
+            [
+              610,
+              700
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              550,
+              573
+            ],
+            [
+              590,
+              610
+            ]
+          ]
+        },
+        {
+          "value": []
+        }
+      ]
+    },
+    "12": {
+      "sha256": "4fb46380a346ce623dc94a27f0ccd36322d00756f5014a9cdd5126d3e2d233b2",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "item_label",
+            "zip",
+            "loose_leaf"
+          ]
+        },
+        {
+          "value": [
+            "cost_per_box",
+            "a_4b",
+            "code_007",
+            "end",
+            "a_b"
+          ]
+        },
+        {
+          "value": [
+            "field",
+            "field_2",
+            "field_3",
+            "field_4",
+            "column",
+            "field_2_2"
+          ]
+        },
+        {
+          "value": [
+            "plan",
+            "plan_2",
+            "plan_2_2",
+            "plan_3",
+            "plan_2_3"
+          ]
+        },
+        {
+          "value": [
+            "box_3",
+            "box",
+            "box_2",
+            "box_4",
+            "box_5",
+            "box_6"
+          ]
+        },
+        {
+          "value": [
+            "n_007_qty",
+            "n_007_qty_2",
+            "n_12",
+            "n_12_2",
+            "n_12_2_2"
+          ]
+        },
+        {
+          "value": [
+            "field_2",
+            "field",
+            "field_3",
+            "field_4",
+            "field_5"
+          ]
+        }
+      ]
+    }
+  },
+  "4": {
+    "1": {
+      "sha256": "783c662e0368a53943c62e269310d8afb453a7bbd1e08e2554da3a9b1714f551",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "quick-start",
+            "intro-v1"
+          ]
+        },
+        {
+          "value": [
+            "r-d-don-t-panic-42",
+            "a-b",
+            "009"
+          ]
+        },
+        {
+          "value": [
+            "section",
+            "section-2",
+            "section-3",
+            "section-4"
+          ]
+        },
+        {
+          "value": [
+            "faq-2",
+            "faq-4",
+            "faq-3",
+            "faq",
+            "faq-5"
+          ]
+        },
+        {
+          "value": [
+            "api",
+            "api-2",
+            "api-2-2",
+            "api-2-3",
+            "api-3"
+          ]
+        },
+        {
+          "value": [
+            "guide",
+            "guide-2"
+          ]
+        }
+      ]
+    },
+    "2": {
+      "sha256": "a030fae6eb52476ae7ac1f1144aeb851f7f2e4dc6ca96d0210c0447dadd1db9a",
+      "outputs": [
+        {
+          "value": {
+            "mode": "empty",
+            "percent": 0,
+            "remaining": 0
+          }
+        },
+        {
+          "value": {
+            "mode": "ready",
+            "percent": 100,
+            "remaining": 0
+          }
+        },
+        {
+          "value": {
+            "mode": "loading",
+            "percent": 32,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 50,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "loading",
+            "percent": 98,
+            "remaining": 1
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 98,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "queued",
+            "percent": 63,
+            "remaining": 1
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 41,
+            "remaining": 3
+          }
+        }
+      ]
+    },
+    "3": {
+      "sha256": "b7723780d471e036f100a30995c3cc51bfa17b62859d14d87d187fc92f852fe9",
+      "outputs": [
+        {
+          "value": [
+            {
+              "id": "a",
+              "text": "底色",
+              "pinned": false
+            },
+            {
+              "id": "b",
+              "text": "线稿",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "z",
+              "text": "三",
+              "pinned": true
+            },
+            {
+              "id": "k",
+              "text": "一",
+              "pinned": true
+            },
+            {
+              "id": "m",
+              "text": "二",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "p",
+              "text": "未命名画板",
+              "pinned": true
+            },
+            {
+              "id": "q",
+              "text": "风  景",
+              "pinned": true
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "c",
+              "text": "构图",
+              "pinned": true
+            },
+            {
+              "id": "a",
+              "text": "初稿",
+              "pinned": false
+            },
+            {
+              "id": "d",
+              "text": "蒙版",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "u",
+              "text": "草稿",
+              "pinned": true
+            },
+            {
+              "id": "w",
+              "text": "未命名画板",
+              "pinned": false
+            },
+            {
+              "id": "v",
+              "text": "草稿",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "id": "d",
+              "text": "配色",
+              "pinned": false
+            },
+            {
+              "id": "c",
+              "text": "笔触",
+              "pinned": false
+            },
+            {
+              "id": "a",
+              "text": "纸张",
+              "pinned": false
+            }
+          ]
+        }
+      ]
+    },
+    "4": {
+      "sha256": "802b7c0406a8b7d2df1a9021005401bccad5e10f40e50cfed40600972902c3c1",
+      "outputs": [
+        {
+          "value": {
+            "white": 0,
+            "kraft": 0,
+            "unused": 0
+          }
+        },
+        {
+          "value": {
+            "white": 2,
+            "kraft": 0,
+            "unused": 0
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 3,
+            "unused": 5
+          }
+        },
+        {
+          "value": {
+            "white": 2,
+            "kraft": 2,
+            "unused": 0
+          }
+        },
+        {
+          "value": {
+            "white": 3,
+            "kraft": 0,
+            "unused": 15
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 9,
+            "unused": 4
+          }
+        },
+        {
+          "value": {
+            "white": 6,
+            "kraft": 8,
+            "unused": 11
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 3,
+            "unused": 1
+          }
+        }
+      ]
+    },
+    "5": {
+      "sha256": "f2327c020bbc70dd2de8afecdbb58d43bddc18bb68185dc28e2ad8330fa0c277",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "item_label",
+            "zip",
+            "loose_leaf"
+          ]
+        },
+        {
+          "value": [
+            "cost_per_box",
+            "a_4b",
+            "code_007",
+            "end",
+            "a_b"
+          ]
+        },
+        {
+          "value": [
+            "column",
+            "column_2",
+            "field",
+            "column_3",
+            "column_4",
+            "field_2"
+          ]
+        },
+        {
+          "value": [
+            "plan",
+            "plan_2",
+            "plan_2_2",
+            "plan_3",
+            "plan_2_3"
+          ]
+        },
+        {
+          "value": [
+            "box_3",
+            "box",
+            "box_2",
+            "box_4",
+            "box_5",
+            "box_6"
+          ]
+        },
+        {
+          "value": [
+            "n_007_qty",
+            "n_007_qty_2",
+            "n_12",
+            "n_12_2",
+            "n_12_2_2"
+          ]
+        },
+        {
+          "value": [
+            "field_2",
+            "column",
+            "column_2",
+            "field",
+            "column_3"
+          ]
+        }
+      ]
+    },
+    "6": {
+      "sha256": "375f8e42ee6364f6c61d8bde58e21dcf744db68ee38c18bf37e4c3e4d2f71edc",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "path": "lib/codec.py",
+              "rule": "W7",
+              "level": "warning",
+              "lines": [
+                11
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "path": "src/box.py",
+              "rule": "R8",
+              "level": "error",
+              "lines": [
+                4,
+                12
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "z.py",
+              "rule": "B",
+              "level": "warning",
+              "lines": [
+                2,
+                6
+              ],
+              "more": 0
+            },
+            {
+              "path": "a.py",
+              "rule": "A",
+              "level": "warning",
+              "lines": [
+                3
+              ],
+              "more": 0
+            },
+            {
+              "path": "z.py",
+              "rule": "A",
+              "level": "error",
+              "lines": [
+                9
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "mod.py",
+              "rule": "T",
+              "level": "error",
+              "lines": [
+                2,
+                9,
+                11
+              ],
+              "more": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "App.py",
+              "rule": "fmt",
+              "level": "warning",
+              "lines": [
+                5
+              ],
+              "more": 0
+            },
+            {
+              "path": "app.py",
+              "rule": "fmt",
+              "level": "error",
+              "lines": [
+                5
+              ],
+              "more": 0
+            },
+            {
+              "path": "App.py",
+              "rule": "FMT",
+              "level": "warning",
+              "lines": [
+                5
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "pkg/task.py",
+              "rule": "L",
+              "level": "error",
+              "lines": [
+                3,
+                7,
+                20
+              ],
+              "more": 0
+            }
+          ]
+        }
+      ]
+    },
+    "7": {
+      "sha256": "11bd6906d1b3a98771e2cb141120364f89fee0a761036e7ad29a09ed756898a4",
+      "outputs": [
+        {
+          "value": [
+            "Le  fleuve",
+            "Vent"
+          ]
+        },
+        {
+          "value": [
+            "展覽地圖",
+            "钟",
+            "星空"
+          ]
+        },
+        {
+          "value": [
+            "Deep Sea",
+            "C2"
+          ]
+        },
+        {
+          "value": [
+            "Rail",
+            "Light  Lab"
+          ]
+        },
+        {
+          "value": [
+            "E-01",
+            "E-02",
+            "E-03"
+          ]
+        },
+        {
+          "value": [
+            "Orbit",
+            "Orbit",
+            "F3"
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "Jardim",
+            "Bridge"
+          ]
+        }
+      ]
+    },
+    "8": {
+      "sha256": "5e500fd28445e3bac46db18168b0c9a6dbef13e31141c328b01740e2701f6c4b",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "R",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 2,
+              "color": "G",
+              "size": 3
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "B",
+              "size": 1
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "color": "A",
+              "size": 3
+            },
+            {
+              "row": 0,
+              "col": 4,
+              "color": "B",
+              "size": 1
+            },
+            {
+              "row": 3,
+              "col": 3,
+              "color": "C",
+              "size": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 2,
+              "col": 0,
+              "color": "M",
+              "size": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 6,
+              "color": "H",
+              "size": 2
+            },
+            {
+              "row": 2,
+              "col": 6,
+              "color": "Z",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "P",
+              "size": 1
+            },
+            {
+              "row": 0,
+              "col": 9,
+              "color": "T",
+              "size": 3
+            }
+          ]
+        }
+      ]
+    },
+    "9": {
+      "sha256": "bcca948ddabe857fbe8a8200a346ac90b5204880e6986dd8a9f8d77931984cdc",
+      "outputs": [
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            9,
+            10,
+            11,
+            "...",
+            20
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            "...",
+            12
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            4,
+            "...",
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            4,
+            5,
+            6,
+            "...",
+            9
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            "...",
+            14,
+            15,
+            16,
+            "...",
+            19,
+            "...",
+            26,
+            "...",
+            30
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            4,
+            "...",
+            7,
+            8,
+            9,
+            "...",
+            12,
+            "...",
+            15,
+            16,
+            17
+          ]
+        }
+      ]
+    },
+    "10": {
+      "sha256": "a9b38641583beda4194e9914b950c208334836f398eaf770cbcad95934d468bd",
+      "outputs": [
+        {
+          "value": [
+            1,
+            "…",
+            7,
+            8,
+            9,
+            10,
+            11,
+            "…",
+            18
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "…",
+            20
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            "…",
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "…",
+            9
+          ]
+        },
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            "…",
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        }
+      ]
+    },
+    "11": {
+      "sha256": "46fa891c4f86c88decb6cd4c4ebc7b5be03ddca15977c78b20bdc7ba92830142",
+      "outputs": [
+        {
+          "value": [
+            [
+              540,
+              600
+            ],
+            [
+              640,
+              720
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              490,
+              565
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              600,
+              630
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              610,
+              635
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              530,
+              550
+            ],
+            [
+              600,
+              625
+            ],
+            [
+              700,
+              760
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              550,
+              600
+            ],
+            [
+              610,
+              700
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              550,
+              573
+            ],
+            [
+              590,
+              610
+            ],
+            [
+              700,
+              720
+            ]
+          ]
+        },
+        {
+          "value": []
+        }
+      ]
+    },
+    "12": {
+      "sha256": "4165e973b589e3dd6e23713a60c37a01e2ccc52a511fa781b487cd8cd83e6963",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "sku": "ROLL",
+              "packs": 3,
+              "units": 12
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "A5",
+              "packs": 3,
+              "units": 12
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "TUB",
+              "packs": 1,
+              "units": 6
+            },
+            {
+              "sku": "LID",
+              "packs": 1,
+              "units": 8
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "CARD",
+              "packs": 4,
+              "units": 16
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "sku": "Z9",
+              "packs": 4,
+              "units": 12
+            },
+            {
+              "sku": "A2",
+              "packs": 5,
+              "units": 5
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "5": {
+    "1": {
+      "sha256": "b196301bad1c0a1dad487f3721b2384618042dc7aa33e00f7a9980fdb887b6f1",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "sku": "ROLL",
+              "packs": 3,
+              "units": 12
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "A5",
+              "packs": 3,
+              "units": 12
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "TUB",
+              "packs": 2,
+              "units": 12
+            },
+            {
+              "sku": "LID",
+              "packs": 2,
+              "units": 16
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "CARD",
+              "packs": 4,
+              "units": 16
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "sku": "Z9",
+              "packs": 4,
+              "units": 12
+            },
+            {
+              "sku": "A2",
+              "packs": 5,
+              "units": 5
+            }
+          ]
+        }
+      ]
+    },
+    "2": {
+      "sha256": "d64f19aab3030a6992d805227f4518ea4ba8fcb691660caafd01dd7a9cf7ee6c",
+      "outputs": [
+        {
+          "value": [
+            {
+              "id": "a",
+              "text": "底色",
+              "pinned": false
+            },
+            {
+              "id": "b",
+              "text": "线稿",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "z",
+              "text": "三",
+              "pinned": true
+            },
+            {
+              "id": "k",
+              "text": "一",
+              "pinned": true
+            },
+            {
+              "id": "m",
+              "text": "二",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "p",
+              "text": "未命名画板",
+              "pinned": true
+            },
+            {
+              "id": "q",
+              "text": "风  景",
+              "pinned": true
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "c",
+              "text": "构图",
+              "pinned": true
+            },
+            {
+              "id": "a",
+              "text": "初稿",
+              "pinned": false
+            },
+            {
+              "id": "d",
+              "text": "蒙版",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "u",
+              "text": "草稿",
+              "pinned": true
+            },
+            {
+              "id": "w",
+              "text": "未命名画板",
+              "pinned": false
+            },
+            {
+              "id": "v",
+              "text": "草稿",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "id": "d",
+              "text": "配色",
+              "pinned": false
+            },
+            {
+              "id": "c",
+              "text": "笔触",
+              "pinned": false
+            },
+            {
+              "id": "a",
+              "text": "纸张",
+              "pinned": false
+            }
+          ]
+        }
+      ]
+    },
+    "3": {
+      "sha256": "f6337bafa5e21ada157af82a1c49a13a2b96c65433e049bff3f8d074ee1aa8b0",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "path": "lib/codec.py",
+              "rule": "W7",
+              "level": "warning",
+              "lines": [
+                11
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "path": "src/box.py",
+              "rule": "R8",
+              "level": "error",
+              "lines": [
+                4,
+                12
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "z.py",
+              "rule": "B",
+              "level": "warning",
+              "lines": [
+                2,
+                6
+              ],
+              "more": 0
+            },
+            {
+              "path": "a.py",
+              "rule": "A",
+              "level": "warning",
+              "lines": [
+                3
+              ],
+              "more": 0
+            },
+            {
+              "path": "z.py",
+              "rule": "A",
+              "level": "error",
+              "lines": [
+                9
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "mod.py",
+              "rule": "T",
+              "level": "error",
+              "lines": [
+                2,
+                9,
+                11
+              ],
+              "more": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "App.py",
+              "rule": "fmt",
+              "level": "warning",
+              "lines": [
+                5
+              ],
+              "more": 0
+            },
+            {
+              "path": "app.py",
+              "rule": "fmt",
+              "level": "error",
+              "lines": [
+                5
+              ],
+              "more": 0
+            },
+            {
+              "path": "App.py",
+              "rule": "FMT",
+              "level": "warning",
+              "lines": [
+                5
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "pkg/task.py",
+              "rule": "L",
+              "level": "error",
+              "lines": [
+                3,
+                7,
+                20
+              ],
+              "more": 0
+            }
+          ]
+        }
+      ]
+    },
+    "4": {
+      "sha256": "7b432a10f02f6341e146c6d2ac86728b25bc0c4fd0843782ae61c9f56bfbcc70",
+      "outputs": [
+        {
+          "value": [
+            [
+              540,
+              600
+            ],
+            [
+              640,
+              710
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              490,
+              555
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              600,
+              620
+            ]
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            [
+              530,
+              550
+            ],
+            [
+              600,
+              625
+            ],
+            [
+              700,
+              750
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              550,
+              600
+            ],
+            [
+              610,
+              700
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              550,
+              573
+            ],
+            [
+              590,
+              610
+            ]
+          ]
+        },
+        {
+          "value": []
+        }
+      ]
+    },
+    "5": {
+      "sha256": "49063f8c57cab5fc1376f4741271178c7d3b2c1b728e245d458cf92880bbfda4",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "item_label",
+            "zip",
+            "loose_leaf"
+          ]
+        },
+        {
+          "value": [
+            "cost_per_box",
+            "a_4b",
+            "code_007",
+            "end",
+            "a_b"
+          ]
+        },
+        {
+          "value": [
+            "column",
+            "column_2",
+            "field",
+            "column_3",
+            "column_4",
+            "field_2"
+          ]
+        },
+        {
+          "value": [
+            "plan",
+            "plan_2",
+            "plan_2_2",
+            "plan_3",
+            "plan_2_3"
+          ]
+        },
+        {
+          "value": [
+            "box_3",
+            "box",
+            "box_2",
+            "box_4",
+            "box_5",
+            "box_6"
+          ]
+        },
+        {
+          "value": [
+            "n_007_qty",
+            "n_007_qty_2",
+            "n_12",
+            "n_12_2",
+            "n_12_2_2"
+          ]
+        },
+        {
+          "value": [
+            "field_2",
+            "column",
+            "column_2",
+            "field",
+            "column_3"
+          ]
+        }
+      ]
+    },
+    "6": {
+      "sha256": "593e5ea7212eb1ee7e999b2eeee08557fd91c43474c3a34979c28065105fbaca",
+      "outputs": [
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            8,
+            9,
+            10,
+            11,
+            12,
+            "...",
+            20
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "...",
+            12
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            4,
+            "...",
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            "...",
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            "...",
+            26,
+            "...",
+            30
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            "...",
+            15,
+            16,
+            17
+          ]
+        }
+      ]
+    },
+    "7": {
+      "sha256": "12f4277e20afb5388fbbbd649d3206c25451ea65926ad77319be54ff3e32d753",
+      "outputs": [
+        {
+          "value": {
+            "mode": "empty",
+            "percent": 0,
+            "remaining": 0
+          }
+        },
+        {
+          "value": {
+            "mode": "ready",
+            "percent": 100,
+            "remaining": 0
+          }
+        },
+        {
+          "value": {
+            "mode": "loading",
+            "percent": 32,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 50,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "loading",
+            "percent": 99,
+            "remaining": 1
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 99,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "queued",
+            "percent": 63,
+            "remaining": 1
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 41,
+            "remaining": 3
+          }
+        }
+      ]
+    },
+    "8": {
+      "sha256": "dd1a2d2d302cc607c0889317324508e4a922e44863293a8e73b13012b4a7f27b",
+      "outputs": [
+        {
+          "value": {
+            "white": 0,
+            "kraft": 0,
+            "unused": 0
+          }
+        },
+        {
+          "value": {
+            "white": 2,
+            "kraft": 0,
+            "unused": 0
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 2,
+            "unused": 1
+          }
+        },
+        {
+          "value": {
+            "white": 2,
+            "kraft": 2,
+            "unused": 2
+          }
+        },
+        {
+          "value": {
+            "white": 3,
+            "kraft": 0,
+            "unused": 15
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 7,
+            "unused": 4
+          }
+        },
+        {
+          "value": {
+            "white": 6,
+            "kraft": 7,
+            "unused": 17
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 3,
+            "unused": 5
+          }
+        }
+      ]
+    },
+    "9": {
+      "sha256": "7e8802aba1bd9560d32cdb1878d550256b658b1461e6d33ced4011fc76649e7c",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "R",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 2,
+              "color": "G",
+              "size": 1
+            },
+            {
+              "row": 1,
+              "col": 1,
+              "color": "G",
+              "size": 1
+            },
+            {
+              "row": 2,
+              "col": 0,
+              "color": "G",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "A",
+              "size": 1
+            },
+            {
+              "row": 1,
+              "col": 1,
+              "color": "A",
+              "size": 1
+            },
+            {
+              "row": 2,
+              "col": 2,
+              "color": "A",
+              "size": 1
+            },
+            {
+              "row": 3,
+              "col": 3,
+              "color": "A",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "B",
+              "size": 1
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "color": "A",
+              "size": 3
+            },
+            {
+              "row": 0,
+              "col": 4,
+              "color": "B",
+              "size": 1
+            },
+            {
+              "row": 3,
+              "col": 3,
+              "color": "C",
+              "size": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 2,
+              "col": 0,
+              "color": "M",
+              "size": 1
+            },
+            {
+              "row": 3,
+              "col": 1,
+              "color": "M",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 6,
+              "color": "H",
+              "size": 2
+            },
+            {
+              "row": 2,
+              "col": 6,
+              "color": "Z",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "P",
+              "size": 1
+            },
+            {
+              "row": 0,
+              "col": 9,
+              "color": "T",
+              "size": 3
+            }
+          ]
+        }
+      ]
+    },
+    "10": {
+      "sha256": "c51762703f7e88f298f2e3b9c7fa49524e45d39d200b1a007d764e19cdb63608",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "quick-start",
+            "intro-v1"
+          ]
+        },
+        {
+          "value": [
+            "r-d-don-t-panic-42",
+            "a-b",
+            "009"
+          ]
+        },
+        {
+          "value": [
+            "section",
+            "section-2",
+            "section-3",
+            "section-4"
+          ]
+        },
+        {
+          "value": [
+            "faq-2",
+            "faq-4",
+            "faq-3",
+            "faq",
+            "faq-5"
+          ]
+        },
+        {
+          "value": [
+            "api",
+            "api-2",
+            "api-2-2",
+            "api-2-3",
+            "api-3"
+          ]
+        },
+        {
+          "value": [
+            "guide",
+            "guide-2"
+          ]
+        }
+      ]
+    },
+    "11": {
+      "sha256": "c4815d978dae9d86268c1e576c112024d8c7f3e26e3fe45d28b78d42b84d035f",
+      "outputs": [
+        {
+          "value": [
+            "Le  fleuve",
+            "Vent"
+          ]
+        },
+        {
+          "value": [
+            "展覽地圖",
+            "钟",
+            "星空"
+          ]
+        },
+        {
+          "value": [
+            "Deep Sea",
+            "C2"
+          ]
+        },
+        {
+          "value": [
+            "Rail",
+            "Light  Lab"
+          ]
+        },
+        {
+          "value": [
+            "E-01",
+            "E-02",
+            "E-03"
+          ]
+        },
+        {
+          "value": [
+            "Orbit",
+            "Orbit",
+            "F3"
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "Jardim",
+            "Bridge"
+          ]
+        }
+      ]
+    },
+    "12": {
+      "sha256": "354e4f403c543eacc8f5d02d75f5e121e9f4a4a1d53588dadf2bcbdc99efef12",
+      "outputs": [
+        {
+          "value": [
+            1,
+            "…",
+            7,
+            8,
+            9,
+            10,
+            11,
+            "…",
+            18
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "…",
+            20
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            "…",
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "…",
+            9
+          ]
+        },
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            "…",
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        }
+      ]
+    }
+  },
+  "6": {
+    "1": {
+      "sha256": "b4d9519e4e3959d4d22100234c783fdac4216f77a5a0c8588b270a2ef10375e8",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "item_label",
+            "zip",
+            "loose_leaf"
+          ]
+        },
+        {
+          "value": [
+            "cost_per_box",
+            "a_4b",
+            "code_007",
+            "end",
+            "a_b"
+          ]
+        },
+        {
+          "value": [
+            "column",
+            "column_2",
+            "field",
+            "column_3",
+            "column_4",
+            "field_2"
+          ]
+        },
+        {
+          "value": [
+            "plan",
+            "plan_2",
+            "plan_2_2",
+            "plan_3",
+            "plan_2_3"
+          ]
+        },
+        {
+          "value": [
+            "box_3",
+            "box",
+            "box_2",
+            "box_4",
+            "box_5",
+            "box_6"
+          ]
+        },
+        {
+          "value": [
+            "n_007_qty",
+            "n_007_qty_2",
+            "n_12",
+            "n_12_2",
+            "n_12_2_2"
+          ]
+        },
+        {
+          "value": [
+            "field_2",
+            "column",
+            "column_2",
+            "field",
+            "column_3"
+          ]
+        }
+      ]
+    },
+    "2": {
+      "sha256": "f6e84dabd29edc7fc22a7b031e77c6abfd4be7c4aa248900821e7da8fc949e9c",
+      "outputs": [
+        {
+          "value": [
+            "Le  fleuve",
+            "Vent"
+          ]
+        },
+        {
+          "value": [
+            "展覽地圖",
+            "钟",
+            "星空"
+          ]
+        },
+        {
+          "value": [
+            "Deep Sea",
+            "C2"
+          ]
+        },
+        {
+          "value": [
+            "Rail",
+            "Light  Lab"
+          ]
+        },
+        {
+          "value": [
+            "E-01",
+            "E-02",
+            "E-03"
+          ]
+        },
+        {
+          "value": [
+            "Orbit",
+            "Orbit",
+            "F3"
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "Jardim",
+            "Bridge"
+          ]
+        }
+      ]
+    },
+    "3": {
+      "sha256": "d341d15a465ccfd5ae64bafb856ac4e71703ca62729888aaca5c1ca8484cb893",
+      "outputs": [
+        {
+          "value": [
+            [
+              540,
+              600
+            ],
+            [
+              640,
+              710
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              490,
+              555
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              600,
+              620
+            ]
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            [
+              530,
+              550
+            ],
+            [
+              600,
+              625
+            ],
+            [
+              700,
+              750
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              550,
+              600
+            ],
+            [
+              610,
+              700
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              550,
+              573
+            ],
+            [
+              590,
+              610
+            ]
+          ]
+        },
+        {
+          "value": []
+        }
+      ]
+    },
+    "4": {
+      "sha256": "e1ef2d64eb8843b8f26c95114b2bf0a0c6d2b806a4016063593d1deb1b0e1e11",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "R",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 2,
+              "color": "G",
+              "size": 3
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "B",
+              "size": 1
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "color": "A",
+              "size": 3
+            },
+            {
+              "row": 0,
+              "col": 4,
+              "color": "B",
+              "size": 1
+            },
+            {
+              "row": 3,
+              "col": 3,
+              "color": "C",
+              "size": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 2,
+              "col": 0,
+              "color": "M",
+              "size": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 6,
+              "color": "H",
+              "size": 2
+            },
+            {
+              "row": 2,
+              "col": 6,
+              "color": "Z",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "P",
+              "size": 1
+            },
+            {
+              "row": 0,
+              "col": 9,
+              "color": "T",
+              "size": 3
+            }
+          ]
+        }
+      ]
+    },
+    "5": {
+      "sha256": "81bd6849729fc29a09421e27bb873cac423bbd6c0471a4c171a268d14ce825a2",
+      "outputs": [
+        {
+          "value": {
+            "white": 0,
+            "kraft": 0,
+            "unused": 0
+          }
+        },
+        {
+          "value": {
+            "white": 2,
+            "kraft": 0,
+            "unused": 0
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 2,
+            "unused": 1
+          }
+        },
+        {
+          "value": {
+            "white": 2,
+            "kraft": 2,
+            "unused": 2
+          }
+        },
+        {
+          "value": {
+            "white": 3,
+            "kraft": 0,
+            "unused": 15
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 7,
+            "unused": 4
+          }
+        },
+        {
+          "value": {
+            "white": 6,
+            "kraft": 7,
+            "unused": 17
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 3,
+            "unused": 5
+          }
+        }
+      ]
+    },
+    "6": {
+      "sha256": "686aaf64ed4845a42d1930dc8a15c643fb611fdad18169df68efbc887aa6edb2",
+      "outputs": [
+        {
+          "value": [
+            1,
+            "…",
+            7,
+            8,
+            9,
+            10,
+            11,
+            "…",
+            18
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "…",
+            20
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            "…",
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            "…",
+            8
+          ]
+        },
+        {
+          "value": [
+            1,
+            "…",
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "…",
+            9
+          ]
+        },
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            "…",
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        }
+      ]
+    },
+    "7": {
+      "sha256": "f655f55e59919647c0c7274ccc691cc925b8239dab12e564bf1f03ac9cd44410",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "quick-start",
+            "intro-v1"
+          ]
+        },
+        {
+          "value": [
+            "r-d-don-t-panic-42",
+            "a-b",
+            "009"
+          ]
+        },
+        {
+          "value": [
+            "section",
+            "section-2",
+            "section-3",
+            "section-4"
+          ]
+        },
+        {
+          "value": [
+            "faq-2",
+            "faq-4",
+            "faq-3",
+            "faq",
+            "faq-5"
+          ]
+        },
+        {
+          "value": [
+            "api",
+            "api-2",
+            "api-2-2",
+            "api-2-3",
+            "api-3"
+          ]
+        },
+        {
+          "value": [
+            "guide",
+            "guide-2"
+          ]
+        }
+      ]
+    },
+    "8": {
+      "sha256": "f5a99276d73b8f3da054c5ca8c6a64e4b416c65c00902fa0a866178e3ebbdd9e",
+      "outputs": [
+        {
+          "value": [
+            {
+              "id": "a",
+              "text": "底色",
+              "pinned": false
+            },
+            {
+              "id": "b",
+              "text": "线稿",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "z",
+              "text": "三",
+              "pinned": true
+            },
+            {
+              "id": "k",
+              "text": "一",
+              "pinned": true
+            },
+            {
+              "id": "m",
+              "text": "二",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "p",
+              "text": "未命名画板",
+              "pinned": true
+            },
+            {
+              "id": "q",
+              "text": "风  景",
+              "pinned": true
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "c",
+              "text": "构图",
+              "pinned": true
+            },
+            {
+              "id": "a",
+              "text": "初稿",
+              "pinned": false
+            },
+            {
+              "id": "d",
+              "text": "蒙版",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "u",
+              "text": "草稿",
+              "pinned": true
+            },
+            {
+              "id": "w",
+              "text": "未命名画板",
+              "pinned": false
+            },
+            {
+              "id": "v",
+              "text": "草稿",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "id": "d",
+              "text": "配色",
+              "pinned": false
+            },
+            {
+              "id": "c",
+              "text": "笔触",
+              "pinned": false
+            },
+            {
+              "id": "a",
+              "text": "纸张",
+              "pinned": false
+            }
+          ]
+        }
+      ]
+    },
+    "9": {
+      "sha256": "2e5eff539984b1a23f33cf7b293c2b405b477309d82fb193109beb05424eef02",
+      "outputs": [
+        {
+          "value": {
+            "mode": "empty",
+            "percent": 0,
+            "remaining": 0
+          }
+        },
+        {
+          "value": {
+            "mode": "ready",
+            "percent": 100,
+            "remaining": 0
+          }
+        },
+        {
+          "value": {
+            "mode": "loading",
+            "percent": 32,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 50,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "loading",
+            "percent": 98,
+            "remaining": 1
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 98,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "queued",
+            "percent": 63,
+            "remaining": 1
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 41,
+            "remaining": 3
+          }
+        }
+      ]
+    },
+    "10": {
+      "sha256": "3602a42bc31abe612fe57ca10166f8ede7a2e08a3995741260a75e9132e81fc0",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "path": "lib/codec.py",
+              "rule": "W7",
+              "level": "warning",
+              "lines": [
+                11
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "path": "src/box.py",
+              "rule": "R8",
+              "level": "error",
+              "lines": [
+                4,
+                12
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "z.py",
+              "rule": "B",
+              "level": "warning",
+              "lines": [
+                2,
+                6
+              ],
+              "more": 0
+            },
+            {
+              "path": "a.py",
+              "rule": "A",
+              "level": "warning",
+              "lines": [
+                3
+              ],
+              "more": 0
+            },
+            {
+              "path": "z.py",
+              "rule": "A",
+              "level": "error",
+              "lines": [
+                9
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "mod.py",
+              "rule": "T",
+              "level": "error",
+              "lines": [
+                2,
+                9,
+                11
+              ],
+              "more": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "App.py",
+              "rule": "fmt",
+              "level": "warning",
+              "lines": [
+                5
+              ],
+              "more": 0
+            },
+            {
+              "path": "app.py",
+              "rule": "fmt",
+              "level": "error",
+              "lines": [
+                5
+              ],
+              "more": 0
+            },
+            {
+              "path": "App.py",
+              "rule": "FMT",
+              "level": "warning",
+              "lines": [
+                5
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "pkg/task.py",
+              "rule": "L",
+              "level": "error",
+              "lines": [
+                3,
+                7,
+                20
+              ],
+              "more": 0
+            }
+          ]
+        }
+      ]
+    },
+    "11": {
+      "sha256": "b196301bad1c0a1dad487f3721b2384618042dc7aa33e00f7a9980fdb887b6f1",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "sku": "ROLL",
+              "packs": 3,
+              "units": 12
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "A5",
+              "packs": 3,
+              "units": 12
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "TUB",
+              "packs": 2,
+              "units": 12
+            },
+            {
+              "sku": "LID",
+              "packs": 2,
+              "units": 16
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "CARD",
+              "packs": 4,
+              "units": 16
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "sku": "Z9",
+              "packs": 4,
+              "units": 12
+            },
+            {
+              "sku": "A2",
+              "packs": 5,
+              "units": 5
+            }
+          ]
+        }
+      ]
+    },
+    "12": {
+      "sha256": "5563b0fa57d043b11d0fc8c214659cc07af6efab3437f98a804c0740563fe776",
+      "outputs": [
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            8,
+            9,
+            10,
+            11,
+            12,
+            "...",
+            20
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "...",
+            12
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            4,
+            "...",
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            "...",
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            "...",
+            26,
+            "...",
+            30
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            "...",
+            15,
+            16,
+            17
+          ]
+        }
+      ]
+    }
+  },
+  "7": {
+    "1": {
+      "sha256": "8db31c7c68c8eb3ffcb95dda24317f74709ba562e9655ee3dcab495c100e75ba",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "R",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 2,
+              "color": "G",
+              "size": 3
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "B",
+              "size": 1
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "color": "A",
+              "size": 3
+            },
+            {
+              "row": 0,
+              "col": 4,
+              "color": "B",
+              "size": 1
+            },
+            {
+              "row": 3,
+              "col": 3,
+              "color": "C",
+              "size": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 2,
+              "col": 0,
+              "color": "M",
+              "size": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 6,
+              "color": "H",
+              "size": 2
+            },
+            {
+              "row": 2,
+              "col": 6,
+              "color": "Z",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "P",
+              "size": 1
+            },
+            {
+              "row": 0,
+              "col": 9,
+              "color": "T",
+              "size": 3
+            }
+          ]
+        }
+      ]
+    },
+    "2": {
+      "sha256": "1a4ef747aa6c26324c9982ce487411a15ec491895b53991b14e48c53a8226c6d",
+      "outputs": [
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            8,
+            9,
+            10,
+            11,
+            12,
+            "...",
+            20
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "...",
+            12
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            4,
+            "...",
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            "...",
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            "...",
+            26,
+            "...",
+            30
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            "...",
+            15,
+            16,
+            17
+          ]
+        }
+      ]
+    },
+    "3": {
+      "sha256": "b05c801d10d4ba87c983998edc91b935875a1ea6fef47e0e579ed7eab33be1ef",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "quick-start",
+            "intro-v1"
+          ]
+        },
+        {
+          "value": [
+            "r-d-don-t-panic-42",
+            "a-b",
+            "009"
+          ]
+        },
+        {
+          "value": [
+            "section",
+            "section-2",
+            "section-3",
+            "section-4"
+          ]
+        },
+        {
+          "value": [
+            "faq-2",
+            "faq-4",
+            "faq-3",
+            "faq",
+            "faq-5"
+          ]
+        },
+        {
+          "value": [
+            "api",
+            "api-2",
+            "api-2-2",
+            "api-2-3",
+            "api-3"
+          ]
+        },
+        {
+          "value": [
+            "guide",
+            "guide-2"
+          ]
+        }
+      ]
+    },
+    "4": {
+      "sha256": "4165e973b589e3dd6e23713a60c37a01e2ccc52a511fa781b487cd8cd83e6963",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "sku": "ROLL",
+              "packs": 3,
+              "units": 12
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "A5",
+              "packs": 3,
+              "units": 12
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "TUB",
+              "packs": 1,
+              "units": 6
+            },
+            {
+              "sku": "LID",
+              "packs": 1,
+              "units": 8
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "CARD",
+              "packs": 4,
+              "units": 16
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "sku": "Z9",
+              "packs": 4,
+              "units": 12
+            },
+            {
+              "sku": "A2",
+              "packs": 5,
+              "units": 5
+            }
+          ]
+        }
+      ]
+    },
+    "5": {
+      "sha256": "b5f8db7e415d4c3d496ae36759c39ac3c422e37b3a71ccecf06ad96378ae0938",
+      "outputs": [
+        {
+          "value": {
+            "mode": "empty",
+            "percent": 0,
+            "remaining": 0
+          }
+        },
+        {
+          "value": {
+            "mode": "ready",
+            "percent": 100,
+            "remaining": 0
+          }
+        },
+        {
+          "value": {
+            "mode": "loading",
+            "percent": 32,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 50,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "loading",
+            "percent": 98,
+            "remaining": 1
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 98,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "queued",
+            "percent": 63,
+            "remaining": 1
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 41,
+            "remaining": 3
+          }
+        }
+      ]
+    },
+    "6": {
+      "sha256": "006e443e166d1112a8cdf5a51c1cd9ae0154a951ce26ac7807beae7cf5668124",
+      "outputs": [
+        {
+          "value": [
+            "Le  fleuve",
+            "Vent"
+          ]
+        },
+        {
+          "value": [
+            "展覽地圖",
+            "钟",
+            "星空"
+          ]
+        },
+        {
+          "value": [
+            "深海",
+            "沙丘"
+          ]
+        },
+        {
+          "value": [
+            "车站",
+            "D2"
+          ]
+        },
+        {
+          "value": [
+            "E-01",
+            "E-02",
+            "E-03"
+          ]
+        },
+        {
+          "value": [
+            "Orbit",
+            "Orbit",
+            "风"
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "Jardim",
+            "G2"
+          ]
+        }
+      ]
+    },
+    "7": {
+      "sha256": "44cb0c68804303cef6026ce7b136c3d0466fd340231bad3b1b072dea2b5e7a36",
+      "outputs": [
+        {
+          "value": [
+            {
+              "id": "a",
+              "text": "底色",
+              "pinned": false
+            },
+            {
+              "id": "b",
+              "text": "线稿",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "z",
+              "text": "三",
+              "pinned": true
+            },
+            {
+              "id": "k",
+              "text": "一",
+              "pinned": true
+            },
+            {
+              "id": "m",
+              "text": "二",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "p",
+              "text": "未命名画板",
+              "pinned": true
+            },
+            {
+              "id": "q",
+              "text": "风  景",
+              "pinned": true
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "c",
+              "text": "构图",
+              "pinned": true
+            },
+            {
+              "id": "a",
+              "text": "初稿",
+              "pinned": false
+            },
+            {
+              "id": "d",
+              "text": "蒙版",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "u",
+              "text": "草稿",
+              "pinned": true
+            },
+            {
+              "id": "w",
+              "text": "未命名画板",
+              "pinned": false
+            },
+            {
+              "id": "v",
+              "text": "草稿",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "id": "d",
+              "text": "配色",
+              "pinned": false
+            },
+            {
+              "id": "c",
+              "text": "笔触",
+              "pinned": false
+            },
+            {
+              "id": "a",
+              "text": "纸张",
+              "pinned": false
+            }
+          ]
+        }
+      ]
+    },
+    "8": {
+      "sha256": "4fb46380a346ce623dc94a27f0ccd36322d00756f5014a9cdd5126d3e2d233b2",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "item_label",
+            "zip",
+            "loose_leaf"
+          ]
+        },
+        {
+          "value": [
+            "cost_per_box",
+            "a_4b",
+            "code_007",
+            "end",
+            "a_b"
+          ]
+        },
+        {
+          "value": [
+            "field",
+            "field_2",
+            "field_3",
+            "field_4",
+            "column",
+            "field_2_2"
+          ]
+        },
+        {
+          "value": [
+            "plan",
+            "plan_2",
+            "plan_2_2",
+            "plan_3",
+            "plan_2_3"
+          ]
+        },
+        {
+          "value": [
+            "box_3",
+            "box",
+            "box_2",
+            "box_4",
+            "box_5",
+            "box_6"
+          ]
+        },
+        {
+          "value": [
+            "n_007_qty",
+            "n_007_qty_2",
+            "n_12",
+            "n_12_2",
+            "n_12_2_2"
+          ]
+        },
+        {
+          "value": [
+            "field_2",
+            "field",
+            "field_3",
+            "field_4",
+            "field_5"
+          ]
+        }
+      ]
+    },
+    "9": {
+      "sha256": "eebc70d83eeac1655f4cec0bc7a11c2fd101cf674963a32723b6272cb8e2c373",
+      "outputs": [
+        {
+          "value": [
+            1,
+            "…",
+            7,
+            8,
+            9,
+            10,
+            11,
+            "…",
+            18
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "…",
+            20
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            "…",
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            "…",
+            8
+          ]
+        },
+        {
+          "value": [
+            1,
+            "…",
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "…",
+            9
+          ]
+        },
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            "…",
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        }
+      ]
+    },
+    "10": {
+      "sha256": "9a90e9e94e1fc2ea8eafe6f5d0be6f40b3526ee62c9a38eff1945ae10966a7bd",
+      "outputs": [
+        {
+          "value": {
+            "white": 0,
+            "kraft": 0,
+            "unused": 0
+          }
+        },
+        {
+          "value": {
+            "white": 2,
+            "kraft": 0,
+            "unused": 0
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 2,
+            "unused": 1
+          }
+        },
+        {
+          "value": {
+            "white": 2,
+            "kraft": 2,
+            "unused": 2
+          }
+        },
+        {
+          "value": {
+            "white": 3,
+            "kraft": 0,
+            "unused": 15
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 7,
+            "unused": 4
+          }
+        },
+        {
+          "value": {
+            "white": 6,
+            "kraft": 7,
+            "unused": 17
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 3,
+            "unused": 5
+          }
+        }
+      ]
+    },
+    "11": {
+      "sha256": "7fa597d56992f8d777bf37ca36128dac4dcddbab991050223ec07f5f00a9dd97",
+      "outputs": [
+        {
+          "value": [
+            [
+              540,
+              600
+            ],
+            [
+              640,
+              710
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              490,
+              555
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              600,
+              620
+            ]
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            [
+              530,
+              550
+            ],
+            [
+              600,
+              625
+            ],
+            [
+              700,
+              750
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              550,
+              600
+            ],
+            [
+              610,
+              700
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              550,
+              573
+            ],
+            [
+              590,
+              610
+            ]
+          ]
+        },
+        {
+          "value": []
+        }
+      ]
+    },
+    "12": {
+      "sha256": "841ea32095b8a13d473d196a0466cbbc2f7f5b7779ec99c8f5cb408995fca0a7",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "path": "lib/codec.py",
+              "rule": "W7",
+              "level": "warning",
+              "lines": [
+                11
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "path": "src/box.py",
+              "rule": "R8",
+              "level": "error",
+              "lines": [
+                4,
+                12
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "z.py",
+              "rule": "B",
+              "level": "warning",
+              "lines": [
+                2,
+                6
+              ],
+              "more": 0
+            },
+            {
+              "path": "a.py",
+              "rule": "A",
+              "level": "warning",
+              "lines": [
+                3
+              ],
+              "more": 0
+            },
+            {
+              "path": "z.py",
+              "rule": "A",
+              "level": "error",
+              "lines": [
+                9
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "mod.py",
+              "rule": "T",
+              "level": "error",
+              "lines": [
+                2,
+                9,
+                11
+              ],
+              "more": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "App.py",
+              "rule": "fmt",
+              "level": "warning",
+              "lines": [
+                5
+              ],
+              "more": 0
+            },
+            {
+              "path": "app.py",
+              "rule": "fmt",
+              "level": "error",
+              "lines": [
+                5
+              ],
+              "more": 0
+            },
+            {
+              "path": "App.py",
+              "rule": "FMT",
+              "level": "warning",
+              "lines": [
+                5
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "pkg/task.py",
+              "rule": "L",
+              "level": "error",
+              "lines": [
+                3,
+                7,
+                20
+              ],
+              "more": 0
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "8": {
+    "1": {
+      "sha256": "1d51cfe6a9f5d7ec510c249ea23915f2dbb98dee22976385a543d9cb09ac5675",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "path": "lib/codec.py",
+              "rule": "W7",
+              "level": "warning",
+              "lines": [
+                11
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "path": "src/box.py",
+              "rule": "R8",
+              "level": "error",
+              "lines": [
+                4,
+                12
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "z.py",
+              "rule": "B",
+              "level": "warning",
+              "lines": [
+                2,
+                6
+              ],
+              "more": 0
+            },
+            {
+              "path": "a.py",
+              "rule": "A",
+              "level": "warning",
+              "lines": [
+                3
+              ],
+              "more": 0
+            },
+            {
+              "path": "z.py",
+              "rule": "A",
+              "level": "error",
+              "lines": [
+                9
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "mod.py",
+              "rule": "T",
+              "level": "error",
+              "lines": [
+                2,
+                9,
+                11
+              ],
+              "more": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "App.py",
+              "rule": "fmt",
+              "level": "warning",
+              "lines": [
+                5
+              ],
+              "more": 0
+            },
+            {
+              "path": "app.py",
+              "rule": "fmt",
+              "level": "error",
+              "lines": [
+                5
+              ],
+              "more": 0
+            },
+            {
+              "path": "App.py",
+              "rule": "FMT",
+              "level": "warning",
+              "lines": [
+                5
+              ],
+              "more": 0
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "path": "pkg/task.py",
+              "rule": "L",
+              "level": "error",
+              "lines": [
+                3,
+                7,
+                20
+              ],
+              "more": 0
+            }
+          ]
+        }
+      ]
+    },
+    "2": {
+      "sha256": "10ae9aae5535e60c5edd820b011d84e61b0e64f834fffdd20a9a5a1d5fd9ccf9",
+      "outputs": [
+        {
+          "value": {
+            "white": 0,
+            "kraft": 0,
+            "unused": 0
+          }
+        },
+        {
+          "value": {
+            "white": 2,
+            "kraft": 0,
+            "unused": 0
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 3,
+            "unused": 5
+          }
+        },
+        {
+          "value": {
+            "white": 2,
+            "kraft": 2,
+            "unused": 0
+          }
+        },
+        {
+          "value": {
+            "white": 3,
+            "kraft": 0,
+            "unused": 15
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 9,
+            "unused": 4
+          }
+        },
+        {
+          "value": {
+            "white": 6,
+            "kraft": 8,
+            "unused": 11
+          }
+        },
+        {
+          "value": {
+            "white": 0,
+            "kraft": 3,
+            "unused": 1
+          }
+        }
+      ]
+    },
+    "3": {
+      "sha256": "3754ce42512996c86c5b67434f42afed20cc61d3146a1a32cbdaaa4769e22a07",
+      "outputs": [
+        {
+          "value": [
+            "Le  fleuve",
+            "Vent"
+          ]
+        },
+        {
+          "value": [
+            "展覽地圖",
+            "钟",
+            "星空"
+          ]
+        },
+        {
+          "value": [
+            "Deep Sea",
+            "C2"
+          ]
+        },
+        {
+          "value": [
+            "Rail",
+            "Light  Lab"
+          ]
+        },
+        {
+          "value": [
+            "E-01",
+            "E-02",
+            "E-03"
+          ]
+        },
+        {
+          "value": [
+            "Orbit",
+            "Orbit",
+            "F3"
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "Jardim",
+            "Bridge"
+          ]
+        }
+      ]
+    },
+    "4": {
+      "sha256": "cdc0690b420f566280afd29a25b6b89a9b798364d26893ab6b404b7b14b19c94",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "item_label",
+            "zip",
+            "loose_leaf"
+          ]
+        },
+        {
+          "value": [
+            "cost_per_box",
+            "a_4b",
+            "code_007",
+            "end",
+            "a_b"
+          ]
+        },
+        {
+          "value": [
+            "column",
+            "column_2",
+            "field",
+            "column_3",
+            "column_4",
+            "field_2"
+          ]
+        },
+        {
+          "value": [
+            "plan",
+            "plan_2",
+            "plan_2_2",
+            "plan_3",
+            "plan_2_3"
+          ]
+        },
+        {
+          "value": [
+            "box_3",
+            "box",
+            "box_2",
+            "box_4",
+            "box_5",
+            "box_6"
+          ]
+        },
+        {
+          "value": [
+            "n_007_qty",
+            "n_007_qty_2",
+            "n_12",
+            "n_12_2",
+            "n_12_2_2"
+          ]
+        },
+        {
+          "value": [
+            "field_2",
+            "column",
+            "column_2",
+            "field",
+            "column_3"
+          ]
+        }
+      ]
+    },
+    "5": {
+      "sha256": "95165f8e8873e50a79630e8e2f465bea2d98d88a467f7ebf13b7688471fc660a",
+      "outputs": [
+        {
+          "value": [
+            [
+              540,
+              600
+            ],
+            [
+              640,
+              720
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              490,
+              565
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              600,
+              630
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              610,
+              635
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              530,
+              550
+            ],
+            [
+              600,
+              625
+            ],
+            [
+              700,
+              760
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              550,
+              600
+            ],
+            [
+              610,
+              700
+            ]
+          ]
+        },
+        {
+          "value": [
+            [
+              550,
+              573
+            ],
+            [
+              590,
+              610
+            ],
+            [
+              700,
+              720
+            ]
+          ]
+        },
+        {
+          "value": []
+        }
+      ]
+    },
+    "6": {
+      "sha256": "2181c46361057bf57f0db7fc7802451dc9d520ff79a774cb361cf91c1b50ec99",
+      "outputs": [
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            9,
+            10,
+            11,
+            "...",
+            20
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            "...",
+            12
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            4,
+            "...",
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            4,
+            5,
+            6,
+            "...",
+            9
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            "...",
+            14,
+            15,
+            16,
+            "...",
+            19,
+            "...",
+            26,
+            "...",
+            30
+          ]
+        },
+        {
+          "value": [
+            1,
+            "...",
+            4,
+            "...",
+            7,
+            8,
+            9,
+            "...",
+            12,
+            "...",
+            15,
+            16,
+            17
+          ]
+        }
+      ]
+    },
+    "7": {
+      "sha256": "f8564d6fa913d811c8372a0b6db6565175ea29c3473210efdea2aee2470eb590",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "sku": "ROLL",
+              "packs": 3,
+              "units": 12
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "A5",
+              "packs": 3,
+              "units": 12
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "TUB",
+              "packs": 1,
+              "units": 6
+            },
+            {
+              "sku": "LID",
+              "packs": 1,
+              "units": 8
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "sku": "CARD",
+              "packs": 4,
+              "units": 16
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "sku": "Z9",
+              "packs": 4,
+              "units": 12
+            },
+            {
+              "sku": "A2",
+              "packs": 5,
+              "units": 5
+            }
+          ]
+        }
+      ]
+    },
+    "8": {
+      "sha256": "014abe863e66226ad0b8537e69c7127f052d7efa54265b3ed13017f22f98f990",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "quick-start",
+            "intro-v1"
+          ]
+        },
+        {
+          "value": [
+            "r-d-don-t-panic-42",
+            "a-b",
+            "009"
+          ]
+        },
+        {
+          "value": [
+            "section",
+            "section-2",
+            "section-3",
+            "section-4"
+          ]
+        },
+        {
+          "value": [
+            "faq-2",
+            "faq-4",
+            "faq-3",
+            "faq",
+            "faq-5"
+          ]
+        },
+        {
+          "value": [
+            "api",
+            "api-2",
+            "api-2-2",
+            "api-2-3",
+            "api-3"
+          ]
+        },
+        {
+          "value": [
+            "guide",
+            "guide-2"
+          ]
+        }
+      ]
+    },
+    "9": {
+      "sha256": "f5a99276d73b8f3da054c5ca8c6a64e4b416c65c00902fa0a866178e3ebbdd9e",
+      "outputs": [
+        {
+          "value": [
+            {
+              "id": "a",
+              "text": "底色",
+              "pinned": false
+            },
+            {
+              "id": "b",
+              "text": "线稿",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "z",
+              "text": "三",
+              "pinned": true
+            },
+            {
+              "id": "k",
+              "text": "一",
+              "pinned": true
+            },
+            {
+              "id": "m",
+              "text": "二",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "p",
+              "text": "未命名画板",
+              "pinned": true
+            },
+            {
+              "id": "q",
+              "text": "风  景",
+              "pinned": true
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "c",
+              "text": "构图",
+              "pinned": true
+            },
+            {
+              "id": "a",
+              "text": "初稿",
+              "pinned": false
+            },
+            {
+              "id": "d",
+              "text": "蒙版",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "id": "u",
+              "text": "草稿",
+              "pinned": true
+            },
+            {
+              "id": "w",
+              "text": "未命名画板",
+              "pinned": false
+            },
+            {
+              "id": "v",
+              "text": "草稿",
+              "pinned": false
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "id": "d",
+              "text": "配色",
+              "pinned": false
+            },
+            {
+              "id": "c",
+              "text": "笔触",
+              "pinned": false
+            },
+            {
+              "id": "a",
+              "text": "纸张",
+              "pinned": false
+            }
+          ]
+        }
+      ]
+    },
+    "10": {
+      "sha256": "6bdde9f24d5f0676f0306f8422529ec0043843ef5b27703bd55017caee7a4776",
+      "outputs": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "R",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 2,
+              "color": "G",
+              "size": 3
+            }
+          ]
+        },
+        {
+          "value": []
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "B",
+              "size": 1
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "color": "A",
+              "size": 3
+            },
+            {
+              "row": 0,
+              "col": 4,
+              "color": "B",
+              "size": 1
+            },
+            {
+              "row": 3,
+              "col": 3,
+              "color": "C",
+              "size": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 2,
+              "col": 0,
+              "color": "M",
+              "size": 2
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 6,
+              "color": "H",
+              "size": 2
+            },
+            {
+              "row": 2,
+              "col": 6,
+              "color": "Z",
+              "size": 1
+            }
+          ]
+        },
+        {
+          "value": [
+            {
+              "row": 0,
+              "col": 0,
+              "color": "P",
+              "size": 1
+            },
+            {
+              "row": 0,
+              "col": 9,
+              "color": "T",
+              "size": 3
+            }
+          ]
+        }
+      ]
+    },
+    "11": {
+      "sha256": "a2911e542b97d9fa0992efa72c02a4cb62abb64ce47773fb164658e9514344f2",
+      "outputs": [
+        {
+          "value": {
+            "mode": "empty",
+            "percent": 0,
+            "remaining": 0
+          }
+        },
+        {
+          "value": {
+            "mode": "ready",
+            "percent": 100,
+            "remaining": 0
+          }
+        },
+        {
+          "value": {
+            "mode": "loading",
+            "percent": 32,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 50,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "loading",
+            "percent": 98,
+            "remaining": 1
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 98,
+            "remaining": 2
+          }
+        },
+        {
+          "value": {
+            "mode": "queued",
+            "percent": 63,
+            "remaining": 1
+          }
+        },
+        {
+          "value": {
+            "mode": "failed",
+            "percent": 41,
+            "remaining": 3
+          }
+        }
+      ]
+    },
+    "12": {
+      "sha256": "2ee8d26c7bbe9118e7e625b791eb8f985d31f9240d255871b2e41df7992aa4eb",
+      "outputs": [
+        {
+          "value": [
+            1,
+            "…",
+            7,
+            8,
+            9,
+            10,
+            11,
+            "…",
+            18
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "…",
+            20
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            "…",
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "value": [
+            1,
+            2,
+            3,
+            "…",
+            9
+          ]
+        },
+        {
+          "value": [
+            1
+          ]
+        },
+        {
+          "value": [
+            1,
+            "…",
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        }
+      ]
+    }
+  }
+}
