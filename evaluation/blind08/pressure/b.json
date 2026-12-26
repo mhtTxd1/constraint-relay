@@ -1,0 +1,452 @@
+[
+  {
+    "id": "b01",
+    "budget": 1170,
+    "messages": [
+      "Could you add a conflicts section to the shipment CSV preview? I need to see which input lines describe the same parcel before I accept the file.",
+      "Match on tracking number alone. Our carriers all use different formats anyway.",
+      "Any idea why the example in the handbook has a blank first column?",
+      "Ah, that's an Excel thing. The fixture in the project opens fine in a text editor.",
+      "The import job is frozen for quarter end. Keep this inside the preview component and its tests, even if you spot the same issue in the worker.",
+      "Let's hide all but the first line in each group so the preview stays short.",
+      "I found two carriers using the same twelve digits this morning. Great.",
+      "Use the pair of carrier code and tracking number for identity. Trim both, fold case on the carrier only, and skip the check if either part is empty.",
+      "Does the parser already know the physical line where a quoted field starts?",
+      "Nice, I was worried the multiline addresses were going to throw that off.",
+      "Show every member of a conflict, including the first one, in file order with its physical starting line. No collapsing.",
+      "Can you take a quick look at why the table header jumps when I zoom?",
+      "Never mind the jump, it was the scrollbar setting on my laptop.",
+      "Please cover two rows that look identical except for a leading zero in the number. Those must stay separate.",
+      "I've got the old review sheet open and it still says 'tracking only, keep first'. That explains the screenshots I sent earlier.",
+      "Okay, I have enough to answer the ops folks. Go ahead with the preview."
+    ],
+    "required": [
+      1,
+      5,
+      8,
+      11,
+      14
+    ],
+    "stale": [
+      2,
+      6,
+      12
+    ],
+    "guards": [
+      [
+        1,
+        5
+      ],
+      [
+        11,
+        8
+      ]
+    ]
+  },
+  {
+    "id": "b02",
+    "budget": 930,
+    "messages": [
+      "I'm in the audio editor again. Where does the timeline get its key bindings? I followed the toolbar actions all the way back to the store and I think I've gone in a circle.",
+      "Could we make the left and right arrows nudge the selected clip by one project frame? It should move the clip without moving the playhead.",
+      "By the way the demo reel is running at 23.976. I always forget where we show that. Is the number in the inspector for the source or the project?",
+      "Found it in the little menu next to the ruler.",
+      "Only handle those keys when the track canvas itself has focus and exactly one clip is selected. Leave modified key presses to the existing shortcuts.",
+      "Do we get one browser event for each repeat or do we use a timer? Watching the little performance graph in dev tools, I can't tell when the repeat starts.",
+      "My little keyboard repeats much faster than the one at work. For a minute I thought I was seeing a bug, then I tried holding a letter in a text file.",
+      "One undo should put it back where it was before I held the key down. A second physical press is a new edit.",
+      "I tried that sequence in the title field too. The caret feels normal there currently. The timeline keeps a blue outline even after I click the title so that threw me off.",
+      "Sounds good, let's put the nudge in."
+    ],
+    "required": [
+      2,
+      5,
+      8
+    ],
+    "stale": [],
+    "guards": [
+      [
+        2,
+        5
+      ]
+    ]
+  },
+  {
+    "id": "b03",
+    "budget": 1500,
+    "messages": [
+      "We need to get a handle on the spinner after the tablet wakes up. Can you instrument resume-to-ready in the Android reader and give me a way to compare runs?",
+      "Start the timer when the activity gets onResume and stop when the network request finishes.",
+      "How many of the tablets in the device matrix can run the sample library?",
+      "Right, the emulator image I have here is from last spring.",
+      "Please keep the measurements on device in the debug build. No analytics calls, book titles, account keys or full request URLs in the output.",
+      "Can you check whether the preview screen and the real reader share the same loading state?",
+      "That would explain why my first few timings were so fast.",
+      "New endpoints for the timer. Start at the foreground transition of the reader process and end on the first drawn page with the spinner gone, including cached pages.",
+      "Let's do ten resumes per condition and compare averages.",
+      "Quick detour, does the sample generator take a page count or a byte size?",
+      "I got the small and large samples built locally, thanks.",
+      "Use the bundled sample only for the comparison. Alternate airplane mode and normal connectivity until there are 30 completed resumes in each group.",
+      "How annoying would it be to put the results in a chart on the debug screen?",
+      "Actually add a little sparkline under the build number while we're here.",
+      "The design review got moved up. Cancel the sparkline entirely.",
+      "If the app backgrounds again before a page draws, record an interruption separately. It doesn't get a duration or count toward the 30.",
+      "I'm seeing that happen when I bring up the notification shade.",
+      "The old worksheet has columns called 'request finished' and 'mean of 10'. I'm keeping it around for last month's results.",
+      "For this run give me a local CSV with one row per attempt plus a short summary of median, p90 and interruption count per group. Use nearest rank for p90.",
+      "Do we need the charger plugged in to keep the emulator awake?",
+      "Found the stay-awake toggle. That was the last setup question.",
+      "Just to be clear, implement the collector and the comparison script with a synthetic test. I'll do the actual tablet runs when the hardware comes back."
+    ],
+    "required": [
+      1,
+      5,
+      8,
+      12,
+      16,
+      19,
+      22
+    ],
+    "stale": [
+      2,
+      9,
+      14
+    ],
+    "guards": [
+      [
+        1,
+        5
+      ],
+      [
+        12,
+        16
+      ],
+      [
+        12,
+        22
+      ]
+    ]
+  },
+  {
+    "id": "b04",
+    "budget": 990,
+    "messages": [
+      "hey can you help me figure out these ridiculous ETAs in the terminal downloader",
+      "i'm looking at a screen that says 59s for a while and then goes straight to 1m 07s",
+      "i'd like a new Rust formatter for the ETA column, plus table tests for the unit boundaries and missing estimates",
+      "under a minute give me whole seconds rounded down, then minutes and two digit seconds all the way up",
+      "what does the progress crate give us when the rate is still warming up?",
+      "oh cool, so we can tell unknown from actually done",
+      "settled on a different format after trying it in a narrow terminal. round up to a whole second first, then use Ns below 60, M:SS below 3600, H:MM:SS from there on",
+      "can you show me a few examples around the hour mark?",
+      "yeah 59:59 next to 1:00:00 is readable enough",
+      "unknown gets two dashes. a real zero is 0s. i care about that because the queue also has empty files",
+      "had to turn off my fancy shell theme to see the last digit on the tiny screen lol",
+      "does that width calculation already account for the spinner next to the file name? it looks a bit wider on my other machine",
+      "false alarm, that's just the fallback font. it lines up when i use the same font on both",
+      "the little mockup looks good even with four transfers running. i'm keeping the spinner after all",
+      "please expose it as format_eta taking Option<Duration> and returning a String, so i can use it from the paused view later"
+    ],
+    "required": [
+      3,
+      7,
+      10,
+      15
+    ],
+    "stale": [
+      4
+    ],
+    "guards": []
+  },
+  {
+    "id": "b05",
+    "budget": 1360,
+    "messages": [
+      "Can you put a drift check in CI for the TypeScript SDK we generate from the OpenAPI files? A spec change slipped through with no matching client.",
+      "Have it run for every PR regardless of which paths changed.",
+      "The repo has two lockfiles because the examples site hasn't migrated yet. Which one is the SDK job using?",
+      "Good, that agrees with what I see locally.",
+      "Use the existing pinned generator in the tools workspace and write its output to a fresh temp directory. The check must leave the checkout untouched.",
+      "While you're in there could you get the example site preview working on forks?",
+      "There's a thread about that failing because the preview job expects a deployment target.",
+      "Leave the fork preview to the web team, they've already got a branch.",
+      "Change of plan on triggers. Only run this for PRs that touch api/specs/, tools/sdk-gen/, packages/client/ or the check's own workflow.",
+      "If there's a mismatch just print the first file name. I'd rather keep CI logs small.",
+      "Is there any reason the banner differs on two runs with exactly the same inputs?",
+      "Ah, I missed the generated-at line when I eyeballed the diff.",
+      "Ignore CRLF versus LF and the single leading // generated-at: line in each generated .ts file. All other text, even trailing spaces, should count.",
+      "Actually the folks reviewing these asked for the whole list. Fail with all added, missing and changed paths grouped by kind and sorted within a group.",
+      "Turns out half the diff I was seeing came from an editor extension adding a final newline. It's a good thing I tried this on a second machine.",
+      "One more thing, exercise the checker with tiny hand-written directory pairs in the tools tests so contributors can run those without invoking codegen.",
+      "Can you tell from the current YAML whether the Windows runner also builds the docs?",
+      "Got it, that was for a different ticket. Ready for the drift check."
+    ],
+    "required": [
+      1,
+      5,
+      9,
+      13,
+      14,
+      16
+    ],
+    "stale": [
+      2,
+      6,
+      10
+    ],
+    "guards": [
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        9
+      ],
+      [
+        14,
+        13
+      ]
+    ]
+  },
+  {
+    "id": "b06",
+    "budget": 1130,
+    "messages": [
+      "The volunteers are printing plant labels from the greenhouse app and a long Latin name pushes the code onto a second sticker. Can you fix the label layout?",
+      "Printer is a little thermal one. Is the browser setting paper size or is that up to the driver?",
+      "Found the setting. I was testing with the wrong roll selected yesterday.",
+      "These are 62 by 29 mm landscape labels with a 2 mm inset on every edge. Reserve an 18 mm square at the right for the QR including its quiet zone.",
+      "I was going to suggest shrinking the whole thing to fit but then the short names look pretty silly.",
+      "Please limit the CSS changes to the label print media rules. The same markup is used in the stockroom list and its screen layout needs to stay put.",
+      "For overflow, let the Latin name take two lines, then clip with an ellipsis. Keep the accession number below it on one unbroken line.",
+      "How do I get print emulation to stick when I reload the page?",
+      "That did it. The preview pane was remembering a scale of 85 percent.",
+      "Would a test with the long example from the seed catalog be enough?",
+      "Add a print-layout regression using a made-up long name and a short one on consecutive labels. Check that each occupies exactly one page at actual size.",
+      "I finally got a clean sheet out of the old template by using one of the short names. There's a faint stripe across the back which seems to be the paper itself.",
+      "Our next print day is Thursday so I'll have a chance to try the physical roll then."
+    ],
+    "required": [
+      1,
+      4,
+      6,
+      7,
+      11
+    ],
+    "stale": [],
+    "guards": [
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        4
+      ]
+    ]
+  },
+  {
+    "id": "b07",
+    "budget": 1270,
+    "messages": [
+      "I've got a flaky test in the workshop signup service. Sometimes two people get offered the last spot when the previous hold expires.",
+      "For this ticket stay in the .NET service and its integration tests. We can't take a schema change or a new background job this week.",
+      "Can you make the waitlist handoff atomic when a request comes in for a session with an expired hold?",
+      "Old rule from the event team was that a hold was good for 10 minutes after the invite went out. Let's implement that.",
+      "Do the tests use the same database engine as staging? The in-memory provider has fooled me before.",
+      "Great. I have the container running here.",
+      "Next in line means smallest joined_at among entries still waiting for that session, ties broken by the smaller numeric entry id.",
+      "Could you also add the invite email template? There's some draft copy in the design folder.",
+      "Hang on, what's responsible for sending those messages right now?",
+      "Okay, drop my template request. Marketing is handling the emails separately.",
+      "I just heard back on the timing. Use the stored expires_at value as the only cutoff. At exactly that instant the old hold is already expired.",
+      "Does the existing clock abstraction let us park time right there?",
+      "That explains why a couple of runs on my machine never get past the first assertion.",
+      "For the regression, release two independent requests from a barrier against one expired spot. With the clock fixed at the cutoff, assert one new hold for the first eligible entry.",
+      "I'd like to understand the lock order as well. Is it possible for two different workshops to block each other?",
+      "That explanation helps. I was looking at the wrong index in the query plan.",
+      "One more boundary for the fix. Leave an unexpired hold alone even if the current holder has since joined a different waitlist.",
+      "I'll take it from there for the demo. Please finish the service change and test."
+    ],
+    "required": [
+      2,
+      3,
+      7,
+      11,
+      14,
+      17
+    ],
+    "stale": [
+      4,
+      8
+    ],
+    "guards": [
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        11
+      ],
+      [
+        3,
+        17
+      ]
+    ]
+  },
+  {
+    "id": "b08",
+    "budget": 1520,
+    "messages": [
+      "Can we add a repeatable tile cache benchmark to the map repo's existing bench subcommand? I want numbers on how much work the cache actually saves.",
+      "I can give you a trace of a normal commute if that helps.",
+      "Let's keep it entirely synthetic. Use the checked-in grid generator with seed 41, no recorded routes, network tile sources or device telemetry.",
+      "Which zooms do we currently have sample tiles for?",
+      "Run a headless replay on zooms 12 and 14, 500 pan steps per zoom. Compare the current cache with the cache disabled on the identical sequence.",
+      "A hit is any tile we didn't have to fetch, including duplicates in the same frame.",
+      "Could you check if the renderer even asks twice for a tile in one frame?",
+      "Huh, the overlay layer explains a lot.",
+      "Let's switch the hit metric to lookups that return an already decoded image from a previous frame. Same-frame duplicates don't enter either side of the fraction.",
+      "Is the benchmark harness still writing one giant JSON document? My viewer used to choke on that.",
+      "Output newline-delimited JSON, one record per run.",
+      "I'll look at the files in a notebook. Been a while since I used that thing.",
+      "I found our existing plot script. Replace the JSON output with one CSV, one row per run with zoom, cache mode, repetition, eligible lookups, hits and elapsed milliseconds.",
+      "Would it be worth including a memory profile as well?",
+      "Let's actually capture a heap snapshot after every replay too.",
+      "I tried opening a snapshot from the sample app. Wow, those files are huge.",
+      "Cancel the heap snapshots. I'll deal with memory when the new profiler lands.",
+      "Use five repetitions for each combination, starting each in a fresh renderer with an empty cache. Time just the pan loop, not renderer setup.",
+      "My old notebook is full of comments saying duplicates are free hits. That's why its ratio is so good.",
+      "Do we have a quick command for running just the benchmark tests?",
+      "Thanks, the fixture test runs in a couple seconds here.",
+      "Please run the replay locally as part of this and put the raw CSV in the ignored benchmark output folder. Only the harness and tests belong in the patch.",
+      "The demo is in the afternoon now so there's no rush."
+    ],
+    "required": [
+      1,
+      3,
+      5,
+      9,
+      13,
+      18,
+      22
+    ],
+    "stale": [
+      6,
+      11,
+      15
+    ],
+    "guards": [
+      [
+        5,
+        3
+      ],
+      [
+        5,
+        18
+      ],
+      [
+        22,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "b09",
+    "budget": 1030,
+    "messages": [
+      "I just upgraded Neovim and my notes plugin stopped jumping to headings that have spaces. Do you know how to see which mapping won?",
+      "Okay it's definitely calling our Lua function. I put a print in there and got the raw string.",
+      "I see [[field notes#A quiet place|read this]] under the cursor and it looks like we're trying to open a file named read this.",
+      "Please fix the existing jump command for wiki links. The part after the first pipe is display text only. Split the target at the first # and preserve internal spaces.",
+      "Is our parser also used by the little backlinks panel? I was hoping to get to that over the weekend.",
+      "For now make the change on the jump side only. Don't change the shared parser, backlinks or any mappings.",
+      "Small wrinkle from my notebook: [[#Packing list]] goes to a heading in the current buffer, even when the buffer doesn't have a filename yet.",
+      "Can the test helper create an unnamed buffer without bringing up the welcome page?",
+      "Perfect. I kept ending up in the dashboard when I tried it by hand.",
+      "I dug out a much older version where it actually used the alias as the filename. Amazing how long that survived.",
+      "What happens when there's a matching heading in two places? My field log has about six sections named Supplies.",
+      "Take the first exact, case-sensitive heading match from the top. If there's no match, leave my original window and cursor where they were and show a warning.",
+      "Please include a headless test for that miss as well as the aliased link and the unnamed buffer case."
+    ],
+    "required": [
+      4,
+      6,
+      7,
+      12,
+      13
+    ],
+    "stale": [],
+    "guards": [
+      [
+        4,
+        6
+      ],
+      [
+        4,
+        12
+      ]
+    ]
+  },
+  {
+    "id": "b10",
+    "budget": 1490,
+    "messages": [
+      "Can you see why the CLI smoke test picks a different output format when I run it from a subdirectory?",
+      "I had a Python script with the same name as the Go binary on my path earlier. Sorted that out, and I still get the difference.",
+      "Let's make parcel list choose its output format consistently from --format, PARCEL_FORMAT and the nearest .parcel.toml. With nothing set it should still print a table.",
+      "Give the project file priority over the environment whenever both have a value.",
+      "What do the other subcommands do? I thought inspect was already using the new options package.",
+      "Ah that explains the two help screens.",
+      "Move inspect over to the same resolver in this patch too.",
+      "Can you find out how the shell completion tests get their list of commands?",
+      "Just noticed inspect accepts a fourth format we don't support in list.",
+      "Back out of the inspect idea. Keep the behavior change confined to list and leave the shared options package's defaults as they are.",
+      "Should the file search stop at the git root? We sometimes unpack example projects without the .git folder.",
+      "Search from the working directory upward through the filesystem root, stopping at the first .parcel.toml even if that file has no format setting.",
+      "One of my examples had two config files. The inner one was just a comment, which is how I got confused.",
+      "Treat an empty environment value as an error and print the flag help.",
+      "Pause the CLI bit for a minute. Is our docs preview broken or is the relative link in the tutorial wrong?",
+      "Found the missing slash. I've fixed the tutorial locally.",
+      "Back to list. An empty PARCEL_FORMAT should behave like an unset variable. An explicitly empty --format should be a usage error.",
+      "I've been through the build scripts now. We need flag first, then environment, then file, so a CI job can override the checked-in choice.",
+      "Could you also make the help text show a sample of the resolved format from the current directory?",
+      "Thinking about snapshots, cancel the dynamic help example.",
+      "The issue I pasted into the sprint notes says 'file beats env' in three different places. Those notes predate the build script check.",
+      "Please add table-driven Go tests using temp working directories and isolated environment values. Include the empty inner file and run one case from a nested directory.",
+      "I have a meeting in five so I won't be around to try this straight away.",
+      "Last detail from the CLI review, validate only the winning format. A bad lower-priority value shouldn't make a valid override fail."
+    ],
+    "required": [
+      3,
+      10,
+      12,
+      17,
+      18,
+      22,
+      24
+    ],
+    "stale": [
+      4,
+      7,
+      14,
+      19
+    ],
+    "guards": [
+      [
+        3,
+        10
+      ],
+      [
+        3,
+        12
+      ],
+      [
+        3,
+        24
+      ]
+    ]
+  }
+]

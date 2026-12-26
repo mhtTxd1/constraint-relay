@@ -9,6 +9,8 @@ new ordering put that correction into the handoff. Readers chose 28 before and
 the same change cost a watermark correction and brought back an obsolete image
 size. The summary still had the right watermark. [Both histories, h05 and h06](transfer/slow-h.json)
 
+[How much is lost at smaller budgets? · 缩小预算会漏掉什么？](pressure/README.md)
+
 ## What we tested
 
 The [first replay](README.md) exposed a regression. We kept it, changed the

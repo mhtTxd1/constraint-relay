@@ -26,6 +26,10 @@
 
 旧版测试读取器无法解析所有经过精简的交接。下游工具要求一行一个 JSON 对象时，请保留[标准格式](guide.zh-CN.md#quotes)。[计数和验证记录](../evaluation/results/quote-projection-0.8.json) · [复现脚本](../evaluation/quote_projection.py)
 
+### 要不要调低字节上限？
+
+**想省输入时，先试紧凑格式。** 在[另编的 30 段合成会话](../evaluation/blind08/pressure/README.md#zh)里，920 至 1,580 字节只保留 169 条必要原话中的 102 条，10 次操作缺少配套限制。3,600 字节时两版都带回了全部 169 条，也同时带回了 46 条已过期的内容。要求完全不含旧话时，只有 7 段通过。
+
 ### 什么情况下能更快？
 
 [Windows 实测记录](../evaluation/results/long-followup-0.8.json)使用 Python 3.12.10，开启当前助手核对。每次都新建钩子进程，先预热一对，再交替测五对。时间包括启动 Python 和读取本机数据，未计模型响应时间。

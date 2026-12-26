@@ -26,6 +26,10 @@ Only five handoffs changed between the two orderings. Two of the three additiona
 
 The older fixture reader rejected all reformatted packets. Leave [standard quotes](guide.md#quotes) on for consumers that expect one JSON object per quote. [Token counts and validation](../evaluation/results/quote-projection-0.8.json) · [Script](../evaluation/quote_projection.py)
 
+### Should I lower the byte limit?
+
+**Try compact formatting first.** In [30 synthetic conversations](../evaluation/blind08/pressure/README.md), 920–1,580 byte limits kept 102 of 169 required turns, and ten actions lacked a rule. At 3,600 bytes both versions carried all 169 turns and all 46 retired turns. Only 7/30 passed the stricter test requiring no retired text. More space can preserve both versions of a decision.
+
 ### Where does the wait get shorter?
 
 [Windows measurements](../evaluation/results/long-followup-0.8.json) used Python 3.12.10, a new hook process every time and one warm-up followed by five alternating pairs. Host review was on. Times include starting Python and reading the ledger. Excludes model latency.
